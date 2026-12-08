@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 
 import '../tokens/gestalar_colors.dart';
+import '../tokens/gestalar_metrics.dart';
 import '../tokens/gestalar_typography.dart';
 import 'gestalar_theme_extension.dart';
 
@@ -36,7 +37,10 @@ abstract final class GestalarTheme {
   );
 
   /// Semantic Forma colours for the light variant.
-  static const FormaThemeExtension lightColors = FormaThemeExtension(
+  ///
+  /// `final` (not `const`) because `primaryHover` is a derived interaction
+  /// step computed with [Color.lerp] (see below).
+  static final FormaThemeExtension lightColors = FormaThemeExtension(
     appBackground: GestalarColors.sand100, // bg/canvas
     cardBackground: GestalarColors.white, // surface/default
     primaryColor: GestalarColors.terracotta600, // brand/default
@@ -56,22 +60,34 @@ abstract final class GestalarTheme {
     successText: GestalarColors.sage700, // text/accent
     warningColor: GestalarColors.honey700, // feedback/warning
     warningSurface: GestalarColors.honey100, // feedback/warning-soft
-    warningText: GestalarColors.honey700, // derived (honey/700 is text-grade)
+    // Derived text slot: honey/700 (the fill) gives only 4.29:1 on honey/100,
+    // which fails small-text AA at the sizes FormaBadge renders (11px). The
+    // darkest step, honey/900, reaches 10.19:1 for readable warning labels.
+    warningText: GestalarColors.honey900,
     urgencySurface: GestalarColors.peach100, // surface/peach-soft
     errorColor: GestalarColors.berry500, // feedback/error
     errorSurface: GestalarColors.berry100, // feedback/error-soft
     errorText: GestalarColors.berry700, // derived from the error ramp
     infoSurface: GestalarColors.sky100, // feedback/info-soft
     infoText: GestalarColors.sky700, // feedback/info
-    primaryHover: GestalarColors.terracotta700, // brand/pressed-ish
-    primaryPress: GestalarColors.terracotta800, // one step darker
+    // Rest = brand/default (terracotta/600); press = brand/pressed
+    // (terracotta/700). Hover is the step between them (no ramp token exists
+    // at 650), so it is derived as the midpoint of default↔pressed.
+    primaryHover: _hover(
+      GestalarColors.terracotta600,
+      GestalarColors.terracotta700,
+    ),
+    primaryPress: GestalarColors.terracotta700, // brand/pressed
     primarySubtle: GestalarColors.terracotta100, // brand/soft
     onPrimary: GestalarColors.white, // text/on-brand
     surfaceElevated: GestalarColors.white, // surface/raised
   );
 
   /// Semantic Forma colours for the dark variant (warm dark brown).
-  static const FormaThemeExtension darkColors = FormaThemeExtension(
+  ///
+  /// `final` (not `const`) because `primaryHover` is a derived interaction
+  /// step computed with [Color.lerp] (see below).
+  static final FormaThemeExtension darkColors = FormaThemeExtension(
     appBackground: GestalarColors.ink950, // bg/canvas
     cardBackground: GestalarColors.ink900, // surface/default
     primaryColor: GestalarColors.terracotta400, // brand/default
@@ -91,19 +107,32 @@ abstract final class GestalarTheme {
     successText: GestalarColors.sage300, // text/accent
     warningColor: GestalarColors.honey300, // feedback/warning
     warningSurface: GestalarColors.honey900, // feedback/warning-soft
-    warningText: GestalarColors.honey300, // derived
+    // Derived: honey/300 on honey/900 is 7.63:1 (comfortably ≥ 4.5:1).
+    warningText: GestalarColors.honey300,
     urgencySurface: GestalarColors.terracotta900, // surface/peach-soft (dark)
     errorColor: GestalarColors.berry300, // feedback/error
     errorSurface: GestalarColors.berry900, // feedback/error-soft
     errorText: GestalarColors.berry300, // derived
     infoSurface: GestalarColors.sky900, // feedback/info-soft
     infoText: GestalarColors.sky300, // feedback/info
-    primaryHover: GestalarColors.terracotta300,
-    primaryPress: GestalarColors.terracotta200,
+    // Rest = brand/default (terracotta/400); press = brand/pressed
+    // (terracotta/300). Hover is the midpoint of default↔pressed (lighter, as
+    // dark-theme interaction lightens).
+    primaryHover: _hover(
+      GestalarColors.terracotta400,
+      GestalarColors.terracotta300,
+    ),
+    primaryPress: GestalarColors.terracotta300, // brand/pressed
     primarySubtle: GestalarColors.terracotta900, // brand/soft
     onPrimary: GestalarColors.ink950, // text/on-brand
     surfaceElevated: GestalarColors.ink800, // surface/raised
   );
+
+  /// Midpoint between the rest (`brand/default`) and pressed (`brand/pressed`)
+  /// brand colours — the hover interaction step, derived because the ramp has
+  /// no token halfway between the two.
+  static Color _hover(Color rest, Color pressed) =>
+      Color.lerp(rest, pressed, 0.5)!;
 
   /// Gestalar-only tokens for the light variant.
   static const GestalarThemeExtension lightTokens = GestalarThemeExtension(
@@ -114,11 +143,18 @@ abstract final class GestalarTheme {
     publicColor: GestalarColors.sky700, // public/default
     publicSoft: GestalarColors.sky100, // public/soft
     surfacePeachSoft: GestalarColors.peach100, // surface/peach-soft
+    bgSubtle: GestalarColors.sand200, // bg/subtle
+    surfaceSunken: GestalarColors.sand200, // surface/sunken
     textBrand: GestalarColors.terracotta700, // text/brand
+    textDisabled: GestalarColors.ink300, // text/disabled
+    borderStrong: GestalarColors.ink400, // border/strong
     borderFocus: GestalarColors.terracotta500, // border/focus
-    elevation1: gestalarElevation1,
-    elevation2: gestalarElevation2,
-    elevation3: gestalarElevation3,
+    iconDefault: GestalarColors.ink700, // icon/default
+    iconMuted: GestalarColors.ink400, // icon/muted
+    iconOnBrand: GestalarColors.white, // icon/on-brand
+    elevation1: GestalarElevation.level1,
+    elevation2: GestalarElevation.level2,
+    elevation3: GestalarElevation.level3,
   );
 
   /// Gestalar-only tokens for the dark variant.
@@ -130,11 +166,18 @@ abstract final class GestalarTheme {
     publicColor: GestalarColors.sky300, // public/default
     publicSoft: GestalarColors.sky900, // public/soft
     surfacePeachSoft: GestalarColors.terracotta900, // surface/peach-soft (dark)
+    bgSubtle: GestalarColors.ink900, // bg/subtle
+    surfaceSunken: GestalarColors.ink950, // surface/sunken
     textBrand: GestalarColors.terracotta300, // text/brand
+    textDisabled: GestalarColors.ink600, // text/disabled
+    borderStrong: GestalarColors.ink400, // border/strong
     borderFocus: GestalarColors.terracotta300, // border/focus
-    elevation1: gestalarElevation1,
-    elevation2: gestalarElevation2,
-    elevation3: gestalarElevation3,
+    iconDefault: GestalarColors.ink200, // icon/default
+    iconMuted: GestalarColors.ink500, // icon/muted
+    iconOnBrand: GestalarColors.ink950, // icon/on-brand
+    elevation1: GestalarElevation.level1,
+    elevation2: GestalarElevation.level2,
+    elevation3: GestalarElevation.level3,
   );
 
   /// Gestalar light theme.

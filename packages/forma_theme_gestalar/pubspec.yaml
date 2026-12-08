@@ -14,7 +14,6 @@ dependencies:
     sdk: flutter
   material_ui: ^1.8.0
   forma_foundation: ^3.0.0
-  google_fonts: ^6.2.1
 
 dev_dependencies:
   flutter_test:
@@ -23,3 +22,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Fraunces
+      fonts:
+        - asset: fonts/Fraunces.ttf
+    - family: DM Sans
+      fonts:
+        - asset: fonts/DMSans.ttf

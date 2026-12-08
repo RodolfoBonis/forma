@@ -1,23 +1,33 @@
-import 'package:google_fonts/google_fonts.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// Gestalar type scale — two OFL Google Fonts:
+/// Gestalar type scale — two OFL typefaces bundled with this package:
 ///
 /// * **Fraunces** (SemiBold) for display and titles — a warm, literary serif.
 /// * **DM Sans** for every UI / body style — a calm, legible humanist sans.
 ///
-/// Fonts ship the same way the other Forma brand themes ship theirs: resolved
-/// at runtime through `package:google_fonts` by family name (no bundled
-/// assets, so no font licence files are vendored). When runtime fetching is
-/// off (tests) each style falls back to a plain [TextStyle] carrying the
-/// family name, mirroring [FormaTypographyExtension.fromFont].
+/// Both families ship as variable `.ttf` files under `fonts/` (declared in the
+/// package `pubspec.yaml` and referenced with `package: '$fontPackage'`), so
+/// the fonts are resolved from the bundle — never fetched from Google at
+/// runtime. This keeps the app offline-first and privacy-first (no network
+/// request, no third-party font CDN). Each family's `OFL.txt` is shipped
+/// alongside the font file.
+///
+/// Weights are applied through a `wght` [FontVariation] (the files are
+/// variable fonts) in addition to [TextStyle.fontWeight], so the correct
+/// weight renders regardless of whether the platform maps `fontWeight` onto
+/// the variable axis. Only the weights the spec uses are referenced: Fraunces
+/// SemiBold (600) and DM Sans Regular (400) / Medium (500) / SemiBold (600) /
+/// Bold (700).
 ///
 /// The spec's px sizes, line-heights and tracking are preserved; they are
 /// mapped onto the fixed [FormaTypographyExtension] slots (see the README
 /// typography table). `letterSpacing` is in logical pixels (tracking-% × size)
 /// and `height` is the line-height multiple (line-height-px ÷ size).
 abstract final class GestalarTypography {
+  /// The package the bundled font assets live in (used for the font prefix).
+  static const String fontPackage = 'forma_theme_gestalar';
+
   /// Serif family used for display and title styles.
   static const String displayFamily = 'Fraunces';
 
@@ -60,6 +70,11 @@ abstract final class GestalarTypography {
   static TextStyle get numericL =>
       _style(displayFamily, 40, 44, FontWeight.w600, -0.40);
 
+  /// Callout — DM Sans Regular 15/22. Secondary body / callout copy. Not a
+  /// Forma slot (the `title15` slot carries the SemiBold 15/22 cut); read it
+  /// directly from the theme package where a regular-weight callout is needed.
+  static TextStyle get callout => _style(bodyFamily, 15, 22, FontWeight.w400);
+
   static TextStyle _style(
     String family,
     double size,
@@ -67,26 +82,16 @@ abstract final class GestalarTypography {
     FontWeight weight, [
     double letterSpacing = 0,
   ]) {
-    final height = lineHeight / size;
-    final fallback = TextStyle(
+    // The numeric OpenType weight axis value (w400 → 400, w600 → 600, ...).
+    final wght = weight.value.toDouble();
+    return TextStyle(
       fontFamily: family,
+      package: fontPackage,
       fontSize: size,
-      height: height,
+      height: lineHeight / size,
       fontWeight: weight,
+      fontVariations: <FontVariation>[FontVariation('wght', wght)],
       letterSpacing: letterSpacing,
     );
-    // Mirror FormaTypographyExtension.fromFont: skip Google Fonts when runtime
-    // fetching is off (tests) so no unawaited font load throws into the zone.
-    if (!GoogleFonts.config.allowRuntimeFetching) return fallback;
-    try {
-      return GoogleFonts.getFont(
-        family,
-        fontSize: size,
-        fontWeight: weight,
-        letterSpacing: letterSpacing,
-      ).copyWith(height: height);
-    } on Exception {
-      return fallback;
-    }
   }
 }

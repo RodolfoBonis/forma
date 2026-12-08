@@ -12,14 +12,16 @@ import 'package:material_ui/material_ui.dart';
 /// * the couple **role** colours — `role/gestante`, `role/parceiro` and their
 ///   soft surface variants — used by avatars, chips and role-aware accents;
 /// * the **public** tone (`public/*`) for the "Público" badge / shared items;
-/// * the warm `surface/peach-soft` surface;
-/// * `text/brand` (brand-coloured text on soft surfaces);
-/// * `border/focus` (the focus-ring colour);
+/// * the warm `surface/peach-soft` surface, plus `bg/subtle` and
+///   `surface/sunken` container tints;
+/// * `text/brand` (brand-coloured text on soft surfaces) and `text/disabled`;
+/// * `border/strong` and `border/focus` (the focus-ring colour);
+/// * the `icon/*` tones (`icon/default`, `icon/muted`, `icon/on-brand`);
 /// * the three **elevation** shadow sets;
 /// * the **motion** durations (and the list-stagger step).
 ///
-/// Register one in both [ThemeData.extensions] (done by `GestalarTheme`). Read
-/// it via `Theme.of(context).extension<GestalarThemeExtension>()!` or the
+/// `GestalarTheme` registers one in [ThemeData.extensions] for each variant.
+/// Read it via `Theme.of(context).extension<GestalarThemeExtension>()!` or the
 /// [BuildContextGestalarTokens.gestalar] shortcut.
 @immutable
 class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
@@ -32,8 +34,15 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
     required this.publicColor,
     required this.publicSoft,
     required this.surfacePeachSoft,
+    required this.bgSubtle,
+    required this.surfaceSunken,
     required this.textBrand,
+    required this.textDisabled,
+    required this.borderStrong,
     required this.borderFocus,
+    required this.iconDefault,
+    required this.iconMuted,
+    required this.iconOnBrand,
     required this.elevation1,
     required this.elevation2,
     required this.elevation3,
@@ -66,11 +75,33 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
   /// `surface/peach-soft` — warm peach highlight surface.
   final Color surfacePeachSoft;
 
+  /// `bg/subtle` — a slightly recessed page background (below `bg/canvas`).
+  final Color bgSubtle;
+
+  /// `surface/sunken` — inset / well surface (below `surface/default`).
+  final Color surfaceSunken;
+
   /// `text/brand` — brand-coloured text on soft/neutral surfaces.
   final Color textBrand;
 
+  /// `text/disabled` — disabled / inactive text and labels.
+  final Color textDisabled;
+
+  /// `border/strong` — high-emphasis border (ink), stronger than Forma's
+  /// `borderStrong` (which maps to Gestalar `border/default`).
+  final Color borderStrong;
+
   /// `border/focus` — focus-ring / active-input border colour.
   final Color borderFocus;
+
+  /// `icon/default` — default icon tint on neutral surfaces.
+  final Color iconDefault;
+
+  /// `icon/muted` — low-emphasis icon tint.
+  final Color iconMuted;
+
+  /// `icon/on-brand` — icon tint on top of brand fills.
+  final Color iconOnBrand;
 
   /// Elevation level 1 — subtle lift (small cards, chips).
   final List<BoxShadow> elevation1;
@@ -108,8 +139,15 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
     Color? publicColor,
     Color? publicSoft,
     Color? surfacePeachSoft,
+    Color? bgSubtle,
+    Color? surfaceSunken,
     Color? textBrand,
+    Color? textDisabled,
+    Color? borderStrong,
     Color? borderFocus,
+    Color? iconDefault,
+    Color? iconMuted,
+    Color? iconOnBrand,
     List<BoxShadow>? elevation1,
     List<BoxShadow>? elevation2,
     List<BoxShadow>? elevation3,
@@ -128,8 +166,15 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
       publicColor: publicColor ?? this.publicColor,
       publicSoft: publicSoft ?? this.publicSoft,
       surfacePeachSoft: surfacePeachSoft ?? this.surfacePeachSoft,
+      bgSubtle: bgSubtle ?? this.bgSubtle,
+      surfaceSunken: surfaceSunken ?? this.surfaceSunken,
       textBrand: textBrand ?? this.textBrand,
+      textDisabled: textDisabled ?? this.textDisabled,
+      borderStrong: borderStrong ?? this.borderStrong,
       borderFocus: borderFocus ?? this.borderFocus,
+      iconDefault: iconDefault ?? this.iconDefault,
+      iconMuted: iconMuted ?? this.iconMuted,
+      iconOnBrand: iconOnBrand ?? this.iconOnBrand,
       elevation1: elevation1 ?? this.elevation1,
       elevation2: elevation2 ?? this.elevation2,
       elevation3: elevation3 ?? this.elevation3,
@@ -165,8 +210,15 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
         other.surfacePeachSoft,
         t,
       )!,
+      bgSubtle: Color.lerp(bgSubtle, other.bgSubtle, t)!,
+      surfaceSunken: Color.lerp(surfaceSunken, other.surfaceSunken, t)!,
       textBrand: Color.lerp(textBrand, other.textBrand, t)!,
+      textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
+      borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
       borderFocus: Color.lerp(borderFocus, other.borderFocus, t)!,
+      iconDefault: Color.lerp(iconDefault, other.iconDefault, t)!,
+      iconMuted: Color.lerp(iconMuted, other.iconMuted, t)!,
+      iconOnBrand: Color.lerp(iconOnBrand, other.iconOnBrand, t)!,
       elevation1: BoxShadow.lerpList(elevation1, other.elevation1, t)!,
       elevation2: BoxShadow.lerpList(elevation2, other.elevation2, t)!,
       elevation3: BoxShadow.lerpList(elevation3, other.elevation3, t)!,
@@ -195,49 +247,3 @@ extension BuildContextGestalarTokens on BuildContext {
   GestalarThemeExtension get gestalar =>
       Theme.of(this).extension<GestalarThemeExtension>()!;
 }
-
-// The shadow colour for every Gestalar elevation is `ink/900` (= rgb 43,35,32)
-// per the spec; it is inlined via `Color.fromRGBO` below because a `const`
-// [BoxShadow] cannot reference another colour const with an applied opacity.
-
-/// Gestalar elevation level 1: `y1 blur2 @6%` + `y2 blur8 @5%`.
-const List<BoxShadow> gestalarElevation1 = <BoxShadow>[
-  BoxShadow(
-    color: Color.fromRGBO(43, 35, 32, 0.06),
-    offset: Offset(0, 1),
-    blurRadius: 2,
-  ),
-  BoxShadow(
-    color: Color.fromRGBO(43, 35, 32, 0.05),
-    offset: Offset(0, 2),
-    blurRadius: 8,
-  ),
-];
-
-/// Gestalar elevation level 2: `y2 blur4 @6%` + `y8 blur24 @8%`.
-const List<BoxShadow> gestalarElevation2 = <BoxShadow>[
-  BoxShadow(
-    color: Color.fromRGBO(43, 35, 32, 0.06),
-    offset: Offset(0, 2),
-    blurRadius: 4,
-  ),
-  BoxShadow(
-    color: Color.fromRGBO(43, 35, 32, 0.08),
-    offset: Offset(0, 8),
-    blurRadius: 24,
-  ),
-];
-
-/// Gestalar elevation level 3: `y4 blur8 @8%` + `y16 blur48 @14%`.
-const List<BoxShadow> gestalarElevation3 = <BoxShadow>[
-  BoxShadow(
-    color: Color.fromRGBO(43, 35, 32, 0.08),
-    offset: Offset(0, 4),
-    blurRadius: 8,
-  ),
-  BoxShadow(
-    color: Color.fromRGBO(43, 35, 32, 0.14),
-    offset: Offset(0, 16),
-    blurRadius: 48,
-  ),
-];
