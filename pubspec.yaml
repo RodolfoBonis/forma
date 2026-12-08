@@ -15,6 +15,7 @@ workspace:
   - packages/forma_theme_plantao_facil
   - packages/forma_theme_dominus
   - packages/forma_theme_spooliq
+  - packages/forma_theme_gestalar
   - packages/_template
   - forma_gallery
 

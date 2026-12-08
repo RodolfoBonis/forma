@@ -17,6 +17,8 @@ forma/
 │   ├── forma_core/                  # Compatibility facade (re-exports foundation + ui)
 │   ├── forma_theme_plantao_facil/   # Plantao Facil theme variant
 │   ├── forma_theme_dominus/         # Dominus theme variant
+│   ├── forma_theme_spooliq/         # SpoolIQ theme variant
+│   ├── forma_theme_gestalar/        # Gestalar theme variant
 │   └── _template/                   # Scaffold for new themes
 └── forma_gallery/                   # Component gallery & docs
 ```
@@ -54,6 +56,8 @@ domain widgets and composes them on top of `forma_ui`.
 | `forma_core` | Compatibility facade re-exporting foundation + ui |
 | `forma_theme_plantao_facil` | Plantao Facil brand theme (Verde Floresta) |
 | `forma_theme_dominus` | Dominus brand theme (dark, wine + brass) |
+| `forma_theme_spooliq` | SpoolIQ brand theme (coral + teal, light & dark, desktop density) |
+| `forma_theme_gestalar` | Gestalar brand theme (terracotta + sage, warm light & dark, mobile density) |
 
 Published on the private pub server at `pub.rodolfodebonis.com.br`.
 
