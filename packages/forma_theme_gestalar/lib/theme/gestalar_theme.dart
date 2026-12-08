@@ -193,15 +193,25 @@ abstract final class GestalarTheme {
     Brightness brightness,
   ) {
     final typography = GestalarTypography.build();
-    // FormaTheme.build seeds the Material scheme, density and scaffold; its
-    // own single-font typography is then replaced by the dual-font scale and
-    // the Gestalar token extension is added.
-    final base = FormaTheme.build(
-      extension: c,
-      fontFamily: GestalarTypography.bodyFamily,
-      seedColor: c.primaryColor,
+    // We deliberately do NOT call `FormaTheme.build` here: it resolves its
+    // `fontFamily` through `FormaTypographyExtension.fromFont`, which calls
+    // `google_fonts` at runtime (a network fetch for the family by name).
+    // Gestalar bundles its fonts in the package, so the built theme must make
+    // no google_fonts call at all — in the app or in tests. We therefore
+    // assemble the base `ThemeData` directly: the same seeding `FormaTheme.build`
+    // does (Material 3, seeded `ColorScheme`, density, scaffold background),
+    // but with the bundled dual-font typography and no google_fonts dependency.
+    final base = ThemeData(
+      useMaterial3: true,
       brightness: brightness,
-      shape: shape,
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: c.primaryColor,
+        brightness: brightness,
+      ),
+      visualDensity: shape.visualDensity,
+      scaffoldBackgroundColor: c.appBackground,
+      textTheme: _textTheme(typography, c),
+      extensions: <ThemeExtension<dynamic>>[c, typography, shape, tokens],
     );
 
     final scheme = base.colorScheme.copyWith(

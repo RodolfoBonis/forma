@@ -450,4 +450,59 @@ void main() {
       expect(File('fonts/DMSans-OFL.txt').existsSync(), isTrue);
     });
   });
+
+  group('No runtime font fetch', () {
+    test('building both themes performs no google_fonts fetch', () {
+      // `flutter_test_config.dart` leaves GoogleFonts runtime fetching at its
+      // production default (enabled) on purpose: if any typography slot
+      // resolved a family through google_fonts, building the theme would
+      // attempt a network fetch and throw here. A clean build proves the
+      // bundled fonts are the only source.
+      expect(() {
+        final light = GestalarTheme.light;
+        final dark = GestalarTheme.dark;
+        // Realise the registered typography + the Material TextTheme slots.
+        light.extension<FormaTypographyExtension>();
+        dark.extension<FormaTypographyExtension>();
+        light.textTheme.bodyLarge;
+        dark.textTheme.displayLarge;
+      }, returnsNormally);
+    });
+
+    test('every typography slot resolves to a bundled package family', () {
+      for (final theme in <ThemeData>[
+        GestalarTheme.light,
+        GestalarTheme.dark,
+      ]) {
+        final t = theme.extension<FormaTypographyExtension>()!;
+        final styles = <TextStyle>[
+          t.displayHero,
+          t.h1,
+          t.h2,
+          t.h3,
+          t.h4,
+          t.title18,
+          t.title16,
+          t.title15,
+          t.body16,
+          t.body14,
+          t.body14Medium,
+          t.body13,
+          t.body13Bold,
+          t.caption12,
+          t.caption12Med,
+          t.overline10,
+          t.nav10,
+          t.nav10Bold,
+        ];
+        for (final style in styles) {
+          expect(
+            style.fontFamily,
+            startsWith('packages/forma_theme_gestalar/'),
+            reason: 'a slot resolved outside the bundled package fonts',
+          );
+        }
+      }
+    });
+  });
 }
