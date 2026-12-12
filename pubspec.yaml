@@ -10,6 +10,7 @@ dev_dependencies:
 workspace:
   # Core — brand-agnostic layers (foundation ← icons ← ui).
   - packages/core/forma_foundation
+  - packages/core/forma_testing
   - packages/core/forma_icons
   - packages/core/forma_ui
   - packages/core/forma_core
@@ -45,8 +46,30 @@ melos:
         concurrency: 5
 
     test:
-      description: Roda testes em todos os pacotes que têm pasta test/
-      run: melos exec -c 3 --dir-exists="test" -- flutter test --coverage
+      description: >
+        Roda testes em todos os pacotes que têm pasta test/ (exclui os
+        goldens, que rodam em test:golden num runner macOS dedicado).
+      run: >
+        melos exec -c 3 --dir-exists="test" --
+        flutter test --coverage --exclude-tags golden
+
+    test:golden:
+      description: >
+        Compara os goldens do catálogo (safety net visual). Rode em macOS: a
+        rasterização de fontes reais difere entre plataformas.
+      run: flutter test --tags golden
+      exec:
+        concurrency: 1
+      packageFilters:
+        scope: forma_gallery
+
+    test:golden:update:
+      description: Regenera os goldens do catálogo (--update-goldens).
+      run: flutter test --tags golden --update-goldens
+      exec:
+        concurrency: 1
+      packageFilters:
+        scope: forma_gallery
 
     test:core:
       description: Roda testes apenas no forma_core

@@ -1,0 +1,32 @@
+# forma_testing
+
+Shared test-support layer for the [Forma Design System](https://github.com/RodolfoBonis/forma).
+
+It depends only on `forma_foundation`, so `forma_ui`, the gallery, and brand packages can
+dev-depend on it without creating a dependency cycle.
+
+What it provides:
+
+- **`FormaTestTheme`** — a single canonical fake theme. `FormaTestTheme.colors` is the
+  semantic `FormaThemeExtension` used by widget tests; `FormaTestTheme.data(shape: …)`
+  builds a `ThemeData` carrying the colors, an Inter-based typography extension, and an
+  optional `FormaShapeExtension`.
+- **`wrapWithTestTheme`** — wraps a widget in a `MaterialApp` with the test theme (mobile
+  shape by default, desktop shape via `desktop: true`).
+- **`loadAppFonts`** — registers every family in `FontManifest.json` (including bundled
+  package fonts) with `FontLoader`, so goldens render real fonts instead of the placeholder
+  test font.
+- **Golden helpers** — `expectWidgetMatchesGolden` pumps a widget at a fixed surface size
+  and device pixel ratio 1.0 and compares it against a golden path; `useGoldenSurface`
+  fixes the surface with consistent tear-down.
+
+```dart
+import 'package:forma_testing/forma_testing.dart';
+
+testWidgets('renders', (tester) async {
+  await tester.pumpWidget(wrapWithTestTheme(const MyWidget()));
+  expect(find.byType(MyWidget), findsOneWidget);
+});
+```
+
+See the [repository README](https://github.com/RodolfoBonis/forma) for the full architecture.

@@ -43,3 +43,48 @@ jobs:
 
       - name: Test
         run: melos run test
+
+  # Golden comparison. Informational for now (continue-on-error): the goldens
+  # are generated on macOS and real-font rasterisation differs across platforms
+  # and Flutter versions, so a diff here is not necessarily a regression yet.
+  # Runs on macos-latest to match the platform the baseline was generated on.
+  goldens:
+    name: Golden baseline (informational)
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pinned to the version the baseline was generated with: a new Flutter
+      # release can shift pixels. Bump it together with a golden regeneration.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Cache pub-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install Melos
+        run: dart pub global activate melos
+
+      - name: Bootstrap
+        run: melos bootstrap
+
+      - name: Golden test
+        run: melos run test:golden
+
+      # On a mismatch Flutter writes the expected/actual/diff/isolated images to
+      # test/failures/; upload them so the diff can be inspected from the run.
+      - name: Upload golden failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: apps/forma_gallery/test/failures/
+          if-no-files-found: ignore

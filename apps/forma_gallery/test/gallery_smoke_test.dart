@@ -1,13 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:forma_testing/forma_testing.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   // Use a wide surface so the three-pane (non-drawer) layout is exercised.
-  setUp(() {
-    TestWidgetsFlutterBinding.ensureInitialized();
-  });
+  setUp(TestWidgetsFlutterBinding.ensureInitialized);
 
   Future<void> pumpGallery(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1600, 1000);
@@ -25,7 +24,9 @@ void main() {
             ],
           ),
         ],
-        themes: [GalleryTheme('Test', PlantaoFacilTestTheme.theme)],
+        // The shared canonical fake theme; carries the Forma extensions so
+        // components render without hand-rolling a theme here.
+        themes: [GalleryTheme('Test', FormaTestTheme.data())],
       ),
     );
     await tester.pumpAndSettle();
@@ -83,45 +84,6 @@ GalleryComponent _buttonComponent() {
         );
       }),
       UseCase('All Variants', (context, k) => const SizedBox.shrink()),
-    ],
-  );
-}
-
-/// Minimal theme carrying a [FormaThemeExtension] so Forma components render.
-abstract final class PlantaoFacilTestTheme {
-  static final ThemeData theme = ThemeData.light().copyWith(
-    extensions: [
-      const FormaThemeExtension(
-        appBackground: Color(0xFFFFFFFF),
-        cardBackground: Color(0xFFF5F5F5),
-        primaryColor: Color(0xFF2E7D32),
-        primarySurface: Color(0xFFE8F5E9),
-        primaryBorder: Color(0xFFA5D6A7),
-        secondaryColor: Color(0xFF3949AB),
-        secondarySurface: Color(0xFFE8EAF6),
-        accentColor: Color(0xFFC9683B),
-        accentSurface: Color(0xFFFBE9E7),
-        textPrimary: Color(0xFF1A1A1A),
-        textMuted: Color(0xFF5A5A5A),
-        textHint: Color(0xFF9E9E9E),
-        border: Color(0xFFE0E0E0),
-        borderStrong: Color(0xFFBDBDBD),
-        successColor: Color(0xFF2E7D32),
-        successSurface: Color(0xFFE8F5E9),
-        successText: Color(0xFF1B5E20),
-        warningColor: Color(0xFFF9A825),
-        warningSurface: Color(0xFFFFF8E1),
-        warningText: Color(0xFF795548),
-        urgencySurface: Color(0xFFFFEBEE),
-        errorColor: Color(0xFFC62828),
-        errorSurface: Color(0xFFFFEBEE),
-        errorText: Color(0xFFB71C1C),
-        infoSurface: Color(0xFFE3F2FD),
-        infoText: Color(0xFF1565C0),
-      ),
-      // FormaButton (and other primitives) read typography from this
-      // extension; register it so the preview renders without throwing.
-      FormaTypographyExtension.fromFont('Inter'),
     ],
   );
 }

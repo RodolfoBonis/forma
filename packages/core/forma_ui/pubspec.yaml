@@ -15,14 +15,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.8.0
   forma_foundation: ^3.0.0
   forma_icons: ^3.0.0
+  material_ui: ^1.8.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^5.0.0
+  # Shared test harness: canonical fake theme + wrap helpers (test/test_theme.dart).
+  forma_testing: ^0.1.0
   # Used only by test/flutter_test_config.dart to disable runtime font fetching.
   google_fonts: ^6.2.1
 

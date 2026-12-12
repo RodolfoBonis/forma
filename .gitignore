@@ -12,6 +12,10 @@ coverage/
 # Storybook build
 storybook/build/
 
+# Golden test failures (diff/isolated/masked images written on a mismatch).
+# The committed golden PNGs under test/goldens/ are NOT ignored.
+failures/
+
 # IDE
 .idea/
 *.iml

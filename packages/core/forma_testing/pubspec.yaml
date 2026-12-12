@@ -1,0 +1,32 @@
+name: forma_testing
+description: >
+  Forma Design System — shared test-support layer. A canonical fake theme,
+  a MaterialApp wrap/pump helper, real-font loading for goldens, and golden
+  comparison helpers. Depends only on the foundation, so UI and brand packages
+  can dev-depend on it without creating a cycle.
+version: 0.1.0
+publish_to: https://pub.rodolfodebonis.com.br
+repository: https://github.com/RodolfoBonis/forma
+resolution: workspace
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # flutter_test is a regular dependency: this is a test-support library, so
+  # consumers get the golden/pump helpers without re-declaring it.
+  flutter_test:
+    sdk: flutter
+  forma_foundation: ^3.0.0
+  material_ui: ^1.8.0
+
+dev_dependencies:
+  # Used only by test/flutter_test_config.dart to disable runtime font fetching
+  # (FormaTypographyExtension.fromFont reads GoogleFonts.config).
+  google_fonts: ^6.2.1
+
+flutter:
+  uses-material-design: true
