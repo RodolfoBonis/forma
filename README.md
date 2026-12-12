@@ -11,16 +11,19 @@ domain widgets.
 ```
 forma/
 ├── packages/
-│   ├── forma_foundation/            # Tokens + theme engine + FormaThemeExtension
-│   ├── forma_icons/                 # Semantic icon keys + brand SVG registry
-│   ├── forma_ui/                    # Brand-agnostic UI primitives
-│   ├── forma_core/                  # Compatibility facade (re-exports foundation + ui)
-│   ├── forma_theme_plantao_facil/   # Plantao Facil theme variant
-│   ├── forma_theme_dominus/         # Dominus theme variant
-│   ├── forma_theme_spooliq/         # SpoolIQ theme variant
-│   ├── forma_theme_gestalar/        # Gestalar theme variant
-│   └── _template/                   # Scaffold for new themes
-└── forma_gallery/                   # Component gallery & docs
+│   ├── core/                            # Brand-agnostic layers
+│   │   ├── forma_foundation/            # Tokens + theme engine + FormaThemeExtension
+│   │   ├── forma_icons/                 # Semantic icon keys + brand SVG registry
+│   │   ├── forma_ui/                    # Brand-agnostic UI primitives
+│   │   └── forma_core/                  # Compatibility facade (re-exports foundation + ui)
+│   └── brands/                          # One package per brand, built on the core
+│       ├── forma_theme_plantao_facil/   # Plantao Facil theme variant
+│       ├── forma_theme_dominus/         # Dominus theme variant
+│       ├── forma_theme_spooliq/         # SpoolIQ theme variant
+│       ├── forma_theme_gestalar/        # Gestalar theme variant
+│       └── _template/                   # Scaffold for new themes
+└── apps/
+    └── forma_gallery/                   # Component gallery & docs
 ```
 
 Dependency direction (no cycles):
@@ -246,7 +249,7 @@ infoSurface, infoText
 melos run new:theme -- --name=mybrand
 ```
 
-This scaffolds a new package under `packages/forma_theme_mybrand/` with color tokens and a theme file ready to customize.
+This scaffolds a new package under `packages/brands/forma_theme_mybrand/` with color tokens and a theme file ready to customize.
 
 ## Development
 
@@ -298,18 +301,18 @@ Put code in the right layer (see [Architecture](#architecture)):
 When adding a `forma_ui` component, follow the existing pattern (single file per
 component, enum variants + named constructors, colors from `FormaThemeExtension`,
 text from `context.formaTypography`), add a story under
-`forma_gallery/lib/stories/…` and register it in
-`forma_gallery/lib/gallery_catalog.dart`, and add a widget test. New themes:
+`apps/forma_gallery/lib/stories/…` and register it in
+`apps/forma_gallery/lib/gallery_catalog.dart`, and add a widget test. New themes:
 `melos run new:theme -- --name=<brand>`, then register it in
-`forma_gallery/lib/gallery_themes.dart`.
+`apps/forma_gallery/lib/gallery_themes.dart`.
 
 **2 — Check locally.** `forma_ui` must keep brand colors out and typography
 theme-driven:
 
 ```bash
 melos run ci                                   # format + analyze + test
-grep -rn "Color(0x" packages/forma_ui/lib      # only justified neutrals
-grep -rn "FormaTypography\." packages/forma_ui/lib   # expect 0 (use context.formaTypography)
+grep -rn "Color(0x" packages/core/forma_ui/lib      # only justified neutrals
+grep -rn "FormaTypography\." packages/core/forma_ui/lib   # expect 0 (use context.formaTypography)
 melos run gallery:dev                          # eyeball the component/theme
 ```
 

@@ -1,0 +1,7 @@
+# Declares the custom test tags used in this package so `flutter test` does not
+# warn about an unknown tag. `golden` marks the catalog pixel-golden baseline,
+# which runs on its own (macOS) runner via `melos run test:golden` and is
+# excluded from the default `melos run test`.
+tags:
+  golden:
+    description: Catalog pixel goldens (visual safety net).

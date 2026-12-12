@@ -1,0 +1,25 @@
+name: forma_theme_dominus
+description: Dominus (dark) theme variant for the Forma Design System.
+version: 3.0.0
+publish_to: https://pub.rodolfodebonis.com.br
+repository: https://github.com/RodolfoBonis/forma
+resolution: workspace
+
+environment:
+  sdk: '>=3.14.0 <4.0.0'
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  forma_foundation: ^3.0.0
+  material_ui: ^1.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # Used only by test/flutter_test_config.dart to disable runtime font fetching.
+  google_fonts: ^6.2.1
+flutter:
+  uses-material-design: true

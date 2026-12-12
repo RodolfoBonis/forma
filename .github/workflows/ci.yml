@@ -43,3 +43,64 @@ jobs:
 
       - name: Test
         run: melos run test
+
+  # Golden comparison. Informational for now (continue-on-error): the goldens
+  # are generated on macOS and real-font rasterisation differs across platforms
+  # and Flutter versions, so a diff here is not necessarily a regression yet.
+  # Runs on macos-latest to match the platform the baseline was generated on.
+  goldens:
+    name: Golden baseline (coarse)
+    runs-on: macos-latest
+    # Not a gate yet: the tolerance below was sized from a single run of this
+    # runner. Make the job required once it has stayed green across runner
+    # image updates.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pinned to the version the baseline was generated with: a new Flutter
+      # release can shift pixels. Bump it together with a golden regeneration.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.2
+          cache: true
+
+      - name: Cache pub-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: pub-${{ runner.os }}-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: pub-${{ runner.os }}-
+
+      - name: Install Melos
+        run: dart pub global activate melos
+
+      - name: Bootstrap
+        run: melos bootstrap
+
+      # The goldens are generated on a developer machine, and this runner
+      # anti-aliases curves and glyph edges slightly differently. The
+      # tolerance is a share of each golden's content pixels (the ones that
+      # are not its background colour), plus a floor of 24 pixels. Measured on
+      # this runner, the noise stayed under 8 % of the content pixels except
+      # for one 48-pixel icon, which the floor covers. So the job catches a
+      # story that renders blank or loses or recolours a sizeable part of its
+      # content; it cannot catch a change smaller than the tolerance, such as
+      # a border colour. The exact comparison is `melos run test:golden` on
+      # the machine that generated the goldens.
+      - name: Golden test
+        env:
+          FORMA_GOLDEN_TOLERANCE_PERCENT: '15'
+        run: melos run test:golden
+
+      # On a mismatch the expected/actual/diff/isolated images are written to
+      # test/failures/, mirroring the golden's directory; upload them so the
+      # diff can be inspected from the run.
+      - name: Upload golden failures
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: apps/forma_gallery/test/failures/
+          if-no-files-found: ignore

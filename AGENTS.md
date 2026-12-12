@@ -1,0 +1,151 @@
+# Forma — guide for AI agents and contributors
+
+Forma is a multi-brand Flutter design system. One shared core, one package per
+brand, and a catalog app. This file is for anyone (human or agent) changing
+this repository. If you are *using* Forma inside an app, read the package
+READMEs instead.
+
+Stack: Flutter 3.50+ / Dart 3.14+, pub workspace + melos. Material comes from
+`package:material_ui/material_ui.dart`. Never import
+`package:flutter/material.dart`; it is deprecated in this SDK.
+
+## Layout
+
+```
+packages/core/      brand-agnostic layers
+  forma_foundation  tokens, theme engine, theme contracts (ThemeExtensions)
+  forma_icons       semantic icon keys + registry for brand SVG overrides
+  forma_ui          UI components
+  forma_testing     shared test harness (fake theme, pump helpers, goldens)
+  forma_core        compatibility facade that re-exports foundation + ui;
+                    new code depends on the specific layers instead
+packages/brands/    one package per brand (forma_theme_<brand>)
+apps/forma_gallery  the catalog: every component and token, per brand
+scripts/            release and scaffolding helpers
+```
+
+Dependencies as they stand, never reversed and never sideways:
+
+```
+forma_foundation ← forma_icons ← forma_ui
+forma_foundation ← forma_theme_<brand>
+forma_foundation ← forma_testing
+forma_gallery depends on all of the above
+```
+
+- `forma_ui` must not know any brand.
+- A brand package must not depend on another brand package. Today brand
+  packages depend only on `forma_foundation`.
+- `forma_testing` depends only on `forma_foundation`, and `forma_foundation`
+  must never depend on it, not even as a dev dependency.
+
+## Where a change goes
+
+| You are adding | Package |
+|----------------|---------|
+| a token, a theme contract slot, a theme-engine change | `forma_foundation` |
+| a semantic icon key | `forma_icons` |
+| a component any brand could use | `forma_ui` |
+| brand colours, fonts, brand-only tokens | `forma_theme_<brand>` |
+| a widget only one product needs | the owning app's repository, not Forma (see `handoff/`) |
+
+A component that two or more brands need is generalised and moved to
+`forma_ui`.
+
+## Rules for component code (`forma_ui`)
+
+- Colours come from the theme contract, never from a literal. No `Color(0x…)`
+  and no `Colors.*` (except `Colors.transparent`).
+- Text styles come from the theme typography, never from a raw `fontSize`.
+- Radii, control heights and density come from the theme, not from numbers in
+  the widget.
+- Spacing uses `FormaSpacing`.
+- Icons use `FormaIcon(FormaIconKey.x)`, not `Icons.*`, so a brand can swap
+  them.
+- No user-facing string is hard-coded in a component. Take it as a parameter.
+- Disabled is a state (`onPressed: null`), not a variant.
+- Every public member has a dartdoc comment.
+- Wrap interactive widgets in `Semantics` with a label.
+
+Some existing components still break these rules. Do not copy those patterns
+into new code; fix them when you touch the file.
+
+## Adding a component
+
+1. Create it under `packages/core/forma_ui/lib/src/components/<category>/` and
+   export it from `lib/forma_ui.dart`.
+2. Add a widget test under `test/components/`, using the helpers from
+   `forma_testing`.
+3. Add a story under `apps/forma_gallery/lib/stories/components/<category>/`
+   and register it in `apps/forma_gallery/lib/gallery_catalog.dart`.
+4. Generate its goldens (see below) and look at the images before committing.
+
+## Commands
+
+Run from the repository root.
+
+| Command | What it does |
+|---------|--------------|
+| `melos bootstrap` | resolve the workspace; run after any pubspec change |
+| `melos run ci` | format check + analyze (`--fatal-infos`) + tests. Must pass before a PR |
+| `melos run test:golden` | compare every story × brand theme against its golden, pixel for pixel |
+| `melos run test:golden:update` | regenerate goldens after an intended visual change |
+| `melos run gallery:dev` | run the catalog in Chrome |
+
+## Goldens
+
+Catalog stories are rendered under every brand theme and compared with a PNG
+under `apps/forma_gallery/test/goldens/`. Stories that cannot be captured are
+listed with their reason in `_skips` in
+`apps/forma_gallery/test/catalog_golden_test.dart`.
+
+- A refactor must leave the goldens untouched. If `test:golden` fails after a
+  refactor, the refactor changed behaviour.
+- A green run does not prove nothing changed. Goldens capture each story with
+  its default knob values, overlays closed, and no interaction, so hover,
+  pressed, focused, open and error states are not covered. Keep widget tests
+  for behaviour.
+- For an intended visual change, run `test:golden:update`, open the changed
+  images, and mention the change in the PR.
+- Removing or renaming a story fails the run until you delete its old PNG.
+- The comparison is exact, and only reproduces on the machine that generated
+  the goldens: another Mac, including the CI runner, anti-aliases edges
+  slightly differently. Do not regenerate goldens on another machine or OS
+  just to make a run pass. `FORMA_GOLDEN_TOLERANCE_PERCENT` (CI sets `15`)
+  accepts that share of a golden's content pixels (the ones that are not its
+  background colour) plus 24 pixels. That makes CI a coarse check: it catches
+  a story that renders blank or loses a sizeable part of its content, not a
+  small change such as a border colour. Leave the variable unset locally.
+- On a mismatch, the expected, actual and diff images are under
+  `apps/forma_gallery/test/failures/`, mirroring the golden's path.
+- Inter is resolved through `google_fonts` at runtime, which tests cannot
+  fetch, so the golden test loads a test-only copy from
+  `apps/forma_gallery/test/fonts/`.
+
+## Git workflow
+
+- Branch from `develop` (`feature/<name>`). Never push to `main`; only the
+  release workflow updates it.
+- Conventional Commits with the package as scope: `feat(ui): …`,
+  `fix(foundation): …`. The squash-merge title drives the version bump of each
+  package, so `feat!:` or `BREAKING CHANGE:` means a major bump.
+- Do not edit versions or changelogs by hand; `melos version` does it in the
+  release workflow.
+
+## Direction: v4
+
+The system is being re-architected. New work should move toward this, not away
+from it:
+
+- Tokens will be defined once, as DTCG JSON, and generated into Dart in three
+  tiers: primitive → semantic (the contract every brand fills) → component.
+- One theme object and one engine that maps it to Material, so brands stop
+  re-implementing `ColorScheme` and component themes.
+- Typography slots named by role (`bodyMd`, `titleLg`), not by pixel size.
+- Density as its own concept, instead of inferring "compact" from
+  `expandButtons`.
+- Each brand becomes a brand kit (`forma_brand_<brand>`): theme, brand-only
+  tokens and brand-only components.
+
+Until a tier lands, keep using the current contracts
+(`FormaThemeExtension`, `context.formaTypography`, `context.formaShape`).
