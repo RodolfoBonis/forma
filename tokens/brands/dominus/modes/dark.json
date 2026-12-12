@@ -1,0 +1,97 @@
+{
+  "$type": "color",
+  "$description": "Semantic Forma colours for the Dominus dark theme (dark-only).",
+  "appBackground": {
+    "$value": "{dominus.bg.canvas}"
+  },
+  "cardBackground": {
+    "$value": "{dominus.bg.surface}"
+  },
+  "primaryColor": {
+    "$value": "{dominus.brand.primary}"
+  },
+  "primarySurface": {
+    "$value": "{dominus.brand.primarySubtle}"
+  },
+  "primaryBorder": {
+    "$value": "{dominus.brand.primaryBorder}"
+  },
+  "secondaryColor": {
+    "$value": "{dominus.roleSub}"
+  },
+  "secondarySurface": {
+    "$value": "{dominus.roleSubSubtle}"
+  },
+  "accentColor": {
+    "$value": "{dominus.brass}"
+  },
+  "accentSurface": {
+    "$value": "{dominus.brassSubtle}"
+  },
+  "textPrimary": {
+    "$value": "{dominus.text.primary}"
+  },
+  "textMuted": {
+    "$value": "{dominus.text.secondary}"
+  },
+  "textHint": {
+    "$value": "{dominus.text.muted}"
+  },
+  "border": {
+    "$value": "{dominus.border.subtle}"
+  },
+  "borderStrong": {
+    "$value": "{dominus.border.default}"
+  },
+  "successColor": {
+    "$value": "{dominus.success}"
+  },
+  "successSurface": {
+    "$value": "{dominus.successSurface}"
+  },
+  "successText": {
+    "$value": "{dominus.successText}"
+  },
+  "warningColor": {
+    "$value": "{dominus.warning}"
+  },
+  "warningSurface": {
+    "$value": "{dominus.warningSurface}"
+  },
+  "warningText": {
+    "$value": "{dominus.warningText}"
+  },
+  "urgencySurface": {
+    "$value": "{dominus.safewordSurface}"
+  },
+  "errorColor": {
+    "$value": "{dominus.danger}"
+  },
+  "errorSurface": {
+    "$value": "{dominus.dangerSurface}"
+  },
+  "errorText": {
+    "$value": "{dominus.dangerText}"
+  },
+  "infoSurface": {
+    "$value": "{dominus.infoSurface}"
+  },
+  "infoText": {
+    "$value": "{dominus.infoText}"
+  },
+  "primaryHover": {
+    "$value": "{dominus.brand.primaryHover}"
+  },
+  "primaryPress": {
+    "$value": "{dominus.brand.primaryPress}"
+  },
+  "primarySubtle": {
+    "$value": "{dominus.brand.primarySubtle}"
+  },
+  "onPrimary": {
+    "$value": "{dominus.text.onPrimary}"
+  },
+  "surfaceElevated": {
+    "$value": "{dominus.bg.surfaceElevated}"
+  }
+}

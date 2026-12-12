@@ -1,4 +1,5 @@
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:forma_theme_gestalar/theme/gestalar_semantic_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_theme_extension.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_colors.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_metrics.dart';
@@ -17,6 +18,9 @@ import 'package:material_ui/material_ui.dart';
 /// Both variants register, in addition to the Forma contracts, a
 /// [GestalarThemeExtension] carrying the Gestalar-only tokens (couple roles,
 /// public tone, peach surface, brand text, focus border, elevations, motion).
+///
+/// The semantic Forma colour mappings come from the generated
+/// [GestalarSemanticColors] (source of truth: `tokens/`).
 abstract final class GestalarTheme {
   /// Gestalar shape/density — mobile, touch-first, on the Gestalar radius
   /// scale (buttons 16, inputs 12, cards 16, pills 999, sheets/dialogs 24)
@@ -38,100 +42,14 @@ abstract final class GestalarTheme {
   /// Semantic Forma colours for the light variant.
   ///
   /// `final` (not `const`) because `primaryHover` is a derived interaction
-  /// step computed with [Color.lerp] (see below).
-  static final FormaThemeExtension lightColors = FormaThemeExtension(
-    appBackground: GestalarColors.sand100, // bg/canvas
-    cardBackground: GestalarColors.white, // surface/default
-    primaryColor: GestalarColors.terracotta600, // brand/default
-    primarySurface: GestalarColors.terracotta50, // surface/brand-soft
-    primaryBorder: GestalarColors.terracotta100, // brand/soft
-    secondaryColor: GestalarColors.sage600, // accent/default
-    secondarySurface: GestalarColors.sage100, // surface/accent-soft
-    accentColor: GestalarColors.sage600, // accent/default
-    accentSurface: GestalarColors.sage100, // surface/accent-soft
-    textPrimary: GestalarColors.ink900, // text/primary
-    textMuted: GestalarColors.ink600, // text/secondary
-    textHint: GestalarColors.ink500, // text/tertiary
-    border: GestalarColors.sand300, // border/subtle
-    borderStrong: GestalarColors.sand400, // border/default
-    successColor: GestalarColors.sage600, // feedback/success
-    successSurface: GestalarColors.sage100, // feedback/success-soft
-    successText: GestalarColors.sage700, // text/accent
-    warningColor: GestalarColors.honey700, // feedback/warning
-    warningSurface: GestalarColors.honey100, // feedback/warning-soft
-    // Derived text slot: honey/700 (the fill) gives only 4.29:1 on honey/100,
-    // which fails small-text AA at the sizes FormaBadge renders (11px). The
-    // darkest step, honey/900, reaches 10.19:1 for readable warning labels.
-    warningText: GestalarColors.honey900,
-    urgencySurface: GestalarColors.peach100, // surface/peach-soft
-    errorColor: GestalarColors.berry500, // feedback/error
-    errorSurface: GestalarColors.berry100, // feedback/error-soft
-    errorText: GestalarColors.berry700, // derived from the error ramp
-    infoSurface: GestalarColors.sky100, // feedback/info-soft
-    infoText: GestalarColors.sky700, // feedback/info
-    // Rest = brand/default (terracotta/600); press = brand/pressed
-    // (terracotta/700). Hover is the step between them (no ramp token exists
-    // at 650), so it is derived as the midpoint of default↔pressed.
-    primaryHover: _hover(
-      GestalarColors.terracotta600,
-      GestalarColors.terracotta700,
-    ),
-    primaryPress: GestalarColors.terracotta700, // brand/pressed
-    primarySubtle: GestalarColors.terracotta100, // brand/soft
-    onPrimary: GestalarColors.white, // text/on-brand
-    surfaceElevated: GestalarColors.white, // surface/raised
-  );
+  /// step computed with [Color.lerp] in the generated mapping.
+  static final FormaThemeExtension lightColors = GestalarSemanticColors.light;
 
   /// Semantic Forma colours for the dark variant (warm dark brown).
   ///
   /// `final` (not `const`) because `primaryHover` is a derived interaction
-  /// step computed with [Color.lerp] (see below).
-  static final FormaThemeExtension darkColors = FormaThemeExtension(
-    appBackground: GestalarColors.ink950, // bg/canvas
-    cardBackground: GestalarColors.ink900, // surface/default
-    primaryColor: GestalarColors.terracotta400, // brand/default
-    primarySurface: GestalarColors.terracotta950, // surface/brand-soft
-    primaryBorder: GestalarColors.terracotta900, // brand/soft
-    secondaryColor: GestalarColors.sage400, // accent/default
-    secondarySurface: GestalarColors.sage900, // surface/accent-soft
-    accentColor: GestalarColors.sage400, // accent/default
-    accentSurface: GestalarColors.sage900, // surface/accent-soft
-    textPrimary: GestalarColors.sand100, // text/primary
-    textMuted: GestalarColors.ink300, // text/secondary
-    textHint: GestalarColors.ink400, // text/tertiary
-    border: GestalarColors.ink800, // border/subtle
-    borderStrong: GestalarColors.ink700, // border/default
-    successColor: GestalarColors.sage400, // feedback/success
-    successSurface: GestalarColors.sage900, // feedback/success-soft
-    successText: GestalarColors.sage300, // text/accent
-    warningColor: GestalarColors.honey300, // feedback/warning
-    warningSurface: GestalarColors.honey900, // feedback/warning-soft
-    // Derived: honey/300 on honey/900 is 7.63:1 (comfortably ≥ 4.5:1).
-    warningText: GestalarColors.honey300,
-    urgencySurface: GestalarColors.terracotta900, // surface/peach-soft (dark)
-    errorColor: GestalarColors.berry300, // feedback/error
-    errorSurface: GestalarColors.berry900, // feedback/error-soft
-    errorText: GestalarColors.berry300, // derived
-    infoSurface: GestalarColors.sky900, // feedback/info-soft
-    infoText: GestalarColors.sky300, // feedback/info
-    // Rest = brand/default (terracotta/400); press = brand/pressed
-    // (terracotta/300). Hover is the midpoint of default↔pressed (lighter, as
-    // dark-theme interaction lightens).
-    primaryHover: _hover(
-      GestalarColors.terracotta400,
-      GestalarColors.terracotta300,
-    ),
-    primaryPress: GestalarColors.terracotta300, // brand/pressed
-    primarySubtle: GestalarColors.terracotta900, // brand/soft
-    onPrimary: GestalarColors.ink950, // text/on-brand
-    surfaceElevated: GestalarColors.ink800, // surface/raised
-  );
-
-  /// Midpoint between the rest (`brand/default`) and pressed (`brand/pressed`)
-  /// brand colours — the hover interaction step, derived because the ramp has
-  /// no token halfway between the two.
-  static Color _hover(Color rest, Color pressed) =>
-      Color.lerp(rest, pressed, 0.5)!;
+  /// step computed with [Color.lerp] in the generated mapping.
+  static final FormaThemeExtension darkColors = GestalarSemanticColors.dark;
 
   /// Gestalar-only tokens for the light variant.
   static const GestalarThemeExtension lightTokens = GestalarThemeExtension(

@@ -1,0 +1,266 @@
+{
+  "$type": "color",
+  "$description": "Semantic Forma colours for the SpoolIQ dark theme.",
+  "appBackground": {
+    "$value": "{spooliq.neutral.1000}"
+  },
+  "cardBackground": {
+    "$value": "{spooliq.neutral.950}"
+  },
+  "primaryColor": {
+    "$value": "{spooliq.primary.500}"
+  },
+  "primarySurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.16862745098039217,
+        0.10196078431372549,
+        0.10196078431372549
+      ],
+      "hex": "#2B1A1A"
+    }
+  },
+  "primaryBorder": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.35294117647058826,
+        0.1803921568627451,
+        0.1803921568627451
+      ],
+      "hex": "#5A2E2E"
+    }
+  },
+  "secondaryColor": {
+    "$value": "{spooliq.accent.500}"
+  },
+  "secondarySurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.07058823529411765,
+        0.16470588235294117,
+        0.16470588235294117
+      ],
+      "hex": "#122A2A"
+    }
+  },
+  "accentColor": {
+    "$value": "{spooliq.accent.500}"
+  },
+  "accentSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.07058823529411765,
+        0.16470588235294117,
+        0.16470588235294117
+      ],
+      "hex": "#122A2A"
+    }
+  },
+  "textPrimary": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9490196078431372,
+        0.9490196078431372,
+        0.9490196078431372
+      ],
+      "hex": "#F2F2F2"
+    }
+  },
+  "textMuted": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6313725490196078,
+        0.6313725490196078,
+        0.6313725490196078
+      ],
+      "hex": "#A1A1A1"
+    }
+  },
+  "textHint": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.43137254901960786,
+        0.43137254901960786,
+        0.43137254901960786
+      ],
+      "hex": "#6E6E6E"
+    }
+  },
+  "border": {
+    "$value": "{spooliq.neutral.800}"
+  },
+  "borderStrong": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.22745098039215686,
+        0.22745098039215686,
+        0.22745098039215686
+      ],
+      "hex": "#3A3A3A"
+    }
+  },
+  "successColor": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.12156862745098039,
+        0.7490196078431373,
+        0.6901960784313725
+      ],
+      "hex": "#1FBFB0"
+    }
+  },
+  "successSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.058823529411764705,
+        0.15294117647058825,
+        0.1450980392156863
+      ],
+      "hex": "#0F2725"
+    }
+  },
+  "successText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.43529411764705883,
+        0.8627450980392157,
+        0.8117647058823529
+      ],
+      "hex": "#6FDCCF"
+    }
+  },
+  "warningColor": {
+    "$value": "{spooliq.warning}"
+  },
+  "warningSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1803921568627451,
+        0.13333333333333333,
+        0.07450980392156863
+      ],
+      "hex": "#2E2213"
+    }
+  },
+  "warningText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9647058823529412,
+        0.7529411764705882,
+        0.5607843137254902
+      ],
+      "hex": "#F6C08F"
+    }
+  },
+  "urgencySurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1803921568627451,
+        0.08235294117647059,
+        0.09019607843137255
+      ],
+      "hex": "#2E1517"
+    }
+  },
+  "errorColor": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9372549019607843,
+        0.3254901960784314,
+        0.3137254901960784
+      ],
+      "hex": "#EF5350"
+    }
+  },
+  "errorSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1803921568627451,
+        0.08235294117647059,
+        0.09019607843137255
+      ],
+      "hex": "#2E1517"
+    }
+  },
+  "errorText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9568627450980393,
+        0.6392156862745098,
+        0.6313725490196078
+      ],
+      "hex": "#F4A3A1"
+    }
+  },
+  "infoSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.06274509803921569,
+        0.13725490196078433,
+        0.22745098039215686
+      ],
+      "hex": "#10233A"
+    }
+  },
+  "infoText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5490196078431373,
+        0.7843137254901961,
+        0.9490196078431372
+      ],
+      "hex": "#8CC8F2"
+    }
+  },
+  "primaryHover": {
+    "$value": "{spooliq.primary.400}"
+  },
+  "primaryPress": {
+    "$value": "{spooliq.primary.600}"
+  },
+  "primarySubtle": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.22745098039215686,
+        0.12549019607843137,
+        0.12549019607843137
+      ],
+      "hex": "#3A2020"
+    }
+  },
+  "onPrimary": {
+    "$value": "{spooliq.neutral.0}"
+  },
+  "surfaceElevated": {
+    "$value": "{spooliq.neutral.850}"
+  },
+  "$extensions": {
+    "com.forma.contrast-waivers": [
+      {
+        "pair": "onPrimary-on-primaryColor",
+        "ratio": 2.78,
+        "reason": "Same coral primary (#FF6B6B) with white onPrimary as the light theme; measured 2.78:1 (< 4.5:1). Unchanged brand colour in phase 1."
+      }
+    ]
+  }
+}

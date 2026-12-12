@@ -1,0 +1,25 @@
+{
+  "$type": "duration",
+  "$description": "Animation duration tokens for the Forma Design System.\n\nProvides consistent timing values for transitions and animations.",
+  "fade": {
+    "$value": {
+      "value": 220,
+      "unit": "ms"
+    },
+    "$description": "220ms — quick fade / opacity transitions."
+  },
+  "smart": {
+    "$value": {
+      "value": 280,
+      "unit": "ms"
+    },
+    "$description": "280ms — standard smart animation for most UI transitions."
+  },
+  "slow": {
+    "$value": {
+      "value": 400,
+      "unit": "ms"
+    },
+    "$description": "400ms — slow, deliberate transitions (e.g. page changes)."
+  }
+}

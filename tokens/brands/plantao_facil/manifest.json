@@ -1,0 +1,20 @@
+{
+  "brand": "plantao_facil",
+  "package": "packages/brands/forma_theme_plantao_facil",
+  "packageName": "forma_theme_plantao_facil",
+  "primitives": {
+    "source": "primitives.json",
+    "root": "plantao_facil",
+    "class": "PfColors",
+    "target": "lib/tokens/pf_colors",
+    "classModifier": "abstract class"
+  },
+  "semantics": {
+    "class": "PfSemanticColors",
+    "target": "lib/theme/pf_semantic_colors",
+    "classModifier": "abstract final class",
+    "modes": [
+      { "name": "light", "member": "light", "source": "modes/light.json" }
+    ]
+  }
+}

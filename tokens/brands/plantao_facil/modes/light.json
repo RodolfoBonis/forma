@@ -1,0 +1,82 @@
+{
+  "$type": "color",
+  "$description": "Semantic Forma colours for the Plantão Fácil light theme.",
+  "appBackground": {
+    "$value": "{plantao_facil.neutral.50}"
+  },
+  "cardBackground": {
+    "$value": "{plantao_facil.white}"
+  },
+  "primaryColor": {
+    "$value": "{plantao_facil.primary.700}"
+  },
+  "primarySurface": {
+    "$value": "{plantao_facil.primary.50}"
+  },
+  "primaryBorder": {
+    "$value": "{plantao_facil.primary.200}"
+  },
+  "secondaryColor": {
+    "$value": "{plantao_facil.secondary.500}"
+  },
+  "secondarySurface": {
+    "$value": "{plantao_facil.secondary.50}"
+  },
+  "accentColor": {
+    "$value": "{plantao_facil.accent.500}"
+  },
+  "accentSurface": {
+    "$value": "{plantao_facil.accent.50}"
+  },
+  "textPrimary": {
+    "$value": "{plantao_facil.neutral.900}"
+  },
+  "textMuted": {
+    "$value": "{plantao_facil.neutral.600}"
+  },
+  "textHint": {
+    "$value": "{plantao_facil.neutral.400}"
+  },
+  "border": {
+    "$value": "{plantao_facil.neutral.200}"
+  },
+  "borderStrong": {
+    "$value": "{plantao_facil.neutral.400}"
+  },
+  "successColor": {
+    "$value": "{plantao_facil.success}"
+  },
+  "successSurface": {
+    "$value": "{plantao_facil.successSurface}"
+  },
+  "successText": {
+    "$value": "{plantao_facil.successText}"
+  },
+  "warningColor": {
+    "$value": "{plantao_facil.warning}"
+  },
+  "warningSurface": {
+    "$value": "{plantao_facil.warningSurface}"
+  },
+  "warningText": {
+    "$value": "{plantao_facil.warningText}"
+  },
+  "urgencySurface": {
+    "$value": "{plantao_facil.urgencySurface}"
+  },
+  "errorColor": {
+    "$value": "{plantao_facil.error}"
+  },
+  "errorSurface": {
+    "$value": "{plantao_facil.errorSurface}"
+  },
+  "errorText": {
+    "$value": "{plantao_facil.errorText}"
+  },
+  "infoSurface": {
+    "$value": "{plantao_facil.infoSurface}"
+  },
+  "infoText": {
+    "$value": "{plantao_facil.infoText}"
+  }
+}

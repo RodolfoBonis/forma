@@ -1,0 +1,112 @@
+{
+  "$type": "color",
+  "$description": "Semantic Forma colours for the Gestalar dark theme (warm dark brown).",
+  "appBackground": {
+    "$value": "{gestalar.ink.950}"
+  },
+  "cardBackground": {
+    "$value": "{gestalar.ink.900}"
+  },
+  "primaryColor": {
+    "$value": "{gestalar.terracotta.400}"
+  },
+  "primarySurface": {
+    "$value": "{gestalar.terracotta.950}"
+  },
+  "primaryBorder": {
+    "$value": "{gestalar.terracotta.900}"
+  },
+  "secondaryColor": {
+    "$value": "{gestalar.sage.400}"
+  },
+  "secondarySurface": {
+    "$value": "{gestalar.sage.900}"
+  },
+  "accentColor": {
+    "$value": "{gestalar.sage.400}"
+  },
+  "accentSurface": {
+    "$value": "{gestalar.sage.900}"
+  },
+  "textPrimary": {
+    "$value": "{gestalar.sand.100}"
+  },
+  "textMuted": {
+    "$value": "{gestalar.ink.300}"
+  },
+  "textHint": {
+    "$value": "{gestalar.ink.400}"
+  },
+  "border": {
+    "$value": "{gestalar.ink.800}"
+  },
+  "borderStrong": {
+    "$value": "{gestalar.ink.700}"
+  },
+  "successColor": {
+    "$value": "{gestalar.sage.400}"
+  },
+  "successSurface": {
+    "$value": "{gestalar.sage.900}"
+  },
+  "successText": {
+    "$value": "{gestalar.sage.300}"
+  },
+  "warningColor": {
+    "$value": "{gestalar.honey.300}"
+  },
+  "warningSurface": {
+    "$value": "{gestalar.honey.900}"
+  },
+  "warningText": {
+    "$value": "{gestalar.honey.300}"
+  },
+  "urgencySurface": {
+    "$value": "{gestalar.terracotta.900}"
+  },
+  "errorColor": {
+    "$value": "{gestalar.berry.300}"
+  },
+  "errorSurface": {
+    "$value": "{gestalar.berry.900}"
+  },
+  "errorText": {
+    "$value": "{gestalar.berry.300}"
+  },
+  "infoSurface": {
+    "$value": "{gestalar.sky.900}"
+  },
+  "infoText": {
+    "$value": "{gestalar.sky.300}"
+  },
+  "primaryHover": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8941176470588236,
+        0.5882352941176471,
+        0.48627450980392156
+      ],
+      "hex": "#E4967C"
+    },
+    "$extensions": {
+      "com.forma.mix": {
+        "a": "{gestalar.terracotta.400}",
+        "b": "{gestalar.terracotta.300}",
+        "t": 0.5
+      }
+    }
+  },
+  "primaryPress": {
+    "$value": "{gestalar.terracotta.300}"
+  },
+  "primarySubtle": {
+    "$value": "{gestalar.terracotta.900}"
+  },
+  "onPrimary": {
+    "$value": "{gestalar.ink.950}"
+  },
+  "surfaceElevated": {
+    "$value": "{gestalar.ink.800}"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "package": "packages/core/forma_foundation",
+  "packageName": "forma_foundation",
+  "scales": [
+    {
+      "source": "spacing.json",
+      "root": "spacing",
+      "class": "FormaSpacing",
+      "target": "lib/src/tokens/forma_spacing",
+      "classModifier": "abstract class"
+    },
+    {
+      "source": "radius.json",
+      "root": "radius",
+      "class": "FormaRadius",
+      "target": "lib/src/tokens/forma_radius",
+      "classModifier": "abstract class"
+    },
+    {
+      "source": "durations.json",
+      "root": "duration",
+      "class": "FormaDurations",
+      "target": "lib/src/tokens/forma_durations",
+      "classModifier": "abstract class"
+    }
+  ]
+}

@@ -1,0 +1,420 @@
+{
+  "$type": "color",
+  "$description": "Dominus color palette tokens (dark).\n\nSourced from the Dominus Figma design system (`Color` collection, Dark\nmode). Wine-red brand, brass accent, plus role and status colors.\nDominus ships dark-only; light values are intentionally omitted.",
+  "bg": {
+    "canvas": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.054901960784313725,
+          0.043137254901960784,
+          0.058823529411764705
+        ],
+        "hex": "#0E0B0F"
+      },
+      "$description": "App canvas / scaffold background."
+    },
+    "surface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.09019607843137255,
+          0.07450980392156863,
+          0.10196078431372549
+        ],
+        "hex": "#17131A"
+      },
+      "$description": "Default surface (cards, containers)."
+    },
+    "surfaceElevated": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.10588235294117647,
+          0.1568627450980392
+        ],
+        "hex": "#221B28"
+      },
+      "$description": "Elevated surface (sheets, popovers, raised cards)."
+    }
+  },
+  "border": {
+    "subtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16470588235294117,
+          0.1411764705882353,
+          0.18823529411764706
+        ],
+        "hex": "#2A2430"
+      },
+      "$description": "Subtle divider / hairline."
+    },
+    "default": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.22745098039215686,
+          0.2,
+          0.25098039215686274
+        ],
+        "hex": "#3A3340"
+      },
+      "$description": "Default / emphasized border."
+    }
+  },
+  "text": {
+    "primary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9607843137254902,
+          0.9450980392156862,
+          0.9568627450980393
+        ],
+        "hex": "#F5F1F4"
+      },
+      "$description": "Primary text — headings, body copy."
+    },
+    "secondary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7137254901960784,
+          0.6705882352941176,
+          0.7215686274509804
+        ],
+        "hex": "#B6ABB8"
+      },
+      "$description": "Secondary text — labels, metadata."
+    },
+    "muted": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.48627450980392156,
+          0.4470588235294118,
+          0.5019607843137255
+        ],
+        "hex": "#7C7280"
+      },
+      "$description": "Muted text — hints, placeholders."
+    },
+    "onPrimary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "$description": "Foreground on top of [brandPrimary]."
+    }
+  },
+  "brand": {
+    "primary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6078431372549019,
+          0.13333333333333333,
+          0.25882352941176473
+        ],
+        "hex": "#9B2242"
+      },
+      "$description": "Main brand wine-red."
+    },
+    "primaryHover": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6941176470588235,
+          0.17254901960784313,
+          0.3137254901960784
+        ],
+        "hex": "#B12C50"
+      },
+      "$description": "Brand hovered state."
+    },
+    "primaryPress": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.49411764705882355,
+          0.10196078431372549,
+          0.21176470588235294
+        ],
+        "hex": "#7E1A36"
+      },
+      "$description": "Brand pressed state."
+    },
+    "primarySubtle": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16470588235294117,
+          0.07058823529411765,
+          0.10196078431372549
+        ],
+        "hex": "#2A121A"
+      },
+      "$description": "Subtle brand-tinted surface."
+    },
+    "primaryBorder": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.35294117647058826,
+          0.13725490196078433,
+          0.20392156862745098
+        ],
+        "hex": "#5A2334"
+      },
+      "$description": "Brand-tinted border for primary surfaces (derived)."
+    }
+  },
+  "brass": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.788235294117647,
+        0.6509803921568628,
+        0.4196078431372549
+      ],
+      "hex": "#C9A66B"
+    },
+    "$description": "Brass accent."
+  },
+  "brassSubtle": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.16470588235294117,
+        0.1411764705882353,
+        0.09019607843137255
+      ],
+      "hex": "#2A2417"
+    },
+    "$description": "Subtle brass-tinted surface."
+  },
+  "roleDom": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.788235294117647,
+        0.6509803921568628,
+        0.4196078431372549
+      ],
+      "hex": "#C9A66B"
+    },
+    "$description": "Dom role color (brass)."
+  },
+  "roleSub": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7803921568627451,
+        0.47843137254901963,
+        0.5764705882352941
+      ],
+      "hex": "#C77A93"
+    },
+    "$description": "Sub role color (rose)."
+  },
+  "roleSubSubtle": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.16470588235294117,
+        0.09019607843137255,
+        0.11372549019607843
+      ],
+      "hex": "#2A171D"
+    },
+    "$description": "Subtle rose-tinted surface for sub-role accents (derived)."
+  },
+  "success": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.3058823529411765,
+        0.6039215686274509,
+        0.4196078431372549
+      ],
+      "hex": "#4E9A6B"
+    },
+    "$description": "Success indicator."
+  },
+  "successSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.08235294117647059,
+        0.15294117647058825,
+        0.10980392156862745
+      ],
+      "hex": "#15271C"
+    },
+    "$description": "Success surface (derived dark tint)."
+  },
+  "successText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5607843137254902,
+        0.8509803921568627,
+        0.6705882352941176
+      ],
+      "hex": "#8FD9AB"
+    },
+    "$description": "Success foreground text (derived light tint)."
+  },
+  "warning": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8470588235294118,
+        0.6039215686274509,
+        0.24705882352941178
+      ],
+      "hex": "#D89A3F"
+    },
+    "$description": "Warning indicator."
+  },
+  "warningSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.16470588235294117,
+        0.12941176470588237,
+        0.07450980392156863
+      ],
+      "hex": "#2A2113"
+    },
+    "$description": "Warning surface (derived dark tint)."
+  },
+  "warningText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9333333333333333,
+        0.7529411764705882,
+        0.47843137254901963
+      ],
+      "hex": "#EEC07A"
+    },
+    "$description": "Warning foreground text (derived light tint)."
+  },
+  "danger": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8980392156862745,
+        0.2823529411764706,
+        0.30196078431372547
+      ],
+      "hex": "#E5484D"
+    },
+    "$description": "Danger / destructive indicator."
+  },
+  "dangerSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1803921568627451,
+        0.08235294117647059,
+        0.09019607843137255
+      ],
+      "hex": "#2E1517"
+    },
+    "$description": "Danger surface (derived dark tint)."
+  },
+  "dangerText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9490196078431372,
+        0.6,
+        0.6078431372549019
+      ],
+      "hex": "#F2999B"
+    },
+    "$description": "Danger foreground text (derived light tint)."
+  },
+  "safeword": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1.0,
+        0.23137254901960785,
+        0.18823529411764706
+      ],
+      "hex": "#FF3B30"
+    },
+    "$description": "Safeword — highest-priority stop signal."
+  },
+  "safewordSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1803921568627451,
+        0.0784313725490196,
+        0.07450980392156863
+      ],
+      "hex": "#2E1413"
+    },
+    "$description": "Safeword / urgency surface (derived dark tint)."
+  },
+  "info": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.43137254901960786,
+        0.592156862745098,
+        0.9411764705882353
+      ],
+      "hex": "#6E97F0"
+    },
+    "$description": "Info indicator."
+  },
+  "infoSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.08235294117647059,
+        0.12549019607843137,
+        0.22745098039215686
+      ],
+      "hex": "#15203A"
+    },
+    "$description": "Info surface (derived dark tint)."
+  },
+  "infoText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6588235294117647,
+        0.7607843137254902,
+        0.9686274509803922
+      ],
+      "hex": "#A8C2F7"
+    },
+    "$description": "Info foreground text (derived light tint)."
+  },
+  "white": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hex": "#FFFFFF"
+    },
+    "$description": "Pure white."
+  }
+}
