@@ -67,6 +67,7 @@ String emitTokenClass(
   String? classDescription,
 }) {
   final hasColor = tokens.any((t) => t.type == TokenType.color);
+  final byPath = <String, ParsedToken>{for (final t in tokens) t.path: t};
   final buffer = StringBuffer()
     ..writeln(_header(sourcePath))
     ..writeln();
@@ -77,15 +78,29 @@ String emitTokenClass(
   }
   _writeDoc(buffer, classDescription, indent: '');
   buffer.writeln('${spec.classModifier} ${spec.className} {');
+  final seen = <String, String>{};
   for (final token in tokens) {
     final name = memberName(
       token.path,
       rootPath: spec.root,
       override: _dartNameOverride(token),
     );
+    validateMemberName(name, file: token.file, path: token.path);
+    final clash = seen[name];
+    if (clash != null) {
+      throw TokenError(
+        'two tokens map to the same Dart member "$name" in '
+        '${spec.className}: "$clash" and "${token.path}". Restructure one '
+        'path or add a "$dartNameExtensionKey" override.',
+        file: token.file,
+        path: token.path,
+      );
+    }
+    seen[name] = token.path;
     _writeDoc(buffer, token.description, indent: '  ');
     buffer.writeln(
-      '  static const ${_dartType(token.type)} $name = ${_literal(token)};',
+      '  static const ${_dartType(token.type)} $name = '
+      '${_literal(token, spec: spec, byPath: byPath)};',
     );
   }
   buffer.writeln('}');
@@ -99,6 +114,22 @@ String emitReExport(String generatedBaseName, {required String sourcePath}) {
     ..writeln()
     ..writeln("export '$generatedBaseName';");
   return formatDart(buffer.toString(), file: sourcePath);
+}
+
+/// A single slot's value within a mode, ready to emit, with the optional
+/// reasoning comment to place above it.
+class SemanticSlotValue {
+  /// Creates a [SemanticSlotValue].
+  const new({required this.slot, required this.expr, this.description});
+
+  /// The contract slot name (the `FormaThemeExtension` field).
+  final String slot;
+
+  /// The Dart expression for this slot's value.
+  final String expr;
+
+  /// The slot's `$description`, emitted as `//` comments above the argument.
+  final String? description;
 }
 
 /// A single mode's slot → value mapping, ready to emit.
@@ -117,8 +148,8 @@ class SemanticMember {
   /// Dartdoc for the member.
   final String? description;
 
-  /// Ordered `slotName → Dart expression` entries.
-  final List<MapEntry<String, String>> slots;
+  /// Ordered slot values.
+  final List<SemanticSlotValue> slots;
 
   /// Whether the whole expression is a compile-time constant.
   final bool isConst;
@@ -154,7 +185,8 @@ String emitSemanticHolder(
       '  $keyword FormaThemeExtension ${m.member} = FormaThemeExtension(',
     );
     for (final slot in m.slots) {
-      buffer.writeln('    ${slot.key}: ${slot.value},');
+      _writeLineComment(buffer, slot.description, indent: '    ');
+      buffer.writeln('    ${slot.slot}: ${slot.expr},');
     }
     buffer.writeln('  );');
   }
@@ -170,11 +202,30 @@ String _header(String sourcePath) =>
 /// Writes [doc] as dartdoc at [indent], word-wrapping each line so that no
 /// generated comment line exceeds the 80-column limit.
 void _writeDoc(StringBuffer buffer, String? doc, {required String indent}) {
+  _writeWrapped(buffer, doc, indent: indent, prefix: '/// ');
+}
+
+/// Writes [doc] as `//` line comments at [indent], word-wrapped to 80 columns.
+void _writeLineComment(
+  StringBuffer buffer,
+  String? doc, {
+  required String indent,
+}) {
+  _writeWrapped(buffer, doc, indent: indent, prefix: '// ');
+}
+
+void _writeWrapped(
+  StringBuffer buffer,
+  String? doc, {
+  required String indent,
+  required String prefix,
+}) {
   if (doc == null || doc.isEmpty) return;
-  final width = 80 - indent.length - '/// '.length;
+  final width = 80 - indent.length - prefix.length;
+  final blank = '$indent${prefix.trimRight()}';
   for (final paragraph in doc.split('\n')) {
     if (paragraph.isEmpty) {
-      buffer.writeln('$indent///');
+      buffer.writeln(blank);
       continue;
     }
     final words = paragraph.split(RegExp(' +'));
@@ -185,11 +236,11 @@ void _writeDoc(StringBuffer buffer, String? doc, {required String indent}) {
       } else if (line.length + 1 + word.length <= width) {
         line = '$line $word';
       } else {
-        buffer.writeln('$indent/// $line');
+        buffer.writeln('$indent$prefix$line');
         line = word;
       }
     }
-    if (line.isNotEmpty) buffer.writeln('$indent/// $line');
+    if (line.isNotEmpty) buffer.writeln('$indent$prefix$line');
   }
 }
 
@@ -199,18 +250,53 @@ String _dartType(TokenType type) => switch (type) {
   TokenType.duration => 'Duration',
 };
 
-String _literal(ParsedToken token) {
+String _literal(
+  ParsedToken token, {
+  required GeneratedClass spec,
+  required Map<String, ParsedToken> byPath,
+}) {
   final value = token.value;
+  if (value == null) {
+    // An alias token: emit a reference to the member of the same class.
+    return _aliasReference(token, spec: spec, byPath: byPath);
+  }
   return switch (value) {
     ColorValue() => colorLiteral(value),
     DimensionValue() => numLiteral(value.value),
     DurationValue() => 'Duration(milliseconds: ${value.milliseconds})',
-    null => throw TokenError(
-      'cannot emit an alias as a literal',
+  };
+}
+
+String _aliasReference(
+  ParsedToken token, {
+  required GeneratedClass spec,
+  required Map<String, ParsedToken> byPath,
+}) {
+  final target = token.alias!.target;
+  final withinClass = target == spec.root || target.startsWith('${spec.root}.');
+  if (!withinClass) {
+    throw TokenError(
+      'alias "{$target}" crosses namespaces: a primitives/scale file may only '
+      'alias within its own class (${spec.className}). A brand must not depend '
+      'on another brand.',
       file: token.file,
       path: token.path,
-    ),
-  };
+    );
+  }
+  final targetToken = byPath[target];
+  if (targetToken == null) {
+    throw TokenError(
+      'dangling alias: "{$target}" references a token that does not exist in '
+      '${spec.className}',
+      file: token.file,
+      path: token.path,
+    );
+  }
+  return memberName(
+    target,
+    rootPath: spec.root,
+    override: _dartNameOverride(targetToken),
+  );
 }
 
 /// The `Color(0x........)` literal for [value].

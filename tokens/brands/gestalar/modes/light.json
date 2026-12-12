@@ -59,7 +59,8 @@
     "$value": "{gestalar.honey.100}"
   },
   "warningText": {
-    "$value": "{gestalar.honey.900}"
+    "$value": "{gestalar.honey.900}",
+    "$description": "Derived text slot: the warning fill honey/700 gives only 4.29:1 on honey/100, which fails small-text AA at the 11px FormaBadge renders. The darkest step honey/900 reaches 10.19:1 for readable warning labels."
   },
   "urgencySurface": {
     "$value": "{gestalar.peach.100}"
@@ -89,6 +90,7 @@
       ],
       "hex": "#9E4A33"
     },
+    "$description": "Rest is brand/default (terracotta/600), press is brand/pressed (terracotta/700). Hover is the step between them — no ramp token exists at 650 — so it is the midpoint of default and pressed.",
     "$extensions": {
       "com.forma.mix": {
         "a": "{gestalar.terracotta.600}",

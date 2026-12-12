@@ -114,6 +114,28 @@ ColorValue colorValueFromHex(String input) {
   );
 }
 
+/// Linearly interpolates between [a] and [b] by [t] (0..1) on the 8-bit
+/// channels — the per-channel midpoint a `com.forma.mix` slot's generated
+/// `Color.lerp(a, b, t)` expression produces.
+///
+/// The returned value's `components` are the exact `byte / 255` floats so it
+/// round-trips to the same hex.
+ColorValue lerpColorValue(ColorValue a, ColorValue b, double t) {
+  int mix(int x, int y) => (x + (y - x) * t).round();
+  final r = mix(a.red, b.red);
+  final g = mix(a.green, b.green);
+  final blue = mix(a.blue, b.blue);
+  final alpha = mix(a.alpha, b.alpha);
+  return ColorValue(
+    red: r,
+    green: g,
+    blue: blue,
+    alpha: alpha,
+    components: <double>[r / 255, g / 255, blue / 255],
+    alphaComponent: alpha / 255,
+  );
+}
+
 /// Parses a DTCG dimension `$value` object.
 DimensionValue parseDimensionValue(
   Object? raw, {

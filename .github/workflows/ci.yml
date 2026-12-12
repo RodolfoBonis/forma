@@ -17,9 +17,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pinned to this SDK's Flutter. `dart_style` is pinned in
+      # tools/forma_tokens to this release's formatter, and `tokens:check`
+      # compares generated Dart byte-for-byte, so an unpinned `stable` that
+      # ships a newer formatter would reformat and fail the check. Bump this
+      # together with the dart_style pin (and the goldens job below).
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.2
           cache: true
 
       - name: Cache pub-cache

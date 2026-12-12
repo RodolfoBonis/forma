@@ -11,9 +11,10 @@ and `tokens/tokens.resolved.json` are **generated** from it by the
 ## Format
 
 Tokens are written in the [Design Tokens Community Group] format
-(Design Tokens Format Module, the `2025.10` draft at
-`designtokens.org/TR/2025.10/`). A token is an object with a `$value` and
-usually inherits its `$type` from an enclosing group:
+([Design Tokens Format Module `2025.10`][dtcg], the Final Community Group
+Report of 28 October 2025 — a stable report intended for implementation, not a
+draft). A token is an object with a `$value` and usually inherits its `$type`
+from an enclosing group:
 
 ```jsonc
 {
@@ -33,17 +34,65 @@ usually inherits its `$type` from an enclosing group:
 
 - **Colour** — `{ "colorSpace": "srgb", "components": [r, g, b], "hex": "#RRGGBB" }`.
   The `hex` is authoritative; `components` must round (× 255) to the same bytes
-  or the build fails. Author colours as hex with the helper below.
+  or the build fails. For a translucent colour add `"alpha"` (0..1) and an
+  8-digit `"hex"` (`#RRGGBBAA`); the two must agree. Author colours as hex with
+  the helper below.
 - **Dimension** — `{ "value": 16, "unit": "px" }` (Forma authors px).
 - **Duration** — `{ "value": 220, "unit": "ms" }`.
 - **Alias** — a string `"{group.token}"` referencing another token's `$value`,
-  e.g. `"$value": "{plantao_facil.primary.700}"`.
+  e.g. `"$value": "{plantao_facil.primary.700}"`. An alias in a `primitives.json`
+  (or a core scale) may only reference a token **in its own class**; crossing
+  into another brand is rejected (a brand must not depend on another brand). An
+  alias's resolved `$type` must match the token it points at.
 
 Generate a colour value from a hex string:
 
 ```sh
 dart run tools/forma_tokens/bin/forma_tokens.dart hex '#1A6B4A'
 ```
+
+### Supported subset of the spec
+
+Forma implements a deliberate subset of DTCG `2025.10`. These are supported:
+`$value`, `$type` (on a token or inherited from a group), `$description`,
+`$extensions`, `$deprecated`, and `"{group.token}"` aliases. Colour, dimension
+(px) and duration (ms/s) are the only `$type`s.
+
+The following spec features are **not** implemented and are rejected with an
+explicit error rather than silently ignored (change the JSON to avoid them):
+
+- JSON Pointer `$ref` references (§6.6.2) — use a `"{group.token}"` alias.
+- `$root` group tokens (§6.2).
+- `$extends` group extension (§6.4).
+
+## Forma `$extensions`
+
+Two custom `$extensions` keys drive generation:
+
+- `com.forma.dartName` (on a token) — overrides the member name the generator
+  would otherwise derive from the token path. Only use it when no reasonable
+  structure reproduces an existing name.
+- `com.forma.mix` (on a semantic slot) — marks the slot as a two-colour mix,
+  emitted as `Color.lerp(a, b, t)` for a derived interaction step (e.g. a hover
+  that sits between a rest and a pressed step with no ramp token of its own):
+
+  ```jsonc
+  "primaryHover": {
+    // The hand-written $value MUST equal lerp(a, b, t); the build fails if it
+    // drifts, and this value is what contrast and tokens.resolved.json use.
+    "$value": { "colorSpace": "srgb", "components": [0.62, 0.29, 0.2], "hex": "#9E4A33" },
+    "$extensions": {
+      "com.forma.mix": {
+        "a": "{gestalar.terracotta.600}",
+        "b": "{gestalar.terracotta.700}",
+        "t": 0.5
+      }
+    }
+  }
+  ```
+
+  A slot's `$description` is emitted as `//` comments above its argument in the
+  generated holder, so the reasoning for a derived value lives next to it.
 
 ## Layout
 
@@ -64,7 +113,9 @@ Dart member names fall out of the token **path** (camelCase join of the
 segments below the namespace root): `primary.700` → `primary700`,
 `bg.surfaceElevated` → `bgSurfaceElevated`. Structure the JSON so the names you
 want fall out of that rule; only use a `$extensions["com.forma.dartName"]`
-override when no reasonable structure reproduces an existing name.
+override when no reasonable structure reproduces an existing name. A path that
+would yield a Dart reserved word (`default`) or an illegal identifier (`2xl`),
+or two tokens that would collide on one member name, fail the build.
 
 ## How to change a token
 
@@ -84,9 +135,14 @@ override when no reasonable structure reproduces an existing name.
 
 ## Contract & contrast
 
-`contract/forma_contract.json` lists the semantic slots (which are required)
-and the foreground/background **contrast pairs** every brand × mode must meet.
-A pair below its threshold fails the build unless the mode declares a waiver:
+`contract/forma_contract.json` lists the semantic slots (which are required,
+and any optional-slot fallback) and the foreground/background **contrast pairs**
+every brand × mode must meet. A slot definition may only carry `required`,
+`description`, `fallbackSlot` and `fallbackHex`; an unknown key (a misspelt
+`required`) fails the build.
+
+A pair below its threshold fails the build unless the mode declares a waiver. A
+waiver needs the pair id, the **measured** `ratio`, and a written `reason`:
 
 ```jsonc
 // in a modes/<mode>.json file
@@ -97,12 +153,19 @@ A pair below its threshold fails the build unless the mode declares a waiver:
 }
 ```
 
+The build re-measures every waived pair and fails if the waiver is **stale**
+(the pair now passes — remove the waiver) or if the recorded `ratio` has drifted
+from the measured one by more than 0.01 (update it). A translucent foreground is
+composited over its background before measuring; a translucent background is
+rejected.
+
 ## Commands
 
 | Command | What it does |
 |---------|--------------|
 | `melos run tokens:build` | Regenerate the committed Dart + `tokens.resolved.json`. |
-| `melos run tokens:check` | Fail (non-zero) if any generated file is stale. Runs in CI. |
+| `melos run tokens:check` | Fail (non-zero) if any generated file is stale or orphaned. Runs in CI. |
 | `dart run tools/forma_tokens/bin/forma_tokens.dart hex '#RRGGBB'` | Print the DTCG colour value for a hex. |
 
 [Design Tokens Community Group]: https://www.designtokens.org/
+[dtcg]: https://www.designtokens.org/tr/2025.10/format/

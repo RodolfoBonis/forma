@@ -59,7 +59,8 @@
     "$value": "{gestalar.honey.900}"
   },
   "warningText": {
-    "$value": "{gestalar.honey.300}"
+    "$value": "{gestalar.honey.300}",
+    "$description": "Derived: honey/300 on honey/900 is 7.63:1 (comfortably ≥ 4.5:1)."
   },
   "urgencySurface": {
     "$value": "{gestalar.terracotta.900}"
@@ -89,6 +90,7 @@
       ],
       "hex": "#E4967C"
     },
+    "$description": "Rest is brand/default (terracotta/400), press is brand/pressed (terracotta/300). Hover is the midpoint of default and pressed (lighter, as dark-theme interaction lightens).",
     "$extensions": {
       "com.forma.mix": {
         "a": "{gestalar.terracotta.400}",

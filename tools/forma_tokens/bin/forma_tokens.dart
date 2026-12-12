@@ -63,6 +63,10 @@ class BuildCommand extends Command<void> {
     stdout.writeln('✓ wrote ${result.files.length} generated files');
     _reportWaivers(result);
     _reportOverrides(result);
+    if (result.orphans.isNotEmpty) {
+      _reportOrphans(result);
+      exitCode = 1;
+    }
   }
 }
 
@@ -105,11 +109,16 @@ class CheckCommand extends Command<void> {
         ..writeln(stale.map((s) => '  - $s').join('\n'))
         ..writeln('Run `melos run tokens:build` and commit the result.');
       exitCode = 1;
-      return;
     }
-    stdout.writeln(
-      '✓ all ${result.files.length} generated files are up to date',
-    );
+    if (result.orphans.isNotEmpty) {
+      _reportOrphans(result);
+      exitCode = 1;
+    }
+    if (exitCode == 0) {
+      stdout.writeln(
+        '✓ all ${result.files.length} generated files are up to date',
+      );
+    }
   }
 }
 
@@ -156,4 +165,14 @@ void _reportOverrides(PipelineResult result) {
   for (final o in result.overrides) {
     stdout.writeln('  - ${o.tokenPath} → ${o.dartName}');
   }
+}
+
+void _reportOrphans(PipelineResult result) {
+  stderr
+    ..writeln(
+      '✗ ${result.orphans.length} orphaned generated file(s) this run did '
+      'not produce (a removed mode or renamed target leaves them behind):',
+    )
+    ..writeln(result.orphans.map((o) => '  - $o').join('\n'))
+    ..writeln('Delete them and re-run `melos run tokens:build`.');
 }

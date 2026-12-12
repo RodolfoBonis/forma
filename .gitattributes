@@ -1,0 +1,5 @@
+# Generated token sources and the token JSON are compared byte-for-byte by
+# `melos run tokens:check` and must be identical on every platform, so force
+# LF line endings regardless of a contributor's core.autocrlf setting.
+*.g.dart text eol=lf
+tokens/** text eol=lf

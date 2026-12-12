@@ -6,6 +6,15 @@ library;
 import 'package:forma_tokens/src/contrast.dart';
 import 'package:forma_tokens/src/model.dart';
 
+/// Keys a slot definition may carry; anything else is a typo and rejected so a
+/// misspelt `required` cannot silently make a slot optional.
+const _allowedSlotKeys = <String>{
+  'required',
+  'description',
+  'fallbackSlot',
+  'fallbackHex',
+};
+
 /// One semantic slot of the `FormaThemeExtension` contract.
 class SlotSpec {
   /// Creates a [SlotSpec].
@@ -56,19 +65,20 @@ class ContrastPair {
   final double minRatio;
 }
 
-/// A declared exception to a contrast pair, with a written reason.
+/// A declared exception to a contrast pair, with a written reason and the
+/// measured ratio it was recorded against.
 class ContrastWaiver {
   /// Creates a [ContrastWaiver].
-  const new({required this.pair, required this.reason, this.ratio});
+  const new({required this.pair, required this.reason, required this.ratio});
 
   /// The [ContrastPair.id] this waiver covers.
   final String pair;
 
-  /// The written justification (should state the measured ratio).
+  /// The written justification.
   final String reason;
 
-  /// The measured ratio the author recorded, if any.
-  final double? ratio;
+  /// The measured ratio the author recorded when granting the waiver.
+  final double ratio;
 }
 
 /// The parsed slot contract.
@@ -91,14 +101,50 @@ class Contract {
           file: file,
         );
       }
+      for (final key in spec.keys) {
+        if (!_allowedSlotKeys.contains(key)) {
+          throw TokenError(
+            'contract slot "${entry.key}" has unknown key "$key" (allowed: '
+            '${_allowedSlotKeys.join(', ')}). A misspelt "required" would '
+            'silently make the slot optional.',
+            file: file,
+          );
+        }
+      }
+      final required = spec['required'];
+      if (required != null && required is! bool) {
+        throw TokenError(
+          'contract slot "${entry.key}" "required" must be a boolean',
+          file: file,
+        );
+      }
+      final fallbackHex = spec['fallbackHex'];
+      if (fallbackHex != null) {
+        if (fallbackHex is! String) {
+          throw TokenError(
+            'contract slot "${entry.key}" "fallbackHex" must be a string',
+            file: file,
+          );
+        }
+        _validateHex(fallbackHex, slot: entry.key, file: file);
+      }
+      final fallbackSlot = spec['fallbackSlot'];
+      if (fallbackSlot != null && fallbackSlot is! String) {
+        throw TokenError(
+          'contract slot "${entry.key}" "fallbackSlot" must be a string',
+          file: file,
+        );
+      }
       slots[entry.key] = SlotSpec(
         name: entry.key,
-        required: spec['required'] as bool? ?? false,
+        required: required as bool? ?? false,
         description: spec['description'] as String?,
-        fallbackSlot: spec['fallbackSlot'] as String?,
-        fallbackHex: spec['fallbackHex'] as String?,
+        fallbackSlot: fallbackSlot as String?,
+        fallbackHex: fallbackHex as String?,
       );
     }
+
+    _validateFallbacks(slots, file: file);
 
     final contrastRaw = json['contrast'];
     if (contrastRaw is! List) {
@@ -180,7 +226,9 @@ class Contract {
   ///
   /// [resolved] maps slot name → its resolved colour. [waivers] are the
   /// author-declared exceptions. Returns the per-pair results; throws a
-  /// [TokenError] on the first unwaived failure.
+  /// [TokenError] on the first unwaived failure, on a stale waiver (one whose
+  /// pair now passes), or when a waiver's recorded ratio no longer matches the
+  /// measured one.
   List<ContrastResult> checkContrast(
     Map<String, ColorValue> resolved, {
     required List<ContrastWaiver> waivers,
@@ -208,14 +256,25 @@ class Contract {
 
     final results = <ContrastResult>[];
     for (final pair in contrast) {
-      final fg = _effective(pair.foreground, resolved);
-      final bg = _effective(pair.background, resolved);
-      if (fg == null || bg == null) {
+      final fgRaw = _effective(pair.foreground, resolved);
+      final bgRaw = _effective(pair.background, resolved);
+      if (fgRaw == null || bgRaw == null) {
         // One side is an optional slot with no value and no fallback: the pair
         // does not apply to this mode.
         continue;
       }
-      final ratio = contrastRatio(fg, bg);
+      if (bgRaw.alphaComponent < 1) {
+        throw TokenError(
+          'contrast background "${pair.background}" in brand "$brand" mode '
+          '"$mode" is translucent (${bgRaw.hex}); a background must be opaque '
+          'for its contrast to be defined.',
+          file: file,
+        );
+      }
+      // A translucent foreground is composited over its background, so the
+      // measured ratio is the one a viewer actually sees.
+      final fg = compositeOver(fgRaw, bgRaw);
+      final ratio = contrastRatio(fg, bgRaw);
       final waiver = waiverById[pair.id];
       final passes = ratio >= pair.minRatio - 1e-9;
       if (!passes && waiver == null) {
@@ -226,6 +285,25 @@ class Contract {
           'or declare a waiver with a reason.',
           file: file,
         );
+      }
+      if (waiver != null) {
+        if (passes) {
+          throw TokenError(
+            'stale contrast waiver for "${pair.id}" in brand "$brand" mode '
+            '"$mode": the pair now passes at ${roundRatio(ratio)}:1 '
+            '(≥ ${pair.minRatio}:1). Remove the waiver.',
+            file: file,
+          );
+        }
+        if ((ratio - waiver.ratio).abs() > 0.01) {
+          throw TokenError(
+            'contrast waiver for "${pair.id}" in brand "$brand" mode "$mode" '
+            'records ${waiver.ratio}:1 but the measured ratio is now '
+            '${roundRatio(ratio)}:1. Update the waiver to the measured ratio '
+            '(and re-check the reason).',
+            file: file,
+          );
+        }
       }
       results.add(
         ContrastResult(
@@ -253,6 +331,46 @@ class Contract {
       return _effective(spec.fallbackSlot!, resolved);
     }
     return null;
+  }
+}
+
+/// Validates every slot's `fallbackSlot` target exists and that the fallback
+/// chains terminate (no cycle), throwing a [TokenError] on the first problem.
+void _validateFallbacks(Map<String, SlotSpec> slots, {required String file}) {
+  for (final spec in slots.values) {
+    final fallback = spec.fallbackSlot;
+    if (fallback == null) continue;
+    final seen = <String>{spec.name};
+    var current = fallback;
+    while (true) {
+      if (!slots.containsKey(current)) {
+        throw TokenError(
+          'contract slot "${spec.name}" has fallbackSlot "$current", which is '
+          'not a declared slot',
+          file: file,
+        );
+      }
+      if (!seen.add(current)) {
+        final chain = <String>[...seen, current].join(' → ');
+        throw TokenError('contract slot fallback cycle: $chain', file: file);
+      }
+      final next = slots[current]!.fallbackSlot;
+      if (next == null) break;
+      current = next;
+    }
+  }
+}
+
+void _validateHex(String hex, {required String slot, required String file}) {
+  var h = hex.trim();
+  if (h.startsWith('#')) h = h.substring(1);
+  if ((h.length != 6 && h.length != 8) ||
+      !RegExp(r'^[0-9a-fA-F]+$').hasMatch(h)) {
+    throw TokenError(
+      'contract slot "$slot" fallbackHex "$hex" is not a 6- or 8-digit hex '
+      'colour',
+      file: file,
+    );
   }
 }
 

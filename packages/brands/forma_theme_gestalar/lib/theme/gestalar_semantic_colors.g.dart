@@ -32,6 +32,9 @@ abstract final class GestalarSemanticColors {
     successText: GestalarColors.sage700,
     warningColor: GestalarColors.honey700,
     warningSurface: GestalarColors.honey100,
+    // Derived text slot: the warning fill honey/700 gives only 4.29:1 on
+    // honey/100, which fails small-text AA at the 11px FormaBadge renders. The
+    // darkest step honey/900 reaches 10.19:1 for readable warning labels.
     warningText: GestalarColors.honey900,
     urgencySurface: GestalarColors.peach100,
     errorColor: GestalarColors.berry500,
@@ -39,6 +42,9 @@ abstract final class GestalarSemanticColors {
     errorText: GestalarColors.berry700,
     infoSurface: GestalarColors.sky100,
     infoText: GestalarColors.sky700,
+    // Rest is brand/default (terracotta/600), press is brand/pressed
+    // (terracotta/700). Hover is the step between them — no ramp token exists
+    // at 650 — so it is the midpoint of default and pressed.
     primaryHover: Color.lerp(
       GestalarColors.terracotta600,
       GestalarColors.terracotta700,
@@ -71,6 +77,7 @@ abstract final class GestalarSemanticColors {
     successText: GestalarColors.sage300,
     warningColor: GestalarColors.honey300,
     warningSurface: GestalarColors.honey900,
+    // Derived: honey/300 on honey/900 is 7.63:1 (comfortably ≥ 4.5:1).
     warningText: GestalarColors.honey300,
     urgencySurface: GestalarColors.terracotta900,
     errorColor: GestalarColors.berry300,
@@ -78,6 +85,9 @@ abstract final class GestalarSemanticColors {
     errorText: GestalarColors.berry300,
     infoSurface: GestalarColors.sky900,
     infoText: GestalarColors.sky300,
+    // Rest is brand/default (terracotta/400), press is brand/pressed
+    // (terracotta/300). Hover is the midpoint of default and pressed (lighter,
+    // as dark-theme interaction lightens).
     primaryHover: Color.lerp(
       GestalarColors.terracotta400,
       GestalarColors.terracotta300,

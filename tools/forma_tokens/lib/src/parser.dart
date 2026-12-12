@@ -4,6 +4,11 @@
 /// `{group.token}` alias syntax. Every token is mounted under a `rootPath`
 /// (from the manifest), so the resulting paths are globally unique and aliases
 /// across files resolve against one namespace.
+///
+/// Forma implements a deliberate subset of the DTCG 2025.10 format. Spec
+/// features the pipeline does not support ([JSON Pointer `$ref`], `$root`
+/// group tokens, `$extends` group extension) are rejected loudly rather than
+/// silently ignored — see [_rejectUnsupportedDollarKey].
 library;
 
 import 'package:forma_tokens/src/model.dart';
@@ -63,7 +68,7 @@ SemanticModeDocument parseSemanticMode(
   final docType = json.containsKey(r'$type')
       ? TokenType.parse(json[r'$type']! as String, file: file)
       : null;
-  final description = json[r'$description'] as String?;
+  final description = _readDescription(json, file: file);
   final extensions =
       (json[r'$extensions'] as Map<String, Object?>?) ??
       const <String, Object?>{};
@@ -72,7 +77,7 @@ SemanticModeDocument parseSemanticMode(
   for (final entry in json.entries) {
     if (_reservedKeys.contains(entry.key)) continue;
     if (entry.key.startsWith(r'$')) {
-      throw TokenError('unsupported reserved key "${entry.key}"', file: file);
+      _rejectUnsupportedDollarKey(entry.key, file: file);
     }
     final value = entry.value;
     if (value is! Map<String, Object?> || !value.containsKey(r'$value')) {
@@ -112,11 +117,7 @@ void _walk(
     final key = entry.key;
     if (_reservedKeys.contains(key)) continue;
     if (key.startsWith(r'$')) {
-      throw TokenError(
-        'unsupported reserved key "$key"',
-        file: file,
-        path: segments.join('.'),
-      );
+      _rejectUnsupportedDollarKey(key, file: file, path: segments.join('.'));
     }
     if (key.contains('.') || key.contains('{') || key.contains('}')) {
       throw TokenError(
@@ -160,10 +161,19 @@ ParsedToken _parseToken(
   required String file,
 }) {
   final rawValue = node[r'$value'];
-  final description = node[r'$description'] as String?;
+  final description = _readDescription(node, file: file, path: path);
   final extensions =
       (node[r'$extensions'] as Map<String, Object?>?) ??
       const <String, Object?>{};
+
+  if (rawValue is Map && rawValue.containsKey(r'$ref')) {
+    throw TokenError(
+      r'JSON Pointer "$ref" references (DTCG 2025.10 §6.6.2) are not supported '
+      'by this pipeline; use a "{group.token}" alias instead',
+      file: file,
+      path: path,
+    );
+  }
 
   if (rawValue is String) {
     final trimmed = rawValue.trim();
@@ -230,4 +240,57 @@ ParsedToken _parseToken(
     description: description,
     extensions: extensions,
   );
+}
+
+/// Reads a `$description`, rejecting a non-string value with a [TokenError]
+/// instead of letting a raw cast error escape.
+String? _readDescription(
+  Map<String, Object?> node, {
+  required String file,
+  String? path,
+}) {
+  final raw = node[r'$description'];
+  if (raw == null) return null;
+  if (raw is! String) {
+    throw TokenError(r'$description must be a string', file: file, path: path);
+  }
+  return raw;
+}
+
+/// Rejects a `$`-prefixed key the pipeline does not implement, naming the
+/// specific DTCG 2025.10 feature where there is one.
+Never _rejectUnsupportedDollarKey(
+  String key, {
+  required String file,
+  String? path,
+}) {
+  switch (key) {
+    case r'$root':
+      throw TokenError(
+        r'"$root" group tokens (DTCG 2025.10 §6.2) are not supported by this '
+        'pipeline',
+        file: file,
+        path: path,
+      );
+    case r'$extends':
+      throw TokenError(
+        r'"$extends" group extension (DTCG 2025.10 §6.4) is not supported by '
+        'this pipeline',
+        file: file,
+        path: path,
+      );
+    case r'$ref':
+      throw TokenError(
+        r'JSON Pointer "$ref" references (DTCG 2025.10 §6.6.2) are not '
+        'supported by this pipeline; use a "{group.token}" alias instead',
+        file: file,
+        path: path,
+      );
+    default:
+      throw TokenError(
+        'unsupported reserved key "$key"',
+        file: file,
+        path: path,
+      );
+  }
 }
