@@ -88,7 +88,7 @@ Run from the repository root.
 |---------|--------------|
 | `melos bootstrap` | resolve the workspace; run after any pubspec change |
 | `melos run ci` | format check + analyze (`--fatal-infos`) + tests. Must pass before a PR |
-| `melos run test:golden` | compare every story × brand theme against its golden |
+| `melos run test:golden` | compare every story × brand theme against its golden, pixel for pixel |
 | `melos run test:golden:update` | regenerate goldens after an intended visual change |
 | `melos run gallery:dev` | run the catalog in Chrome |
 
@@ -108,7 +108,14 @@ listed with their reason in `_skips` in
 - For an intended visual change, run `test:golden:update`, open the changed
   images, and mention the change in the PR.
 - Removing or renaming a story fails the run until you delete its old PNG.
-- Goldens are generated on macOS. Do not regenerate them on another OS.
+- The comparison is exact, and only reproduces on the machine that generated
+  the goldens: another Mac, including the CI runner, anti-aliases edges
+  slightly differently. Do not regenerate goldens on another machine or OS
+  just to make a run pass. `FORMA_GOLDEN_TOLERANCE_PERCENT` (CI sets `0.5`)
+  accepts that share of differing pixels, which makes CI a coarse check: it
+  catches a broken layout or a missing font, not a small colour change.
+- On a mismatch, the expected, actual and diff images are under
+  `apps/forma_gallery/test/failures/`, mirroring the golden's path.
 - Inter is resolved through `google_fonts` at runtime, which tests cannot
   fetch, so the golden test loads a test-only copy from
   `apps/forma_gallery/test/fonts/`.

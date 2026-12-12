@@ -52,6 +52,10 @@ const Map<String, Map<String, String>> _skips = <String, Map<String, String>>{
 /// not shipped with the app).
 void main() {
   setUpAll(() async {
+    // Exact unless the run sets FORMA_GOLDEN_TOLERANCE_PERCENT (CI does: its
+    // runner anti-aliases edges slightly differently from the machine that
+    // generated the goldens).
+    useFormaGoldenComparator();
     await loadAppFonts();
     await loadFontFiles('Inter', <String>[_interFont]);
   });
