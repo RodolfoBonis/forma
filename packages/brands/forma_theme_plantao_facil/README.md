@@ -1,6 +1,6 @@
 # forma_theme_plantao_facil
 
-Plantao Facil theme variant for the [Forma Design System](../../README.md). Provides the Verde Floresta color palette, person colors, and a pre-built `ThemeData` for the Plantao Facil app.
+Plantao Facil theme variant for the [Forma Design System](../../../README.md). Provides the Verde Floresta color palette, person colors, and a pre-built `ThemeData` for the Plantao Facil app.
 
 ## Installation
 

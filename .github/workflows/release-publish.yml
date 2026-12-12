@@ -126,7 +126,15 @@ jobs:
           set -euo pipefail
           REWRITE="$(pwd)/scripts/rewrite_pub_deps.py"
 
-          pkg_version() { grep -E '^version:' "packages/$1/pubspec.yaml" | awk '{print $2}'; }
+          # Packages live under packages/<group>/<name> (core, brands).
+          pkg_dir() {
+            local d
+            d="$(find packages -mindepth 2 -maxdepth 2 -type d -name "$1" | head -n 1)"
+            [ -n "$d" ] || { echo "::error::package directory not found: $1" >&2; exit 1; }
+            printf '%s' "$d"
+          }
+
+          pkg_version() { grep -E '^version:' "$(pkg_dir "$1")/pubspec.yaml" | awk '{print $2}'; }
 
           already_published() { # name, version
             curl -fsSL -H "Authorization: Bearer ${PUB_TOKEN}" \
@@ -182,7 +190,7 @@ jobs:
             fi
             echo "::group::Publishing ${pkg} ${ver}"
             rm -rf "/tmp/pub_${pkg}"
-            cp -r "packages/${pkg}" "/tmp/pub_${pkg}"
+            cp -r "$(pkg_dir "$pkg")" "/tmp/pub_${pkg}"
             rm -rf "/tmp/pub_${pkg}/.dart_tool" "/tmp/pub_${pkg}/build" \
                    "/tmp/pub_${pkg}/coverage" "/tmp/pub_${pkg}/.flutter-plugins-dependencies"
             find "/tmp/pub_${pkg}" -name '*.iml' -delete

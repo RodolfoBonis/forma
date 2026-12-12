@@ -8,7 +8,7 @@ void main(List<String> args) {
       .replaceFirst('--name=', '');
 
   if (name.isEmpty) {
-    print('Uso: dart scripts/new_theme.dart --name=<slug>');
+    stderr.writeln('Uso: dart scripts/new_theme.dart --name=<slug>');
     exit(1);
   }
 
@@ -17,26 +17,33 @@ void main(List<String> args) {
       .split('_')
       .map((w) => '${w[0].toUpperCase()}${w.substring(1)}')
       .join();
-  final dir = 'packages/forma_theme_$slug';
-  final templateDir = 'packages/_template';
+  final dir = 'packages/brands/forma_theme_$slug';
+  const templateDir = 'packages/brands/_template';
 
   if (!Directory(templateDir).existsSync()) {
-    print('Template directory not found: $templateDir');
+    stderr.writeln('Template directory not found: $templateDir');
     exit(1);
   }
 
   if (Directory(dir).existsSync()) {
-    print('Directory already exists: $dir');
+    stderr.writeln('Directory already exists: $dir');
     exit(1);
   }
 
   _copyTemplate(templateDir, dir, slug, pascal);
-  print('Variante "$pascal" criada em $dir');
-  print('   Proximos passos:');
-  print('   1. Edite $dir/lib/tokens/${slug}_colors.dart');
-  print('   2. Edite $dir/lib/theme/${slug}_theme.dart');
-  print('   3. Registre o tema em forma_gallery/lib/gallery_themes.dart');
-  print('   4. Rode: melos bootstrap');
+  stdout
+    ..writeln('Variante "$pascal" criada em $dir')
+    ..writeln('   Proximos passos:')
+    ..writeln('   1. Edite $dir/lib/tokens/${slug}_colors.dart')
+    ..writeln('   2. Edite $dir/lib/theme/${slug}_theme.dart')
+    ..writeln('   3. Adicione $dir em `workspace:` no pubspec.yaml da raiz')
+    ..writeln(
+      '   4. Registre o tema em apps/forma_gallery/lib/gallery_themes.dart',
+    )
+    ..writeln('   5. Rode: melos bootstrap')
+    ..writeln(
+      '   6. Gere os goldens do tema novo: melos run test:golden:update',
+    );
 }
 
 void _copyTemplate(String src, String dst, String slug, String pascal) {

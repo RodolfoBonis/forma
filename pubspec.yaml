@@ -8,16 +8,19 @@ dev_dependencies:
   melos: ^7.5.1
 
 workspace:
-  - packages/forma_foundation
-  - packages/forma_icons
-  - packages/forma_ui
-  - packages/forma_core
-  - packages/forma_theme_plantao_facil
-  - packages/forma_theme_dominus
-  - packages/forma_theme_spooliq
-  - packages/forma_theme_gestalar
-  - packages/_template
-  - forma_gallery
+  # Core — brand-agnostic layers (foundation ← icons ← ui).
+  - packages/core/forma_foundation
+  - packages/core/forma_icons
+  - packages/core/forma_ui
+  - packages/core/forma_core
+  # Brands — one package per brand, built on the core.
+  - packages/brands/forma_theme_plantao_facil
+  - packages/brands/forma_theme_dominus
+  - packages/brands/forma_theme_spooliq
+  - packages/brands/forma_theme_gestalar
+  - packages/brands/_template
+  # Apps
+  - apps/forma_gallery
 
 melos:
   command:
