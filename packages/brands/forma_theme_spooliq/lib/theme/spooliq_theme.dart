@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../tokens/spooliq_colors.dart';
+import 'package:forma_theme_spooliq/tokens/spooliq_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// SpoolIQ themes built on the Forma Design System.
 ///

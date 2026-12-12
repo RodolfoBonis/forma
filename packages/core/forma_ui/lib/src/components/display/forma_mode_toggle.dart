@@ -1,13 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A two-option segmented toggle following Forma Design System specs.
 ///
 /// Exactly two [options] must be provided.
 class FormaModeToggle extends StatelessWidget {
   /// Creates a [FormaModeToggle].
-  const FormaModeToggle({
+  const new({
     super.key,
     required this.options,
     required this.selectedIndex,

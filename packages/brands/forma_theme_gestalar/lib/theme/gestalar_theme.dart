@@ -1,10 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../tokens/gestalar_colors.dart';
-import '../tokens/gestalar_metrics.dart';
-import '../tokens/gestalar_typography.dart';
-import 'gestalar_theme_extension.dart';
+import 'package:forma_theme_gestalar/theme/gestalar_theme_extension.dart';
+import 'package:forma_theme_gestalar/tokens/gestalar_colors.dart';
+import 'package:forma_theme_gestalar/tokens/gestalar_metrics.dart';
+import 'package:forma_theme_gestalar/tokens/gestalar_typography.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Gestalar themes built on the Forma Design System.
 ///
@@ -198,9 +197,10 @@ abstract final class GestalarTheme {
     // `google_fonts` at runtime (a network fetch for the family by name).
     // Gestalar bundles its fonts in the package, so the built theme must make
     // no google_fonts call at all — in the app or in tests. We therefore
-    // assemble the base `ThemeData` directly: the same seeding `FormaTheme.build`
-    // does (Material 3, seeded `ColorScheme`, density, scaffold background),
-    // but with the bundled dual-font typography and no google_fonts dependency.
+    // assemble the base `ThemeData` directly: the same seeding
+    // `FormaTheme.build` does (Material 3, seeded `ColorScheme`, density,
+    // scaffold background), but with the bundled dual-font typography and no
+    // google_fonts dependency.
     final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,

@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _options = <FormaSelectOption<String>>[
   FormaSelectOption(value: 'br', label: 'Brasil'),
@@ -37,7 +37,7 @@ FormaSelect<String>(
     ),
     useCases: [
       UseCase('Playground', (context, k) {
-        final searchable = k.boolean(label: 'Searchable', initialValue: false);
+        final searchable = k.boolean(label: 'Searchable');
         final clearable = k.boolean(label: 'Clearable', initialValue: true);
         final enabled = k.boolean(label: 'Enabled', initialValue: true);
         return _SelectDemo(
@@ -51,7 +51,7 @@ FormaSelect<String>(
 }
 
 class _SelectDemo extends StatefulWidget {
-  const _SelectDemo({
+  const new({
     required this.searchable,
     required this.clearable,
     required this.enabled,

@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact desktop top bar / application header.
 ///
@@ -11,7 +10,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// with a 1px bottom [FormaThemeExtension.border].
 class FormaTopBar extends StatelessWidget implements PreferredSizeWidget {
   /// Creates a [FormaTopBar].
-  const FormaTopBar({
+  const new({
     this.leading,
     this.title,
     this.center,

@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 @immutable
 class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
   /// Creates a [GestalarThemeExtension] with every Gestalar-specific token.
-  const GestalarThemeExtension({
+  const new({
     required this.roleGestante,
     required this.roleGestanteSoft,
     required this.roleParceiro,

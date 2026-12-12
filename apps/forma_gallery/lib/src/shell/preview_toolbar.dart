@@ -1,12 +1,11 @@
+import 'package:forma_gallery/src/model/device_model.dart';
+import 'package:forma_gallery/src/state/gallery_state.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../model/device_model.dart';
-import '../state/gallery_state.dart';
 
 /// Top toolbar over the preview: theme switcher, device viewport, text scale.
 class PreviewToolbar extends StatelessWidget {
   /// Creates the toolbar.
-  const PreviewToolbar({this.onMenu, super.key});
+  const new({this.onMenu, super.key});
 
   /// Optional menu callback (shown on narrow layouts to open the nav drawer).
   final VoidCallback? onMenu;
@@ -46,7 +45,7 @@ class PreviewToolbar extends StatelessWidget {
 }
 
 class _Label extends StatelessWidget {
-  const _Label(this.text);
+  const new(this.text);
 
   final String text;
 
@@ -64,7 +63,7 @@ class _Label extends StatelessWidget {
 }
 
 class _ThemeDropdown extends StatelessWidget {
-  const _ThemeDropdown({required this.state});
+  const new({required this.state});
 
   final GalleryState state;
 
@@ -89,7 +88,7 @@ class _ThemeDropdown extends StatelessWidget {
 }
 
 class _DeviceDropdown extends StatelessWidget {
-  const _DeviceDropdown({required this.state});
+  const new({required this.state});
 
   final GalleryState state;
 
@@ -118,7 +117,7 @@ class _DeviceDropdown extends StatelessWidget {
 }
 
 class _TextScaleControl extends StatelessWidget {
-  const _TextScaleControl({required this.state});
+  const new({required this.state});
 
   final GalleryState state;
 
@@ -159,7 +158,7 @@ class _TextScaleControl extends StatelessWidget {
 }
 
 class _ToolbarBox extends StatelessWidget {
-  const _ToolbarBox({required this.icon, required this.child});
+  const new({required this.icon, required this.child});
 
   final IconData icon;
   final Widget child;

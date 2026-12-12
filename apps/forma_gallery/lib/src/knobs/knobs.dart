@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
-import 'knob.dart';
-import 'knobs_controller.dart';
+import 'package:forma_gallery/src/knobs/knob.dart';
+import 'package:forma_gallery/src/knobs/knobs_controller.dart';
 
 /// Ergonomic facade handed to each use-case builder.
 ///
@@ -16,11 +16,16 @@ import 'knobs_controller.dart';
 ///   labelBuilder: (v) => v.name,
 ///   initialOption: FormaButtonVariant.primary,
 /// );
-/// final size = k.double.slider(label: 'Size', initialValue: 24, min: 16, max: 64);
+/// final size = k.double.slider(
+///   label: 'Size',
+///   initialValue: 24,
+///   min: 16,
+///   max: 64,
+/// );
 /// ```
 class Knobs {
   /// Creates a facade bound to [_controller].
-  Knobs(this._controller);
+  new(this._controller);
 
   final KnobsController _controller;
 
@@ -57,7 +62,7 @@ class Knobs {
 /// Object-valued knob namespace (`k.object.dropdown`).
 class ObjectKnobs {
   /// Creates an object namespace bound to [_controller].
-  ObjectKnobs(this._controller);
+  new(this._controller);
 
   final KnobsController _controller;
 
@@ -84,7 +89,7 @@ class ObjectKnobs {
 /// Integer knob namespace (`k.int.slider`).
 class IntKnobs {
   /// Creates an int namespace bound to [_controller].
-  IntKnobs(this._controller);
+  new(this._controller);
 
   final KnobsController _controller;
 
@@ -112,7 +117,7 @@ class IntKnobs {
 /// Double knob namespace (`k.double.slider`, `k.double.input`).
 class DoubleKnobs {
   /// Creates a double namespace bound to [_controller].
-  DoubleKnobs(this._controller);
+  new(this._controller);
 
   final KnobsController _controller;
 

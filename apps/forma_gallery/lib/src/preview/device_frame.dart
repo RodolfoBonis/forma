@@ -1,6 +1,5 @@
+import 'package:forma_gallery/src/model/device_model.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../model/device_model.dart';
 
 /// Renders [child] inside a simple device bezel sized to [device].
 ///
@@ -9,7 +8,7 @@ import '../model/device_model.dart';
 /// preview's [MediaQuery] carries the matching pixel ratio and safe area.
 class DeviceFrame extends StatelessWidget {
   /// Creates a frame for [device] wrapping [child].
-  const DeviceFrame({required this.device, required this.child, super.key});
+  const new({required this.device, required this.child, super.key});
 
   /// The device whose logical size constrains the frame.
   final DeviceModel device;
@@ -47,7 +46,8 @@ class DeviceFrame extends StatelessWidget {
         const SizedBox(height: 8),
         Text(
           '${device.name} · '
-          '${device.logicalSize.width.toInt()}×${device.logicalSize.height.toInt()}',
+          '${device.logicalSize.width.toInt()}×'
+          '${device.logicalSize.height.toInt()}',
           style: const TextStyle(fontSize: 11, color: Color(0xFF8A8F98)),
         ),
       ],

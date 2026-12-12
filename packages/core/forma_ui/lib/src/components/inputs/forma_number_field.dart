@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact, desktop-styled numeric input with pt-BR formatting.
 ///
@@ -14,7 +13,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// [value] changes without clobbering the caret while the field is focused.
 class FormaNumberField extends StatefulWidget {
   /// Creates a [FormaNumberField].
-  const FormaNumberField({
+  const new({
     required this.onChanged,
     this.value,
     this.label,
@@ -169,7 +168,7 @@ class _FormaNumberFieldState extends State<FormaNumberField> {
     );
 
     final allowNegative = (widget.min ?? 0) < 0;
-    final pattern = allowNegative ? r'[0-9.,-]' : r'[0-9.,]';
+    final pattern = allowNegative ? '[0-9.,-]' : '[0-9.,]';
 
     final field = TextField(
       controller: _controller,
@@ -262,11 +261,7 @@ class _FormaNumberFieldState extends State<FormaNumberField> {
 
 /// A single stepper chevron button.
 class _StepButton extends StatelessWidget {
-  const _StepButton({
-    required this.icon,
-    required this.onTap,
-    required this.color,
-  });
+  const new({required this.icon, required this.onTap, required this.color});
 
   final IconData icon;
   final VoidCallback? onTap;

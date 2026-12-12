@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// colors with `Theme.of(context).extension<FormaThemeExtension>()`.
 class FormaThemeExtension extends ThemeExtension<FormaThemeExtension> {
   /// Creates a [FormaThemeExtension] with all required semantic colors.
-  const FormaThemeExtension({
+  const new({
     required this.appBackground,
     required this.cardBackground,
     required this.primaryColor,

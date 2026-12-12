@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaButton component — playground with knobs + all variants.
 GalleryComponent formaButtonComponent() {
@@ -9,7 +9,8 @@ GalleryComponent formaButtonComponent() {
     docs: const ComponentDocs(
       description:
           'Action button with semantic variants (primary, secondary, danger, '
-          'ghost, disabled) and a loading state. Use the most prominent variant '
+          'ghost, disabled) and a loading state. Use the most prominent '
+          'variant '
           'for the single primary action on a screen.',
       props: [
         PropDoc('label', 'String', required: true, description: 'Button text.'),
@@ -53,7 +54,7 @@ FormaButton(
           labelBuilder: (v) => v.name,
           initialOption: FormaButtonVariant.primary,
         );
-        final isLoading = k.boolean(label: 'Loading', initialValue: false);
+        final isLoading = k.boolean(label: 'Loading');
         final enabled = k.boolean(label: 'Enabled', initialValue: true);
 
         return Padding(

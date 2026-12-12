@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Spacing story — visualizes the FormaSpacing scale.
 GalleryComponent spacingComponent() {
@@ -11,7 +11,6 @@ GalleryComponent spacingComponent() {
           'The FormaSpacing scale (xs 4px → huge 48px) for consistent margins, '
           'padding, and gaps. Use tokens like FormaSpacing.md or '
           'FormaSpacing.base instead of hard-coded pixel values.',
-      importPath: "import 'package:forma_core/forma_core.dart';",
       codeSnippet: '''
 Padding(
   padding: const EdgeInsets.all(FormaSpacing.base),
@@ -23,7 +22,7 @@ Padding(
 }
 
 class _SpacingScale extends StatelessWidget {
-  const _SpacingScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {

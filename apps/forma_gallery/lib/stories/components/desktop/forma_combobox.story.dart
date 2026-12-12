@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _people = <String>[
   'Ana Silva',
@@ -56,7 +56,7 @@ FormaCombobox<String>(
 }
 
 class _ComboboxDemo extends StatefulWidget {
-  const _ComboboxDemo();
+  const new();
 
   @override
   State<_ComboboxDemo> createState() => _ComboboxDemoState();

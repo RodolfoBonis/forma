@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../tokens/dominus_colors.dart';
+import 'package:forma_theme_dominus/tokens/dominus_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dominus dark theme built on the Forma Design System.
 ///

@@ -1,14 +1,13 @@
+import 'package:forma_gallery/src/controls/controls_panel.dart';
+import 'package:forma_gallery/src/docs/docs_view.dart';
+import 'package:forma_gallery/src/knobs/knobs_controller.dart';
+import 'package:forma_gallery/src/model/component_docs.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../controls/controls_panel.dart';
-import '../docs/docs_view.dart';
-import '../knobs/knobs_controller.dart';
-import '../model/component_docs.dart';
 
 /// Right-hand inspector with two tabs: live "Controls" and "Docs".
 class RightPanel extends StatelessWidget {
   /// Creates the inspector for [controller] and [docs].
-  const RightPanel({required this.controller, required this.docs, super.key});
+  const new({required this.controller, required this.docs, super.key});
 
   /// The knob controller backing the Controls tab.
   final KnobsController controller;

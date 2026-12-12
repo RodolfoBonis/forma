@@ -1,8 +1,7 @@
+import 'package:forma_foundation/src/theme/forma_shape_extension.dart';
+import 'package:forma_foundation/src/theme/forma_theme_extension.dart';
+import 'package:forma_foundation/src/theme/forma_typography_extension.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'forma_shape_extension.dart';
-import 'forma_theme_extension.dart';
-import 'forma_typography_extension.dart';
 
 /// Builds a complete [ThemeData] for Forma-based applications.
 ///

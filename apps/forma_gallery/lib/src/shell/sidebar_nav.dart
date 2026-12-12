@@ -1,13 +1,12 @@
+import 'package:forma_gallery/src/model/gallery_node.dart';
+import 'package:forma_gallery/src/state/gallery_state.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../model/gallery_node.dart';
-import '../state/gallery_state.dart';
 
 /// The left navigation tree: folders expand to children; components expand to
 /// their use cases; selecting a use case drives the preview.
 class SidebarNav extends StatelessWidget {
   /// Creates the sidebar over [nodes].
-  const SidebarNav({required this.nodes, this.onSelected, super.key});
+  const new({required this.nodes, this.onSelected, super.key});
 
   /// Root nodes of the gallery tree.
   final List<GalleryNode> nodes;
@@ -53,7 +52,7 @@ class SidebarNav extends StatelessWidget {
 }
 
 class _NodeTile extends StatelessWidget {
-  const _NodeTile({required this.node, required this.depth, this.onSelected});
+  const new({required this.node, required this.depth, this.onSelected});
 
   final GalleryNode node;
   final int depth;
@@ -76,11 +75,7 @@ class _NodeTile extends StatelessWidget {
 }
 
 class _FolderTile extends StatelessWidget {
-  const _FolderTile({
-    required this.folder,
-    required this.depth,
-    this.onSelected,
-  });
+  const new({required this.folder, required this.depth, this.onSelected});
 
   final GalleryFolder folder;
   final int depth;
@@ -115,11 +110,7 @@ class _FolderTile extends StatelessWidget {
 }
 
 class _ComponentTile extends StatelessWidget {
-  const _ComponentTile({
-    required this.component,
-    required this.depth,
-    this.onSelected,
-  });
+  const new({required this.component, required this.depth, this.onSelected});
 
   final GalleryComponent component;
   final int depth;
@@ -175,7 +166,7 @@ class _ComponentTile extends StatelessWidget {
 }
 
 class _LeafTile extends StatelessWidget {
-  const _LeafTile({
+  const new({
     required this.label,
     required this.depth,
     required this.selected,

@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Scrim opacity (black 45%) shared by Forma overlays.
 const Color _kScrim = Color(0x73000000);
@@ -9,10 +8,10 @@ const Color _kScrim = Color(0x73000000);
 /// A right-edge side sheet (drawer) for desktop detail / form flows.
 ///
 /// [FormaSideSheet.show] slides a full-height panel in from the right with a
-/// 45% black scrim. `Esc` and (when [barrierDismissible]) a scrim tap dismiss
+/// 45% black scrim. `Esc` and (when `barrierDismissible`) a scrim tap dismiss
 /// it. Pair it with [FormaSideSheetScaffold] for a sticky header/footer layout.
 class FormaSideSheet {
-  const FormaSideSheet._();
+  const new _();
 
   /// Presents a side sheet built by [builder] and returns its pop value.
   static Future<T?> show<T>(
@@ -93,7 +92,7 @@ class FormaSideSheet {
 /// footer are separated by a 1px [FormaThemeExtension.border].
 class FormaSideSheetScaffold extends StatelessWidget {
   /// Creates a [FormaSideSheetScaffold].
-  const FormaSideSheetScaffold({
+  const new({
     required this.title,
     required this.body,
     this.subtitle,
@@ -136,7 +135,6 @@ class FormaSideSheetScaffold extends StatelessWidget {
             FormaSpacing.base,
           ),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
                 child: Column(

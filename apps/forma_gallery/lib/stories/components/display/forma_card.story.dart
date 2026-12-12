@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
 import 'package:forma_theme_plantao_facil/forma_theme_plantao_facil.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaCard story — all variants.
 GalleryComponent formaCardComponent() {
@@ -57,14 +57,8 @@ FormaCard(
           labelBuilder: (v) => v.name,
           initialOption: FormaCardVariant.basic,
         );
-        final selected = k.boolean(
-          label: 'Selected (shift only)',
-          initialValue: false,
-        );
-        final useCustomBg = k.boolean(
-          label: 'Custom background',
-          initialValue: false,
-        );
+        final selected = k.boolean(label: 'Selected (shift only)');
+        final useCustomBg = k.boolean(label: 'Custom background');
         final width = k.double.input(label: 'Width', initialValue: 0);
         final height = k.double.input(label: 'Height', initialValue: 0);
 

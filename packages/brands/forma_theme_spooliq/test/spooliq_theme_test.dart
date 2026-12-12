@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_spooliq/forma_theme_spooliq.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('SpooliqTheme', () {

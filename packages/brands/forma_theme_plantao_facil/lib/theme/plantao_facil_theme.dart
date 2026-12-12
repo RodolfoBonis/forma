@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../tokens/pf_colors.dart';
+import 'package:forma_theme_plantao_facil/tokens/pf_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Plantao Facil light theme built on the Forma Design System.
 ///

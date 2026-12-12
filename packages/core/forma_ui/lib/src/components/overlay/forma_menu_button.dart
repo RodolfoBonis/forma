@@ -1,13 +1,11 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../display/forma_kbd.dart';
+import 'package:forma_ui/src/components/display/forma_kbd.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A single entry in a [FormaMenuButton] menu, or a divider.
 class FormaMenuItem {
   /// Creates a selectable menu item.
-  const FormaMenuItem({
+  const new({
     required this.label,
     required this.onTap,
     this.icon,
@@ -17,7 +15,7 @@ class FormaMenuItem {
   }) : isDivider = false;
 
   /// Creates a non-interactive divider between groups of items.
-  const FormaMenuItem.divider()
+  const new divider()
     : label = '',
       onTap = _noop,
       icon = null,
@@ -58,7 +56,7 @@ class FormaMenuItem {
 /// hint, and a destructive style in [FormaThemeExtension.errorColor].
 class FormaMenuButton extends StatelessWidget {
   /// Creates a [FormaMenuButton].
-  const FormaMenuButton({
+  const new({
     required this.items,
     this.icon = Icons.more_horiz,
     this.tooltip,
@@ -145,7 +143,7 @@ class FormaMenuButton extends StatelessWidget {
 }
 
 class _MenuRow extends StatelessWidget {
-  const _MenuRow({required this.item});
+  const new({required this.item});
 
   final FormaMenuItem item;
 

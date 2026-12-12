@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A themed text field for the Forma Design System.
 ///
@@ -10,7 +9,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// [obscureText] for password entry.
 class FormaTextField extends StatelessWidget {
   /// Creates a [FormaTextField].
-  const FormaTextField({
+  const new({
     this.label,
     this.hint,
     this.controller,

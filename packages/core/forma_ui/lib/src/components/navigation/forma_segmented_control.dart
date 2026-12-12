@@ -1,11 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A single segment within a [FormaSegmentedControl].
 class FormaSegment {
   /// Creates a segment with a [label] and optional leading [icon].
-  const FormaSegment({required this.label, this.icon});
+  const new({required this.label, this.icon});
 
   /// Text shown in the segment.
   final String label;
@@ -20,7 +19,7 @@ class FormaSegment {
 /// segments use muted text. Colors are drawn from [FormaThemeExtension].
 class FormaSegmentedControl extends StatelessWidget {
   /// Creates a [FormaSegmentedControl].
-  const FormaSegmentedControl({
+  const new({
     required this.segments,
     required this.selectedIndex,
     required this.onChanged,

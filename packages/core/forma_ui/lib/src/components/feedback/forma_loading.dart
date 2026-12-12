@@ -1,18 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A centered adaptive loading indicator following Forma Design System specs.
 ///
 /// Uses [CircularProgressIndicator.adaptive] with the theme's primary color.
 class FormaLoading extends StatelessWidget {
   /// Creates a [FormaLoading].
-  const FormaLoading({
-    super.key,
-    this.size = 24,
-    this.strokeWidth = 2.5,
-    this.color,
-  });
+  const new({super.key, this.size = 24, this.strokeWidth = 2.5, this.color});
 
   /// The diameter of the loading indicator.
   final double size;

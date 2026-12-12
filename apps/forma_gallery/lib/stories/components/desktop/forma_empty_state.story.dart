@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaEmptyState component — zero-data placeholder playground.
 GalleryComponent formaEmptyStateComponent() {
@@ -33,7 +33,7 @@ FormaEmptyState(
           label: 'Message',
           initialValue: 'Crie seu primeiro projeto para começar.',
         );
-        final compact = k.boolean(label: 'Compact', initialValue: false);
+        final compact = k.boolean(label: 'Compact');
         final withAction = k.boolean(label: 'With action', initialValue: true);
 
         return FormaEmptyState(

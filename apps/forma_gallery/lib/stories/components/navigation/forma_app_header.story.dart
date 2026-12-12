@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaAppHeader story — all variants.
 GalleryComponent formaAppHeaderComponent() {
@@ -51,10 +51,7 @@ FormaAppHeader(
           labelBuilder: (v) => v.name,
           initialOption: FormaHeaderVariant.withBack,
         );
-        final showTrailing = k.boolean(
-          label: 'Show Trailing',
-          initialValue: false,
-        );
+        final showTrailing = k.boolean(label: 'Show Trailing');
 
         return FormaAppHeader(
           title: title,
@@ -64,24 +61,21 @@ FormaAppHeader(
         );
       }),
       UseCase('All Variants', (context, k) {
-        return Column(
+        return const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const FormaAppHeader(
-              title: 'With Back',
-              variant: FormaHeaderVariant.withBack,
-            ),
-            const SizedBox(height: 16),
-            const FormaAppHeader(
+            FormaAppHeader(title: 'With Back'),
+            SizedBox(height: 16),
+            FormaAppHeader(
               title: 'Title Only',
               variant: FormaHeaderVariant.titleOnly,
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             FormaAppHeader(
               title: 'Custom Leading',
               variant: FormaHeaderVariant.custom,
-              leading: const Icon(Icons.menu),
-              trailing: const Icon(Icons.notifications_outlined),
+              leading: Icon(Icons.menu),
+              trailing: Icon(Icons.notifications_outlined),
             ),
           ],
         );

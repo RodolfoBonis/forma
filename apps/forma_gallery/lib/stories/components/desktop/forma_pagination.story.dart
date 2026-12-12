@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaPagination component — compact desktop pager with summary + ellipsis.
 GalleryComponent formaPaginationComponent() {
@@ -46,7 +46,7 @@ FormaPagination(
 }
 
 class _PaginationDemo extends StatefulWidget {
-  const _PaginationDemo({required this.totalPages, required this.withSummary});
+  const new({required this.totalPages, required this.withSummary});
 
   final int totalPages;
   final bool withSummary;

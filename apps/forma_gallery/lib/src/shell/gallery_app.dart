@@ -1,20 +1,19 @@
+import 'package:forma_gallery/src/knobs/knobs_controller.dart';
+import 'package:forma_gallery/src/model/gallery_node.dart';
+import 'package:forma_gallery/src/model/gallery_theme.dart';
+import 'package:forma_gallery/src/model/use_case.dart';
+import 'package:forma_gallery/src/preview/preview_canvas.dart';
+import 'package:forma_gallery/src/shell/preview_toolbar.dart';
+import 'package:forma_gallery/src/shell/right_panel.dart';
+import 'package:forma_gallery/src/shell/sidebar_nav.dart';
+import 'package:forma_gallery/src/state/gallery_state.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../knobs/knobs_controller.dart';
-import '../model/gallery_node.dart';
-import '../model/gallery_theme.dart';
-import '../model/use_case.dart';
-import '../preview/preview_canvas.dart';
-import '../state/gallery_state.dart';
-import 'preview_toolbar.dart';
-import 'right_panel.dart';
-import 'sidebar_nav.dart';
 
 /// Root of the gallery: hosts the shell's own [MaterialApp] (independent of the
 /// preview theme) and provides [GalleryState] to the tree.
 class GalleryApp extends StatefulWidget {
   /// Creates the gallery over [root] with selectable [themes].
-  const GalleryApp({required this.root, required this.themes, super.key});
+  const new({required this.root, required this.themes, super.key});
 
   /// Root navigation nodes.
   final List<GalleryNode> root;
@@ -58,7 +57,7 @@ class _GalleryAppState extends State<GalleryApp> {
 /// The shell scaffold: owns the [KnobsController] (recreated per selection) and
 /// lays out the sidebar, preview, and inspector responsively.
 class _GalleryHome extends StatefulWidget {
-  const _GalleryHome({required this.root});
+  const new({required this.root});
 
   final List<GalleryNode> root;
 
@@ -154,7 +153,7 @@ class _GalleryHomeState extends State<_GalleryHome> {
 }
 
 class _EmptyPreview extends StatelessWidget {
-  const _EmptyPreview();
+  const new();
 
   @override
   Widget build(BuildContext context) {

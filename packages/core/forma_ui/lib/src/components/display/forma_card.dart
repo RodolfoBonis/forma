@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Visual variant for [FormaCard].
 enum FormaCardVariant {
@@ -13,7 +12,7 @@ enum FormaCardVariant {
   /// Card with a colored left accent border (e.g. schedule items).
   swap,
 
-  /// Selectable card that highlights its border when [selected].
+  /// Selectable card that highlights its border when `selected`.
   shift,
 }
 
@@ -23,7 +22,7 @@ enum FormaCardVariant {
 /// and selection state.
 class FormaCard extends StatelessWidget {
   /// Creates a [FormaCard].
-  const FormaCard({
+  const new({
     required this.child,
     this.variant = FormaCardVariant.basic,
     this.accentColor,

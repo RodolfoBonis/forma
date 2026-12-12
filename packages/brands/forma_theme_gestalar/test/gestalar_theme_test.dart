@@ -377,11 +377,7 @@ void main() {
       iconDefault: const Color(0xFF778899),
       motionBase: const Duration(milliseconds: 1000),
       elevation1: const <BoxShadow>[
-        BoxShadow(
-          color: Color(0xFF000000),
-          offset: Offset(0, 3),
-          blurRadius: 9,
-        ),
+        BoxShadow(offset: Offset(0, 3), blurRadius: 9),
         BoxShadow(
           color: Color(0xFF111111),
           offset: Offset(0, 5),
@@ -440,7 +436,7 @@ void main() {
           reason: '$path is not a TrueType font',
         );
         final loader = FontLoader('gestalar-test-$family')
-          ..addFont(Future<ByteData>.value(ByteData.sublistView(bytes)));
+          ..addFont(Future<ByteData>.syncValue(ByteData.sublistView(bytes)));
         await loader.load();
       }
     });
@@ -464,8 +460,8 @@ void main() {
         // Realise the registered typography + the Material TextTheme slots.
         light.extension<FormaTypographyExtension>();
         dark.extension<FormaTypographyExtension>();
-        light.textTheme.bodyLarge;
-        dark.textTheme.displayLarge;
+        expect(light.textTheme.bodyLarge, isNotNull);
+        expect(dark.textTheme.displayLarge, isNotNull);
       }, returnsNormally);
     });
 

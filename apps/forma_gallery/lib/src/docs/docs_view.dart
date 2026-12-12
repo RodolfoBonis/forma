@@ -1,13 +1,12 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
-import '../model/component_docs.dart';
+import 'package:forma_gallery/src/model/component_docs.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Right-panel "Docs" tab: description, an API/props table, and a copyable
 /// "how to use" code snippet.
 class DocsView extends StatelessWidget {
   /// Creates a docs view for [docs] (null shows an empty state).
-  const DocsView({required this.docs, super.key});
+  const new({required this.docs, super.key});
 
   /// The component documentation, if authored.
   final ComponentDocs? docs;
@@ -53,7 +52,7 @@ class DocsView extends StatelessWidget {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+  const new(this.text);
 
   final String text;
 
@@ -67,7 +66,7 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _PropsTable extends StatelessWidget {
-  const _PropsTable({required this.props});
+  const new({required this.props});
 
   final List<PropDoc> props;
 
@@ -94,7 +93,7 @@ class _PropsTable extends StatelessWidget {
 }
 
 class _PropRow extends StatelessWidget {
-  const _PropRow({required this.prop});
+  const new({required this.prop});
 
   final PropDoc prop;
 
@@ -148,7 +147,7 @@ class _PropRow extends StatelessWidget {
 }
 
 class _CodeBlock extends StatelessWidget {
-  const _CodeBlock({required this.code});
+  const new({required this.code});
 
   final String code;
 
@@ -186,7 +185,7 @@ class _CodeBlock extends StatelessWidget {
 }
 
 class _CopyButton extends StatefulWidget {
-  const _CopyButton({required this.code});
+  const new({required this.code});
 
   final String code;
 

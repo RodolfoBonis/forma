@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 /// pixel ratio, and safe-area padding — the gallery's "viewport" addon.
 class DeviceModel {
   /// Creates a device preset.
-  const DeviceModel({
+  const new({
     required this.name,
     required this.logicalSize,
     required this.devicePixelRatio,

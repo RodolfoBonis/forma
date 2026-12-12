@@ -1,6 +1,8 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:async';
+
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaBottomSheet story — draggable bottom sheet modal.
 GalleryComponent formaBottomSheetComponent() {
@@ -67,39 +69,39 @@ FormaBottomSheet.show(
             padding: const EdgeInsets.all(24),
             child: FormaButton(
               label: 'Open Bottom Sheet',
-              variant: FormaButtonVariant.primary,
               onPressed: () {
-                FormaBottomSheet.show(
-                  context: context,
-                  title: title,
-                  isDismissible: isDismissible,
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Detalhe do plantao selecionado',
-                          style: FormaTypography.body14.copyWith(
-                            color: Colors.grey[600],
+                unawaited(
+                  FormaBottomSheet.show<void>(
+                    context: context,
+                    title: title,
+                    isDismissible: isDismissible,
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Detalhe do plantao selecionado',
+                            style: FormaTypography.body14.copyWith(
+                              color: Colors.grey[600],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 16),
-                        const Divider(),
-                        const SizedBox(height: 12),
-                        _infoRow('Data', '8 de abril'),
-                        const SizedBox(height: 8),
-                        _infoRow('Horario', '08:00 - 20:00'),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FormaButton(
-                            label: 'Acao principal',
-                            variant: FormaButtonVariant.primary,
-                            onPressed: () => Navigator.pop(context),
+                          const SizedBox(height: 16),
+                          const Divider(),
+                          const SizedBox(height: 12),
+                          _infoRow('Data', '8 de abril'),
+                          const SizedBox(height: 8),
+                          _infoRow('Horario', '08:00 - 20:00'),
+                          const SizedBox(height: 24),
+                          SizedBox(
+                            width: double.infinity,
+                            child: FormaButton(
+                              label: 'Acao principal',
+                              onPressed: () => Navigator.pop(context),
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 );

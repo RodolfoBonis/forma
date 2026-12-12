@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Visual variant for [FormaButton].
 enum FormaButtonVariant {
@@ -26,7 +25,7 @@ enum FormaButtonVariant {
 /// an optional leading [icon] and [isLoading] state.
 class FormaButton extends StatelessWidget {
   /// Creates a [FormaButton] with the given [variant].
-  const FormaButton({
+  const new({
     required this.label,
     this.onPressed,
     this.isLoading = false,
@@ -38,7 +37,7 @@ class FormaButton extends StatelessWidget {
   });
 
   /// Primary action button.
-  const FormaButton.primary({
+  const new primary({
     required this.label,
     this.onPressed,
     this.isLoading = false,
@@ -49,7 +48,7 @@ class FormaButton extends StatelessWidget {
   }) : variant = FormaButtonVariant.primary;
 
   /// Secondary action button.
-  const FormaButton.secondary({
+  const new secondary({
     required this.label,
     this.onPressed,
     this.isLoading = false,
@@ -60,7 +59,7 @@ class FormaButton extends StatelessWidget {
   }) : variant = FormaButtonVariant.secondary;
 
   /// Destructive action button.
-  const FormaButton.danger({
+  const new danger({
     required this.label,
     this.onPressed,
     this.isLoading = false,
@@ -71,7 +70,7 @@ class FormaButton extends StatelessWidget {
   }) : variant = FormaButtonVariant.danger;
 
   /// Ghost / subtle action button.
-  const FormaButton.ghost({
+  const new ghost({
     required this.label,
     this.onPressed,
     this.isLoading = false,
@@ -228,7 +227,7 @@ class FormaButton extends StatelessWidget {
 }
 
 class _ButtonColors {
-  const _ButtonColors({
+  const new({
     required this.background,
     required this.foreground,
     this.borderColor,

@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact, desktop-styled checkbox with an optional label and description.
 ///
@@ -13,7 +12,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// Pass `null` to [onChanged] to render the control disabled.
 class FormaCheckbox extends StatefulWidget {
   /// Creates a [FormaCheckbox].
-  const FormaCheckbox({
+  const new({
     required this.value,
     required this.onChanged,
     this.label,

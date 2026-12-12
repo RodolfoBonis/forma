@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Visual variant for a [FormaToast].
 enum FormaToastVariant {
@@ -23,12 +22,12 @@ enum FormaToastVariant {
 ///
 /// [FormaToast.show] inserts a toast into the root [Overlay] so it floats above
 /// dialogs and routes. Toasts stack vertically with a 16px margin, slide + fade
-/// in, auto-dismiss after [duration], and can be closed early. Each
+/// in, auto-dismiss after `duration`, and can be closed early. Each
 /// [OverlayState] owns one host entry; the host is removed when its last toast
 /// leaves, and every auto-dismiss [Timer] is cancelled on removal so tests
 /// never leak timers.
 class FormaToast {
-  const FormaToast._();
+  const new _();
 
   static final Map<OverlayState, GlobalKey<_ToastStackState>> _hostKeys = {};
   static final Map<OverlayState, OverlayEntry> _hostEntries = {};
@@ -87,7 +86,7 @@ class FormaToast {
 }
 
 class _ToastData {
-  _ToastData({
+  new({
     required this.message,
     required this.description,
     required this.variant,
@@ -106,7 +105,7 @@ class _ToastData {
 }
 
 class _ToastStack extends StatefulWidget {
-  const _ToastStack({required this.onEmpty, super.key});
+  const new({required this.onEmpty, super.key});
 
   final VoidCallback onEmpty;
 
@@ -154,7 +153,7 @@ class _ToastStackState extends State<_ToastStack> {
 }
 
 class _ToastCard extends StatefulWidget {
-  const _ToastCard({required this.data, required this.onDismissed});
+  const new({required this.data, required this.onDismissed});
 
   final _ToastData data;
   final VoidCallback onDismissed;
@@ -263,7 +262,7 @@ class _ToastCardState extends State<_ToastCard>
                             color: accent,
                             onTap: () {
                               widget.data.onAction?.call();
-                              _dismiss();
+                              unawaited(_dismiss());
                             },
                           ),
                         ],
@@ -308,11 +307,7 @@ class _ToastCardState extends State<_ToastCard>
 }
 
 class _ToastAction extends StatelessWidget {
-  const _ToastAction({
-    required this.label,
-    required this.color,
-    required this.onTap,
-  });
+  const new({required this.label, required this.color, required this.onTap});
 
   final String label;
   final Color color;

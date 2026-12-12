@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Typography story — displays the full FormaTypography scale.
 GalleryComponent typographyComponent() {
@@ -9,9 +9,10 @@ GalleryComponent typographyComponent() {
     docs: const ComponentDocs(
       description:
           'The FormaTypography type scale built on the Inter typeface, from '
-          'displayHero down to nav10. Reference styles directly from forma_core '
-          '(e.g. FormaTypography.h1, FormaTypography.body14) when styling text.',
-      importPath: "import 'package:forma_core/forma_core.dart';",
+          'displayHero down to nav10. Reference styles directly from '
+          'forma_core '
+          '(e.g. FormaTypography.h1, FormaTypography.body14) when styling '
+          'text.',
       codeSnippet: '''
 Text('Título', style: FormaTypography.h2);
 Text('Corpo', style: FormaTypography.body14);''',
@@ -21,7 +22,7 @@ Text('Corpo', style: FormaTypography.body14);''',
 }
 
 class _TypographyScale extends StatelessWidget {
-  const _TypographyScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {

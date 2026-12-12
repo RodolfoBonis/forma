@@ -4,7 +4,7 @@
 /// working. New code should depend on the specific layers directly:
 /// `forma_foundation` (tokens + theme), `forma_ui` (primitives) and
 /// `forma_icons`.
-library forma_core;
+library;
 
 // Foundation — tokens, theme engine, color & typography contracts, utils.
 export 'package:forma_foundation/forma_foundation.dart';

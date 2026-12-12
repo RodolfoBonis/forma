@@ -1,7 +1,6 @@
+import 'package:forma_icons/src/forma_icon_data.dart';
+import 'package:forma_icons/src/forma_icon_key.dart';
 import 'package:material_ui/material_ui.dart';
-
-import 'forma_icon_data.dart';
-import 'forma_icon_key.dart';
 
 /// Resolves a [FormaIconKey] to a concrete [FormaIconData].
 ///
@@ -11,12 +10,11 @@ import 'forma_icon_key.dart';
 @immutable
 class FormaIconRegistry {
   /// Creates a registry backed only by the Material defaults.
-  const FormaIconRegistry() : _overrides = const {};
+  const new() : _overrides = const {};
 
   /// Creates a registry where [overrides] take precedence over the defaults.
-  const FormaIconRegistry.withOverrides(
-    Map<FormaIconKey, FormaIconData> overrides,
-  ) : _overrides = overrides;
+  const new withOverrides(Map<FormaIconKey, FormaIconData> overrides)
+    : _overrides = overrides;
 
   final Map<FormaIconKey, FormaIconData> _overrides;
 
@@ -58,16 +56,12 @@ class FormaIconRegistry {
 
 /// Provides a [FormaIconRegistry] to the widget subtree.
 ///
-/// Wrap the app (or a branded subtree) so [FormaIcon] picks up brand SVG
+/// Wrap the app (or a branded subtree) so `FormaIcon` picks up brand SVG
 /// overrides. Without a scope, [FormaIconScope.of] returns the Material
 /// defaults.
 class FormaIconScope extends InheritedWidget {
   /// Provides [registry] to [child] and its descendants.
-  const FormaIconScope({
-    required this.registry,
-    required super.child,
-    super.key,
-  });
+  const new({required this.registry, required super.child, super.key});
 
   /// The registry exposed to descendants.
   final FormaIconRegistry registry;

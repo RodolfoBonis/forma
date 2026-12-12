@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// A named [ThemeData] selectable from the preview toolbar.
 class GalleryTheme {
   /// Creates a named theme.
-  const GalleryTheme(this.name, this.data);
+  const new(this.name, this.data);
 
   /// Display name in the theme switcher.
   final String name;

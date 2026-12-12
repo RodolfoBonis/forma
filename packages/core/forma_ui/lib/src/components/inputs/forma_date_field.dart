@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact, desktop-styled date field.
 ///
@@ -14,7 +13,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// colors automatically.
 class FormaDateField extends StatelessWidget {
   /// Creates a [FormaDateField].
-  const FormaDateField({
+  const new({
     required this.onChanged,
     this.value,
     this.label,
@@ -153,7 +152,7 @@ class FormaDateField extends StatelessWidget {
 
 /// Shared read-only field-box look used by desktop picker-style inputs.
 class _FieldBox extends StatefulWidget {
-  const _FieldBox({
+  const new({
     required this.child,
     required this.onTap,
     required this.enabled,
@@ -228,11 +227,7 @@ class _FieldBoxState extends State<_FieldBox> {
 
 /// A small trailing icon button used inside field boxes (clear, etc.).
 class _IconAction extends StatelessWidget {
-  const _IconAction({
-    required this.icon,
-    required this.onTap,
-    required this.tooltip,
-  });
+  const new({required this.icon, required this.onTap, required this.tooltip});
 
   final IconData icon;
   final VoidCallback onTap;

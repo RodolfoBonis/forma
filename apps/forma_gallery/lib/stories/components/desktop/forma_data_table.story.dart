@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _Row {
-  const _Row(this.name, this.email, this.status);
+  const new(this.name, this.email, this.status);
   final String name;
   final String email;
   final String status;
@@ -56,8 +56,8 @@ FormaDataTable<User>(
     ),
     useCases: [
       UseCase('Playground', (context, k) {
-        final loading = k.boolean(label: 'Loading', initialValue: false);
-        final empty = k.boolean(label: 'Empty', initialValue: false);
+        final loading = k.boolean(label: 'Loading');
+        final empty = k.boolean(label: 'Empty');
         final withActions = k.boolean(
           label: 'Trailing actions',
           initialValue: true,
@@ -71,7 +71,7 @@ FormaDataTable<User>(
               loading: loading,
               rows: empty ? const [] : _data,
               sortColumnId: 'name',
-              onSort: (_, __) {},
+              onSort: (_, _) {},
               onRowTap: (_) {},
               trailingBuilder: withActions
                   ? (context, row) => const Icon(Icons.more_horiz, size: 18)

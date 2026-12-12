@@ -16,7 +16,7 @@ void main() {
     });
 
     testWidgets('does not call onChanged when disabled', (tester) async {
-      var called = false;
+      const called = false;
       await tester.pumpWidget(
         wrapForTest(const FormaSwitch(value: false, onChanged: null)),
       );

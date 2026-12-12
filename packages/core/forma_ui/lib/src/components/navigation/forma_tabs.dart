@@ -1,11 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A single tab descriptor for [FormaTabs].
 class FormaTab {
   /// Creates a [FormaTab] with a [label] and optional [count]/[icon].
-  const FormaTab({required this.label, this.count, this.icon});
+  const new({required this.label, this.count, this.icon});
 
   /// Tab text.
   final String label;
@@ -20,12 +19,13 @@ class FormaTab {
 /// An underline-style, animated tab strip for desktop layouts.
 ///
 /// A controlled widget: the caller owns the selected [index] and updates it in
-/// [onChanged]. The active tab is tinted with [FormaThemeExtension.primaryColor]
-/// and marked by an animated 2px underline indicator. Each tab is keyboard
-/// focusable, exposes button semantics, and shows a pointer cursor on hover.
+/// [onChanged]. The active tab is tinted with
+/// [FormaThemeExtension.primaryColor] and marked by an animated 2px underline
+/// indicator. Each tab is keyboard focusable, exposes button semantics, and
+/// shows a pointer cursor on hover.
 class FormaTabs extends StatelessWidget {
   /// Creates a [FormaTabs] strip.
-  const FormaTabs({
+  const new({
     required this.tabs,
     required this.index,
     required this.onChanged,
@@ -65,11 +65,7 @@ class FormaTabs extends StatelessWidget {
 }
 
 class _FormaTabButton extends StatelessWidget {
-  const _FormaTabButton({
-    required this.tab,
-    required this.selected,
-    required this.onTap,
-  });
+  const new({required this.tab, required this.selected, required this.onTap});
 
   final FormaTab tab;
   final bool selected;
@@ -132,7 +128,7 @@ class _FormaTabButton extends StatelessWidget {
 }
 
 class _CountPill extends StatelessWidget {
-  const _CountPill({required this.count, required this.selected});
+  const new({required this.count, required this.selected});
 
   final int count;
   final bool selected;

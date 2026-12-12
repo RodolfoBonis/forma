@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact metric tile: a colored icon, a large value, and a label.
 ///
@@ -9,7 +8,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// tints the icon and defaults to the primary brand color.
 class FormaStatTile extends StatelessWidget {
   /// Creates a [FormaStatTile].
-  const FormaStatTile({
+  const new({
     required this.value,
     required this.label,
     required this.icon,

@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact, desktop-styled pagination control.
 ///
@@ -15,7 +14,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// Pages are **1-based**: [page] ranges from 1 to [totalPages].
 class FormaPagination extends StatelessWidget {
   /// Creates a [FormaPagination].
-  const FormaPagination({
+  const new({
     required this.page,
     required this.totalPages,
     required this.onPageChanged,
@@ -124,11 +123,7 @@ class FormaPagination extends StatelessWidget {
 
 /// A single numbered page button with hover and selected states.
 class _PageButton extends StatefulWidget {
-  const _PageButton({
-    required this.page,
-    required this.selected,
-    required this.onTap,
-  });
+  const new({required this.page, required this.selected, required this.onTap});
 
   final int page;
   final bool selected;
@@ -186,7 +181,7 @@ class _PageButtonState extends State<_PageButton> {
 
 /// A previous / next navigation icon button.
 class _NavButton extends StatefulWidget {
-  const _NavButton({
+  const new({
     required this.icon,
     required this.enabled,
     required this.onTap,
@@ -245,7 +240,7 @@ class _NavButtonState extends State<_NavButton> {
 
 /// A non-interactive ellipsis gap between page buttons.
 class _Ellipsis extends StatelessWidget {
-  const _Ellipsis({required this.color, required this.style});
+  const new({required this.color, required this.style});
 
   final Color color;
   final TextStyle style;

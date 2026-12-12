@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaTextField story — with knobs for label, hint, enabled, and error.
 GalleryComponent formaTextFieldComponent() {
@@ -52,7 +52,7 @@ FormaTextField(
           initialValue: 'nome@email.com',
         );
         final enabled = k.boolean(label: 'Enabled', initialValue: true);
-        final showError = k.boolean(label: 'Show Error', initialValue: false);
+        final showError = k.boolean(label: 'Show Error');
 
         return Padding(
           padding: const EdgeInsets.all(24),

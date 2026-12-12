@@ -1,10 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_ui/forma_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../test_theme.dart';
 
 /// Wraps [child] like [wrapForTest] but also registers
-/// [FormaShapeExtension.desktop] so compact (pointer-first) sizing is exercised.
+/// [FormaShapeExtension.desktop] so compact (pointer-first) sizing is
+/// exercised.
 Widget wrapForDesktopTest(Widget child) {
   return MaterialApp(
     theme: ThemeData(

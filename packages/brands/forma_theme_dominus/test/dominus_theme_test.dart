@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forma_core/forma_core.dart';
+import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_dominus/forma_theme_dominus.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('DominusTheme.dark', () {

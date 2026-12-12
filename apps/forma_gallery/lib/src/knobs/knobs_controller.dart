@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-import 'knob.dart';
+import 'package:forma_gallery/src/knobs/knob.dart';
 
 /// Owns the live knob state for a single use case and notifies listeners
 /// (the preview + controls panel) when a value changes.

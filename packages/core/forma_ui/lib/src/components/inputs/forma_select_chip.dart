@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A toggleable filter chip with an optional leading icon.
 ///
@@ -9,7 +8,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// [FormaThemeExtension].
 class FormaSelectChip extends StatelessWidget {
   /// Creates a [FormaSelectChip].
-  const FormaSelectChip({
+  const new({
     required this.label,
     required this.selected,
     required this.onSelected,

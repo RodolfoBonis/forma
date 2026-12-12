@@ -4,7 +4,7 @@
 /// copyable code snippet showing how to use the component.
 class ComponentDocs {
   /// Creates docs for a component.
-  const ComponentDocs({
+  const new({
     required this.description,
     this.props = const [],
     this.codeSnippet,
@@ -27,7 +27,7 @@ class ComponentDocs {
 /// A single row in a component's API/props table.
 class PropDoc {
   /// Creates a prop description.
-  const PropDoc(
+  const new(
     this.name,
     this.type, {
     this.required = false,

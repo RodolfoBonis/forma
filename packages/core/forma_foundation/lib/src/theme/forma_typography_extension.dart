@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Forma typography scale exposed as a [ThemeExtension].
 ///
-/// Unlike the legacy static [FormaTypography] (which is hard-wired to Inter),
+/// Unlike the legacy static `FormaTypography` (which is hard-wired to Inter),
 /// this extension resolves every text style from the brand's `fontFamily`,
 /// so each theme can ship its own typeface. Build it via
 /// [FormaTypographyExtension.fromFont] inside the theme factory and register
@@ -15,7 +15,7 @@ import 'package:google_fonts/google_fonts.dart';
 class FormaTypographyExtension
     extends ThemeExtension<FormaTypographyExtension> {
   /// Creates a [FormaTypographyExtension] with every text-style slot.
-  const FormaTypographyExtension({
+  const new({
     required this.displayHero,
     required this.h1,
     required this.h2,
@@ -41,7 +41,7 @@ class FormaTypographyExtension
   /// Falls back to a plain [TextStyle] carrying [fontFamily] when the font
   /// cannot be resolved (offline, tests with runtime fetching disabled, or an
   /// unknown family), so theme construction never throws.
-  factory FormaTypographyExtension.fromFont(String fontFamily) {
+  factory fromFont(String fontFamily) {
     TextStyle style(double size, FontWeight weight, {double? letterSpacing}) {
       final fallback = TextStyle(
         fontFamily: fontFamily,

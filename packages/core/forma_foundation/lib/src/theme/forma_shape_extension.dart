@@ -1,8 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
+import 'package:forma_foundation/src/tokens/forma_radius.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../tokens/forma_radius.dart';
 
 /// Per-theme shape & density contract exposed as a [ThemeExtension].
 ///
@@ -14,7 +13,7 @@ import '../tokens/forma_radius.dart';
 @immutable
 class FormaShapeExtension extends ThemeExtension<FormaShapeExtension> {
   /// Creates a [FormaShapeExtension] with every shape/density slot.
-  const FormaShapeExtension({
+  const new({
     required this.buttonRadius,
     required this.inputRadius,
     required this.cardRadius,

@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A centered empty / zero-data placeholder.
 ///
@@ -10,7 +9,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// its parent. Use [compact] for dense contexts (smaller circle and gaps).
 class FormaEmptyState extends StatelessWidget {
   /// Creates a [FormaEmptyState].
-  const FormaEmptyState({
+  const new({
     required this.icon,
     required this.title,
     this.message,

@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Color treatment for a [FormaSidebarItem] badge.
 enum FormaSidebarBadgeVariant {
@@ -20,7 +19,7 @@ enum FormaSidebarBadgeVariant {
 /// A single navigation entry inside a [FormaSidebarSection].
 class FormaSidebarItem {
   /// Creates a [FormaSidebarItem].
-  const FormaSidebarItem({
+  const new({
     required this.icon,
     required this.label,
     this.selected = false,
@@ -51,7 +50,7 @@ class FormaSidebarItem {
 /// A titled group of [FormaSidebarItem]s.
 class FormaSidebarSection {
   /// Creates a [FormaSidebarSection].
-  const FormaSidebarSection({required this.items, this.title});
+  const new({required this.items, this.title});
 
   /// Optional section heading, rendered as a small muted caption. Hidden when
   /// the sidebar is collapsed.
@@ -68,11 +67,12 @@ class FormaSidebarSection {
 /// collapsed it shows icons only, each wrapped in a [Tooltip] carrying its
 /// label. The selected item gets a [FormaThemeExtension.primarySurface] pill
 /// with [FormaThemeExtension.primaryColor] icon and text. Painted on
-/// [FormaThemeExtension.cardBackground] with a right [FormaThemeExtension.border]
-/// and a bottom chevron toggle when [onToggleCollapsed] is provided.
+/// [FormaThemeExtension.cardBackground] with a right
+/// [FormaThemeExtension.border] and a bottom chevron toggle when
+/// [onToggleCollapsed] is provided.
 class FormaSidebar extends StatelessWidget {
   /// Creates a [FormaSidebar].
-  const FormaSidebar({
+  const new({
     required this.sections,
     this.header,
     this.footer,
@@ -168,7 +168,7 @@ class FormaSidebar extends StatelessWidget {
 }
 
 class _SidebarSection extends StatelessWidget {
-  const _SidebarSection({required this.section, required this.collapsed});
+  const new({required this.section, required this.collapsed});
 
   final FormaSidebarSection section;
   final bool collapsed;
@@ -204,7 +204,7 @@ class _SidebarSection extends StatelessWidget {
 }
 
 class _SidebarItemTile extends StatelessWidget {
-  const _SidebarItemTile({required this.item, required this.collapsed});
+  const new({required this.item, required this.collapsed});
 
   final FormaSidebarItem item;
   final bool collapsed;
@@ -281,7 +281,7 @@ class _SidebarItemTile extends StatelessWidget {
 }
 
 class _SidebarBadge extends StatelessWidget {
-  const _SidebarBadge({required this.text, required this.variant});
+  const new({required this.text, required this.variant});
 
   final String text;
   final FormaSidebarBadgeVariant variant;
@@ -318,7 +318,7 @@ class _SidebarBadge extends StatelessWidget {
 }
 
 class _CollapseToggle extends StatelessWidget {
-  const _CollapseToggle({required this.collapsed, required this.onToggle});
+  const new({required this.collapsed, required this.onToggle});
 
   final bool collapsed;
   final VoidCallback onToggle;

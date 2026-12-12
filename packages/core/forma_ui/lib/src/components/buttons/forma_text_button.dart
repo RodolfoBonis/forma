@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Visual variant for [FormaTextButton].
 enum FormaTextButtonVariant {
@@ -16,14 +15,14 @@ enum FormaTextButtonVariant {
 
 /// A flat, text-only button for the Forma Design System.
 ///
-/// Unlike [FormaButton] (a filled, fixed-height action), this renders just a
+/// Unlike `FormaButton` (a filled, fixed-height action), this renders just a
 /// colored label with no fill or border — for low-emphasis or secondary
 /// actions, e.g. a "sign in" link beneath a primary call-to-action. It keeps a
 /// 48px minimum touch target and stretches to fill its width by default; pass
 /// [width] to constrain it.
 class FormaTextButton extends StatelessWidget {
   /// Creates a [FormaTextButton] with the given [variant].
-  const FormaTextButton({
+  const new({
     required this.label,
     this.onPressed,
     this.width,
@@ -32,7 +31,7 @@ class FormaTextButton extends StatelessWidget {
   });
 
   /// Primary (brand-colored) text button.
-  const FormaTextButton.primary({
+  const new primary({
     required this.label,
     this.onPressed,
     this.width,
@@ -40,15 +39,11 @@ class FormaTextButton extends StatelessWidget {
   }) : variant = FormaTextButtonVariant.primary;
 
   /// Destructive (error-colored) text button.
-  const FormaTextButton.danger({
-    required this.label,
-    this.onPressed,
-    this.width,
-    super.key,
-  }) : variant = FormaTextButtonVariant.danger;
+  const new danger({required this.label, this.onPressed, this.width, super.key})
+    : variant = FormaTextButtonVariant.danger;
 
   /// Low-emphasis (muted) text button.
-  const FormaTextButton.neutral({
+  const new neutral({
     required this.label,
     this.onPressed,
     this.width,

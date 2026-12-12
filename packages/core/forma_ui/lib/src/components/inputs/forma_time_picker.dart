@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A styled time picker field that opens [showTimePicker] on tap.
 ///
@@ -8,7 +7,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// when no time is selected.
 class FormaTimePicker extends StatelessWidget {
   /// Creates a [FormaTimePicker].
-  const FormaTimePicker({this.label, this.value, this.onChanged, super.key});
+  const new({this.label, this.value, this.onChanged, super.key});
 
   /// Overline label displayed above the field.
   final String? label;

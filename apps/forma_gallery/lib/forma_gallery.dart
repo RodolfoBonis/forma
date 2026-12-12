@@ -17,14 +17,12 @@
 /// ```
 library;
 
+// Knob authoring facade (the controller stays internal)
+export 'src/knobs/knobs.dart' show Knobs;
 // Public model
 export 'src/model/component_docs.dart';
 export 'src/model/gallery_node.dart';
 export 'src/model/gallery_theme.dart';
 export 'src/model/use_case.dart';
-
-// Knob authoring facade (the controller stays internal)
-export 'src/knobs/knobs.dart' show Knobs;
-
 // App entry point
 export 'src/shell/gallery_app.dart' show GalleryApp;

@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaNumberField component — pt-BR numeric input with optional stepper.
 GalleryComponent formaNumberFieldComponent() {
@@ -23,10 +23,10 @@ GalleryComponent formaNumberFieldComponent() {
           description: 'Shows stepper chevrons when set.',
         ),
       ],
-      codeSnippet: '''
+      codeSnippet: r'''
 FormaNumberField(
   label: 'Preço',
-  prefixText: r'R\$',
+  prefixText: r'R$',
   decimals: 2,
   value: price,
   onChanged: (v) => setState(() => price = v),
@@ -39,7 +39,7 @@ FormaNumberField(
           initialValue: 2,
           max: 3,
         );
-        final withStepper = k.boolean(label: 'Stepper', initialValue: false);
+        final withStepper = k.boolean(label: 'Stepper');
         return _NumberDemo(decimals: decimals, withStepper: withStepper);
       }),
     ],
@@ -47,7 +47,7 @@ FormaNumberField(
 }
 
 class _NumberDemo extends StatefulWidget {
-  const _NumberDemo({required this.decimals, required this.withStepper});
+  const new({required this.decimals, required this.withStepper});
 
   final int decimals;
   final bool withStepper;

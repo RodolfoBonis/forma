@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A push notification preview banner following Forma Design System specs.
 ///
@@ -8,7 +7,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// app name, timestamp, and message body.
 class FormaPushNotification extends StatelessWidget {
   /// Creates a [FormaPushNotification].
-  const FormaPushNotification({
+  const new({
     super.key,
     required this.appName,
     required this.body,

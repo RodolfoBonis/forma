@@ -14,7 +14,7 @@ enum FormaAvatarSize {
   /// 56px diameter, borderRadius 16.8, fontSize 23.
   large(56, 16.8, 23);
 
-  const FormaAvatarSize(this.diameter, this.borderRadius, this.fontSize);
+  new(this.diameter, this.borderRadius, this.fontSize);
 
   /// Avatar diameter in logical pixels.
   final double diameter;
@@ -31,7 +31,7 @@ enum FormaAvatarSize {
 /// Used for user / team avatars throughout the Forma Design System.
 class FormaAvatar extends StatelessWidget {
   /// Creates a [FormaAvatar].
-  const FormaAvatar({
+  const new({
     required this.initial,
     required this.color,
     this.imageUrl,
@@ -96,7 +96,7 @@ class FormaAvatar extends StatelessWidget {
                 width: innerSize,
                 height: innerSize,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _InitialFallback(
+                errorBuilder: (_, _, _) => _InitialFallback(
                   initial: initial,
                   color: color,
                   size: innerSize,
@@ -132,7 +132,7 @@ class FormaAvatar extends StatelessWidget {
 }
 
 class _InitialFallback extends StatelessWidget {
-  const _InitialFallback({
+  const new({
     required this.initial,
     required this.color,
     required this.size,

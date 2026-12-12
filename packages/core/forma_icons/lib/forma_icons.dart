@@ -1,8 +1,8 @@
 /// Forma Design System — icon layer.
 ///
-/// Semantic icon keys ([FormaIconKey]) backed by Material defaults, a registry
-/// for brand SVG overrides ([FormaIconRegistry] / [FormaIconScope]), and the
-/// [FormaIcon] widget that renders either backend.
+/// Semantic icon keys (`FormaIconKey`) backed by Material defaults, a registry
+/// for brand SVG overrides (`FormaIconRegistry` / `FormaIconScope`), and the
+/// `FormaIcon` widget that renders either backend.
 library;
 
 export 'src/forma_icon.dart';

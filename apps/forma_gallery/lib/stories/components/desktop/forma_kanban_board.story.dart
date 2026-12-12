@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 class _Card {
-  const _Card(this.id, this.title);
+  const new(this.id, this.title);
   final String id;
   final String title;
 }
@@ -58,7 +58,7 @@ FormaKanbanBoard<Task>(
     ),
     useCases: [
       UseCase('Playground', (context, k) {
-        final loading = k.boolean(label: 'Loading', initialValue: false);
+        final loading = k.boolean(label: 'Loading');
         return _KanbanDemo(loading: loading);
       }),
     ],
@@ -66,7 +66,7 @@ FormaKanbanBoard<Task>(
 }
 
 class _KanbanDemo extends StatefulWidget {
-  const _KanbanDemo({required this.loading});
+  const new({required this.loading});
 
   final bool loading;
 

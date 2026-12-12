@@ -1,15 +1,14 @@
+import 'package:forma_gallery/src/model/device_model.dart';
+import 'package:forma_gallery/src/model/gallery_node.dart';
+import 'package:forma_gallery/src/model/gallery_theme.dart';
+import 'package:forma_gallery/src/model/use_case.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../model/device_model.dart';
-import '../model/gallery_node.dart';
-import '../model/gallery_theme.dart';
-import '../model/use_case.dart';
 
 /// Holds the gallery's global selection and addon state (selected use case,
 /// theme, device viewport, and text scale) and notifies the shell on change.
 class GalleryState extends ChangeNotifier {
   /// Creates the state with the available [themes].
-  GalleryState({required this.themes});
+  new({required this.themes});
 
   /// Themes selectable from the toolbar.
   final List<GalleryTheme> themes;
@@ -68,14 +67,12 @@ class GalleryState extends ChangeNotifier {
   }
 }
 
-/// Provides [GalleryState] to the widget tree and rebuilds dependents on change.
+/// Provides [GalleryState] to the widget tree and rebuilds dependents on
+/// change.
 class GalleryScope extends InheritedNotifier<GalleryState> {
   /// Creates a scope exposing [state].
-  const GalleryScope({
-    required GalleryState state,
-    required super.child,
-    super.key,
-  }) : super(notifier: state);
+  const new({required GalleryState state, required super.child, super.key})
+    : super(notifier: state);
 
   /// The nearest [GalleryState]; subscribes the caller to changes.
   static GalleryState of(BuildContext context) {

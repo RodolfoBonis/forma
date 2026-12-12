@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Workflow status shown by a [FormaStatusBadge].
 ///
@@ -28,7 +27,7 @@ enum FormaStatusVariant {
   /// Rejected — error.
   rejeitada('Rejeitada');
 
-  const FormaStatusVariant(this.label);
+  new(this.label);
 
   /// Default label for this status.
   final String label;
@@ -44,7 +43,7 @@ class FormaStatusBadge extends StatelessWidget {
   /// Creates a [FormaStatusBadge] for the given [variant].
   ///
   /// Pass [label] to override the variant's default text.
-  const FormaStatusBadge({required this.variant, this.label, super.key});
+  const new({required this.variant, this.label, super.key});
 
   /// The workflow status, controlling color and default label.
   final FormaStatusVariant variant;

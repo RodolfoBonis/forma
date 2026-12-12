@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Color palette token — the active theme's semantic palette, read live from
 /// its [FormaThemeExtension] so it reflects the selected theme (Plantão Fácil
@@ -24,7 +24,7 @@ final surface = colors.cardBackground;''',
 }
 
 class _SemanticPalette extends StatelessWidget {
-  const _SemanticPalette();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +102,7 @@ class _SemanticPalette extends StatelessWidget {
 }
 
 class _Swatch extends StatelessWidget {
-  const _Swatch(this.name, this.color);
+  const new(this.name, this.color);
 
   final String name;
   final Color color;

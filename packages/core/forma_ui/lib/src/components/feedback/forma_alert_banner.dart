@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Alert severity variant for [FormaAlertBanner].
 enum FormaAlertVariant {
@@ -25,7 +24,7 @@ enum FormaAlertVariant {
 /// Displays a tinted message strip with an optional leading [icon].
 class FormaAlertBanner extends StatelessWidget {
   /// Creates a [FormaAlertBanner].
-  const FormaAlertBanner({
+  const new({
     super.key,
     required this.message,
     required this.variant,
@@ -104,7 +103,7 @@ class FormaAlertBanner extends StatelessWidget {
 }
 
 class _AlertColors {
-  const _AlertColors({
+  const new({
     required this.background,
     required this.border,
     required this.text,

@@ -1,12 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// A single option for a [FormaSelect] (and [FormaCombobox]).
+/// A single option for a [FormaSelect] (and `FormaCombobox`).
 class FormaSelectOption<T> {
   /// Creates a [FormaSelectOption].
-  const FormaSelectOption({
+  const new({
     required this.value,
     required this.label,
     this.subtitle,
@@ -40,7 +39,7 @@ class FormaSelectOption<T> {
 /// color.
 class FormaSelect<T> extends StatefulWidget {
   /// Creates a [FormaSelect].
-  const FormaSelect({
+  const new({
     required this.options,
     required this.onChanged,
     this.value,
@@ -276,7 +275,6 @@ class _FormaSelectState<T> extends State<FormaSelect<T>> {
         CompositedTransformFollower(
           link: _link,
           targetAnchor: Alignment.bottomLeft,
-          followerAnchor: Alignment.topLeft,
           offset: const Offset(0, FormaSpacing.xs),
           showWhenUnlinked: false,
           child: Align(
@@ -366,7 +364,7 @@ class _FormaSelectState<T> extends State<FormaSelect<T>> {
 
 /// The clickable field box shared by select-style triggers.
 class _TriggerBox extends StatefulWidget {
-  const _TriggerBox({
+  const new({
     required this.child,
     required this.onTap,
     required this.enabled,
@@ -434,7 +432,7 @@ class _TriggerBoxState extends State<_TriggerBox> {
 
 /// A single option row inside the overlay list.
 class _OptionTile extends StatelessWidget {
-  const _OptionTile({
+  const new({
     required this.label,
     required this.selected,
     required this.highlighted,
@@ -515,7 +513,7 @@ class _OptionTile extends StatelessWidget {
 
 /// The search box shown at the top of a searchable overlay.
 class _OverlaySearchField extends StatelessWidget {
-  const _OverlaySearchField({
+  const new({
     required this.controller,
     required this.onChanged,
     required this.onSubmitted,
@@ -571,7 +569,7 @@ class _OverlaySearchField extends StatelessWidget {
 
 /// Wraps a field with an optional label above and error text below.
 class _LabeledField extends StatelessWidget {
-  const _LabeledField({
+  const new({
     required this.child,
     required this.label,
     required this.errorText,
@@ -625,11 +623,7 @@ class _LabeledField extends StatelessWidget {
 
 /// A small inline icon action (e.g. the clear button).
 class _IconTap extends StatelessWidget {
-  const _IconTap({
-    required this.icon,
-    required this.onTap,
-    required this.tooltip,
-  });
+  const new({required this.icon, required this.onTap, required this.tooltip});
 
   final IconData icon;
   final VoidCallback onTap;

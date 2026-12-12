@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_icons/forma_icons.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   group('FormaIconRegistry', () {

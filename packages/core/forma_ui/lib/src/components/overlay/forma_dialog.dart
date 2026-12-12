@@ -1,9 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../buttons/forma_button.dart';
+import 'package:forma_ui/src/components/buttons/forma_button.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Scrim opacity (black 45%) shared by Forma overlays.
 const Color _kScrim = Color(0x73000000);
@@ -17,7 +15,7 @@ const Color _kScrim = Color(0x73000000);
 /// `Esc` dismisses the dialog (handled by the barrier / a [CallbackShortcuts]).
 class FormaDialog extends StatelessWidget {
   /// Creates a [FormaDialog]. Prefer [FormaDialog.show] to present it.
-  const FormaDialog({
+  const new({
     required this.title,
     required this.child,
     this.description,
@@ -173,7 +171,7 @@ class FormaDialog extends StatelessWidget {
 }
 
 class _DialogHeader extends StatelessWidget {
-  const _DialogHeader({
+  const new({
     required this.title,
     required this.description,
     required this.icon,
@@ -244,7 +242,7 @@ class _DialogHeader extends StatelessWidget {
 }
 
 class _DialogFooter extends StatelessWidget {
-  const _DialogFooter({required this.actions});
+  const new({required this.actions});
 
   final List<Widget> actions;
 
@@ -273,10 +271,10 @@ class _DialogFooter extends StatelessWidget {
 /// A convenience confirm/cancel dialog built on [FormaDialog].
 ///
 /// [FormaConfirmDialog.show] resolves to `true` when the user confirms and
-/// `false` when they cancel or dismiss (scrim tap / `Esc`). When [destructive]
+/// `false` when they cancel or dismiss (scrim tap / `Esc`). When `destructive`
 /// is true the confirm button uses the danger style.
 class FormaConfirmDialog {
-  const FormaConfirmDialog._();
+  const new _();
 
   /// Shows the confirm dialog and returns the user's choice.
   static Future<bool> show(

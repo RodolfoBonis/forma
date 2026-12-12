@@ -1,11 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A single step in a [FormaTimeline].
 class FormaTimelineStep {
   /// Creates a [FormaTimelineStep].
-  const FormaTimelineStep({required this.label, required this.timing});
+  const new({required this.label, required this.timing});
 
   /// Description of what happens at this step.
   final String label;
@@ -20,7 +19,7 @@ class FormaTimelineStep {
 /// timing labels aligned to the right.
 class FormaTimeline extends StatelessWidget {
   /// Creates a [FormaTimeline].
-  const FormaTimeline({super.key, required this.title, required this.steps});
+  const new({super.key, required this.title, required this.steps});
 
   /// The title displayed above the step list.
   final String title;

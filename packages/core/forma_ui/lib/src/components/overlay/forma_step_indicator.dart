@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A horizontal step progress indicator following Forma Design System specs.
 ///
@@ -8,11 +7,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// plus a "Passo N de M" label.
 class FormaStepIndicator extends StatelessWidget {
   /// Creates a [FormaStepIndicator].
-  const FormaStepIndicator({
-    super.key,
-    required this.currentStep,
-    required this.totalSteps,
-  });
+  const new({super.key, required this.currentStep, required this.totalSteps});
 
   /// The current step (1-based).
   final int currentStep;

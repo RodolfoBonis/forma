@@ -1,13 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A draggable bottom sheet following Forma Design System specs.
 ///
 /// Use the static [FormaBottomSheet.show] method to present it modally.
 class FormaBottomSheet extends StatelessWidget {
   /// Creates a [FormaBottomSheet].
-  const FormaBottomSheet({
+  const new({
     super.key,
     required this.child,
     this.title,
@@ -43,7 +42,6 @@ class FormaBottomSheet extends StatelessWidget {
     return showModalBottomSheet<T>(
       context: context,
       isDismissible: isDismissible,
-      enableDrag: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => FormaBottomSheet(

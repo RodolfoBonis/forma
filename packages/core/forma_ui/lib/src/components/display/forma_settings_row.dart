@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A tappable settings list row: leading icon, title, optional subtitle,
 /// and a trailing widget (a chevron by default).
@@ -8,7 +7,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// Colors are drawn from [FormaThemeExtension].
 class FormaSettingsRow extends StatelessWidget {
   /// Creates a [FormaSettingsRow].
-  const FormaSettingsRow({
+  const new({
     required this.icon,
     required this.title,
     this.subtitle,

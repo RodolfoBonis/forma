@@ -74,10 +74,11 @@ abstract final class GestalarRadius {
 /// The shadow colour for every level is `ink/900` (= rgb 43, 35, 32); it is
 /// inlined via [Color.fromRGBO] because a `const` [BoxShadow] cannot reference
 /// another colour `const` with an applied opacity. Read these through the
-/// [GestalarThemeExtension] (`elevation1/2/3`) so the app never hard-codes a
+/// `GestalarThemeExtension` (`elevation1/2/3`) so the app never hard-codes a
 /// shadow.
 abstract final class GestalarElevation {
-  /// Level 1 — subtle lift (small cards, chips): `y1 blur2 @6%` + `y2 blur8 @5%`.
+  /// Level 1 — subtle lift (small cards, chips): `y1 blur2 @6%` +
+  /// `y2 blur8 @5%`.
   static const List<BoxShadow> level1 = <BoxShadow>[
     BoxShadow(
       color: Color.fromRGBO(43, 35, 32, 0.06),
@@ -91,7 +92,8 @@ abstract final class GestalarElevation {
     ),
   ];
 
-  /// Level 2 — raised surfaces (sheets, menus, FAB): `y2 blur4 @6%` + `y8 blur24 @8%`.
+  /// Level 2 — raised surfaces (sheets, menus, FAB): `y2 blur4 @6%` +
+  /// `y8 blur24 @8%`.
   static const List<BoxShadow> level2 = <BoxShadow>[
     BoxShadow(
       color: Color.fromRGBO(43, 35, 32, 0.06),
@@ -105,7 +107,8 @@ abstract final class GestalarElevation {
     ),
   ];
 
-  /// Level 3 — overlays (dialogs, popovers): `y4 blur8 @8%` + `y16 blur48 @14%`.
+  /// Level 3 — overlays (dialogs, popovers): `y4 blur8 @8%` +
+  /// `y16 blur48 @14%`.
   static const List<BoxShadow> level3 = <BoxShadow>[
     BoxShadow(
       color: Color.fromRGBO(43, 35, 32, 0.08),

@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A themed on/off switch.
 ///
@@ -8,7 +7,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// surface when off; the thumb slides between the two states.
 class FormaSwitch extends StatelessWidget {
   /// Creates a [FormaSwitch].
-  const FormaSwitch({
+  const new({
     required this.value,
     required this.onChanged,
     this.semanticLabel,

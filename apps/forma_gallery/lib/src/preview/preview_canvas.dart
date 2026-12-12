@@ -1,10 +1,9 @@
+import 'package:forma_gallery/src/knobs/knobs_controller.dart';
+import 'package:forma_gallery/src/model/use_case.dart';
+import 'package:forma_gallery/src/preview/device_frame.dart';
+import 'package:forma_gallery/src/preview/use_case_host.dart';
+import 'package:forma_gallery/src/state/gallery_state.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../knobs/knobs_controller.dart';
-import '../model/use_case.dart';
-import '../state/gallery_state.dart';
-import 'device_frame.dart';
-import 'use_case_host.dart';
 
 /// The center canvas: renders the selected use case inside a theme-scoped,
 /// viewport-scoped preview.
@@ -15,11 +14,7 @@ import 'use_case_host.dart';
 /// surrounding shell keeps its own theme and [MediaQuery].
 class PreviewCanvas extends StatelessWidget {
   /// Creates the canvas for [useCase] driven by [controller].
-  const PreviewCanvas({
-    required this.useCase,
-    required this.controller,
-    super.key,
-  });
+  const new({required this.useCase, required this.controller, super.key});
 
   /// The selected use case.
   final UseCase useCase;

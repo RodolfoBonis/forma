@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Border radius story — visualizes the FormaRadius scale.
 GalleryComponent borderRadiusComponent() {
@@ -11,7 +11,6 @@ GalleryComponent borderRadiusComponent() {
           'The FormaRadius rounding scale (subtle 4px → appIcon 54px) for '
           'consistent corner radii. Reference semantic tokens such as '
           'FormaRadius.card or FormaRadius.button from forma_core.',
-      importPath: "import 'package:forma_core/forma_core.dart';",
       codeSnippet: '''
 Container(
   decoration: BoxDecoration(
@@ -24,7 +23,7 @@ Container(
 }
 
 class _BorderRadiusScale extends StatelessWidget {
-  const _BorderRadiusScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {

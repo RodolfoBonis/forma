@@ -1,9 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../feedback/forma_skeleton.dart';
+import 'package:forma_ui/src/components/feedback/forma_skeleton.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Describes a single column of a [FormaDataTable].
 ///
@@ -12,7 +10,7 @@ import '../feedback/forma_skeleton.dart';
 /// row; [sortable] enables the clickable sort affordance in the header.
 class FormaColumn<T> {
   /// Creates a [FormaColumn].
-  const FormaColumn({
+  const new({
     required this.id,
     required this.label,
     required this.cellBuilder,
@@ -28,7 +26,7 @@ class FormaColumn<T> {
   /// Header label.
   final String label;
 
-  /// Builds the cell widget for [row].
+  /// Builds the cell widget for `row`.
   final Widget Function(BuildContext context, T row) cellBuilder;
 
   /// Fixed column width. When null the column uses [flex].
@@ -60,7 +58,7 @@ class FormaColumn<T> {
 /// content (e.g. inside a parent [SingleChildScrollView]).
 class FormaDataTable<T> extends StatelessWidget {
   /// Creates a [FormaDataTable].
-  const FormaDataTable({
+  const new({
     required this.columns,
     required this.rows,
     this.onRowTap,
@@ -181,7 +179,7 @@ class FormaDataTable<T> extends StatelessWidget {
           cursor: SystemMouseCursors.click,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => onSort!(col.id, isSorted ? !sortAscending : true),
+            onTap: () => onSort!(col.id, !isSorted || !sortAscending),
             child: cell,
           ),
         );
@@ -310,7 +308,7 @@ class FormaDataTable<T> extends StatelessWidget {
 /// An interactive data row: hover highlight, click cursor, keyboard focus +
 /// Enter activation, and a hairline bottom border.
 class _DataRow extends StatefulWidget {
-  const _DataRow({
+  const new({
     required this.height,
     required this.child,
     required this.onTap,

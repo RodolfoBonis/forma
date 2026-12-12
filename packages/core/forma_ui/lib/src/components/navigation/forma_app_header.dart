@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Visual variant for [FormaAppHeader].
 enum FormaHeaderVariant {
@@ -16,10 +15,11 @@ enum FormaHeaderVariant {
 
 /// An application header bar following Forma Design System specs.
 ///
-/// Supports a back-button variant, title-only, or a fully custom leading widget.
+/// Supports a back-button variant, title-only, or a fully custom leading
+/// widget.
 class FormaAppHeader extends StatelessWidget implements PreferredSizeWidget {
   /// Creates a [FormaAppHeader].
-  const FormaAppHeader({
+  const new({
     super.key,
     required this.title,
     this.variant = FormaHeaderVariant.withBack,

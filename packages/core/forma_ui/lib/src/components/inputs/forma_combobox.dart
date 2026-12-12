@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
-
-import 'forma_select.dart';
+import 'package:forma_ui/src/components/inputs/forma_select.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A compact, desktop-styled async combobox (type-ahead select).
 ///
@@ -18,7 +16,7 @@ import 'forma_select.dart';
 /// dispose.
 class FormaCombobox<T> extends StatefulWidget {
   /// Creates a [FormaCombobox].
-  const FormaCombobox({
+  const new({
     required this.search,
     required this.onChanged,
     this.value,
@@ -31,7 +29,7 @@ class FormaCombobox<T> extends StatefulWidget {
     super.key,
   });
 
-  /// Resolves the options for a given [query]. May throw; errors are caught.
+  /// Resolves the options for a given `query`. May throw; errors are caught.
   final Future<List<FormaSelectOption<T>>> Function(String query) search;
 
   /// The currently selected option, if any.
@@ -100,7 +98,7 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
     _portal.show();
     // The search field autofocuses; the overlay Focus still handles arrow /
     // escape keys because they bubble up from the focused field.
-    _runSearch('', immediate: true);
+    unawaited(_runSearch('', immediate: true));
     setState(() {});
   }
 
@@ -279,7 +277,6 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
         CompositedTransformFollower(
           link: _link,
           targetAnchor: Alignment.bottomLeft,
-          followerAnchor: Alignment.topLeft,
           offset: const Offset(0, FormaSpacing.xs),
           showWhenUnlinked: false,
           child: Align(
@@ -433,7 +430,7 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
 
 /// The clickable trigger box for the combobox.
 class _ComboTriggerBox extends StatefulWidget {
-  const _ComboTriggerBox({
+  const new({
     required this.child,
     required this.onTap,
     required this.enabled,
@@ -501,7 +498,7 @@ class _ComboTriggerBoxState extends State<_ComboTriggerBox> {
 
 /// A single result row inside the combobox overlay.
 class _ComboOptionTile<T> extends StatelessWidget {
-  const _ComboOptionTile({
+  const new({
     required this.option,
     required this.selected,
     required this.highlighted,

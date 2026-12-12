@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A single navigation item for [FormaBottomNav].
 class FormaNavItem {
@@ -8,11 +7,7 @@ class FormaNavItem {
   ///
   /// Use [iconWidget] to provide a custom widget (e.g. avatar) instead of
   /// the default [Icon]. When [iconWidget] is set, [icon] is ignored.
-  const FormaNavItem({
-    required this.label,
-    required this.icon,
-    this.iconWidget,
-  });
+  const new({required this.label, required this.icon, this.iconWidget});
 
   /// Display label shown below the icon.
   final String label;
@@ -33,7 +28,7 @@ class FormaNavItem {
 /// above the selected item's icon.
 class FormaBottomNav extends StatelessWidget {
   /// Creates a [FormaBottomNav].
-  const FormaBottomNav({
+  const new({
     super.key,
     required this.activeIndex,
     required this.onTap,

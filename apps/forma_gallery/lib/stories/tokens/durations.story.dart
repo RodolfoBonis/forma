@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Durations story — demonstrates FormaDurations animation timing.
 GalleryComponent durationsComponent() {
@@ -12,7 +12,6 @@ GalleryComponent durationsComponent() {
           '400ms) for consistent animation and transition durations. Pass '
           'tokens like FormaDurations.smart to AnimatedContainer and similar '
           'animated widgets.',
-      importPath: "import 'package:forma_core/forma_core.dart';",
       codeSnippet: '''
 AnimatedContainer(
   duration: FormaDurations.smart,
@@ -26,7 +25,7 @@ AnimatedContainer(
 }
 
 class _DurationsDemo extends StatefulWidget {
-  const _DurationsDemo();
+  const new();
 
   @override
   State<_DurationsDemo> createState() => _DurationsDemoState();

@@ -1,15 +1,14 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small keycap chip that renders a keyboard shortcut (e.g. `⌘K`, `Esc`).
 ///
 /// Styled like a physical key: a subtle [FormaThemeExtension.border], the
-/// [FormaThemeExtension.appBackground] fill and a compact monospace-ish caption.
-/// Used inside menus and the command palette to hint at shortcuts.
+/// [FormaThemeExtension.appBackground] fill and a compact monospace-ish
+/// caption. Used inside menus and the command palette to hint at shortcuts.
 class FormaKbd extends StatelessWidget {
   /// Creates a [FormaKbd] showing [keys] (e.g. `'⌘K'` or `'Ctrl+S'`).
-  const FormaKbd(this.keys, {super.key});
+  const new(this.keys, {super.key});
 
   /// The shortcut text rendered inside the keycap.
   final String keys;

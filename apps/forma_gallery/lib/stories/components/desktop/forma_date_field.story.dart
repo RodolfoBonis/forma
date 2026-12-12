@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaDateField component — compact desktop date picker field.
 GalleryComponent formaDateFieldComponent() {
@@ -26,7 +26,7 @@ FormaDateField(
     ),
     useCases: [
       UseCase('Playground', (context, k) {
-        final error = k.boolean(label: 'Error', initialValue: false);
+        final error = k.boolean(label: 'Error');
         final enabled = k.boolean(label: 'Enabled', initialValue: true);
         return _DateDemo(error: error, enabled: enabled);
       }),
@@ -35,7 +35,7 @@ FormaDateField(
 }
 
 class _DateDemo extends StatefulWidget {
-  const _DateDemo({required this.error, required this.enabled});
+  const new({required this.error, required this.enabled});
 
   final bool error;
   final bool enabled;

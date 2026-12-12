@@ -1,10 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:forma_foundation/forma_foundation.dart';
-
-import 'forma_icon_data.dart';
-import 'forma_icon_key.dart';
-import 'forma_icon_registry.dart';
+import 'package:forma_icons/src/forma_icon_data.dart';
+import 'package:forma_icons/src/forma_icon_key.dart';
+import 'package:forma_icons/src/forma_icon_registry.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Renders a Forma icon, resolving Material glyphs and brand SVGs uniformly.
 ///
@@ -14,17 +13,12 @@ import 'forma_icon_registry.dart';
 class FormaIcon extends StatelessWidget {
   /// Renders the icon registered for [key] in the nearest [FormaIconScope]
   /// (falling back to the Material default).
-  const FormaIcon(this.key0, {this.size = 24, this.color, super.key})
-    : _data = null;
+  const new(this.key0, {this.size = 24, this.color, super.key}) : _data = null;
 
   /// Renders an explicit [data] descriptor, bypassing the registry.
-  const FormaIcon.data(
-    FormaIconData data, {
-    this.size = 24,
-    this.color,
-    super.key,
-  }) : _data = data,
-       key0 = null;
+  const new data(FormaIconData data, {this.size = 24, this.color, super.key})
+    : _data = data,
+      key0 = null;
 
   /// Semantic key resolved through the registry (null when [FormaIcon.data]).
   final FormaIconKey? key0;

@@ -1,7 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../tokens/template_colors.dart';
+import 'package:forma_theme_template/tokens/template_colors.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Template light theme built on the Forma Design System.
 ///

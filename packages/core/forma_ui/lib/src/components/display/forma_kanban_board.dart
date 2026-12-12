@@ -1,10 +1,8 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../feedback/forma_skeleton.dart';
+import 'package:forma_ui/src/components/feedback/forma_skeleton.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Describes a single column of a [FormaKanbanBoard].
 ///
@@ -13,7 +11,7 @@ import '../feedback/forma_skeleton.dart';
 /// [FormaKanbanBoard.onMove] and the parent updates its own state.
 class FormaKanbanColumn<T> {
   /// Creates a [FormaKanbanColumn].
-  const FormaKanbanColumn({
+  const new({
     required this.id,
     required this.title,
     required this.items,
@@ -67,7 +65,7 @@ class FormaKanbanColumn<T> {
 
 /// Internal payload carried by a dragged card.
 class _KanbanDrag<T> {
-  const _KanbanDrag(this.item, this.fromColumnId);
+  const new(this.item, this.fromColumnId);
 
   final T item;
   final String fromColumnId;
@@ -91,7 +89,7 @@ class _KanbanDrag<T> {
 /// action (e.g. via [FormaKanbanColumn.headerTrailing] or a card menu).
 class FormaKanbanBoard<T extends Object> extends StatefulWidget {
   /// Creates a [FormaKanbanBoard].
-  const FormaKanbanBoard({
+  const new({
     required this.columns,
     required this.itemKey,
     required this.cardBuilder,
@@ -112,7 +110,7 @@ class FormaKanbanBoard<T extends Object> extends StatefulWidget {
   /// Builds the card body for an item.
   final Widget Function(BuildContext context, T item) cardBuilder;
 
-  /// Whether [item] may move from `fromColumnId` to `toColumnId`. When null,
+  /// Whether `item` may move from `fromColumnId` to `toColumnId`. When null,
   /// all moves between different columns are allowed.
   final bool Function(T item, String fromColumnId, String toColumnId)? canMove;
 
@@ -250,7 +248,7 @@ class _FormaKanbanBoardState<T extends Object>
         final isDisallowed =
             _draggingItem != null && column.id != _fromColumnId && !isTarget;
 
-        Widget content = column.collapsed
+        var content = column.collapsed
             ? _buildCollapsed(context, column, ext, highlight: isTarget)
             : _buildExpanded(context, column, ext, highlight: isTarget);
 
@@ -430,7 +428,7 @@ class _FormaKanbanBoardState<T extends Object>
       onDragStarted: () => _startDrag(item, column.id),
       onDragUpdate: (details) => _onDragUpdate(details.globalPosition),
       onDragEnd: (_) => _endDrag(),
-      onDraggableCanceled: (_, __) => _endDrag(),
+      onDraggableCanceled: (_, _) => _endDrag(),
       feedback: Transform.rotate(
         angle: 0.035,
         child: Material(
@@ -588,7 +586,7 @@ class _FormaKanbanBoardState<T extends Object>
 
 /// Paints a rounded dashed border (drop target highlight, empty-column box).
 class _DashedBorderPainter extends CustomPainter {
-  _DashedBorderPainter({required this.color, required this.radius});
+  new({required this.color, required this.radius});
 
   final Color color;
   final double radius;
@@ -627,11 +625,7 @@ class _DashedBorderPainter extends CustomPainter {
 
 /// A small inline icon action used in column headers and strips.
 class _IconTap extends StatelessWidget {
-  const _IconTap({
-    required this.icon,
-    required this.onTap,
-    required this.tooltip,
-  });
+  const new({required this.icon, required this.onTap, required this.tooltip});
 
   final IconData icon;
   final VoidCallback onTap;

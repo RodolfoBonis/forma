@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaModeToggle story — segmented toggle with two options.
 GalleryComponent formaModeToggleComponent() {
@@ -48,12 +48,7 @@ FormaModeToggle(
           label: 'Option B',
           initialValue: 'Acordo direto',
         );
-        final selectedIndex = k.int.slider(
-          label: 'Selected Index',
-          initialValue: 0,
-          min: 0,
-          max: 1,
-        );
+        final selectedIndex = k.int.slider(label: 'Selected Index', max: 1);
 
         return Padding(
           padding: const EdgeInsets.all(24),
@@ -70,7 +65,7 @@ FormaModeToggle(
 }
 
 class _InteractiveModeToggle extends StatefulWidget {
-  const _InteractiveModeToggle();
+  const new();
 
   @override
   State<_InteractiveModeToggle> createState() => _InteractiveModeToggleState();

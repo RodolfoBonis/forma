@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaCheckbox component — compact desktop checkbox with label/description.
 GalleryComponent formaCheckboxComponent() {
@@ -44,7 +44,7 @@ FormaCheckbox(
 }
 
 class _CheckboxDemo extends StatefulWidget {
-  const _CheckboxDemo({
+  const new({
     required this.label,
     required this.description,
     required this.enabled,

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// for design-system knobs, where colors are usually picked from a palette.
 class ColorEditor extends StatelessWidget {
   /// Creates a color editor for [value].
-  const ColorEditor({required this.value, required this.onChanged, super.key});
+  const new({required this.value, required this.onChanged, super.key});
 
   /// Current color.
   final Color value;
@@ -54,11 +54,7 @@ class ColorEditor extends StatelessWidget {
 }
 
 class _Swatch extends StatelessWidget {
-  const _Swatch({
-    required this.color,
-    required this.selected,
-    required this.onTap,
-  });
+  const new({required this.color, required this.selected, required this.onTap});
 
   final Color color;
   final bool selected;
@@ -86,7 +82,7 @@ class _Swatch extends StatelessWidget {
 }
 
 class _HexField extends StatefulWidget {
-  const _HexField({required this.value, required this.onChanged});
+  const new({required this.value, required this.onChanged});
 
   final Color value;
   final ValueChanged<Color> onChanged;

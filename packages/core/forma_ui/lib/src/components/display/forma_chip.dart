@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small read-only tag chip with an optional leading icon.
 ///
@@ -10,7 +9,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 /// For a selectable / toggleable chip, use `FormaSelectChip` instead.
 class FormaChip extends StatelessWidget {
   /// Creates a [FormaChip].
-  const FormaChip({required this.label, this.icon, this.color, super.key});
+  const new({required this.label, this.icon, this.color, super.key});
 
   /// Text shown in the chip.
   final String label;

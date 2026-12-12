@@ -1,14 +1,13 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Applies an animated shimmer / shine effect over its [child].
 ///
-/// Used internally by [FormaSkeleton] shapes. Can also wrap arbitrary
+/// Used internally by `FormaSkeleton` shapes. Can also wrap arbitrary
 /// widgets to give them a loading shimmer look.
 class FormaShimmer extends StatefulWidget {
   /// Creates a [FormaShimmer].
-  const FormaShimmer({super.key, required this.child});
+  const new({super.key, required this.child});
 
   /// The widget to apply the shimmer effect on.
   final Widget child;
@@ -52,8 +51,6 @@ class _FormaShimmerState extends State<FormaShimmer>
             final end = value + 0.3;
 
             return LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
               colors: [baseColor, highlightColor, baseColor],
               stops: [start.clamp(0.0, 1.0), value, end.clamp(0.0, 1.0)],
             ).createShader(bounds);

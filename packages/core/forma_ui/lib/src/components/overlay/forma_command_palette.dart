@@ -1,12 +1,10 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
-
-import '../display/forma_kbd.dart';
-import '../inputs/forma_text_field.dart';
+import 'package:forma_ui/src/components/display/forma_kbd.dart';
+import 'package:forma_ui/src/components/inputs/forma_text_field.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Scrim opacity (black 45%) shared by Forma overlays.
 const Color _kScrim = Color(0x73000000);
@@ -14,7 +12,7 @@ const Color _kScrim = Color(0x73000000);
 /// A single command / action in a [FormaCommandPalette].
 class FormaCommandItem {
   /// Creates a [FormaCommandItem].
-  const FormaCommandItem({
+  const new({
     required this.id,
     required this.label,
     required this.onSelected,
@@ -53,16 +51,16 @@ class FormaCommandItem {
 /// A centered command palette (⌘K style) for fast keyboard-driven actions.
 ///
 /// [FormaCommandPalette.show] opens a 640-wide panel near the top of the
-/// screen with an autofocused search field. Static [items] are filtered with a
+/// screen with an autofocused search field. Static `items` are filtered with a
 /// case- and diacritics-insensitive contains match over the label, subtitle and
 /// keywords, and grouped under their [FormaCommandItem.group] headers. When
-/// [onSearch] is provided its results are fetched (debounced 250ms, with a
+/// `onSearch` is provided its results are fetched (debounced 250ms, with a
 /// loading indicator) and shown in their own groups below the static matches.
 ///
 /// Keyboard: ↑/↓ move the highlight, `Enter` selects, `Esc` closes; the mouse
 /// highlights on hover.
 class FormaCommandPalette {
-  const FormaCommandPalette._();
+  const new _();
 
   /// Shows the command palette.
   static Future<void> show(
@@ -119,11 +117,7 @@ String _normalize(String input) {
 }
 
 class _CommandPaletteDialog extends StatefulWidget {
-  const _CommandPaletteDialog({
-    required this.items,
-    required this.onSearch,
-    required this.hint,
-  });
+  const new({required this.items, required this.onSearch, required this.hint});
 
   final List<FormaCommandItem> items;
   final Future<List<FormaCommandItem>> Function(String query)? onSearch;
@@ -391,7 +385,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
 }
 
 class _GroupHeader extends StatelessWidget {
-  const _GroupHeader({required this.title});
+  const new({required this.title});
 
   final String title;
 
@@ -416,7 +410,7 @@ class _GroupHeader extends StatelessWidget {
 }
 
 class _CommandRow extends StatelessWidget {
-  const _CommandRow({
+  const new({
     required this.item,
     required this.highlighted,
     required this.onHover,

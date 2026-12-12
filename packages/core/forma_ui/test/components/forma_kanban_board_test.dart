@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_ui/forma_ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../test_theme.dart';
 
 class _Task {
-  const _Task(this.id, this.title);
+  const new(this.id, this.title);
   final String id;
   final String title;
 }
@@ -38,7 +38,7 @@ Widget _board({
         itemKey: (t) => t.id,
         cardBuilder: (context, t) =>
             Padding(padding: const EdgeInsets.all(8), child: Text(t.title)),
-        onMove: onMove ?? (_, __, ___) {},
+        onMove: onMove ?? (_, _, _) {},
       ),
     ),
   );

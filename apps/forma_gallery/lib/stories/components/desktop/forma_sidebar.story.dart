@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// FormaSidebar component — collapsible desktop navigation playground.
 GalleryComponent formaSidebarComponent() {
@@ -9,7 +9,8 @@ GalleryComponent formaSidebarComponent() {
     docs: const ComponentDocs(
       description:
           'A collapsible desktop navigation sidebar. Renders sections of items '
-          'between an optional header and footer, animates between expanded and '
+          'between an optional header and footer, animates between expanded '
+          'and '
           'collapsed widths (icons only with tooltips), and highlights the '
           'selected item with a primary pill.',
       props: [

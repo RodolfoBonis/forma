@@ -1,6 +1,5 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Semantic visual variant for [FormaBadge].
 ///
@@ -33,7 +32,7 @@ enum FormaBadgeVariant {
 /// drawn from [FormaThemeExtension] semantic colors.
 class FormaBadge extends StatelessWidget {
   /// Creates a [FormaBadge].
-  const FormaBadge({required this.label, required this.variant, super.key});
+  const new({required this.label, required this.variant, super.key});
 
   /// Text displayed inside the badge.
   final String label;
@@ -108,7 +107,7 @@ class FormaBadge extends StatelessWidget {
 }
 
 class _BadgeColors {
-  const _BadgeColors({required this.background, required this.foreground});
+  const new({required this.background, required this.foreground});
 
   final Color background;
   final Color foreground;

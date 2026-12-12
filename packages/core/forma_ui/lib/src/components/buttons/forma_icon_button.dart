@@ -1,13 +1,12 @@
-import 'package:material_ui/material_ui.dart';
-
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A simple icon button with proper touch target sizing.
 ///
 /// Uses [FormaThemeExtension.textMuted] as the default icon color.
 class FormaIconButton extends StatelessWidget {
   /// Creates a [FormaIconButton].
-  const FormaIconButton({
+  const new({
     required this.icon,
     this.onPressed,
     this.color,

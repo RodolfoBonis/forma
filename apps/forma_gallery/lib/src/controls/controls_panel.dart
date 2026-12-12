@@ -1,14 +1,13 @@
+import 'package:forma_gallery/src/controls/editors/color_editor.dart';
+import 'package:forma_gallery/src/knobs/knob.dart';
+import 'package:forma_gallery/src/knobs/knobs_controller.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../knobs/knob.dart';
-import '../knobs/knobs_controller.dart';
-import 'editors/color_editor.dart';
 
 /// Right-panel "Controls" tab: renders one editor per registered knob and
 /// writes edits back through the [controller], which rebuilds the preview.
 class ControlsPanel extends StatelessWidget {
   /// Creates a controls panel bound to [controller].
-  const ControlsPanel({required this.controller, super.key});
+  const new({required this.controller, super.key});
 
   /// The knob controller whose knobs are edited here.
   final KnobsController controller;
@@ -25,7 +24,7 @@ class ControlsPanel extends StatelessWidget {
         return ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: knobs.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 20),
+          separatorBuilder: (_, _) => const SizedBox(height: 20),
           itemBuilder: (context, i) =>
               _KnobField(knob: knobs[i], controller: controller),
         );
@@ -35,7 +34,7 @@ class ControlsPanel extends StatelessWidget {
 }
 
 class _EmptyControls extends StatelessWidget {
-  const _EmptyControls();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -54,7 +53,7 @@ class _EmptyControls extends StatelessWidget {
 
 /// Renders the label + the type-appropriate editor for a single knob.
 class _KnobField extends StatelessWidget {
-  const _KnobField({required this.knob, required this.controller});
+  const new({required this.knob, required this.controller});
 
   final Knob<Object?> knob;
   final KnobsController controller;
@@ -131,7 +130,7 @@ class _KnobField extends StatelessWidget {
 }
 
 class _TextEditor extends StatefulWidget {
-  const _TextEditor({
+  const new({
     required this.initial,
     required this.onChanged,
     this.keyboardType,
@@ -171,7 +170,7 @@ class _TextEditorState extends State<_TextEditor> {
 }
 
 class _BoolEditor extends StatelessWidget {
-  const _BoolEditor({required this.value, required this.onChanged});
+  const new({required this.value, required this.onChanged});
 
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -186,7 +185,7 @@ class _BoolEditor extends StatelessWidget {
 }
 
 class _SliderEditor extends StatelessWidget {
-  const _SliderEditor({
+  const new({
     required this.value,
     required this.min,
     required this.max,
@@ -234,7 +233,7 @@ class _SliderEditor extends StatelessWidget {
 }
 
 class _OptionsEditor extends StatelessWidget {
-  const _OptionsEditor({required this.knob, required this.onChanged});
+  const new({required this.knob, required this.onChanged});
 
   final OptionsKnob<Object?> knob;
   final ValueChanged<Object?> onChanged;

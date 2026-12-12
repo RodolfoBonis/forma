@@ -1,8 +1,7 @@
+import 'package:forma_gallery/src/knobs/knobs.dart';
+import 'package:forma_gallery/src/knobs/knobs_controller.dart';
+import 'package:forma_gallery/src/model/use_case.dart';
 import 'package:material_ui/material_ui.dart';
-
-import '../knobs/knobs.dart';
-import '../knobs/knobs_controller.dart';
-import '../model/use_case.dart';
 
 /// Runs a [UseCase] builder against a [KnobsController], rebuilding whenever a
 /// knob value changes.
@@ -13,11 +12,7 @@ import '../model/use_case.dart';
 /// listener notification happens here (only [KnobsController.setValue] does).
 class UseCaseHost extends StatelessWidget {
   /// Creates a host for [useCase] driven by [controller].
-  const UseCaseHost({
-    required this.useCase,
-    required this.controller,
-    super.key,
-  });
+  const new({required this.useCase, required this.controller, super.key});
 
   /// The use case to render.
   final UseCase useCase;
