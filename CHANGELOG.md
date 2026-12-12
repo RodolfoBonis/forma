@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-12
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`forma_theme_gestalar` - `v0.1.1`](#forma_theme_gestalar---v011)
+
+---
+
+#### `forma_theme_gestalar` - `v0.1.1`
+
+ - **FEAT**(theme_gestalar): add the Gestalar theme (#25).
+
+
 ## 2026-11-18
 
 ### Changes

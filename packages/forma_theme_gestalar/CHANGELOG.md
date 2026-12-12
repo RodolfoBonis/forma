@@ -1,3 +1,7 @@
+## 0.1.1
+
+ - **FEAT**(theme_gestalar): add the Gestalar theme (#25).
+
 ## 0.1.0
 
  - **FEAT**(theme_gestalar): initial Gestalar theme — terracotta + sage brand,
