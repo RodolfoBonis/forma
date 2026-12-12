@@ -118,6 +118,13 @@ class Contract {
           file: file,
         );
       }
+      final description = spec['description'];
+      if (description != null && description is! String) {
+        throw TokenError(
+          'contract slot "${entry.key}" "description" must be a string',
+          file: file,
+        );
+      }
       final fallbackHex = spec['fallbackHex'];
       if (fallbackHex != null) {
         if (fallbackHex is! String) {
@@ -138,7 +145,7 @@ class Contract {
       slots[entry.key] = SlotSpec(
         name: entry.key,
         required: required as bool? ?? false,
-        description: spec['description'] as String?,
+        description: description as String?,
         fallbackSlot: fallbackSlot as String?,
         fallbackHex: fallbackHex as String?,
       );
@@ -227,8 +234,9 @@ class Contract {
   /// [resolved] maps slot name → its resolved colour. [waivers] are the
   /// author-declared exceptions. Returns the per-pair results; throws a
   /// [TokenError] on the first unwaived failure, on a stale waiver (one whose
-  /// pair now passes), or when a waiver's recorded ratio no longer matches the
-  /// measured one.
+  /// pair now passes or no longer applies to this mode), on a waiver whose
+  /// recorded ratio no longer matches the measured one, or on two waivers for
+  /// the same pair.
   List<ContrastResult> checkContrast(
     Map<String, ColorValue> resolved, {
     required List<ContrastWaiver> waivers,
@@ -236,9 +244,7 @@ class Contract {
     required String mode,
     required String file,
   }) {
-    final waiverById = <String, ContrastWaiver>{
-      for (final w in waivers) w.pair: w,
-    };
+    final waiverById = <String, ContrastWaiver>{};
     for (final w in waivers) {
       if (!contrast.any((p) => p.id == w.pair)) {
         throw TokenError(
@@ -252,9 +258,20 @@ class Contract {
           file: file,
         );
       }
+      if (waiverById.containsKey(w.pair)) {
+        throw TokenError(
+          'duplicate contrast waiver for pair "${w.pair}" in brand "$brand" '
+          'mode "$mode"; declare it once',
+          file: file,
+        );
+      }
+      waiverById[w.pair] = w;
     }
 
     final results = <ContrastResult>[];
+    // Pairs that actually applied to this mode (both sides had a colour), so a
+    // waiver left over for a pair that did not apply can be flagged.
+    final applied = <String>{};
     for (final pair in contrast) {
       final fgRaw = _effective(pair.foreground, resolved);
       final bgRaw = _effective(pair.background, resolved);
@@ -263,6 +280,7 @@ class Contract {
         // does not apply to this mode.
         continue;
       }
+      applied.add(pair.id);
       if (bgRaw.alphaComponent < 1) {
         throw TokenError(
           'contrast background "${pair.background}" in brand "$brand" mode '
@@ -315,6 +333,19 @@ class Contract {
           mode: mode,
         ),
       );
+    }
+
+    // A waiver left for a pair that did not apply to this mode (an optional
+    // slot with no value) is dead weight that would mask a later regression.
+    for (final w in waivers) {
+      if (!applied.contains(w.pair)) {
+        throw TokenError(
+          'contrast waiver for "${w.pair}" in brand "$brand" mode "$mode" '
+          'does not apply: the pair is skipped here (an optional slot has no '
+          'value). Remove the waiver.',
+          file: file,
+        );
+      }
     }
     return results;
   }

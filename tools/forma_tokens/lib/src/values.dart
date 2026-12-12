@@ -114,14 +114,32 @@ ColorValue colorValueFromHex(String input) {
   );
 }
 
-/// Linearly interpolates between [a] and [b] by [t] (0..1) on the 8-bit
-/// channels — the per-channel midpoint a `com.forma.mix` slot's generated
-/// `Color.lerp(a, b, t)` expression produces.
+/// Linearly interpolates between [a] and [b] by [t] (0..1), reproducing
+/// Flutter's `Color.lerp(a, b, t)` byte-for-byte — the value a
+/// `com.forma.mix` slot's generated `Color.lerp(...)` expression produces at
+/// runtime.
+///
+/// Flutter does **not** interpolate the 8-bit channels directly. A `Color`
+/// stores each channel as a normalised 0..1 double (`byte / 255`); `Color.lerp`
+/// computes `a * (1 - t) + b * t` on those doubles (`dart:ui`'s `lerpDouble`),
+/// clamps to 0..1, and `Color.toARGB32` maps each back with
+/// `(channel * 255.0).round().clamp(0, 255)`. Interpolating the ints directly
+/// can land one unit off at a `.5` boundary (e.g. terracotta 400→300 at
+/// t = 0.5 rounds to `#E3…`, not `#E4…`), so the tool's value would disagree
+/// with what the app renders. See `Color.lerp` and `toARGB32` in the SDK's
+/// `sky_engine` `painting.dart`.
 ///
 /// The returned value's `components` are the exact `byte / 255` floats so it
 /// round-trips to the same hex.
 ColorValue lerpColorValue(ColorValue a, ColorValue b, double t) {
-  int mix(int x, int y) => (x + (y - x) * t).round();
+  int mix(int x, int y) {
+    // _lerpDouble: a * (1 - t) + b * t on the normalised 0..1 channels.
+    final lerped = (x / 255.0) * (1.0 - t) + (y / 255.0) * t;
+    // clampDouble(..., 0, 1), then _floatToInt8: (v * 255).round().clamp.
+    final clamped = lerped.clamp(0.0, 1.0);
+    return (clamped * 255.0).round().clamp(0, 255);
+  }
+
   final r = mix(a.red, b.red);
   final g = mix(a.green, b.green);
   final blue = mix(a.blue, b.blue);

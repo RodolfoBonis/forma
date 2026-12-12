@@ -392,4 +392,96 @@ void main() {
       );
     });
   });
+
+  group('hardening — contract description & waivers (items 7, 11, 12)', () {
+    test('rejects a non-string slot description (item 7)', () {
+      expect(
+        () => Contract.fromJson(<String, Object?>{
+          'slots': <String, Object?>{
+            'a': <String, Object?>{'required': true, 'description': 42},
+          },
+          'contrast': <Object?>[],
+        }, file: 'contract'),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('description'), contains('string')),
+          ),
+        ),
+      );
+    });
+
+    test('rejects two waivers for the same pair (item 11)', () {
+      expect(
+        () => _contract().checkContrast(
+          <String, ColorValue>{
+            'appBackground': _c(255, 255, 255),
+            'textPrimary': _c(250, 250, 250),
+            'primaryColor': _c(0, 0, 0),
+          },
+          waivers: const <ContrastWaiver>[
+            ContrastWaiver(
+              pair: 'textPrimary-on-appBackground',
+              reason: 'first',
+              ratio: 1.04,
+            ),
+            ContrastWaiver(
+              pair: 'textPrimary-on-appBackground',
+              reason: 'second, silently wins today',
+              ratio: 1.04,
+            ),
+          ],
+          brand: 'b',
+          mode: 'm',
+          file: 'f',
+        ),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            contains('duplicate'),
+          ),
+        ),
+      );
+    });
+
+    test('rejects a waiver for a pair that does not apply (item 12)', () {
+      // A contract whose contrast pair uses an optional foreground slot with
+      // no fallback: when that slot is unset the pair is skipped, so a waiver
+      // left for it is dead weight that would mask a later regression.
+      final contract = Contract.fromJson(<String, Object?>{
+        'slots': <String, Object?>{
+          'bg': <String, Object?>{'required': true},
+          'optText': <String, Object?>{'required': false},
+        },
+        'contrast': <Object?>[
+          <String, Object?>{
+            'id': 'optText-on-bg',
+            'foreground': 'optText',
+            'background': 'bg',
+            'minRatio': 4.5,
+          },
+        ],
+      }, file: 'contract');
+      expect(
+        () => contract.checkContrast(
+          <String, ColorValue>{'bg': _c(255, 255, 255)},
+          waivers: const <ContrastWaiver>[
+            ContrastWaiver(pair: 'optText-on-bg', reason: 'stale', ratio: 2),
+          ],
+          brand: 'b',
+          mode: 'm',
+          file: 'f',
+        ),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('does not apply'), contains('optText-on-bg')),
+          ),
+        ),
+      );
+    });
+  });
 }

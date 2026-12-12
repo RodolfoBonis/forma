@@ -1,5 +1,18 @@
-# Generated token sources and the token JSON are compared byte-for-byte by
-# `melos run tokens:check` and must be identical on every platform, so force
-# LF line endings regardless of a contributor's core.autocrlf setting.
+# Generated token sources and the token JSON are compared against freshly
+# generated output by `melos run tokens:check`. The check normalises CRLF to
+# LF before comparing, so these `eol=lf` rules are a convenience that keeps a
+# contributor's working tree matching the committed (LF) files regardless of
+# their `core.autocrlf` setting — they are not required for the check to pass.
 *.g.dart text eol=lf
 tokens/** text eol=lf
+
+# The generated re-export shims sit next to their `*.g.dart` under a `tokens/`
+# directory and carry the same "GENERATED … do not edit" header. They are not
+# `*.g.dart`, so list them here too.
+packages/brands/forma_theme_dominus/lib/tokens/dominus_colors.dart text eol=lf
+packages/brands/forma_theme_gestalar/lib/tokens/gestalar_colors.dart text eol=lf
+packages/brands/forma_theme_plantao_facil/lib/tokens/pf_colors.dart text eol=lf
+packages/brands/forma_theme_spooliq/lib/tokens/spooliq_colors.dart text eol=lf
+packages/core/forma_foundation/lib/src/tokens/forma_durations.dart text eol=lf
+packages/core/forma_foundation/lib/src/tokens/forma_radius.dart text eol=lf
+packages/core/forma_foundation/lib/src/tokens/forma_spacing.dart text eol=lf

@@ -83,13 +83,36 @@ const _reservedWords = <String>{
   'yield',
 };
 
+/// Names that are syntactically valid identifiers but cannot be a generated
+/// static member, because they would clash with something every generated
+/// class already carries.
+///
+/// - `Object`'s instance members (`hashCode`, `runtimeType`, `toString`,
+///   `noSuchMethod`): a static member of the same name conflicts with the
+///   inherited instance member, so the class does not analyze.
+/// - The types the emitter writes (`Color`, `Duration`, `double`,
+///   `FormaThemeExtension`): a static member of that name shadows the type it
+///   is declared with, producing code that does not compile.
+const _reservedMemberNames = <String>{
+  'hashCode',
+  'runtimeType',
+  'toString',
+  'noSuchMethod',
+  'Color',
+  'Duration',
+  'double',
+  'FormaThemeExtension',
+};
+
 final _identifier = RegExp(r'^[a-zA-Z_$][a-zA-Z0-9_$]*$');
 
 /// Validates that [name] is a legal Dart member identifier, throwing a
 /// [TokenError] naming [file]/[path] when it is not.
 ///
-/// Catches a token whose name starts with a digit (`2xl`) or collides with a
-/// Dart reserved word (`default`). The fix is a `com.forma.dartName` override.
+/// Catches a token whose name starts with a digit (`2xl`), collides with a
+/// Dart reserved word (`default`), clashes with an `Object` member
+/// (`hashCode`) or shadows an emitted type (`Color`). The fix is a
+/// `com.forma.dartName` override.
 void validateMemberName(String name, {required String file, String? path}) {
   if (!_identifier.hasMatch(name)) {
     throw TokenError(
@@ -104,6 +127,16 @@ void validateMemberName(String name, {required String file, String? path}) {
     throw TokenError(
       'token yields "$name", a Dart reserved word that cannot be a member '
       'name. Restructure the token path or add a "$dartNameExtensionKey" '
+      'override.',
+      file: file,
+      path: path,
+    );
+  }
+  if (_reservedMemberNames.contains(name)) {
+    throw TokenError(
+      'token yields "$name", which cannot be a generated member: it clashes '
+      'with an Object member or an emitted type and the class would not '
+      'compile. Restructure the token path or add a "$dartNameExtensionKey" '
       'override.',
       file: file,
       path: path,

@@ -17,11 +17,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Pinned to this SDK's Flutter. `dart_style` is pinned in
-      # tools/forma_tokens to this release's formatter, and `tokens:check`
-      # compares generated Dart byte-for-byte, so an unpinned `stable` that
-      # ships a newer formatter would reformat and fail the check. Bump this
-      # together with the dart_style pin (and the goldens job below).
+      # Pin Flutter to this SDK. The committed token sources are formatted by
+      # the `dart_style` version pinned in tools/forma_tokens, and `tokens:check`
+      # reformats in memory with that same pinned formatter — so the check is
+      # stable across SDKs. It is the `format` step below that would break on an
+      # unpinned `stable`: that step runs the SDK's own `dart format`, and a
+      # newer Flutter ships a newer formatter that can disagree with the
+      # committed generated files. Bump this together with the dart_style pin
+      # (and the goldens job below).
       - uses: subosito/flutter-action@v2
         with:
           channel: stable

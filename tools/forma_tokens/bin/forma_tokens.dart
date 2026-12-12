@@ -33,6 +33,14 @@ Future<void> main(List<String> args) async {
   }
 }
 
+/// Normalises CRLF (and lone CR) to LF.
+///
+/// The pipeline always emits LF-terminated files; this lets `check` compare
+/// generated contents against a working tree that `core.autocrlf` may have
+/// checked out with CRLF, so the `.gitattributes` `eol=lf` rules are a
+/// convenience rather than a requirement for the check to pass.
+String _lf(String s) => s.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+
 /// `build`: write the generated files to disk.
 class BuildCommand extends Command<void> {
   /// Creates a [BuildCommand].
@@ -99,7 +107,7 @@ class CheckCommand extends Command<void> {
         stale.add('${file.path} (missing)');
         continue;
       }
-      if (onDisk.readAsStringSync() != file.contents) {
+      if (_lf(onDisk.readAsStringSync()) != file.contents) {
         stale.add('${file.path} (out of date)');
       }
     }
@@ -171,7 +179,8 @@ void _reportOrphans(PipelineResult result) {
   stderr
     ..writeln(
       '✗ ${result.orphans.length} orphaned generated file(s) this run did '
-      'not produce (a removed mode or renamed target leaves them behind):',
+      'not produce (a removed mode, a renamed target or a deleted brand '
+      'leaves them behind):',
     )
     ..writeln(result.orphans.map((o) => '  - $o').join('\n'))
     ..writeln('Delete them and re-run `melos run tokens:build`.');

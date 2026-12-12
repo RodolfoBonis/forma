@@ -221,9 +221,13 @@ void _writeWrapped(
   required String prefix,
 }) {
   if (doc == null || doc.isEmpty) return;
+  // Normalise line endings first: a lone CR (or a CRLF) left inside a comment
+  // acts as a line terminator in the generated Dart and would break the file
+  // (the rest of the "comment" becomes code). Split only after normalising.
+  final normalised = doc.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
   final width = 80 - indent.length - prefix.length;
   final blank = '$indent${prefix.trimRight()}';
-  for (final paragraph in doc.split('\n')) {
+  for (final paragraph in normalised.split('\n')) {
     if (paragraph.isEmpty) {
       buffer.writeln(blank);
       continue;

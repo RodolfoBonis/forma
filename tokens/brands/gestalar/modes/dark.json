@@ -84,11 +84,11 @@
     "$value": {
       "colorSpace": "srgb",
       "components": [
-        0.8941176470588236,
+        0.8901960784313725,
         0.5882352941176471,
         0.48627450980392156
       ],
-      "hex": "#E4967C"
+      "hex": "#E3967C"
     },
     "$description": "Rest is brand/default (terracotta/400), press is brand/pressed (terracotta/300). Hover is the midpoint of default and pressed (lighter, as dark-theme interaction lightens).",
     "$extensions": {

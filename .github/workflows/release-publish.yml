@@ -69,9 +69,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.setup.outputs.branch }}
+      # Pin to this SDK's Flutter, like ci.yml (see the comment there: the
+      # SDK formatter must match the committed generated token sources).
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.2
           cache: true
       - name: Cache pub-cache
         uses: actions/cache@v4

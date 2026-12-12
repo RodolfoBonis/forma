@@ -97,4 +97,108 @@ void main() {
       expect(doc.extensions.containsKey('com.forma.contrast-waivers'), isTrue);
     });
   });
+
+  group('hardening — rejects malformed tokens (items 5 & 7)', () {
+    Map<String, Object?> doc(Map<String, Object?> token) => <String, Object?>{
+      r'$type': 'color',
+      'tok': token,
+    };
+
+    Matcher throwsToken(Object matcher) =>
+        throwsA(isA<TokenError>().having((e) => e.message, 'message', matcher));
+
+    void expectRejected(Map<String, Object?> token, Object matcher) {
+      expect(
+        () => parseTokenDocument(doc(token), rootPath: 'x', file: 'f'),
+        throwsToken(matcher),
+      );
+    }
+
+    test(r'rejects $ref beside $value in a token (item 5)', () {
+      expectRejected(<String, Object?>{
+        r'$value': _color('#000000'),
+        r'$ref': '#/a',
+      }, contains(r'$ref'));
+    });
+
+    test(r'rejects $extends beside $value in a token (item 5)', () {
+      expectRejected(<String, Object?>{
+        r'$value': _color('#000000'),
+        r'$extends': 'a',
+      }, contains(r'$extends'));
+    });
+
+    test('rejects an unknown non-dollar child key in a token (item 5)', () {
+      expectRejected(<String, Object?>{
+        r'$value': _color('#000000'),
+        'child': 1,
+      }, allOf(contains('unexpected child key'), contains('child')));
+    });
+
+    test(r'rejects a non-string $type (item 7)', () {
+      expect(
+        () => parseTokenDocument(
+          <String, Object?>{
+            r'$type': 42,
+            'tok': <String, Object?>{r'$value': _color('#000000')},
+          },
+          rootPath: 'x',
+          file: 'f',
+        ),
+        throwsToken(allOf(contains(r'$type'), contains('string'))),
+      );
+    });
+
+    test(r'rejects a non-object $extensions (item 7)', () {
+      expectRejected(<String, Object?>{
+        r'$type': 'color',
+        r'$value': _color('#000000'),
+        r'$extensions': <Object?>['not', 'an', 'object'],
+      }, allOf(contains(r'$extensions'), contains('object')));
+    });
+
+    test('rejects a non-string com.forma.dartName (item 7)', () {
+      expectRejected(<String, Object?>{
+        r'$type': 'color',
+        r'$value': _color('#000000'),
+        r'$extensions': <String, Object?>{'com.forma.dartName': 7},
+      }, allOf(contains('com.forma.dartName'), contains('string')));
+    });
+
+    test(r'rejects a non-string group $description (item 7)', () {
+      expect(
+        () => parseTokenDocument(
+          <String, Object?>{
+            r'$type': 'color',
+            r'$description': 123,
+            'tok': <String, Object?>{r'$value': _color('#000000')},
+          },
+          rootPath: 'x',
+          file: 'f',
+        ),
+        throwsToken(allOf(contains(r'$description'), contains('string'))),
+      );
+    });
+
+    test(r'parseSemanticMode rejects a non-string $type (item 7)', () {
+      expect(
+        () => parseSemanticMode(<String, Object?>{
+          r'$type': 9,
+          'appBackground': <String, Object?>{r'$value': _color('#FFFFFF')},
+        }, file: 'f'),
+        throwsToken(allOf(contains(r'$type'), contains('string'))),
+      );
+    });
+
+    test(r'parseSemanticMode rejects a non-object $extensions (item 7)', () {
+      expect(
+        () => parseSemanticMode(<String, Object?>{
+          r'$type': 'color',
+          'appBackground': <String, Object?>{r'$value': _color('#FFFFFF')},
+          r'$extensions': 'nope',
+        }, file: 'f'),
+        throwsToken(allOf(contains(r'$extensions'), contains('object'))),
+      );
+    });
+  });
 }

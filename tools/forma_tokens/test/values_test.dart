@@ -105,4 +105,45 @@ void main() {
       expect(v.milliseconds, 1000);
     });
   });
+
+  group('lerpColorValue reproduces Flutter Color.lerp byte-for-byte', () {
+    test('dark hover terracotta 400->300 at 0.5 rounds to #E3967C', () {
+      final r = lerpColorValue(
+        colorValueFromHex('#DC8468'),
+        colorValueFromHex('#EBA88F'),
+        0.5,
+      );
+      // Flutter lerps the normalised 0..1 doubles: red lands on
+      // 227.4999... -> 227 (#E3), not the 228 (#E4) a naive 8-bit midpoint
+      // would round to. This is the item-1 pair that disagreed.
+      expect(r.hex, '#E3967C');
+      expect(r.argb, 0xFFE3967C);
+    });
+
+    test('Gestalar light hover terracotta 600->700 at 0.5 is #9E4A33', () {
+      final r = lerpColorValue(
+        colorValueFromHex('#AE5239'),
+        colorValueFromHex('#8E412D'),
+        0.5,
+      );
+      expect(r.hex, '#9E4A33');
+    });
+
+    test('t other than 0.5 interpolates toward the second operand', () {
+      // 0.25 * 255 = 63.75 -> 64 (0x40) on every channel.
+      final r = lerpColorValue(
+        colorValueFromHex('#000000'),
+        colorValueFromHex('#FFFFFF'),
+        0.25,
+      );
+      expect(r.hex, '#404040');
+    });
+
+    test('t=0 and t=1 return the endpoints exactly', () {
+      final a = colorValueFromHex('#123456');
+      final b = colorValueFromHex('#ABCDEF');
+      expect(lerpColorValue(a, b, 0).hex, '#123456');
+      expect(lerpColorValue(a, b, 1).hex, '#ABCDEF');
+    });
+  });
 }

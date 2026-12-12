@@ -42,8 +42,11 @@ from an enclosing group:
 - **Alias** — a string `"{group.token}"` referencing another token's `$value`,
   e.g. `"$value": "{plantao_facil.primary.700}"`. An alias in a `primitives.json`
   (or a core scale) may only reference a token **in its own class**; crossing
-  into another brand is rejected (a brand must not depend on another brand). An
-  alias's resolved `$type` must match the token it points at.
+  into another brand is rejected (a brand must not depend on another brand). The
+  same rule holds for a **semantic slot's alias and a `com.forma.mix`
+  operand**: a brand's mode files may reference only that brand's own tokens (or
+  a brand-agnostic core scale), never another brand's. An alias's resolved
+  `$type` must match the token it points at.
 
 Generate a colour value from a hex string:
 
@@ -90,6 +93,14 @@ Two custom `$extensions` keys drive generation:
     }
   }
   ```
+
+  `a`, `b` and `t` are all required: `a` and `b` are `"{…}"` aliases to the two
+  operand colours (the brand's own tokens, or a core token — never another
+  brand's), and `t` is a number in `0..1`. The build fails on a missing,
+  mistyped or out-of-range value rather than guessing a default. The computed
+  `lerp` reproduces Flutter's `Color.lerp` byte-for-byte, so the hand-written
+  `$value` must equal what the app renders (it can differ by one unit from a
+  naive 8-bit midpoint).
 
   A slot's `$description` is emitted as `//` comments above its argument in the
   generated holder, so the reasoning for a derived value lives next to it.

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -6,6 +7,7 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_gestalar/forma_theme_gestalar.dart';
+import 'package:forma_theme_gestalar/theme/gestalar_semantic_colors.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// WCAG 2.x contrast ratio between two opaque colours, using Flutter's own
@@ -19,6 +21,22 @@ double _contrast(Color a, Color b) {
 }
 
 String _pkgFamily(String family) => 'packages/forma_theme_gestalar/$family';
+
+/// Reads the hand-written `primaryHover` hex from a Gestalar mode JSON file.
+///
+/// The test runs with the package root as its working directory, so `tokens/`
+/// sits three levels up.
+String _hoverHex(String mode) {
+  final file = File('../../../tokens/brands/gestalar/modes/$mode.json');
+  final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
+  final hover = json['primaryHover']! as Map<String, Object?>;
+  final value = hover[r'$value']! as Map<String, Object?>;
+  return value['hex']! as String;
+}
+
+/// The opaque ARGB integer a `#RRGGBB` hex maps to.
+int _argbFromHex(String hex) =>
+    0xFF000000 | int.parse(hex.replaceFirst('#', ''), radix: 16);
 
 void main() {
   final themes = <(String, ThemeData, Brightness)>[
@@ -136,6 +154,24 @@ void main() {
       expect(GestalarRadius.full, 999);
       expect(GestalarElevation.level1.length, 2);
       expect(GestalarElevation.level3.last.blurRadius, 48);
+    });
+  });
+
+  group('primaryHover equals the hex authored in the mode JSON', () {
+    // The mix slot's hand-written value is what contrast and
+    // tokens.resolved.json use, but the app renders Color.lerp(a, b, t). This
+    // pins the two together so the JSON can never drift from what ships: the
+    // tool's lerp must reproduce Flutter's Color.lerp byte-for-byte (item 1).
+    test('light', () {
+      final hover = GestalarSemanticColors.light.primaryHover;
+      expect(hover, isNotNull);
+      expect(hover!.toARGB32(), _argbFromHex(_hoverHex('light')));
+    });
+
+    test('dark', () {
+      final hover = GestalarSemanticColors.dark.primaryHover;
+      expect(hover, isNotNull);
+      expect(hover!.toARGB32(), _argbFromHex(_hoverHex('dark')));
     });
   });
 

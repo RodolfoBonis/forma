@@ -8,10 +8,13 @@
 /// Forma implements a deliberate subset of the DTCG 2025.10 format. Spec
 /// features the pipeline does not support ([JSON Pointer `$ref`], `$root`
 /// group tokens, `$extends` group extension) are rejected loudly rather than
-/// silently ignored — see [_rejectUnsupportedDollarKey].
+/// silently ignored — see [_rejectUnsupportedDollarKey]. The rejection applies
+/// at every level: the document, a group, inside a `$value`, and next to a
+/// `$value` inside a token.
 library;
 
 import 'package:forma_tokens/src/model.dart';
+import 'package:forma_tokens/src/names.dart';
 import 'package:forma_tokens/src/values.dart';
 
 /// Reserved DTCG keys that are metadata, not child groups/tokens.
@@ -65,13 +68,9 @@ SemanticModeDocument parseSemanticMode(
   Map<String, Object?> json, {
   required String file,
 }) {
-  final docType = json.containsKey(r'$type')
-      ? TokenType.parse(json[r'$type']! as String, file: file)
-      : null;
+  final docType = _readType(json, file: file);
   final description = _readDescription(json, file: file);
-  final extensions =
-      (json[r'$extensions'] as Map<String, Object?>?) ??
-      const <String, Object?>{};
+  final extensions = _readExtensions(json, file: file);
 
   final slots = <ParsedToken>[];
   for (final entry in json.entries) {
@@ -105,25 +104,24 @@ void _walk(
   required String file,
   required Map<String, ParsedToken> out,
 }) {
-  final groupType = node.containsKey(r'$type')
-      ? TokenType.parse(
-          node[r'$type']! as String,
-          file: file,
-          path: segments.join('.'),
-        )
-      : inheritedType;
+  final path = segments.join('.');
+  final groupType = _readType(node, file: file, path: path) ?? inheritedType;
+  // Validate (but ignore) a group's own metadata so a non-string slips through
+  // as a loud error rather than being silently dropped.
+  _readDescription(node, file: file, path: path);
+  _readExtensions(node, file: file, path: path);
 
   for (final entry in node.entries) {
     final key = entry.key;
     if (_reservedKeys.contains(key)) continue;
     if (key.startsWith(r'$')) {
-      _rejectUnsupportedDollarKey(key, file: file, path: segments.join('.'));
+      _rejectUnsupportedDollarKey(key, file: file, path: path);
     }
     if (key.contains('.') || key.contains('{') || key.contains('}')) {
       throw TokenError(
         'token/group name "$key" must not contain ".", "{" or "}"',
         file: file,
-        path: segments.join('.'),
+        path: path,
       );
     }
     final value = entry.value;
@@ -160,11 +158,26 @@ ParsedToken _parseToken(
   required TokenType? inheritedType,
   required String file,
 }) {
+  // A token is a leaf: it carries a `$value` plus metadata and nothing else.
+  // Reject any other key — an unsupported `$ref`/`$root`/`$extends` sibling of
+  // `$value`, an unknown `$`-prefixed key, or a stray child key that would be
+  // silently ignored (and might mean the author expected a group here).
+  for (final key in node.keys) {
+    if (_reservedKeys.contains(key)) continue;
+    if (key.startsWith(r'$')) {
+      _rejectUnsupportedDollarKey(key, file: file, path: path);
+    }
+    throw TokenError(
+      'token "$path" has an unexpected child key "$key"; a token is a leaf '
+      r'($value plus metadata), not a group',
+      file: file,
+      path: path,
+    );
+  }
+
   final rawValue = node[r'$value'];
   final description = _readDescription(node, file: file, path: path);
-  final extensions =
-      (node[r'$extensions'] as Map<String, Object?>?) ??
-      const <String, Object?>{};
+  final extensions = _readExtensions(node, file: file, path: path);
 
   if (rawValue is Map && rawValue.containsKey(r'$ref')) {
     throw TokenError(
@@ -182,9 +195,7 @@ ParsedToken _parseToken(
       if (target.isEmpty) {
         throw TokenError('empty alias "{}"', file: file, path: path);
       }
-      final type = node.containsKey(r'$type')
-          ? TokenType.parse(node[r'$type']! as String, file: file, path: path)
-          : inheritedType;
+      final type = _readType(node, file: file, path: path) ?? inheritedType;
       if (type == null) {
         throw TokenError(
           r'alias token has no resolvable $type (set it on the token or a '
@@ -210,9 +221,7 @@ ParsedToken _parseToken(
     );
   }
 
-  final type = node.containsKey(r'$type')
-      ? TokenType.parse(node[r'$type']! as String, file: file, path: path)
-      : inheritedType;
+  final type = _readType(node, file: file, path: path) ?? inheritedType;
   if (type == null) {
     throw TokenError(
       r'token has no resolvable $type (set it on the token or a parent group)',
@@ -242,6 +251,21 @@ ParsedToken _parseToken(
   );
 }
 
+/// Reads a `$type`, rejecting a non-string value with a [TokenError] instead
+/// of letting a raw cast error escape. Returns `null` when absent.
+TokenType? _readType(
+  Map<String, Object?> node, {
+  required String file,
+  String? path,
+}) {
+  if (!node.containsKey(r'$type')) return null;
+  final raw = node[r'$type'];
+  if (raw is! String) {
+    throw TokenError(r'$type must be a string', file: file, path: path);
+  }
+  return TokenType.parse(raw, file: file, path: path);
+}
+
 /// Reads a `$description`, rejecting a non-string value with a [TokenError]
 /// instead of letting a raw cast error escape.
 String? _readDescription(
@@ -253,6 +277,29 @@ String? _readDescription(
   if (raw == null) return null;
   if (raw is! String) {
     throw TokenError(r'$description must be a string', file: file, path: path);
+  }
+  return raw;
+}
+
+/// Reads an `$extensions` object, rejecting a non-object (and a non-string
+/// `com.forma.dartName`) with a [TokenError] instead of a raw cast error.
+Map<String, Object?> _readExtensions(
+  Map<String, Object?> node, {
+  required String file,
+  String? path,
+}) {
+  final raw = node[r'$extensions'];
+  if (raw == null) return const <String, Object?>{};
+  if (raw is! Map<String, Object?>) {
+    throw TokenError(r'$extensions must be an object', file: file, path: path);
+  }
+  final dartName = raw[dartNameExtensionKey];
+  if (dartName != null && dartName is! String) {
+    throw TokenError(
+      '"$dartNameExtensionKey" must be a string',
+      file: file,
+      path: path,
+    );
   }
   return raw;
 }

@@ -448,25 +448,56 @@ void main() {
     });
   });
 
-  group('item 4 — check staleness', () {
-    test('a hand-edited generated file no longer matches the pipeline', () {
+  group('check staleness (item 11)', () {
+    // Replicates the CLI `check` comparison (CRLF-normalised) so the test
+    // exercises the real staleness path, not a tautology.
+    List<String> staleAgainstDisk(PipelineResult r) {
+      final stale = <String>[];
+      for (final file in r.files) {
+        final onDisk = File(p.join(root.path, file.path));
+        if (!onDisk.existsSync()) {
+          stale.add('${file.path} (missing)');
+          continue;
+        }
+        final text = onDisk
+            .readAsStringSync()
+            .replaceAll('\r\n', '\n')
+            .replaceAll('\r', '\n');
+        if (text != file.contents) stale.add('${file.path} (out of date)');
+      }
+      return stale;
+    }
+
+    test('a clean tree is not stale; a hand-edit is reported stale', () {
       final result = runFixture(_Fixture());
       for (final file in result.files) {
         File(p.join(root.path, file.path))
           ..parent.createSync(recursive: true)
           ..writeAsStringSync(file.contents);
       }
-      final tampered = File(
-        p.join(root.path, 'packages/brands/acme/lib/acme_colors.g.dart'),
-      )..writeAsStringSync('// tampered\n');
 
-      // Re-run: the expected contents differ from what is on disk.
-      final again = TokenPipeline(root: root.path).run();
-      final expected = contentOf(
-        again,
-        'packages/brands/acme/lib/acme_colors.g.dart',
-      );
-      expect(tampered.readAsStringSync(), isNot(expected));
+      // Nothing edited: the real check path reports no staleness.
+      expect(staleAgainstDisk(TokenPipeline(root: root.path).run()), isEmpty);
+
+      // Hand-edit one generated file.
+      File(p.join(root.path, 'packages/brands/acme/lib/acme_colors.g.dart'))
+          .writeAsStringSync('// tampered\n');
+
+      final stale = staleAgainstDisk(TokenPipeline(root: root.path).run());
+      expect(stale, <String>[
+        'packages/brands/acme/lib/acme_colors.g.dart (out of date)',
+      ]);
+    });
+
+    test('a working tree with CRLF line endings is not stale (item 9)', () {
+      final result = runFixture(_Fixture());
+      for (final file in result.files) {
+        // Simulate core.autocrlf=true checking the file out with CRLF.
+        File(p.join(root.path, file.path))
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(file.contents.replaceAll('\n', '\r\n'));
+      }
+      expect(staleAgainstDisk(TokenPipeline(root: root.path).run()), isEmpty);
     });
   });
 
@@ -591,6 +622,265 @@ void main() {
           ),
         ),
       );
+    });
+  });
+
+  group('review hardening (items 2, 3, 4, 8)', () {
+    // A second brand so the cross-brand guard has a real other-brand root.
+    const otherManifest = '''
+{
+  "brand": "other",
+  "package": "packages/brands/other",
+  "packageName": "other",
+  "primitives": {
+    "source": "primitives.json",
+    "root": "other",
+    "class": "OtherColors",
+    "target": "lib/other_colors",
+    "classModifier": "abstract final class"
+  },
+  "semantics": {
+    "class": "OtherSemanticColors",
+    "target": "lib/other_semantic_colors",
+    "classModifier": "abstract final class",
+    "modes": [
+      { "name": "light", "member": "light", "source": "modes/light.json" }
+    ]
+  }
+}
+''';
+    const otherPrimitives = r'''
+{
+  "$type": "color",
+  "white": {
+    "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#FFFFFF" }
+  },
+  "black": {
+    "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+  }
+}
+''';
+    const otherMode = r'''
+{
+  "$type": "color",
+  "appBackground": { "$value": "{other.white}" },
+  "textPrimary": { "$value": "{other.black}" },
+  "primaryColor": { "$value": "{other.black}" }
+}
+''';
+
+    _Fixture twoBrands() => _Fixture()
+      ..files['tokens/brands/other/manifest.json'] = otherManifest
+      ..files['tokens/brands/other/primitives.json'] = otherPrimitives
+      ..files['tokens/brands/other/modes/light.json'] = otherMode;
+
+    test('item 2 — a semantic slot aliasing another brand is rejected', () {
+      final f = twoBrands()
+        ..files[_modePath] = r'''
+{
+  "$type": "color",
+  "appBackground": { "$value": "{acme.white}" },
+  "textPrimary": { "$value": "{acme.black}" },
+  "primaryColor": { "$value": "{other.white}" }
+}
+''';
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('crosses into brand'), contains('other')),
+          ),
+        ),
+      );
+    });
+
+    test('item 2 — a mix operand aliasing another brand is rejected', () {
+      final f = twoBrands()
+        ..files[_modePath] = r'''
+{
+  "$type": "color",
+  "appBackground": { "$value": "{acme.white}" },
+  "textPrimary": { "$value": "{acme.black}" },
+  "primaryColor": { "$value": "{acme.brand.500}" },
+  "primaryHover": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0.3764705882352941, 0.18823529411764706, 0.09411764705882353],
+      "hex": "#603018"
+    },
+    "$extensions": {
+      "com.forma.mix": {
+        "a": "{other.white}",
+        "b": "{acme.brand.700}",
+        "t": 0.5
+      }
+    }
+  }
+}
+''';
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            contains('crosses into brand'),
+          ),
+        ),
+      );
+    });
+
+    test(
+      'item 3 — deleting a brand surfaces its generated files as orphans',
+      () {
+        // Build the baseline to disk, then delete the brand's tokens entirely.
+        final result = runFixture(_Fixture());
+        for (final file in result.files) {
+          File(p.join(root.path, file.path))
+            ..parent.createSync(recursive: true)
+            ..writeAsStringSync(file.contents);
+        }
+        Directory(p.join(root.path, 'tokens', 'brands', 'acme'))
+            .deleteSync(recursive: true);
+
+        // The brand is gone from the manifests, but its left-behind .g.dart are
+        // still scanned (the scan covers all of packages/, not just the
+        // manifested dirs) and reported.
+        final again = TokenPipeline(root: root.path).run();
+        expect(
+          again.orphans,
+          containsAll(<String>[
+            'packages/brands/acme/lib/acme_colors.g.dart',
+            'packages/brands/acme/lib/acme_semantic_colors.g.dart',
+          ]),
+        );
+      },
+    );
+
+    Matcher mixThrows(Object matcher) =>
+        throwsA(isA<TokenError>().having((e) => e.message, 'message', matcher));
+
+    // Builds a fixture whose primaryHover carries a given mix JSON value.
+    _Fixture withMix(String mixJson) => _Fixture()
+      ..files[_modePath] =
+          '''
+{
+  "\$type": "color",
+  "appBackground": { "\$value": "{acme.white}" },
+  "textPrimary": { "\$value": "{acme.black}" },
+  "primaryColor": { "\$value": "{acme.brand.500}" },
+  "primaryHover": {
+    "\$value": {
+      "colorSpace": "srgb",
+      "components": [0.3764705882352941, 0.18823529411764706, 0.09411764705882353],
+      "hex": "#603018"
+    },
+    "\$extensions": { "com.forma.mix": $mixJson }
+  }
+}
+''';
+
+    test('item 4 — a mix that is not an object is rejected', () {
+      expect(
+        () => runFixture(withMix('5')),
+        mixThrows(contains('com.forma.mix')),
+      );
+    });
+
+    test('item 4 — a missing t is rejected (no silent 0.5)', () {
+      const mix = '{ "a": "{acme.white}", "b": "{acme.black}" }';
+      expect(() => runFixture(withMix(mix)), mixThrows(contains('t')));
+    });
+
+    test('item 4 — a string t is rejected (no type-cast crash)', () {
+      const mix = '{ "a": "{acme.white}", "b": "{acme.black}", "t": "0.5" }';
+      expect(() => runFixture(withMix(mix)), mixThrows(contains('t')));
+    });
+
+    test('item 4 — a t outside 0..1 is rejected', () {
+      const mix = '{ "a": "{acme.white}", "b": "{acme.black}", "t": 1.5 }';
+      expect(
+        () => runFixture(withMix(mix)),
+        mixThrows(allOf(contains('t'), contains('0..1'))),
+      );
+    });
+
+    test('item 4 — a mix with t other than 0.5 computes the midpoint', () {
+      // t=0.25 between #804020 and #402010 on the normalised channels:
+      // red (128/255)*0.75 + (64/255)*0.25 = 112/255 => 112 (#70), etc.
+      final f = _Fixture()
+        ..files[_modePath] = r'''
+{
+  "$type": "color",
+  "appBackground": { "$value": "{acme.white}" },
+  "textPrimary": { "$value": "{acme.black}" },
+  "primaryColor": { "$value": "{acme.brand.500}" },
+  "primaryHover": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [0.4392156862745098, 0.2196078431372549, 0.10980392156862745],
+      "hex": "#70381C"
+    },
+    "$extensions": {
+      "com.forma.mix": {
+        "a": "{acme.brand.500}",
+        "b": "{acme.brand.700}",
+        "t": 0.25
+      }
+    }
+  }
+}
+''';
+      final result = runFixture(f);
+      final semantic = contentOf(
+        result,
+        'packages/brands/acme/lib/acme_semantic_colors.g.dart',
+      );
+      expect(
+        semantic,
+        contains('Color.lerp(AcmeColors.brand500, AcmeColors.brand700, 0.25)'),
+      );
+    });
+
+    test('item 8 — the marker is matched only on the first line', () {
+      _Fixture().materialise(root);
+      File(p.join(root.path, 'packages', 'quote_test.dart'))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          '// A test asserting the header text.\n'
+          "const header = 'GENERATED by tools/forma_tokens';\n",
+        );
+      final result = TokenPipeline(root: root.path).run();
+      expect(result.orphans, isNot(contains('packages/quote_test.dart')));
+    });
+
+    test('item 8 — a non-UTF-8 .json is skipped, not a crash', () {
+      _Fixture().materialise(root);
+      File(p.join(root.path, 'packages', 'bad.json'))
+        ..parent.createSync(recursive: true)
+        ..writeAsBytesSync(<int>[0xFF, 0xFE, 0x00, 0x80, 0x81]);
+      late PipelineResult result;
+      expect(
+        () => result = TokenPipeline(root: root.path).run(),
+        returnsNormally,
+      );
+      expect(result.orphans, isNot(contains('packages/bad.json')));
+    });
+
+    test('item 8 — a symlink to a generated file is not followed', () {
+      _Fixture().materialise(root);
+      final target = File(p.join(root.path, 'outside', 'gen.g.dart'))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(
+          '// GENERATED by tools/forma_tokens — do not edit by hand.\n',
+        );
+      Directory(p.join(root.path, 'packages')).createSync(recursive: true);
+      Link(p.join(root.path, 'packages', 'link.g.dart'))
+          .createSync(target.path);
+      final result = TokenPipeline(root: root.path).run();
+      expect(result.orphans, isNot(contains('packages/link.g.dart')));
     });
   });
 }
