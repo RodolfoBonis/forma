@@ -41,8 +41,17 @@ jobs:
       - name: Analyze
         run: melos run analyze
 
+      - name: Analyze tools
+        run: melos run analyze:tools
+
+      - name: Tokens up to date
+        run: melos run tokens:check
+
       - name: Test
         run: melos run test
+
+      - name: Test tools
+        run: melos run test:tools
 
   # Golden comparison. Informational for now (continue-on-error): the goldens
   # are generated on macOS and real-font rasterisation differs across platforms

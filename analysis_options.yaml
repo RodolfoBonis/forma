@@ -3,8 +3,9 @@ include: package:very_good_analysis/analysis_options.yaml
 analyzer:
   exclude:
     - '**/build/**'
-    - '**/*.g.dart'
     - apps/forma_gallery/web/**
     # Reference snippets to copy into apps; not a package of this workspace,
     # so their imports cannot be resolved against any pubspec.
     - handoff/**
+    # Note: generated token sources (*.g.dart) are intentionally analyzed —
+    # they pass very_good_analysis with --fatal-infos like any other source.
