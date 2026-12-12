@@ -1,0 +1,81 @@
+{
+  "$type": "dimension",
+  "$description": "Border-radius tokens for the Forma Design System.\n\nProvides a consistent rounding scale used across all Forma components.",
+  "subtle": {
+    "$value": {
+      "value": 4,
+      "unit": "px"
+    },
+    "$description": "4px — subtle rounding for inline elements."
+  },
+  "input": {
+    "$value": {
+      "value": 8,
+      "unit": "px"
+    },
+    "$description": "8px — standard input field rounding."
+  },
+  "small": {
+    "$value": {
+      "value": 12,
+      "unit": "px"
+    },
+    "$description": "12px — small card / container rounding."
+  },
+  "card": {
+    "$value": {
+      "value": 16,
+      "unit": "px"
+    },
+    "$description": "16px — default card rounding."
+  },
+  "button": {
+    "$value": {
+      "value": 18,
+      "unit": "px"
+    },
+    "$description": "18px — button rounding."
+  },
+  "cardLg": {
+    "$value": {
+      "value": 20,
+      "unit": "px"
+    },
+    "$description": "20px — large card rounding."
+  },
+  "large": {
+    "$value": {
+      "value": 22,
+      "unit": "px"
+    },
+    "$description": "22px — large generic rounding."
+  },
+  "chip": {
+    "$value": {
+      "value": 24,
+      "unit": "px"
+    },
+    "$description": "24px — chip rounding."
+  },
+  "sheet": {
+    "$value": {
+      "value": 28,
+      "unit": "px"
+    },
+    "$description": "28px — bottom-sheet rounding."
+  },
+  "xlarge": {
+    "$value": {
+      "value": 40,
+      "unit": "px"
+    },
+    "$description": "40px - extra large generic rounding"
+  },
+  "appIcon": {
+    "$value": {
+      "value": 54,
+      "unit": "px"
+    },
+    "$description": "54px — app icon rounding."
+  }
+}

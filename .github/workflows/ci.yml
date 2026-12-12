@@ -17,9 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Pin Flutter to this SDK. The committed token sources are formatted by
+      # the `dart_style` version pinned in tools/forma_tokens, and `tokens:check`
+      # reformats in memory with that same pinned formatter — so the check is
+      # stable across SDKs. It is the `format` step below that would break on an
+      # unpinned `stable`: that step runs the SDK's own `dart format`, and a
+      # newer Flutter ships a newer formatter that can disagree with the
+      # committed generated files. Bump this together with the dart_style pin
+      # (and the goldens job below).
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: 3.50.2
           cache: true
 
       - name: Cache pub-cache
@@ -41,8 +50,17 @@ jobs:
       - name: Analyze
         run: melos run analyze
 
+      - name: Analyze tools
+        run: melos run analyze:tools
+
+      - name: Tokens up to date
+        run: melos run tokens:check
+
       - name: Test
         run: melos run test
+
+      - name: Test tools
+        run: melos run test:tools
 
   # Golden comparison. Informational for now (continue-on-error): the goldens
   # are generated on macOS and real-font rasterisation differs across platforms

@@ -6,8 +6,11 @@ pubspec_overrides.yaml
 # Flutter
 build/
 coverage/
-*.g.dart
 *.freezed.dart
+
+# Note: *.g.dart is intentionally NOT ignored. Forma commits its generated
+# token sources (tokens/ → *.g.dart) so a checkout builds without running the
+# generator, and `melos run tokens:check` guards them against drift.
 
 # Storybook build
 storybook/build/

@@ -1,0 +1,21 @@
+{
+  "brand": "gestalar",
+  "package": "packages/brands/forma_theme_gestalar",
+  "packageName": "forma_theme_gestalar",
+  "primitives": {
+    "source": "primitives.json",
+    "root": "gestalar",
+    "class": "GestalarColors",
+    "target": "lib/tokens/gestalar_colors",
+    "classModifier": "abstract final class"
+  },
+  "semantics": {
+    "class": "GestalarSemanticColors",
+    "target": "lib/theme/gestalar_semantic_colors",
+    "classModifier": "abstract final class",
+    "modes": [
+      { "name": "light", "member": "light", "source": "modes/light.json" },
+      { "name": "dark", "member": "dark", "source": "modes/dark.json" }
+    ]
+  }
+}

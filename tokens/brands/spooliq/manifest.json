@@ -1,0 +1,21 @@
+{
+  "brand": "spooliq",
+  "package": "packages/brands/forma_theme_spooliq",
+  "packageName": "forma_theme_spooliq",
+  "primitives": {
+    "source": "primitives.json",
+    "root": "spooliq",
+    "class": "SpooliqColors",
+    "target": "lib/tokens/spooliq_colors",
+    "classModifier": "abstract final class"
+  },
+  "semantics": {
+    "class": "SpooliqSemanticColors",
+    "target": "lib/theme/spooliq_semantic_colors",
+    "classModifier": "abstract final class",
+    "modes": [
+      { "name": "light", "member": "light", "source": "modes/light.json" },
+      { "name": "dark", "member": "dark", "source": "modes/dark.json" }
+    ]
+  }
+}

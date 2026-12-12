@@ -1,0 +1,752 @@
+{
+  "$type": "color",
+  "$description": "Gestalar brand palette — the full colour primitives extracted from the\nGestalar Figma file.\n\nThese are the raw ramps only (`terracotta`, `peach`, `sage`, `sand`,\n`ink`, `berry`, `honey`, `sky`). The semantic Light/Dark mapping onto the\nForma slots and the Gestalar-specific tokens lives in `GestalarTheme` and\n`GestalarThemeExtension` — see the package README for the full table.\n\nGestalar is a warm, intimate brand for an expecting couple: terracotta is\nthe primary (and the `role/gestante` colour), sage the accent (and the\n`role/parceiro` colour), peach a warm secondary surface, and the dark theme\nis a warm dark brown built on the `ink` ramp (never pure black).",
+  "terracotta": {
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9921568627450981,
+          0.9568627450980393,
+          0.9411764705882353
+        ],
+        "hex": "#FDF4F0"
+      },
+      "$description": "Terracotta 50 — lightest tint."
+    },
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9803921568627451,
+          0.8980392156862745,
+          0.8627450980392157
+        ],
+        "hex": "#FAE5DC"
+      },
+      "$description": "Terracotta 100."
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9568627450980393,
+          0.788235294117647,
+          0.7215686274509804
+        ],
+        "hex": "#F4C9B8"
+      },
+      "$description": "Terracotta 200."
+    },
+    "300": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9215686274509803,
+          0.6588235294117647,
+          0.5607843137254902
+        ],
+        "hex": "#EBA88F"
+      },
+      "$description": "Terracotta 300."
+    },
+    "400": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8627450980392157,
+          0.5176470588235295,
+          0.40784313725490196
+        ],
+        "hex": "#DC8468"
+      },
+      "$description": "Terracotta 400."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7843137254901961,
+          0.403921568627451,
+          0.29411764705882354
+        ],
+        "hex": "#C8674B"
+      },
+      "$description": "Terracotta 500."
+    },
+    "600": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6823529411764706,
+          0.3215686274509804,
+          0.2235294117647059
+        ],
+        "hex": "#AE5239"
+      },
+      "$description": "Terracotta 600 — primary brand colour (light)."
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5568627450980392,
+          0.2549019607843137,
+          0.17647058823529413
+        ],
+        "hex": "#8E412D"
+      },
+      "$description": "Terracotta 700."
+    },
+    "800": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.43529411764705883,
+          0.20392156862745098,
+          0.1450980392156863
+        ],
+        "hex": "#6F3425"
+      },
+      "$description": "Terracotta 800."
+    },
+    "900": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3215686274509804,
+          0.1568627450980392,
+          0.11372549019607843
+        ],
+        "hex": "#52281D"
+      },
+      "$description": "Terracotta 900."
+    },
+    "950": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2,
+          0.09019607843137255,
+          0.06274509803921569
+        ],
+        "hex": "#331710"
+      },
+      "$description": "Terracotta 950 — darkest shade."
+    }
+  },
+  "peach": {
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.9686274509803922,
+          0.9450980392156862
+        ],
+        "hex": "#FFF7F1"
+      },
+      "$description": "Peach 50."
+    },
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.9215686274509803,
+          0.8666666666666667
+        ],
+        "hex": "#FFEBDD"
+      },
+      "$description": "Peach 100."
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.8392156862745098,
+          0.7333333333333333
+        ],
+        "hex": "#FFD6BB"
+      },
+      "$description": "Peach 200."
+    },
+    "300": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9921568627450981,
+          0.7450980392156863,
+          0.5882352941176471
+        ],
+        "hex": "#FDBE96"
+      },
+      "$description": "Peach 300."
+    },
+    "400": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9686274509803922,
+          0.6392156862745098,
+          0.45098039215686275
+        ],
+        "hex": "#F7A373"
+      },
+      "$description": "Peach 400."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9254901960784314,
+          0.5411764705882353,
+          0.3411764705882353
+        ],
+        "hex": "#EC8A57"
+      },
+      "$description": "Peach 500."
+    }
+  },
+  "sage": {
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9529411764705882,
+          0.9686274509803922,
+          0.9529411764705882
+        ],
+        "hex": "#F3F7F3"
+      },
+      "$description": "Sage 50."
+    },
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8901960784313725,
+          0.9254901960784314,
+          0.8941176470588236
+        ],
+        "hex": "#E3ECE4"
+      },
+      "$description": "Sage 100."
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7843137254901961,
+          0.8509803921568627,
+          0.792156862745098
+        ],
+        "hex": "#C8D9CA"
+      },
+      "$description": "Sage 200."
+    },
+    "300": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6549019607843137,
+          0.7568627450980392,
+          0.6705882352941176
+        ],
+        "hex": "#A7C1AB"
+      },
+      "$description": "Sage 300."
+    },
+    "400": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5607843137254902,
+          0.6745098039215687,
+          0.5764705882352941
+        ],
+        "hex": "#8FAC93"
+      },
+      "$description": "Sage 400."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.49019607843137253,
+          0.6039215686274509,
+          0.5098039215686274
+        ],
+        "hex": "#7D9A82"
+      },
+      "$description": "Sage 500."
+    },
+    "600": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.37254901960784315,
+          0.48627450980392156,
+          0.396078431372549
+        ],
+        "hex": "#5F7C65"
+      },
+      "$description": "Sage 600 — accent brand colour (light)."
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.29411764705882354,
+          0.38823529411764707,
+          0.3137254901960784
+        ],
+        "hex": "#4B6350"
+      },
+      "$description": "Sage 700."
+    },
+    "800": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.23137254901960785,
+          0.3058823529411765,
+          0.24705882352941178
+        ],
+        "hex": "#3B4E3F"
+      },
+      "$description": "Sage 800."
+    },
+    "900": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.17254901960784313,
+          0.22745098039215686,
+          0.1843137254901961
+        ],
+        "hex": "#2C3A2F"
+      },
+      "$description": "Sage 900."
+    },
+    "950": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.09411764705882353,
+          0.12941176470588237,
+          0.10196078431372549
+        ],
+        "hex": "#18211A"
+      },
+      "$description": "Sage 950."
+    }
+  },
+  "sand": {
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9921568627450981,
+          0.9803921568627451,
+          0.9647058823529412
+        ],
+        "hex": "#FDFAF6"
+      },
+      "$description": "Sand 50."
+    },
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.984313725490196,
+          0.9647058823529412,
+          0.9372549019607843
+        ],
+        "hex": "#FBF6EF"
+      },
+      "$description": "Sand 100 — app canvas (light)."
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9568627450980393,
+          0.9254901960784314,
+          0.8784313725490196
+        ],
+        "hex": "#F4ECE0"
+      },
+      "$description": "Sand 200."
+    },
+    "300": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9176470588235294,
+          0.8745098039215686,
+          0.807843137254902
+        ],
+        "hex": "#EADFCE"
+      },
+      "$description": "Sand 300."
+    },
+    "400": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8509803921568627,
+          0.792156862745098,
+          0.7058823529411765
+        ],
+        "hex": "#D9CAB4"
+      },
+      "$description": "Sand 400."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7607843137254902,
+          0.6901960784313725,
+          0.6
+        ],
+        "hex": "#C2B099"
+      },
+      "$description": "Sand 500."
+    }
+  },
+  "ink": {
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9647058823529412,
+          0.9529411764705882,
+          0.9450980392156862
+        ],
+        "hex": "#F6F3F1"
+      },
+      "$description": "Ink 50."
+    },
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9137254901960784,
+          0.8901960784313725,
+          0.8745098039215686
+        ],
+        "hex": "#E9E3DF"
+      },
+      "$description": "Ink 100."
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8274509803921568,
+          0.788235294117647,
+          0.7647058823529411
+        ],
+        "hex": "#D3C9C3"
+      },
+      "$description": "Ink 200."
+    },
+    "300": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7098039215686275,
+          0.6588235294117647,
+          0.6274509803921569
+        ],
+        "hex": "#B5A8A0"
+      },
+      "$description": "Ink 300."
+    },
+    "400": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5764705882352941,
+          0.5215686274509804,
+          0.48627450980392156
+        ],
+        "hex": "#93857C"
+      },
+      "$description": "Ink 400."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4588235294117647,
+          0.403921568627451,
+          0.37254901960784315
+        ],
+        "hex": "#75675F"
+      },
+      "$description": "Ink 500."
+    },
+    "600": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3607843137254902,
+          0.3137254901960784,
+          0.2901960784313726
+        ],
+        "hex": "#5C504A"
+      },
+      "$description": "Ink 600."
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2784313725490196,
+          0.23921568627450981,
+          0.2196078431372549
+        ],
+        "hex": "#473D38"
+      },
+      "$description": "Ink 700."
+    },
+    "800": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.21176470588235294,
+          0.17647058823529413,
+          0.1607843137254902
+        ],
+        "hex": "#362D29"
+      },
+      "$description": "Ink 800."
+    },
+    "900": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16862745098039217,
+          0.13725490196078433,
+          0.12549019607843137
+        ],
+        "hex": "#2B2320"
+      },
+      "$description": "Ink 900 — warm dark surface / primary text (light). Shadow colour."
+    },
+    "950": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.08235294117647059,
+          0.07450980392156863
+        ],
+        "hex": "#1A1513"
+      },
+      "$description": "Ink 950 — app canvas (dark). Warm dark brown, never pure black."
+    }
+  },
+  "berry": {
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.984313725490196,
+          0.8901960784313725,
+          0.8941176470588236
+        ],
+        "hex": "#FBE3E4"
+      },
+      "$description": "Berry 100."
+    },
+    "300": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9333333333333333,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "hex": "#EE9AA0"
+      },
+      "$description": "Berry 300."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.788235294117647,
+          0.2901960784313726,
+          0.3333333333333333
+        ],
+        "hex": "#C94A55"
+      },
+      "$description": "Berry 500."
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5607843137254902,
+          0.17254901960784313,
+          0.21176470588235294
+        ],
+        "hex": "#8F2C36"
+      },
+      "$description": "Berry 700."
+    },
+    "900": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.29411764705882354,
+          0.08627450980392157,
+          0.10980392156862745
+        ],
+        "hex": "#4B161C"
+      },
+      "$description": "Berry 900."
+    }
+  },
+  "honey": {
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9882352941176471,
+          0.9372549019607843,
+          0.8117647058823529
+        ],
+        "hex": "#FCEFCF"
+      },
+      "$description": "Honey 100."
+    },
+    "300": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9490196078431372,
+          0.803921568627451,
+          0.45098039215686275
+        ],
+        "hex": "#F2CD73"
+      },
+      "$description": "Honey 300."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8509803921568627,
+          0.6352941176470588,
+          0.1568627450980392
+        ],
+        "hex": "#D9A228"
+      },
+      "$description": "Honey 500."
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5803921568627451,
+          0.4117647058823529,
+          0.058823529411764705
+        ],
+        "hex": "#94690F"
+      },
+      "$description": "Honey 700."
+    },
+    "900": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2901960784313726,
+          0.20784313725490197,
+          0.03137254901960784
+        ],
+        "hex": "#4A3508"
+      },
+      "$description": "Honey 900."
+    }
+  },
+  "sky": {
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8784313725490196,
+          0.9333333333333333,
+          0.9607843137254902
+        ],
+        "hex": "#E0EEF5"
+      },
+      "$description": "Sky 100."
+    },
+    "300": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.611764705882353,
+          0.7764705882352941,
+          0.8549019607843137
+        ],
+        "hex": "#9CC6DA"
+      },
+      "$description": "Sky 300."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.30980392156862746,
+          0.5607843137254902,
+          0.6823529411764706
+        ],
+        "hex": "#4F8FAE"
+      },
+      "$description": "Sky 500."
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1843137254901961,
+          0.3843137254901961,
+          0.48627450980392156
+        ],
+        "hex": "#2F627C"
+      },
+      "$description": "Sky 700."
+    },
+    "900": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.09019607843137255,
+          0.2,
+          0.25098039215686274
+        ],
+        "hex": "#173340"
+      },
+      "$description": "Sky 900."
+    }
+  },
+  "white": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hex": "#FFFFFF"
+    },
+    "$description": "Pure white — raised/default surfaces in the light theme."
+  }
+}

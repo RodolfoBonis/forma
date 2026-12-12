@@ -21,6 +21,8 @@ packages/core/      brand-agnostic layers
                     new code depends on the specific layers instead
 packages/brands/    one package per brand (forma_theme_<brand>)
 apps/forma_gallery  the catalog: every component and token, per brand
+tokens/             DTCG JSON — the single source of truth for design tokens
+tools/forma_tokens  pure-Dart CLI that generates Dart from tokens/ (never shipped)
 scripts/            release and scaffolding helpers
 ```
 
@@ -38,15 +40,35 @@ forma_gallery depends on all of the above
   packages depend only on `forma_foundation`.
 - `forma_testing` depends only on `forma_foundation`, and `forma_foundation`
   must never depend on it, not even as a dev dependency.
+- `tools/forma_tokens` is a build-time tool. No Forma package depends on it at
+  runtime, and it is never published.
+
+## Tokens are generated — never hand-edit the Dart
+
+Design tokens live once as DTCG JSON under `tokens/`. The committed Dart
+(`*.g.dart`) and `tokens/tokens.resolved.json` are **generated** from it by
+`tools/forma_tokens` and committed to the repo.
+
+- Do not edit a generated file (`*.g.dart`, `tokens.resolved.json`) by hand.
+  Every one carries a `GENERATED … do not edit` header.
+- Change the JSON under `tokens/`, then run `melos run tokens:build`, and
+  commit the JSON and the regenerated files together.
+- `melos run tokens:check` fails if any generated file is stale; it runs in CI.
+- The old token file paths still work: each stays put and re-exports its
+  `*.g.dart` (e.g. `tokens/pf_colors.dart` → `export 'pf_colors.g.dart';`), so
+  `PfColors`, `FormaSpacing`, etc. keep their class names, members and import
+  paths.
+- See `tokens/README.md` for the format, the layout and how to add a token.
 
 ## Where a change goes
 
-| You are adding | Package |
-|----------------|---------|
-| a token, a theme contract slot, a theme-engine change | `forma_foundation` |
+| You are adding | Where |
+|----------------|-------|
+| a token value (spacing/radius/duration, a brand colour, a brand semantic mapping) | the JSON under `tokens/`, then `melos run tokens:build` |
+| a theme contract slot, a theme-engine change | `forma_foundation` (the contract class itself is still hand-written) |
 | a semantic icon key | `forma_icons` |
 | a component any brand could use | `forma_ui` |
-| brand colours, fonts, brand-only tokens | `forma_theme_<brand>` |
+| brand fonts, brand-only tokens not yet in the pipeline | `forma_theme_<brand>` |
 | a widget only one product needs | the owning app's repository, not Forma (see `handoff/`) |
 
 A component that two or more brands need is generalised and moved to
@@ -87,10 +109,16 @@ Run from the repository root.
 | Command | What it does |
 |---------|--------------|
 | `melos bootstrap` | resolve the workspace; run after any pubspec change |
-| `melos run ci` | format check + analyze (`--fatal-infos`) + tests. Must pass before a PR |
+| `melos run ci` | format + analyze (`--fatal-infos`) + tests + `tokens:check`. Must pass before a PR |
+| `melos run tokens:build` | regenerate the Dart token sources from `tokens/` |
+| `melos run tokens:check` | fail if any generated token file is stale (no writes) |
 | `melos run test:golden` | compare every story × brand theme against its golden, pixel for pixel |
 | `melos run test:golden:update` | regenerate goldens after an intended visual change |
 | `melos run gallery:dev` | run the catalog in Chrome |
+
+The `tools/forma_tokens` package is pure Dart, so it analyzes with
+`analyze:tools` (`dart analyze`) and tests with `test:tools` (`dart test`); the
+Flutter-only `analyze`/`test` scripts skip it. `melos run ci` runs all of them.
 
 ## Goldens
 
@@ -100,7 +128,8 @@ listed with their reason in `_skips` in
 `apps/forma_gallery/test/catalog_golden_test.dart`.
 
 - A refactor must leave the goldens untouched. If `test:golden` fails after a
-  refactor, the refactor changed behaviour.
+  refactor, the refactor changed behaviour. The token migration is a refactor:
+  it must leave every golden byte-identical.
 - A green run does not prove nothing changed. Goldens capture each story with
   its default knob values, overlays closed, and no interaction, so hover,
   pressed, focused, open and error states are not covered. Keep widget tests
@@ -137,8 +166,14 @@ listed with their reason in `_skips` in
 The system is being re-architected. New work should move toward this, not away
 from it:
 
-- Tokens will be defined once, as DTCG JSON, and generated into Dart in three
-  tiers: primitive → semantic (the contract every brand fills) → component.
+- **Landed (phase 1):** tokens are defined once as DTCG JSON under `tokens/`
+  and generated into Dart. Two tiers are generated today — primitives (brand
+  colour palettes, core scales) and the semantic colour mapping — and they feed
+  the **current** contracts (`FormaThemeExtension`). A contract file drives slot
+  validation and a WCAG contrast check (with per-mode waivers).
+- **Still to come:** the component tier; generating the `FormaThemeExtension`
+  class itself (today it is still hand-written); typography, shape/density and
+  the Gestalar-only tokens moving into the pipeline.
 - One theme object and one engine that maps it to Material, so brands stop
   re-implementing `ColorScheme` and component themes.
 - Typography slots named by role (`bodyMd`, `titleLg`), not by pixel size.

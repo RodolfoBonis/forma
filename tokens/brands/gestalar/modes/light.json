@@ -1,0 +1,114 @@
+{
+  "$type": "color",
+  "$description": "Semantic Forma colours for the Gestalar light theme.",
+  "appBackground": {
+    "$value": "{gestalar.sand.100}"
+  },
+  "cardBackground": {
+    "$value": "{gestalar.white}"
+  },
+  "primaryColor": {
+    "$value": "{gestalar.terracotta.600}"
+  },
+  "primarySurface": {
+    "$value": "{gestalar.terracotta.50}"
+  },
+  "primaryBorder": {
+    "$value": "{gestalar.terracotta.100}"
+  },
+  "secondaryColor": {
+    "$value": "{gestalar.sage.600}"
+  },
+  "secondarySurface": {
+    "$value": "{gestalar.sage.100}"
+  },
+  "accentColor": {
+    "$value": "{gestalar.sage.600}"
+  },
+  "accentSurface": {
+    "$value": "{gestalar.sage.100}"
+  },
+  "textPrimary": {
+    "$value": "{gestalar.ink.900}"
+  },
+  "textMuted": {
+    "$value": "{gestalar.ink.600}"
+  },
+  "textHint": {
+    "$value": "{gestalar.ink.500}"
+  },
+  "border": {
+    "$value": "{gestalar.sand.300}"
+  },
+  "borderStrong": {
+    "$value": "{gestalar.sand.400}"
+  },
+  "successColor": {
+    "$value": "{gestalar.sage.600}"
+  },
+  "successSurface": {
+    "$value": "{gestalar.sage.100}"
+  },
+  "successText": {
+    "$value": "{gestalar.sage.700}"
+  },
+  "warningColor": {
+    "$value": "{gestalar.honey.700}"
+  },
+  "warningSurface": {
+    "$value": "{gestalar.honey.100}"
+  },
+  "warningText": {
+    "$value": "{gestalar.honey.900}",
+    "$description": "Derived text slot: the warning fill honey/700 gives only 4.29:1 on honey/100, which fails small-text AA at the 11px FormaBadge renders. The darkest step honey/900 reaches 10.19:1 for readable warning labels."
+  },
+  "urgencySurface": {
+    "$value": "{gestalar.peach.100}"
+  },
+  "errorColor": {
+    "$value": "{gestalar.berry.500}"
+  },
+  "errorSurface": {
+    "$value": "{gestalar.berry.100}"
+  },
+  "errorText": {
+    "$value": "{gestalar.berry.700}"
+  },
+  "infoSurface": {
+    "$value": "{gestalar.sky.100}"
+  },
+  "infoText": {
+    "$value": "{gestalar.sky.700}"
+  },
+  "primaryHover": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.6196078431372549,
+        0.2901960784313726,
+        0.2
+      ],
+      "hex": "#9E4A33"
+    },
+    "$description": "Rest is brand/default (terracotta/600), press is brand/pressed (terracotta/700). Hover is the step between them — no ramp token exists at 650 — so it is the midpoint of default and pressed.",
+    "$extensions": {
+      "com.forma.mix": {
+        "a": "{gestalar.terracotta.600}",
+        "b": "{gestalar.terracotta.700}",
+        "t": 0.5
+      }
+    }
+  },
+  "primaryPress": {
+    "$value": "{gestalar.terracotta.700}"
+  },
+  "primarySubtle": {
+    "$value": "{gestalar.terracotta.100}"
+  },
+  "onPrimary": {
+    "$value": "{gestalar.white}"
+  },
+  "surfaceElevated": {
+    "$value": "{gestalar.white}"
+  }
+}

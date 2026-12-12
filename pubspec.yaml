@@ -23,6 +23,8 @@ workspace:
   - packages/brands/_template
   # Apps
   - apps/forma_gallery
+  # Tools — pure-Dart build tooling (never published, never a runtime dep).
+  - tools/forma_tokens
 
 melos:
   command:
@@ -35,10 +37,20 @@ melos:
 
   scripts:
     analyze:
-      description: Analisa todos os pacotes
+      description: Analisa os pacotes Flutter
       run: flutter analyze --fatal-infos
       exec:
         concurrency: 5
+      packageFilters:
+        flutter: true
+
+    analyze:tools:
+      description: Analisa os pacotes Dart puros (ferramentas)
+      run: dart analyze --fatal-infos
+      exec:
+        concurrency: 1
+      packageFilters:
+        scope: forma_tokens
 
     format:
       description: Formata todos os pacotes (falha se há diff)
@@ -48,11 +60,20 @@ melos:
 
     test:
       description: >
-        Roda testes em todos os pacotes que têm pasta test/ (exclui os
-        goldens, que rodam em test:golden num runner macOS dedicado).
+        Roda testes nos pacotes Flutter que têm pasta test/ (exclui os
+        goldens, que rodam em test:golden num runner macOS dedicado, e o
+        forma_tokens, que é Dart puro e roda em test:tools).
       run: >
-        melos exec -c 3 --dir-exists="test" --
+        melos exec -c 3 --dir-exists="test" --ignore="forma_tokens" --
         flutter test --coverage --exclude-tags golden
+
+    test:tools:
+      description: Roda os testes do pipeline de tokens (Dart puro)
+      run: dart test
+      exec:
+        concurrency: 1
+      packageFilters:
+        scope: forma_tokens
 
     test:golden:
       description: >
@@ -80,6 +101,18 @@ melos:
       packageFilters:
         scope: forma_core
 
+    tokens:build:
+      description: >
+        Gera as fontes Dart de tokens a partir do DTCG JSON em tokens/.
+        Escreve os arquivos *.g.dart e o tokens.resolved.json.
+      run: dart run tools/forma_tokens/bin/forma_tokens.dart build
+
+    tokens:check:
+      description: >
+        Regenera os tokens em memória e falha se algum arquivo gerado no disco
+        estiver desatualizado (usado no CI; não escreve nada).
+      run: dart run tools/forma_tokens/bin/forma_tokens.dart check
+
     gallery:dev:
       description: Roda o forma_gallery (storybook próprio) no Chrome
       run: flutter run -d chrome
@@ -97,11 +130,14 @@ melos:
         scope: forma_gallery
 
     ci:
-      description: Roda format + analyze + test (usado no CI/CD)
+      description: Roda format + analyze + test + tokens:check (usado no CI/CD)
       steps:
         - format
         - analyze
+        - analyze:tools
         - test
+        - test:tools
+        - tokens:check
 
     new:theme:
       description: >

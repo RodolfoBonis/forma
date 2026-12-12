@@ -1,0 +1,111 @@
+{
+  "$type": "color",
+  "$description": "Semantic Forma colours for the SpoolIQ light theme.",
+  "appBackground": {
+    "$value": "{spooliq.neutral.50}"
+  },
+  "cardBackground": {
+    "$value": "{spooliq.neutral.0}"
+  },
+  "primaryColor": {
+    "$value": "{spooliq.primary.500}"
+  },
+  "primarySurface": {
+    "$value": "{spooliq.primary.50}"
+  },
+  "primaryBorder": {
+    "$value": "{spooliq.primary.200}"
+  },
+  "secondaryColor": {
+    "$value": "{spooliq.accent.500}"
+  },
+  "secondarySurface": {
+    "$value": "{spooliq.accent.50}"
+  },
+  "accentColor": {
+    "$value": "{spooliq.accent.500}"
+  },
+  "accentSurface": {
+    "$value": "{spooliq.accent.50}"
+  },
+  "textPrimary": {
+    "$value": "{spooliq.neutral.900}"
+  },
+  "textMuted": {
+    "$value": "{spooliq.neutral.500}"
+  },
+  "textHint": {
+    "$value": "{spooliq.neutral.400}"
+  },
+  "border": {
+    "$value": "{spooliq.neutral.150}"
+  },
+  "borderStrong": {
+    "$value": "{spooliq.neutral.200}"
+  },
+  "successColor": {
+    "$value": "{spooliq.success}"
+  },
+  "successSurface": {
+    "$value": "{spooliq.successLight}"
+  },
+  "successText": {
+    "$value": "{spooliq.successDark}"
+  },
+  "warningColor": {
+    "$value": "{spooliq.warning}"
+  },
+  "warningSurface": {
+    "$value": "{spooliq.warningLight}"
+  },
+  "warningText": {
+    "$value": "{spooliq.warningDark}"
+  },
+  "urgencySurface": {
+    "$value": "{spooliq.errorLight}"
+  },
+  "errorColor": {
+    "$value": "{spooliq.error}"
+  },
+  "errorSurface": {
+    "$value": "{spooliq.errorLight}"
+  },
+  "errorText": {
+    "$value": "{spooliq.errorDark}"
+  },
+  "infoSurface": {
+    "$value": "{spooliq.infoLight}"
+  },
+  "infoText": {
+    "$value": "{spooliq.infoDark}"
+  },
+  "primaryHover": {
+    "$value": "{spooliq.primary.600}"
+  },
+  "primaryPress": {
+    "$value": "{spooliq.primary.700}"
+  },
+  "primarySubtle": {
+    "$value": "{spooliq.primary.100}"
+  },
+  "onPrimary": {
+    "$value": "{spooliq.neutral.0}"
+  },
+  "surfaceElevated": {
+    "$value": "{spooliq.neutral.0}"
+  },
+  "$extensions": {
+    "com.forma.contrast-waivers": [
+      {
+        "pair": "onPrimary-on-primaryColor",
+        "ratio": 2.78,
+        "reason": "SpoolIQ pairs its coral primary (#FF6B6B) with a white onPrimary — the existing button pairing mirrored from spooliq-web. Measured 2.78:1 (< 4.5:1). Brand colours are carried over unchanged in the phase-1 token migration; revisit when the SpoolIQ palette is retuned."
+      },
+      {
+        "pair": "successText-on-successSurface",
+        "ratio": 3.63,
+        "reason": "SpoolIQ successDark (#008489) on successLight (#D4EDDA) measures 3.63:1 (< 4.5:1). Existing brand status colours, carried over unchanged in phase 1."
+      }
+    ]
+  }
+}

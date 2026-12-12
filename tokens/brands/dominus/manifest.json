@@ -1,0 +1,20 @@
+{
+  "brand": "dominus",
+  "package": "packages/brands/forma_theme_dominus",
+  "packageName": "forma_theme_dominus",
+  "primitives": {
+    "source": "primitives.json",
+    "root": "dominus",
+    "class": "DominusColors",
+    "target": "lib/tokens/dominus_colors",
+    "classModifier": "abstract class"
+  },
+  "semantics": {
+    "class": "DominusSemanticColors",
+    "target": "lib/theme/dominus_semantic_colors",
+    "classModifier": "abstract final class",
+    "modes": [
+      { "name": "dark", "member": "dark", "source": "modes/dark.json" }
+    ]
+  }
+}

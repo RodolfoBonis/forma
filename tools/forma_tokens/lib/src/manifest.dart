@@ -1,0 +1,239 @@
+/// Manifests tell the generator what it cannot infer from the token JSON:
+/// the Dart class names, class modifiers, target file paths and (for brands)
+/// the semantic modes.
+library;
+
+import 'package:forma_tokens/src/model.dart';
+import 'package:path/path.dart' as p;
+
+/// `$extensions` key marking a semantic slot as a two-colour mix
+/// (`Color.lerp(a, b, t)`), used for derived interaction steps.
+const mixExtensionKey = 'com.forma.mix';
+
+/// `$extensions` key (on a mode document) holding the contrast waiver list.
+const waiversExtensionKey = 'com.forma.contrast-waivers';
+
+/// A generated Dart token class: its source JSON, namespace root, class name,
+/// modifier and output path.
+class GeneratedClass {
+  /// Creates a [GeneratedClass].
+  const new({
+    required this.source,
+    required this.root,
+    required this.className,
+    required this.target,
+    required this.classModifier,
+  });
+
+  /// Parses a `{source, root, class, target, classModifier?}` object.
+  factory fromJson(Map<String, Object?> json, {required String file}) {
+    final source = json['source'] as String?;
+    final root = json['root'] as String?;
+    final className = json['class'] as String?;
+    final target = json['target'] as String?;
+    if (source == null || root == null || className == null || target == null) {
+      throw TokenError(
+        'a generated class needs "source", "root", "class", "target"',
+        file: file,
+      );
+    }
+    return GeneratedClass(
+      source: source,
+      root: root,
+      className: className,
+      target: target,
+      classModifier: json['classModifier'] as String? ?? 'abstract final class',
+    );
+  }
+
+  /// JSON file (relative to the manifest dir) holding the tokens.
+  final String source;
+
+  /// The namespace root the tokens mount under (e.g. `plantao_facil`).
+  final String root;
+
+  /// The Dart class name (e.g. `PfColors`).
+  final String className;
+
+  /// Output path without extension, relative to the package dir
+  /// (e.g. `lib/tokens/pf_colors`). The generator writes `<target>.g.dart` and
+  /// a `<target>.dart` re-export.
+  final String target;
+
+  /// The class declaration modifier (e.g. `abstract class`).
+  final String classModifier;
+}
+
+/// Core (foundation) manifest: the brand-agnostic scales.
+class CoreManifest {
+  /// Creates a [CoreManifest].
+  const new({
+    required this.packageDir,
+    required this.packageName,
+    required this.scales,
+  });
+
+  /// Parses `tokens/core/manifest.json`.
+  factory fromJson(Map<String, Object?> json, {required String file}) {
+    final packageDir = json['package'] as String?;
+    final packageName = json['packageName'] as String?;
+    final scalesRaw = json['scales'];
+    if (packageDir == null || packageName == null || scalesRaw is! List) {
+      throw TokenError(
+        'core manifest needs "package", "packageName", "scales"',
+        file: file,
+      );
+    }
+    return CoreManifest(
+      packageDir: packageDir,
+      packageName: packageName,
+      scales: <GeneratedClass>[
+        for (final s in scalesRaw)
+          GeneratedClass.fromJson(s! as Map<String, Object?>, file: file),
+      ],
+    );
+  }
+
+  /// Package directory relative to repo root.
+  final String packageDir;
+
+  /// Dart package name (for import URIs).
+  final String packageName;
+
+  /// The scale classes to generate.
+  final List<GeneratedClass> scales;
+}
+
+/// One semantic mode (e.g. `light`) → its source file and Dart member name.
+class SemanticMode {
+  /// Creates a [SemanticMode].
+  const new({required this.name, required this.member, required this.source});
+
+  /// Parses a `{name, member?, source}` object.
+  factory fromJson(Map<String, Object?> json, {required String file}) {
+    final name = json['name'] as String?;
+    final source = json['source'] as String?;
+    if (name == null || source == null) {
+      throw TokenError('a semantic mode needs "name" and "source"', file: file);
+    }
+    return SemanticMode(
+      name: name,
+      member: json['member'] as String? ?? name,
+      source: source,
+    );
+  }
+
+  /// Mode name (e.g. `light`, `dark`), used in diagnostics.
+  final String name;
+
+  /// Dart member name on the semantic holder class (e.g. `light`).
+  final String member;
+
+  /// JSON file (relative to manifest dir) with the slot → value mapping.
+  final String source;
+}
+
+/// The semantic section of a brand manifest.
+class SemanticSpec {
+  /// Creates a [SemanticSpec].
+  const new({
+    required this.className,
+    required this.target,
+    required this.classModifier,
+    required this.modes,
+  });
+
+  /// Parses the `semantics` object.
+  factory fromJson(Map<String, Object?> json, {required String file}) {
+    final className = json['class'] as String?;
+    final target = json['target'] as String?;
+    final modesRaw = json['modes'];
+    if (className == null || target == null || modesRaw is! List) {
+      throw TokenError(
+        'brand "semantics" needs "class", "target", "modes"',
+        file: file,
+      );
+    }
+    return SemanticSpec(
+      className: className,
+      target: target,
+      classModifier: json['classModifier'] as String? ?? 'abstract final class',
+      modes: <SemanticMode>[
+        for (final m in modesRaw)
+          SemanticMode.fromJson(m! as Map<String, Object?>, file: file),
+      ],
+    );
+  }
+
+  /// The holder class name (e.g. `PfSemanticColors`).
+  final String className;
+
+  /// Output path without extension, relative to the package dir.
+  final String target;
+
+  /// Class declaration modifier.
+  final String classModifier;
+
+  /// The modes this brand ships.
+  final List<SemanticMode> modes;
+}
+
+/// A brand manifest: primitives + semantics for one brand package.
+class BrandManifest {
+  /// Creates a [BrandManifest].
+  const new({
+    required this.brand,
+    required this.packageDir,
+    required this.packageName,
+    required this.primitives,
+    required this.semantics,
+  });
+
+  /// Parses `tokens/brands/<brand>/manifest.json`.
+  factory fromJson(Map<String, Object?> json, {required String file}) {
+    final brand = json['brand'] as String?;
+    final packageDir = json['package'] as String?;
+    final packageName = json['packageName'] as String?;
+    final primitivesRaw = json['primitives'];
+    final semanticsRaw = json['semantics'];
+    if (brand == null ||
+        packageDir == null ||
+        packageName == null ||
+        primitivesRaw is! Map<String, Object?> ||
+        semanticsRaw is! Map<String, Object?>) {
+      throw TokenError(
+        'brand manifest needs "brand", "package", "packageName", '
+        '"primitives", "semantics"',
+        file: file,
+      );
+    }
+    return BrandManifest(
+      brand: brand,
+      packageDir: packageDir,
+      packageName: packageName,
+      primitives: GeneratedClass.fromJson(primitivesRaw, file: file),
+      semantics: SemanticSpec.fromJson(semanticsRaw, file: file),
+    );
+  }
+
+  /// Brand id (e.g. `plantao_facil`).
+  final String brand;
+
+  /// Package directory relative to repo root.
+  final String packageDir;
+
+  /// Dart package name (for import URIs).
+  final String packageName;
+
+  /// The colour-primitive class.
+  final GeneratedClass primitives;
+
+  /// The semantic-colour holder.
+  final SemanticSpec semantics;
+
+  /// The `package:` import URI for the brand's primitives re-export file.
+  String get primitivesImport {
+    final libRelative = p.relative(primitives.target, from: 'lib');
+    return 'package:$packageName/$libRelative.dart';
+  }
+}

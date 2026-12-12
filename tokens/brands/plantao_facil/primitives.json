@@ -1,0 +1,420 @@
+{
+  "$type": "color",
+  "$description": "Plantao Facil color palette tokens.\n\nVerde Floresta primary, Indigo secondary, Terracota accent —\nplus neutrals, semantic states, and brand colors.",
+  "primary": {
+    "900": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.050980392156862744,
+          0.3215686274509804,
+          0.2196078431372549
+        ],
+        "hex": "#0D5238"
+      },
+      "$description": "Deep forest green."
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.4196078431372549,
+          0.2901960784313726
+        ],
+        "hex": "#1A6B4A"
+      },
+      "$description": "Main primary green."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.17647058823529413,
+          0.5411764705882353,
+          0.39215686274509803
+        ],
+        "hex": "#2D8A64"
+      },
+      "$description": "Medium primary green."
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7215686274509804,
+          0.8784313725490196,
+          0.803921568627451
+        ],
+        "hex": "#B8E0CD"
+      },
+      "$description": "Light primary tint."
+    },
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8627450980392157,
+          0.9411764705882353,
+          0.9058823529411765
+        ],
+        "hex": "#DCF0E7"
+      },
+      "$description": "Very light primary surface."
+    }
+  },
+  "secondary": {
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.23921568627450981,
+          0.2,
+          0.6
+        ],
+        "hex": "#3D3399"
+      },
+      "$description": "Deep indigo."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3333333333333333,
+          0.28627450980392155,
+          0.7843137254901961
+        ],
+        "hex": "#5549C8"
+      },
+      "$description": "Main secondary indigo."
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.788235294117647,
+          0.7725490196078432,
+          0.9372549019607843
+        ],
+        "hex": "#C9C5EF"
+      },
+      "$description": "Light indigo tint."
+    },
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9254901960784314,
+          0.9176470588235294,
+          0.9764705882352941
+        ],
+        "hex": "#ECEAF9"
+      },
+      "$description": "Very light indigo surface."
+    }
+  },
+  "accent": {
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6196078431372549,
+          0.24313725490196078,
+          0.09411764705882353
+        ],
+        "hex": "#9E3E18"
+      },
+      "$description": "Deep terracotta."
+    },
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7686274509803922,
+          0.32941176470588235,
+          0.13333333333333333
+        ],
+        "hex": "#C45422"
+      },
+      "$description": "Main accent terracotta."
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9529411764705882,
+          0.807843137254902,
+          0.6784313725490196
+        ],
+        "hex": "#F3CEAD"
+      },
+      "$description": "Light terracotta tint."
+    },
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9803921568627451,
+          0.9176470588235294,
+          0.8705882352941177
+        ],
+        "hex": "#FAEADE"
+      },
+      "$description": "Very light terracotta surface."
+    }
+  },
+  "neutral": {
+    "900": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.058823529411764705,
+          0.058823529411764705,
+          0.058823529411764705
+        ],
+        "hex": "#0F0F0F"
+      },
+      "$description": "Near-black text."
+    },
+    "600": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4196078431372549,
+          0.396078431372549,
+          0.3764705882352941
+        ],
+        "hex": "#6B6560"
+      },
+      "$description": "Dark gray — secondary text."
+    },
+    "400": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6078431372549019,
+          0.5882352941176471,
+          0.5764705882352941
+        ],
+        "hex": "#9B9693"
+      },
+      "$description": "Medium gray — hints."
+    },
+    "200": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9098039215686274,
+          0.8941176470588236,
+          0.8627450980392157
+        ],
+        "hex": "#E8E4DC"
+      },
+      "$description": "Light gray — borders."
+    },
+    "100": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9607843137254902,
+          0.9529411764705882,
+          0.9372549019607843
+        ],
+        "hex": "#F5F3EF"
+      },
+      "$description": "Off-white — card backgrounds."
+    },
+    "50": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9411764705882353,
+          0.9254901960784314,
+          0.8941176470588236
+        ],
+        "hex": "#F0ECE4"
+      },
+      "$description": "Warm off-white — app background."
+    }
+  },
+  "white": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "hex": "#FFFFFF"
+    },
+    "$description": "Pure white."
+  },
+  "success": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.10196078431372549,
+        0.4196078431372549,
+        0.2901960784313726
+      ],
+      "hex": "#1A6B4A"
+    },
+    "$description": "Success indicator color."
+  },
+  "successSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.8313725490196079,
+        0.9294117647058824,
+        0.8549019607843137
+      ],
+      "hex": "#D4EDDA"
+    },
+    "$description": "Success surface background."
+  },
+  "successText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.10196078431372549,
+        0.4196078431372549,
+        0.18823529411764706
+      ],
+      "hex": "#1A6B30"
+    },
+    "$description": "Success foreground text."
+  },
+  "warning": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9098039215686274,
+        0.7215686274509804,
+        0.29411764705882354
+      ],
+      "hex": "#E8B84B"
+    },
+    "$description": "Warning indicator color."
+  },
+  "warningSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1.0,
+        0.9529411764705882,
+        0.8
+      ],
+      "hex": "#FFF3CC"
+    },
+    "$description": "Warning surface background."
+  },
+  "warningText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5725490196078431,
+        0.3764705882352941,
+        0.0392156862745098
+      ],
+      "hex": "#92600A"
+    },
+    "$description": "Warning foreground text."
+  },
+  "urgencySurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        1.0,
+        0.9725490196078431,
+        0.9098039215686274
+      ],
+      "hex": "#FFF8E8"
+    },
+    "$description": "Urgency surface background (high-priority items)."
+  },
+  "error": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.7529411764705882,
+        0.2235294117647059,
+        0.16862745098039217
+      ],
+      "hex": "#C0392B"
+    },
+    "$description": "Error / destructive indicator color."
+  },
+  "errorSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9921568627450981,
+        0.8705882352941177,
+        0.8705882352941177
+      ],
+      "hex": "#FDDEDE"
+    },
+    "$description": "Error surface background."
+  },
+  "errorText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.5725490196078431,
+        0.16862745098039217,
+        0.12941176470588237
+      ],
+      "hex": "#922B21"
+    },
+    "$description": "Error foreground text."
+  },
+  "infoSurface": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9254901960784314,
+        0.9176470588235294,
+        0.9764705882352941
+      ],
+      "hex": "#ECEAF9"
+    },
+    "$description": "Informational surface background."
+  },
+  "infoText": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.23921568627450981,
+        0.2,
+        0.6
+      ],
+      "hex": "#3D3399"
+    },
+    "$description": "Informational foreground text."
+  },
+  "whatsApp": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.1450980392156863,
+        0.8274509803921568,
+        0.4
+      ],
+      "hex": "#25D366"
+    },
+    "$description": "WhatsApp brand green."
+  },
+  "whatsAppDark": {
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.07058823529411765,
+        0.5490196078431373,
+        0.49411764705882355
+      ],
+      "hex": "#128C7E"
+    },
+    "$description": "WhatsApp dark brand green."
+  }
+}

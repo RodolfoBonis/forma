@@ -1,0 +1,189 @@
+@Timeout(Duration(minutes: 2))
+library;
+
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:test/test.dart';
+
+/// End-to-end tests for the CLI's exit codes (item 11). These run the actual
+/// `bin/forma_tokens.dart` entry point in a subprocess so the real `build` and
+/// `check` exit codes are exercised, not just the in-memory pipeline.
+void main() {
+  // `dart test` runs with the package root as the working directory.
+  final script = p.join(Directory.current.path, 'bin', 'forma_tokens.dart');
+
+  late Directory root;
+  setUp(() => root = Directory.systemTemp.createTempSync('forma_tokens_cli_'));
+  tearDown(() => root.deleteSync(recursive: true));
+
+  ProcessResult runCli(List<String> args) => Process.runSync(
+    Platform.resolvedExecutable,
+    <String>['run', script, ...args],
+  );
+
+  void writeFixture(Directory dir) {
+    _fixture.forEach((rel, content) {
+      File(p.join(dir.path, rel))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(content);
+    });
+  }
+
+  test('build exits 0 on a passing fixture and writes the files', () {
+    writeFixture(root);
+    final build = runCli(<String>['build', '--root', root.path]);
+    expect(build.exitCode, 0, reason: build.stderr.toString());
+    expect(
+      File(p.join(root.path, 'packages/brands/acme/lib/acme_colors.g.dart'))
+          .existsSync(),
+      isTrue,
+    );
+  });
+
+  test('check exits 0 right after a build', () {
+    writeFixture(root);
+    expect(runCli(<String>['build', '--root', root.path]).exitCode, 0);
+    final check = runCli(<String>['check', '--root', root.path]);
+    expect(check.exitCode, 0, reason: check.stderr.toString());
+  });
+
+  test('check exits 1 when a generated file is stale', () {
+    writeFixture(root);
+    expect(runCli(<String>['build', '--root', root.path]).exitCode, 0);
+    File(p.join(root.path, 'packages/brands/acme/lib/acme_colors.g.dart'))
+        .writeAsStringSync('// tampered\n');
+    final check = runCli(<String>['check', '--root', root.path]);
+    expect(check.exitCode, 1);
+    expect(check.stderr.toString(), contains('stale'));
+  });
+
+  test('check exits 1 when a generated file is missing', () {
+    writeFixture(root);
+    expect(runCli(<String>['build', '--root', root.path]).exitCode, 0);
+    File(p.join(root.path, 'packages/brands/acme/lib/acme_colors.g.dart'))
+        .deleteSync();
+    final check = runCli(<String>['check', '--root', root.path]);
+    expect(check.exitCode, 1);
+  });
+
+  test('build exits 1 on an invalid fixture (unknown slot)', () {
+    writeFixture(root);
+    File(p.join(root.path, 'tokens/brands/acme/modes/light.json'))
+        .writeAsStringSync(r'''
+{
+  "$type": "color",
+  "appBackground": { "$value": "{acme.white}" },
+  "textPrimary": { "$value": "{acme.black}" },
+  "primaryColor": { "$value": "{acme.brand.500}" },
+  "bogusSlot": { "$value": "{acme.white}" }
+}
+''');
+    final build = runCli(<String>['build', '--root', root.path]);
+    expect(build.exitCode, 1);
+    expect(build.stderr.toString(), contains('unknown slot'));
+  });
+}
+
+const _contract = '''
+{
+  "slots": {
+    "appBackground": { "required": true, "description": "bg" },
+    "textPrimary": { "required": true },
+    "primaryColor": { "required": true }
+  },
+  "contrast": [
+    {
+      "id": "textPrimary-on-appBackground",
+      "foreground": "textPrimary",
+      "background": "appBackground",
+      "minRatio": 4.5
+    }
+  ]
+}
+''';
+
+const _coreManifest = '''
+{
+  "package": "packages/core/foundation",
+  "packageName": "foundation",
+  "scales": [
+    {
+      "source": "scale.json",
+      "root": "scale",
+      "class": "FormaScale",
+      "target": "lib/scale",
+      "classModifier": "abstract final class"
+    }
+  ]
+}
+''';
+
+const _scale = r'''
+{
+  "$type": "dimension",
+  "xs": { "$value": { "value": 4, "unit": "px" } }
+}
+''';
+
+const _brandManifest = '''
+{
+  "brand": "acme",
+  "package": "packages/brands/acme",
+  "packageName": "acme",
+  "primitives": {
+    "source": "primitives.json",
+    "root": "acme",
+    "class": "AcmeColors",
+    "target": "lib/acme_colors",
+    "classModifier": "abstract final class"
+  },
+  "semantics": {
+    "class": "AcmeSemanticColors",
+    "target": "lib/acme_semantic_colors",
+    "classModifier": "abstract final class",
+    "modes": [
+      { "name": "light", "member": "light", "source": "modes/light.json" }
+    ]
+  }
+}
+''';
+
+const _primitives = r'''
+{
+  "$type": "color",
+  "white": {
+    "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#FFFFFF" }
+  },
+  "black": {
+    "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+  },
+  "brand": {
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5019607843137255, 0.25098039215686274, 0.12549019607843137],
+        "hex": "#804020"
+      }
+    }
+  }
+}
+''';
+
+const _mode = r'''
+{
+  "$type": "color",
+  "appBackground": { "$value": "{acme.white}" },
+  "textPrimary": { "$value": "{acme.black}" },
+  "primaryColor": { "$value": "{acme.brand.500}" }
+}
+''';
+
+const _fixture = <String, String>{
+  'tokens/contract/forma_contract.json': _contract,
+  'tokens/core/manifest.json': _coreManifest,
+  'tokens/core/scale.json': _scale,
+  'tokens/brands/acme/manifest.json': _brandManifest,
+  'tokens/brands/acme/primitives.json': _primitives,
+  'tokens/brands/acme/modes/light.json': _mode,
+};
