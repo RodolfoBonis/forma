@@ -20,8 +20,9 @@ What it provides:
   and device pixel ratio 1.0 and compares it against a golden path; `useGoldenSurface`
   fixes the surface with consistent tear-down.
 - **Golden comparator** — `useFormaGoldenComparator()` (call it in `setUpAll`) compares
-  exactly by default, accepts a share of differing pixels when
-  `FORMA_GOLDEN_TOLERANCE_PERCENT` is set, and writes failure images under
+  exactly by default. When `FORMA_GOLDEN_TOLERANCE_PERCENT` is set it accepts that share
+  of the golden's content pixels (those that are not its background colour) plus 24
+  pixels, for machines that anti-alias edges differently. It writes failure images under
   `failures/<golden directory>/` so the same story under two themes does not overwrite
   itself.
 

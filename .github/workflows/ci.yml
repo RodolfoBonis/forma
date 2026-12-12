@@ -80,15 +80,18 @@ jobs:
         run: melos bootstrap
 
       # The goldens are generated on a developer machine, and this runner
-      # anti-aliases curves and glyph edges slightly differently (up to 0.14 %
-      # of an image's pixels when measured). With a tolerance the job still
-      # catches a broken layout, a missing font or a changed fill on a large
-      # area; it cannot catch a change smaller than the tolerance. The exact
-      # comparison is `melos run test:golden` on the machine that generated
-      # the goldens.
+      # anti-aliases curves and glyph edges slightly differently. The
+      # tolerance is a share of each golden's content pixels (the ones that
+      # are not its background colour), plus a floor of 24 pixels. Measured on
+      # this runner, the noise stayed under 8 % of the content pixels except
+      # for one 48-pixel icon, which the floor covers. So the job catches a
+      # story that renders blank or loses or recolours a sizeable part of its
+      # content; it cannot catch a change smaller than the tolerance, such as
+      # a border colour. The exact comparison is `melos run test:golden` on
+      # the machine that generated the goldens.
       - name: Golden test
         env:
-          FORMA_GOLDEN_TOLERANCE_PERCENT: '0.5'
+          FORMA_GOLDEN_TOLERANCE_PERCENT: '15'
         run: melos run test:golden
 
       # On a mismatch the expected/actual/diff/isolated images are written to

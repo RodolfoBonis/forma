@@ -111,9 +111,11 @@ listed with their reason in `_skips` in
 - The comparison is exact, and only reproduces on the machine that generated
   the goldens: another Mac, including the CI runner, anti-aliases edges
   slightly differently. Do not regenerate goldens on another machine or OS
-  just to make a run pass. `FORMA_GOLDEN_TOLERANCE_PERCENT` (CI sets `0.5`)
-  accepts that share of differing pixels, which makes CI a coarse check: it
-  catches a broken layout or a missing font, not a small colour change.
+  just to make a run pass. `FORMA_GOLDEN_TOLERANCE_PERCENT` (CI sets `15`)
+  accepts that share of a golden's content pixels (the ones that are not its
+  background colour) plus 24 pixels. That makes CI a coarse check: it catches
+  a story that renders blank or loses a sizeable part of its content, not a
+  small change such as a border colour. Leave the variable unset locally.
 - On a mismatch, the expected, actual and diff images are under
   `apps/forma_gallery/test/failures/`, mirroring the golden's path.
 - Inter is resolved through `google_fonts` at runtime, which tests cannot
