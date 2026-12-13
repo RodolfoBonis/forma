@@ -15,4 +15,5 @@ export 'src/model.dart';
 export 'src/names.dart';
 export 'src/parser.dart';
 export 'src/pipeline.dart';
+export 'src/typography_contract.dart';
 export 'src/values.dart';

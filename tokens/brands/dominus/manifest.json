@@ -19,7 +19,17 @@
       "classModifier": "abstract final class"
     },
     "modes": [
-      { "name": "dark", "member": "dark", "source": "modes/dark.json" }
+      {
+        "name": "dark",
+        "member": "dark",
+        "source": "modes/dark.json"
+      }
     ]
+  },
+  "typography": {
+    "class": "DominusTypeScale",
+    "target": "lib/theme/dominus_type_scale",
+    "source": "typography.json",
+    "classModifier": "abstract final class"
   }
 }

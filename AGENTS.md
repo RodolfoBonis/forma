@@ -82,7 +82,11 @@ A component that two or more brands need is generalised and moved to
   .primary`, `…feedback.danger.soft`); the flat legacy `FormaThemeExtension`
   stays in place until every component has migrated, so existing components may
   still read it (and the two are generated from the same tokens).
-- Text styles come from the theme typography, never from a raw `fontSize`.
+- Text styles come from the theme typography, never from a raw `fontSize`. New
+  code reads the v4 role-named scale via `context.forma.typography` (e.g.
+  `context.forma.typography.bodyMd`); existing components still read
+  `context.formaTypography` (the legacy `FormaTypographyExtension`) until they
+  migrate.
 - Radii, control heights and density come from the theme, not from numbers in
   the widget.
 - Spacing uses `FormaSpacing`.
@@ -151,9 +155,11 @@ listed with their reason in `_skips` in
   small change such as a border colour. Leave the variable unset locally.
 - On a mismatch, the expected, actual and diff images are under
   `apps/forma_gallery/test/failures/`, mirroring the golden's path.
-- Inter is resolved through `google_fonts` at runtime, which tests cannot
-  fetch, so the golden test loads a test-only copy from
-  `apps/forma_gallery/test/fonts/`.
+- Every brand bundles its own fonts (declared under `flutter: fonts:` in the
+  brand pubspec), so nothing is fetched at runtime and the workspace no longer
+  depends on `google_fonts`. The golden test loads those families from the
+  app's `FontManifest.json` via `loadAppFonts`, so each theme renders in its
+  real bundled fonts (there is no longer a test-only font copy).
 
 ## Git workflow
 
@@ -190,22 +196,42 @@ from it:
   `context.forma` works for every Forma theme. Components still read the legacy
   `FormaThemeExtension`; they migrate to `context.forma.colors` in the next
   phase.
+- **Landed (phase 2b):** typography named by role. Each brand authors its 18
+  roles once in `tokens/brands/<brand>/typography.json` (DTCG `typography`
+  composite tokens, with font families as `fontFamily` primitives); the
+  pipeline generates the `FormaTypeScale` contract (in `forma_foundation`, with
+  `fromLegacy`/`toLegacy` bridging `FormaTypographyExtension`) and a
+  `<Prefix>TypeScale` holder per brand. `FormaThemeData` now carries the
+  `typography`; read it with `context.forma.typography`. Every brand bundles its
+  own fonts and nothing depends on `google_fonts`; `FormaTypographyExtension
+  .fromFont` no longer fetches, and the static `FormaTypography` is deleted (v4
+  deletes what it replaces — see the rule below). A font family opts into a
+  `wght` `FontVariation` via `com.forma.weightAxis` on its `fontFamily` token
+  (Gestalar's two families do; Inter does not, so `fontWeight` overrides keep
+  working), and into a separate `package:` argument via `com.forma.packageScoped`
+  (Gestalar's two families do, so a bare family named on top of a style resolves
+  inside the brand package; the Inter brands do not).
 - **Still to come:** migrating components off `FormaThemeExtension` onto
   `context.forma.colors`, then retiring the legacy holder and `urgencySurface`
   (v5); the component tier. The `FormaColors` contract and the per-brand
-  holders are generated, but `FormaThemeData` is hand-written, and typography,
-  shape/density and the Gestalar-only tokens still need to move into the
-  pipeline (and join `FormaThemeData`).
+  holders are generated, but `FormaThemeData` is hand-written, and
+  shape/density and the Gestalar-only styles (`numericXl`, `numericL`,
+  `callout`) still need to move into the pipeline (and join `FormaThemeData`).
 - One theme object and one engine that maps it to Material, so brands stop
   re-implementing `ColorScheme` and component themes.
-- Typography slots named by role (`bodyMd`, `titleLg`), not by pixel size.
 - Density as its own concept, instead of inferring "compact" from
   `expandButtons`.
 - Each brand becomes a brand kit (`forma_brand_<brand>`): theme, brand-only
   tokens and brand-only components.
 
 Until a tier lands, keep using the current contracts for what v4 does not yet
-cover: typography via `context.formaTypography`, shape/density via
-`context.formaShape`. For colours, new code should prefer `context.forma.colors`
-(the v4 contract); the legacy `FormaThemeExtension` stays only until components
-migrate.
+cover: shape/density via `context.formaShape`. For colours and typography, new
+code should prefer `context.forma.colors` and `context.forma.typography` (the v4
+contracts); the legacy `FormaThemeExtension`/`FormaTypographyExtension` stay
+only until components migrate — they are temporary scaffolding, **removed** in
+phase 3 (not deprecated).
+
+**v4 deletes what it replaces.** This is a guided major (v4) break: when a v4
+API supersedes an old one, the old one is removed in the same release, not kept
+as an `@Deprecated` alias. There are no deprecated aliases in v4. Apps stay on
+3.x and are unaffected until they choose to upgrade to 4.0.0.

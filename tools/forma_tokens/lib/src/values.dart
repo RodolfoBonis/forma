@@ -225,6 +225,145 @@ DurationValue parseDurationValue(
   return DurationValue(value, unit as String);
 }
 
+/// The keys a DTCG `typography` composite `$value` may carry; anything else is
+/// a typo and rejected so a misspelt key cannot silently drop a property.
+const _typographyKeys = <String>{
+  'fontFamily',
+  'fontSize',
+  'fontWeight',
+  'letterSpacing',
+  'lineHeight',
+};
+
+/// Parses a DTCG `typography` composite `$value` object.
+///
+/// Forma authors `fontSize`, `letterSpacing` and `lineHeight` as px dimensions
+/// (`{ "value": 16, "unit": "px" }`); `lineHeight` is the line box height in px
+/// (the generator divides it by `fontSize` to get `TextStyle.height`).
+/// `fontFamily` must be a `"{group.token}"` alias to a brand `fontFamily`
+/// token, and `fontWeight` an integer in 100..900 (a multiple of 100, so it
+/// maps onto a Flutter `FontWeight`).
+TypographyValue parseTypographyValue(
+  Object? raw, {
+  required String file,
+  String? path,
+}) {
+  if (raw is! Map) {
+    throw TokenError(
+      r'typography $value must be an object',
+      file: file,
+      path: path,
+    );
+  }
+  for (final key in raw.keys) {
+    if (key is String && key.startsWith(r'$')) continue;
+    if (!_typographyKeys.contains(key)) {
+      throw TokenError(
+        'typography token has unknown property "$key" (allowed: '
+        '${_typographyKeys.join(', ')})',
+        file: file,
+        path: path,
+      );
+    }
+  }
+
+  final familyRaw = raw['fontFamily'];
+  if (familyRaw is! String) {
+    throw TokenError(
+      'typography "fontFamily" must be a "{group.token}" alias to a brand '
+      'fontFamily token',
+      file: file,
+      path: path,
+    );
+  }
+  final familyTrimmed = familyRaw.trim();
+  if (!familyTrimmed.startsWith('{') || !familyTrimmed.endsWith('}')) {
+    throw TokenError(
+      'typography "fontFamily" must be an alias wrapped in "{...}" (got '
+      '"$familyRaw")',
+      file: file,
+      path: path,
+    );
+  }
+  final familyRef = familyTrimmed.substring(1, familyTrimmed.length - 1).trim();
+  if (familyRef.isEmpty) {
+    throw TokenError(
+      'typography "fontFamily" alias is empty',
+      file: file,
+      path: path,
+    );
+  }
+
+  final size = parseDimensionValue(raw['fontSize'], file: file, path: path);
+  if (size.value <= 0) {
+    throw TokenError(
+      'typography "fontSize" must be positive (got ${size.value})',
+      file: file,
+      path: path,
+    );
+  }
+
+  final weightRaw = raw['fontWeight'];
+  if (weightRaw is! int) {
+    throw TokenError(
+      'typography "fontWeight" must be an integer in 100..900',
+      file: file,
+      path: path,
+    );
+  }
+  if (weightRaw < 100 || weightRaw > 900 || weightRaw % 100 != 0) {
+    throw TokenError(
+      'typography "fontWeight" must be a multiple of 100 within 100..900 '
+      '(got $weightRaw)',
+      file: file,
+      path: path,
+    );
+  }
+
+  double? optionalPx(String key) {
+    if (!raw.containsKey(key)) return null;
+    return parseDimensionValue(
+      raw[key],
+      file: file,
+      path: path,
+    ).value.toDouble();
+  }
+
+  // DTCG `lineHeight` is a unitless number (a multiple of the font size), not a
+  // dimension; reject an object/dimension so files stay conformant. The px line
+  // box height, when authored, lives in the token's `com.forma.lineHeightPx`
+  // extension (read by the pipeline).
+  double? lineHeightMultiple;
+  if (raw.containsKey('lineHeight')) {
+    final lh = raw['lineHeight'];
+    if (lh is! num) {
+      throw TokenError(
+        'typography "lineHeight" must be a number (a multiple of the font '
+        'size); put the px line box height in the "com.forma.lineHeightPx" '
+        'extension instead',
+        file: file,
+        path: path,
+      );
+    }
+    if (lh <= 0) {
+      throw TokenError(
+        'typography "lineHeight" must be positive (got $lh)',
+        file: file,
+        path: path,
+      );
+    }
+    lineHeightMultiple = lh.toDouble();
+  }
+
+  return TypographyValue(
+    familyRef: familyRef,
+    fontSize: size.value.toDouble(),
+    fontWeight: weightRaw,
+    letterSpacing: optionalPx('letterSpacing'),
+    lineHeightMultiple: lineHeightMultiple,
+  );
+}
+
 List<int> _parseHex(String input, {required String file, String? path}) {
   var hex = input.trim();
   if (hex.startsWith('#')) hex = hex.substring(1);

@@ -36,7 +36,12 @@ class TemplateTheme {
       infoSurface: TemplateColors.infoSurface,
       infoText: TemplateColors.infoText,
     ),
-    fontFamily: 'Inter',
+    // The fully-resolved family of the font bundled in this package. A font
+    // declared under `flutter: fonts:` registers as `packages/<package>/<family>`,
+    // so a bare `'Inter'` would fall back to the platform font. The new:theme
+    // script rewrites `template` to the new slug, so this points at the new
+    // package's bundled Inter.
+    fontFamily: 'packages/forma_theme_template/Inter',
     seedColor: TemplateColors.primary700,
   );
 }

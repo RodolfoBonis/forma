@@ -6083,6 +6083,1134 @@
         "hex": "#FFF3CD"
       },
       "aliasChain": []
+    },
+    "typography.dominus.bodyLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.dominus.bodyMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.dominus.bodyMdStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 500
+      }
+    },
+    "typography.dominus.bodySm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.dominus.bodySmStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 600
+      }
+    },
+    "typography.dominus.caption": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.dominus.captionStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "fontWeight": 500
+      }
+    },
+    "typography.dominus.display": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 52.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.dominus.headingLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 26.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.dominus.headingMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 22.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.dominus.headingSm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 20.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.dominus.headingXl": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 34.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.dominus.navLabel": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 10.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.dominus.navLabelStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 10.0,
+          "unit": "px"
+        },
+        "fontWeight": 600
+      }
+    },
+    "typography.dominus.overline": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 10.0,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0.8,
+          "unit": "px"
+        }
+      }
+    },
+    "typography.dominus.titleLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 18.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.dominus.titleMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.dominus.titleSm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_dominus",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 15.0,
+          "unit": "px"
+        },
+        "fontWeight": 600
+      }
+    },
+    "typography.gestalar.bodyLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5,
+        "lineHeightPx": 24.0
+      }
+    },
+    "typography.gestalar.bodyMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4285714285714286,
+        "lineHeightPx": 20.0
+      }
+    },
+    "typography.gestalar.bodyMdStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4285714285714286,
+        "lineHeightPx": 20.0
+      }
+    },
+    "typography.gestalar.bodySm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2307692307692308,
+        "lineHeightPx": 16.0
+      }
+    },
+    "typography.gestalar.bodySmStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2307692307692308,
+        "lineHeightPx": 16.0
+      }
+    },
+    "typography.gestalar.caption": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333333333333333,
+        "lineHeightPx": 16.0
+      }
+    },
+    "typography.gestalar.captionStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333333333333333,
+        "lineHeightPx": 16.0
+      }
+    },
+    "typography.gestalar.display": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Fraunces",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 40.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": -0.4,
+          "unit": "px"
+        },
+        "lineHeight": 1.1,
+        "lineHeightPx": 44.0
+      }
+    },
+    "typography.gestalar.headingLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Fraunces",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 26.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": -0.13,
+          "unit": "px"
+        },
+        "lineHeight": 1.2307692307692308,
+        "lineHeightPx": 32.0
+      }
+    },
+    "typography.gestalar.headingMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Fraunces",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 22.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2727272727272727,
+        "lineHeightPx": 28.0
+      }
+    },
+    "typography.gestalar.headingSm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 17.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.411764705882353,
+        "lineHeightPx": 24.0
+      }
+    },
+    "typography.gestalar.headingXl": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Fraunces",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 32.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": -0.16,
+          "unit": "px"
+        },
+        "lineHeight": 1.1875,
+        "lineHeightPx": 38.0
+      }
+    },
+    "typography.gestalar.navLabel": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 11.0,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2727272727272727,
+        "lineHeightPx": 14.0
+      }
+    },
+    "typography.gestalar.navLabelStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 11.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2727272727272727,
+        "lineHeightPx": 14.0
+      }
+    },
+    "typography.gestalar.overline": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 11.0,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "letterSpacing": {
+          "value": 0.88,
+          "unit": "px"
+        },
+        "lineHeight": 1.2727272727272727,
+        "lineHeightPx": 14.0
+      }
+    },
+    "typography.gestalar.titleLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 17.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.411764705882353,
+        "lineHeightPx": 24.0
+      }
+    },
+    "typography.gestalar.titleMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5,
+        "lineHeightPx": 24.0
+      }
+    },
+    "typography.gestalar.titleSm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "DM Sans",
+        "package": "forma_theme_gestalar",
+        "weightAxis": true,
+        "packageScoped": true,
+        "fontSize": {
+          "value": 15.0,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0.0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4666666666666666,
+        "lineHeightPx": 22.0
+      }
+    },
+    "typography.plantao_facil.bodyLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.plantao_facil.bodyMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.plantao_facil.bodyMdStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 500
+      }
+    },
+    "typography.plantao_facil.bodySm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.plantao_facil.bodySmStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 600
+      }
+    },
+    "typography.plantao_facil.caption": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.plantao_facil.captionStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "fontWeight": 500
+      }
+    },
+    "typography.plantao_facil.display": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 52.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.plantao_facil.headingLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 26.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.plantao_facil.headingMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 22.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.plantao_facil.headingSm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 20.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.plantao_facil.headingXl": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 34.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.plantao_facil.navLabel": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 10.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.plantao_facil.navLabelStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 10.0,
+          "unit": "px"
+        },
+        "fontWeight": 600
+      }
+    },
+    "typography.plantao_facil.overline": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 10.0,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0.8,
+          "unit": "px"
+        }
+      }
+    },
+    "typography.plantao_facil.titleLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 18.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.plantao_facil.titleMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.plantao_facil.titleSm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_plantao_facil",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 15.0,
+          "unit": "px"
+        },
+        "fontWeight": 600
+      }
+    },
+    "typography.spooliq.bodyLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.spooliq.bodyMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.spooliq.bodyMdStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 14.0,
+          "unit": "px"
+        },
+        "fontWeight": 500
+      }
+    },
+    "typography.spooliq.bodySm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.spooliq.bodySmStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 13.0,
+          "unit": "px"
+        },
+        "fontWeight": 600
+      }
+    },
+    "typography.spooliq.caption": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.spooliq.captionStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 12.0,
+          "unit": "px"
+        },
+        "fontWeight": 500
+      }
+    },
+    "typography.spooliq.display": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 52.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.spooliq.headingLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 26.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.spooliq.headingMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 22.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.spooliq.headingSm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 20.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.spooliq.headingXl": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 34.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.spooliq.navLabel": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 10.0,
+          "unit": "px"
+        },
+        "fontWeight": 400
+      }
+    },
+    "typography.spooliq.navLabelStrong": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 10.0,
+          "unit": "px"
+        },
+        "fontWeight": 600
+      }
+    },
+    "typography.spooliq.overline": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 10.0,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0.8,
+          "unit": "px"
+        }
+      }
+    },
+    "typography.spooliq.titleLg": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 18.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.spooliq.titleMd": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 16.0,
+          "unit": "px"
+        },
+        "fontWeight": 700
+      }
+    },
+    "typography.spooliq.titleSm": {
+      "type": "typography",
+      "value": {
+        "fontFamily": "Inter",
+        "package": "forma_theme_spooliq",
+        "weightAxis": false,
+        "packageScoped": false,
+        "fontSize": {
+          "value": 15.0,
+          "unit": "px"
+        },
+        "fontWeight": 600
+      }
     }
   }
 }

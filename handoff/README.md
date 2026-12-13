@@ -38,6 +38,13 @@ and is **not** published.
 > Ownership above is a recommendation. Confirm with product which app owns each
 > widget (some may be shared via an app-level shared package).
 
+> These widgets target **Forma 3.x** — several still call the static
+> `FormaTypography.*` scale, which v4 removes. They are not part of any package
+> and are not rewritten for v4 here; they move into the per-brand kits
+> (`forma_brand_<brand>`) in a later v4 phase. Until then, adopt them in an app
+> on Forma 3.x, or migrate their type references to `context.forma.typography`
+> when porting.
+
 ## Carved-out brand button/badge variants
 
 `FormaButton` and `FormaBadge` in `forma_ui` no longer ship app-specific

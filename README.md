@@ -32,10 +32,12 @@ Dependency direction (no cycles):
 forma_foundation ← forma_icons ← forma_ui ← forma_theme_<brand> ← forma_gallery
 ```
 
-- **forma_foundation** — design tokens (spacing, radius, typography, durations),
-  the theme engine (`FormaTheme.build`), and the contracts: `FormaThemeExtension`
-  (26 semantic color slots) and `FormaTypographyExtension` (a font-driven type
-  scale, so each brand can ship its own typeface).
+- **forma_foundation** — design tokens (spacing, radius, durations), the theme
+  engine (`FormaTheme.build`), and the contracts: `FormaColors` (grouped v4
+  semantic colours, `context.forma.colors`) and `FormaTypeScale` (a role-named v4
+  type scale, `context.forma.typography`), plus the legacy `FormaThemeExtension` /
+  `FormaTypographyExtension` kept until components migrate. Each brand bundles its
+  own fonts — nothing is fetched at runtime.
 - **forma_icons** — type-safe semantic icon keys (`FormaIconKey`) backed by
   Material defaults, with a registry (`FormaIconScope`) so a brand can override
   any key with its own SVG.
@@ -312,7 +314,7 @@ theme-driven:
 ```bash
 melos run ci                                   # format + analyze + test
 grep -rn "Color(0x" packages/core/forma_ui/lib      # only justified neutrals
-grep -rn "FormaTypography\." packages/core/forma_ui/lib   # expect 0 (use context.formaTypography)
+grep -rn "fontSize:" packages/core/forma_ui/lib            # expect 0 (use context.forma.typography / context.formaTypography)
 melos run gallery:dev                          # eyeball the component/theme
 ```
 

@@ -47,7 +47,13 @@ enum TokenType {
   dimension,
 
   /// A `duration` token (ms).
-  duration;
+  duration,
+
+  /// A `fontFamily` token (a single family name string).
+  fontFamily,
+
+  /// A `typography` composite token (family, size, weight, spacing, height).
+  typography;
 
   /// Parses a DTCG `$type` string, or throws a [TokenError].
   static TokenType parse(String raw, {String? file, String? path}) {
@@ -58,6 +64,10 @@ enum TokenType {
         return TokenType.dimension;
       case 'duration':
         return TokenType.duration;
+      case 'fontFamily':
+        return TokenType.fontFamily;
+      case 'typography':
+        return TokenType.typography;
       default:
         throw TokenError('unsupported type "$raw"', file: file, path: path);
     }
@@ -68,6 +78,8 @@ enum TokenType {
     TokenType.color => 'color',
     TokenType.dimension => 'dimension',
     TokenType.duration => 'duration',
+    TokenType.fontFamily => 'fontFamily',
+    TokenType.typography => 'typography',
   };
 }
 
@@ -212,6 +224,94 @@ class DurationValue extends TokenValue {
 
   @override
   int get hashCode => Object.hash(value, unit);
+}
+
+/// A `fontFamily` token value: a single typeface family name.
+class FontFamilyValue extends TokenValue {
+  /// Creates a [FontFamilyValue].
+  const new(this.family);
+
+  /// The family name (e.g. `Inter`, `DM Sans`).
+  final String family;
+
+  @override
+  TokenType get type => TokenType.fontFamily;
+
+  @override
+  Object toJson() => family;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FontFamilyValue && other.family == family;
+
+  @override
+  int get hashCode => family.hashCode;
+}
+
+/// A `typography` composite token value.
+///
+/// Holds the raw, pre-resolution pieces of a DTCG typography token. The font
+/// family is kept as the alias target path it references (resolved to a
+/// concrete family by the pipeline against the brand's `fontFamily` tokens).
+/// [fontSize] and [letterSpacing] are logical pixels. [lineHeightMultiple] is
+/// the DTCG `lineHeight` number (a unitless multiple of the font size); the
+/// authored px line box height, when given, lives in the token's
+/// `com.forma.lineHeightPx` extension and is read by the pipeline, not here.
+class TypographyValue extends TokenValue {
+  /// Creates a [TypographyValue].
+  const new({
+    required this.familyRef,
+    required this.fontSize,
+    required this.fontWeight,
+    this.letterSpacing,
+    this.lineHeightMultiple,
+  });
+
+  /// The `{group.token}` alias target (without braces) naming the family.
+  final String familyRef;
+
+  /// Font size in logical pixels.
+  final double fontSize;
+
+  /// OpenType weight (100..900, multiple of 100).
+  final int fontWeight;
+
+  /// Optional tracking in logical pixels.
+  final double? letterSpacing;
+
+  /// Optional DTCG `lineHeight` — a unitless multiple of the font size.
+  final double? lineHeightMultiple;
+
+  @override
+  TokenType get type => TokenType.typography;
+
+  @override
+  Object toJson() => <String, Object?>{
+    'fontFamily': '{$familyRef}',
+    'fontSize': <String, Object>{'value': fontSize, 'unit': 'px'},
+    'fontWeight': fontWeight,
+    if (letterSpacing != null)
+      'letterSpacing': <String, Object>{'value': letterSpacing!, 'unit': 'px'},
+    if (lineHeightMultiple != null) 'lineHeight': lineHeightMultiple,
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is TypographyValue &&
+      other.familyRef == familyRef &&
+      other.fontSize == fontSize &&
+      other.fontWeight == fontWeight &&
+      other.letterSpacing == letterSpacing &&
+      other.lineHeightMultiple == lineHeightMultiple;
+
+  @override
+  int get hashCode => Object.hash(
+    familyRef,
+    fontSize,
+    fontWeight,
+    letterSpacing,
+    lineHeightMultiple,
+  );
 }
 
 /// A `{group.token}` alias to another token.

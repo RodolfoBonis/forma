@@ -1,0 +1,347 @@
+{
+  "$description": "Gestalar's dual-font scale (Fraunces display + DM Sans UI), preserving the spec's px sizes, line heights and tracking from GestalarTypography.build(). Both families opt into a wght axis.",
+  "families": {
+    "$type": "fontFamily",
+    "fraunces": {
+      "$value": "Fraunces",
+      "$extensions": {
+        "com.forma.weightAxis": true,
+        "com.forma.packageScoped": true
+      }
+    },
+    "dmSans": {
+      "$value": "DM Sans",
+      "$extensions": {
+        "com.forma.weightAxis": true,
+        "com.forma.packageScoped": true
+      }
+    }
+  },
+  "roles": {
+    "$type": "typography",
+    "display": {
+      "$value": {
+        "fontFamily": "{families.fraunces}",
+        "fontSize": {
+          "value": 40,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.1,
+        "letterSpacing": {
+          "value": -0.4,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 44
+      }
+    },
+    "headingXl": {
+      "$value": {
+        "fontFamily": "{families.fraunces}",
+        "fontSize": {
+          "value": 32,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.1875,
+        "letterSpacing": {
+          "value": -0.16,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 38
+      }
+    },
+    "headingLg": {
+      "$value": {
+        "fontFamily": "{families.fraunces}",
+        "fontSize": {
+          "value": 26,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.2307692307692308,
+        "letterSpacing": {
+          "value": -0.13,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 32
+      }
+    },
+    "headingMd": {
+      "$value": {
+        "fontFamily": "{families.fraunces}",
+        "fontSize": {
+          "value": 22,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.2727272727272727,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 28
+      }
+    },
+    "headingSm": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 17,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.411764705882353,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 24
+      }
+    },
+    "titleLg": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 17,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.411764705882353,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 24
+      }
+    },
+    "titleMd": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.5,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 24
+      }
+    },
+    "titleSm": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 15,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.4666666666666666,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 22
+      }
+    },
+    "bodyLg": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.5,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 24
+      }
+    },
+    "bodyMd": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.4285714285714286,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 20
+      }
+    },
+    "bodyMdStrong": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "lineHeight": 1.4285714285714286,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 20
+      }
+    },
+    "bodySm": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.2307692307692308,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 16
+      }
+    },
+    "bodySmStrong": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.2307692307692308,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 16
+      }
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "lineHeight": 1.3333333333333333,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 16
+      }
+    },
+    "captionStrong": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.3333333333333333,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 16
+      }
+    },
+    "overline": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 11,
+          "unit": "px"
+        },
+        "fontWeight": 700,
+        "lineHeight": 1.2727272727272727,
+        "letterSpacing": {
+          "value": 0.88,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 14
+      }
+    },
+    "navLabel": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 11,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "lineHeight": 1.2727272727272727,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 14
+      }
+    },
+    "navLabelStrong": {
+      "$value": {
+        "fontFamily": "{families.dmSans}",
+        "fontSize": {
+          "value": 11,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "lineHeight": 1.2727272727272727,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        }
+      },
+      "$extensions": {
+        "com.forma.lineHeightPx": 14
+      }
+    }
+  }
+}

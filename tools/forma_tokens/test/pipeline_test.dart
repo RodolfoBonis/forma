@@ -170,6 +170,12 @@ const _brandManifest = '''
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" }
     ]
+  },
+  "typography": {
+    "class": "AcmeTypeScale",
+    "target": "lib/acme_type_scale",
+    "source": "typography.json",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -236,12 +242,36 @@ class _Fixture {
 
 Map<String, String> _baseline() => <String, String>{
   'tokens/contract/forma_contract.json': _realContract(),
+  'tokens/contract/forma_typography_contract.json': _realTypographyContract(),
   'tokens/core/manifest.json': _coreManifest,
   'tokens/core/scale.json': _scale,
   'tokens/brands/acme/manifest.json': _brandManifest,
   'tokens/brands/acme/primitives.json': _primitives,
   'tokens/brands/acme/modes/light.json': _modeJson(description: 'Acme light.'),
+  'tokens/brands/acme/typography.json': _typographyJson(),
+  // The brand package's pubspec + font asset, so the tool can verify that every
+  // family the brand declares is bundled (see font validation).
+  'packages/brands/acme/pubspec.yaml': brandPubspec(<String>['Inter']),
+  'packages/brands/acme/fonts/Inter.ttf': _fontStub,
 };
+
+/// A stand-in for a bundled `.ttf`: the font-bundling check only tests that the
+/// asset file exists, so any content suffices.
+const _fontStub = 'TTF-STUB';
+
+/// A minimal brand `pubspec.yaml` that declares each of [families] under
+/// `flutter: fonts:` with an asset at `fonts/<family-without-spaces>.ttf`.
+String brandPubspec(List<String> families) {
+  final buffer = StringBuffer('name: acme\n\nflutter:\n  fonts:\n');
+  for (final family in families) {
+    final asset = 'fonts/${family.replaceAll(' ', '')}.ttf';
+    buffer
+      ..writeln('    - family: $family')
+      ..writeln('      fonts:')
+      ..writeln('        - asset: $asset');
+  }
+  return buffer.toString();
+}
 
 /// A copy of the real contract JSON with [mutate] applied, re-encoded.
 String _contractWith(void Function(Map<String, Object?> json) mutate) {
@@ -384,6 +414,201 @@ void main() {
       for (final file in result.files) {
         expect(contentOf(again, file.path), file.contents);
       }
+    });
+  });
+
+  group('typography', () {
+    test('emits the FormaTypeScale contract class and the brand holder', () {
+      final result = runFixture(_Fixture());
+      final contract = contentOf(
+        result,
+        'packages/core/foundation/lib/src/theme/forma_type_scale.g.dart',
+      );
+      expect(contract, contains('final class FormaTypeScale {'));
+      expect(contract, contains('factory lerp(FormaTypeScale a'));
+      expect(
+        contract,
+        contains('factory fromLegacy(FormaTypographyExtension legacy)'),
+      );
+      expect(contract, contains('FormaTypographyExtension toLegacy()'));
+
+      final holder = contentOf(
+        result,
+        'packages/brands/acme/lib/acme_type_scale.g.dart',
+      );
+      expect(holder, contains('abstract final class AcmeTypeScale {'));
+      expect(
+        holder,
+        contains('static const FormaTypeScale scale = FormaTypeScale('),
+      );
+      expect(holder, contains("fontFamily: 'packages/acme/Inter'"));
+      // No `package:` argument (the import lines legitimately use it).
+      expect(holder, isNot(contains("package: '")));
+      expect(holder, contains("FontVariation('wght', 400)"));
+
+      // Resolved JSON carries the typography tokens.
+      final resolved = contentOf(result, 'tokens/tokens.resolved.json');
+      expect(resolved, contains('typography.acme.bodyMd'));
+
+      // Determinism: a second run reproduces the holder byte-for-byte.
+      final again = TokenPipeline(root: root.path).run();
+      expect(
+        contentOf(again, 'packages/brands/acme/lib/acme_type_scale.g.dart'),
+        holder,
+      );
+    });
+
+    Map<String, Object?> typoDoc() =>
+        jsonDecode(_typographyJson()) as Map<String, Object?>;
+
+    _Fixture withTypography(Map<String, Object?> doc) => _Fixture()
+      ..files['tokens/brands/acme/typography.json'] =
+          const JsonEncoder.withIndent('  ').convert(doc);
+
+    test('a missing role fails, naming it', () {
+      final doc = typoDoc();
+      (doc['roles']! as Map<String, Object?>).remove('bodyMd');
+      expect(
+        () => runFixture(withTypography(doc)),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('bodyMd'), contains('undefined')),
+          ),
+        ),
+      );
+    });
+
+    test('an unknown role fails', () {
+      final doc = typoDoc();
+      (doc['roles']! as Map<String, Object?>)['bogus'] = <String, Object?>{
+        r'$value': <String, Object?>{
+          'fontFamily': '{families.inter}',
+          'fontSize': <String, Object?>{'value': 16, 'unit': 'px'},
+          'fontWeight': 400,
+        },
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('bogus'), contains('unknown typography role')),
+          ),
+        ),
+      );
+    });
+
+    test('a role referencing an undeclared family fails', () {
+      final doc = typoDoc();
+      ((doc['roles']! as Map<String, Object?>)['bodyMd']!
+          as Map<String, Object?>)[r'$value'] = <String, Object?>{
+        'fontFamily': '{families.ghost}',
+        'fontSize': <String, Object?>{'value': 16, 'unit': 'px'},
+        'fontWeight': 400,
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('families.ghost'), contains('does not declare')),
+          ),
+        ),
+      );
+    });
+
+    test('a family without com.forma.weightAxis emits no FontVariation', () {
+      final doc = typoDoc();
+      ((doc['families']! as Map<String, Object?>)['inter']!
+              as Map<String, Object?>)
+          .remove(r'$extensions');
+      final holder = contentOf(
+        runFixture(withTypography(doc)),
+        'packages/brands/acme/lib/acme_type_scale.g.dart',
+      );
+      expect(holder, isNot(contains('FontVariation')));
+      expect(holder, contains('fontWeight: FontWeight.w400'));
+    });
+
+    test('com.forma.lineHeightPx emits height = px / fontSize', () {
+      final doc = typoDoc();
+      (doc['roles']! as Map<String, Object?>)['bodyMd'] = <String, Object?>{
+        r'$value': <String, Object?>{
+          'fontFamily': '{families.inter}',
+          'fontSize': <String, Object?>{'value': 10, 'unit': 'px'},
+          'fontWeight': 400,
+          'lineHeight': 2.0,
+        },
+        r'$extensions': <String, Object?>{'com.forma.lineHeightPx': 20},
+      };
+      final holder = contentOf(
+        runFixture(withTypography(doc)),
+        'packages/brands/acme/lib/acme_type_scale.g.dart',
+      );
+      expect(holder, contains('height: 20 / 10'));
+    });
+
+    test('a lineHeight that disagrees with lineHeightPx/fontSize fails', () {
+      final doc = typoDoc();
+      (doc['roles']! as Map<String, Object?>)['bodyMd'] = <String, Object?>{
+        r'$value': <String, Object?>{
+          'fontFamily': '{families.inter}',
+          'fontSize': <String, Object?>{'value': 10, 'unit': 'px'},
+          'fontWeight': 400,
+          'lineHeight': 1.9, // wrong: 20 / 10 = 2.0
+        },
+        r'$extensions': <String, Object?>{'com.forma.lineHeightPx': 20},
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('lineHeight'), contains('2')),
+          ),
+        ),
+      );
+    });
+
+    test('a non-bool com.forma.weightAxis is rejected', () {
+      final doc = typoDoc();
+      ((doc['families']! as Map<String, Object?>)['inter']!
+          as Map<String, Object?>)[r'$extensions'] = <String, Object?>{
+        'com.forma.weightAxis': 'yes',
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            contains('com.forma.weightAxis'),
+          ),
+        ),
+      );
+    });
+
+    test('a non-bool com.forma.packageScoped is rejected', () {
+      final doc = typoDoc();
+      ((doc['families']! as Map<String, Object?>)['inter']!
+          as Map<String, Object?>)[r'$extensions'] = <String, Object?>{
+        'com.forma.packageScoped': 'yes',
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            contains('com.forma.packageScoped'),
+          ),
+        ),
+      );
     });
   });
 
@@ -811,6 +1036,12 @@ void main() {
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" }
     ]
+  },
+  "typography": {
+    "class": "OtherTypeScale",
+    "target": "lib/other_type_scale",
+    "source": "typography.json",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -845,7 +1076,12 @@ void main() {
     _Fixture twoBrands() => _Fixture()
       ..files['tokens/brands/other/manifest.json'] = otherManifest
       ..files['tokens/brands/other/primitives.json'] = otherPrimitives
-      ..files['tokens/brands/other/modes/light.json'] = _modeJson();
+      ..files['tokens/brands/other/modes/light.json'] = _modeJson()
+      ..files['tokens/brands/other/typography.json'] = _typographyJson()
+      ..files['packages/brands/other/pubspec.yaml'] = brandPubspec(<String>[
+        'Inter',
+      ])
+      ..files['packages/brands/other/fonts/Inter.ttf'] = _fontStub;
 
     test('a semantic slot aliasing another brand is rejected', () {
       final f = twoBrands()
@@ -1267,4 +1503,323 @@ void main() {
       );
     });
   });
+
+  group('font bundling + extension placement (items 4 & 5)', () {
+    Map<String, Object?> typoDoc() =>
+        jsonDecode(_typographyJson()) as Map<String, Object?>;
+
+    _Fixture withTypography(Map<String, Object?> doc) => _Fixture()
+      ..files['tokens/brands/acme/typography.json'] =
+          const JsonEncoder.withIndent('  ').convert(doc);
+
+    Matcher tokenError(Matcher message) =>
+        throwsA(isA<TokenError>().having((e) => e.message, 'message', message));
+
+    // --- item 8: a non-font token, a duplicate role, a non-number height ---
+
+    test('a non-font/non-typography token in typography.json is rejected', () {
+      final doc = typoDoc();
+      (doc['families']! as Map<String, Object?>)['bogus'] = <String, Object?>{
+        r'$type': 'color',
+        r'$value': <String, Object?>{
+          'colorSpace': 'srgb',
+          'components': <double>[0, 0, 0],
+          'hex': '#000000',
+        },
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        tokenError(contains('may only hold fontFamily and typography tokens')),
+      );
+    });
+
+    test('a duplicate role is rejected, naming it', () {
+      final doc = typoDoc();
+      // A second group whose child reuses an existing role name.
+      doc['more'] = <String, Object?>{
+        r'$type': 'typography',
+        'bodyMd': <String, Object?>{
+          r'$value': <String, Object?>{
+            'fontFamily': '{families.inter}',
+            'fontSize': <String, Object?>{'value': 14, 'unit': 'px'},
+            'fontWeight': 400,
+          },
+        },
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        tokenError(
+          allOf(contains('duplicate typography role'), contains('bodyMd')),
+        ),
+      );
+    });
+
+    test('a non-number com.forma.lineHeightPx is rejected', () {
+      final doc = typoDoc();
+      (doc['roles']! as Map<String, Object?>)['bodyMd'] = <String, Object?>{
+        r'$value': <String, Object?>{
+          'fontFamily': '{families.inter}',
+          'fontSize': <String, Object?>{'value': 14, 'unit': 'px'},
+          'fontWeight': 400,
+        },
+        r'$extensions': <String, Object?>{'com.forma.lineHeightPx': 'tall'},
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        tokenError(contains('com.forma.lineHeightPx')),
+      );
+    });
+
+    test('a negative com.forma.lineHeightPx is rejected as non-positive', () {
+      final doc = typoDoc();
+      (doc['roles']! as Map<String, Object?>)['bodyMd'] = <String, Object?>{
+        r'$value': <String, Object?>{
+          'fontFamily': '{families.inter}',
+          'fontSize': <String, Object?>{'value': 10, 'unit': 'px'},
+          'fontWeight': 400,
+          'lineHeight': 2.0,
+        },
+        r'$extensions': <String, Object?>{'com.forma.lineHeightPx': -20},
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        tokenError(
+          allOf(contains('positive'), contains('com.forma.lineHeightPx')),
+        ),
+      );
+    });
+
+    // --- item 5: misplaced / misspelt extensions ---
+
+    test(
+      'a misspelt com.forma.lineHeightPX on a role is rejected as unknown',
+      () {
+        final doc = typoDoc();
+        ((doc['roles']! as Map<String, Object?>)['bodyMd']!
+            as Map<String, Object?>)[r'$extensions'] = <String, Object?>{
+          'com.forma.lineHeightPX': 20,
+        };
+        expect(
+          () => runFixture(withTypography(doc)),
+          tokenError(
+            allOf(contains('unknown extension'), contains('lineHeightPX')),
+          ),
+        );
+      },
+    );
+
+    test(
+      'com.forma.weightAxis on a role token has no effect and is rejected',
+      () {
+        final doc = typoDoc();
+        ((doc['roles']! as Map<String, Object?>)['bodyMd']!
+            as Map<String, Object?>)[r'$extensions'] = <String, Object?>{
+          'com.forma.weightAxis': true,
+        };
+        expect(
+          () => runFixture(withTypography(doc)),
+          tokenError(
+            allOf(contains('no effect'), contains('com.forma.weightAxis')),
+          ),
+        );
+      },
+    );
+
+    test('com.forma.weightAxis on the families group is rejected', () {
+      final doc = typoDoc();
+      (doc['families']! as Map<String, Object?>)[r'$extensions'] =
+          <String, Object?>{'com.forma.weightAxis': true};
+      expect(
+        () => runFixture(withTypography(doc)),
+        tokenError(contains('com.forma.weightAxis')),
+      );
+    });
+
+    test(
+      'com.forma.packageScoped on a role token has no effect and is rejected',
+      () {
+        final doc = typoDoc();
+        ((doc['roles']! as Map<String, Object?>)['bodyMd']!
+            as Map<String, Object?>)[r'$extensions'] = <String, Object?>{
+          'com.forma.packageScoped': true,
+        };
+        expect(
+          () => runFixture(withTypography(doc)),
+          tokenError(
+            allOf(contains('no effect'), contains('com.forma.packageScoped')),
+          ),
+        );
+      },
+    );
+
+    test('com.forma.packageScoped on the families group is rejected', () {
+      final doc = typoDoc();
+      (doc['families']! as Map<String, Object?>)[r'$extensions'] =
+          <String, Object?>{'com.forma.packageScoped': true};
+      expect(
+        () => runFixture(withTypography(doc)),
+        tokenError(contains('com.forma.packageScoped')),
+      );
+    });
+
+    test('an error does not leak the internal mount sentinel', () {
+      final doc = typoDoc();
+      // An unknown typography property forces a parse-time TokenError whose
+      // path would otherwise read `__typography__.roles.bodyMd`.
+      ((doc['roles']! as Map<String, Object?>)['bodyMd']!
+          as Map<String, Object?>)[r'$value'] = <String, Object?>{
+        'fontFamily': '{families.inter}',
+        'fontSize': <String, Object?>{'value': 14, 'unit': 'px'},
+        'fontWeight': 400,
+        'bogusProp': 1,
+      };
+      expect(
+        () => runFixture(withTypography(doc)),
+        throwsA(
+          isA<TokenError>()
+              .having((e) => e.toString(), 'toString', contains('roles.bodyMd'))
+              .having(
+                (e) => e.toString(),
+                'toString',
+                isNot(contains('__typography__')),
+              ),
+        ),
+      );
+    });
+
+    // --- item 4: font bundling ---
+
+    test('a family not declared in the brand pubspec is rejected, naming the '
+        'token and pubspec', () {
+      // The pubspec declares only "Inter"; point the family token at a name
+      // the pubspec does not list.
+      final doc = typoDoc();
+      ((doc['families']! as Map<String, Object?>)['inter']!
+              as Map<String, Object?>)[r'$value'] =
+          'Helvetica';
+      expect(
+        () => runFixture(withTypography(doc)),
+        throwsA(
+          isA<TokenError>()
+              .having((e) => e.message, 'message', contains('Helvetica'))
+              .having(
+                (e) => e.message,
+                'message',
+                contains('not declared under'),
+              )
+              .having((e) => e.file, 'file', contains('typography.json'))
+              .having((e) => e.path, 'path', contains('families.inter')),
+        ),
+      );
+    });
+
+    test('a declared family whose asset is missing on disk is rejected', () {
+      // Declare Inter in the pubspec but do not materialise fonts/Inter.ttf.
+      final f = _Fixture()
+        ..files.remove('packages/brands/acme/fonts/Inter.ttf');
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>()
+              .having((e) => e.message, 'message', contains('does not exist'))
+              .having((e) => e.message, 'message', contains('Inter.ttf'))
+              .having((e) => e.path, 'path', contains('families.inter')),
+        ),
+      );
+    });
+
+    test('an empty family name is rejected', () {
+      final doc = typoDoc();
+      ((doc['families']! as Map<String, Object?>)['inter']!
+              as Map<String, Object?>)[r'$value'] =
+          '   ';
+      expect(
+        () => runFixture(withTypography(doc)),
+        tokenError(contains('font family name is empty')),
+      );
+    });
+
+    test("a family with an apostrophe (O'Neil Sans) escapes to valid Dart", () {
+      final doc = typoDoc();
+      ((doc['families']! as Map<String, Object?>)['inter']!
+              as Map<String, Object?>)[r'$value'] =
+          "O'Neil Sans";
+      final f = withTypography(doc)
+        ..files['packages/brands/acme/pubspec.yaml'] = brandPubspec(<String>[
+          "O'Neil Sans",
+        ])
+        ..files["packages/brands/acme/fonts/O'NeilSans.ttf"] = _fontStub;
+      final holder = contentOf(
+        runFixture(f),
+        'packages/brands/acme/lib/acme_type_scale.g.dart',
+      );
+      // Escaped apostrophe, resolved package family, and it survived dart_style
+      // formatting (which would have thrown on invalid Dart).
+      expect(holder, contains(r"fontFamily: 'packages/acme/O\'Neil Sans'"));
+    });
+  });
+
+  group('manifest typing (item 5)', () {
+    test('a non-string "class" under typography is a TokenError, not a '
+        'TypeError', () {
+      final manifest = jsonDecode(_brandManifest) as Map<String, Object?>;
+      (manifest['typography']! as Map<String, Object?>)['class'] = 5;
+      final f = _Fixture()
+        ..files['tokens/brands/acme/manifest.json'] =
+            const JsonEncoder.withIndent('  ').convert(manifest);
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('typography'), contains('class')),
+          ),
+        ),
+      );
+    });
+  });
+}
+
+/// The real v4 typography contract, read from the repo so the fixture never
+/// drifts from the shipped contract.
+String _realTypographyContract() => File(
+  p.join(
+    Directory.current.path,
+    '..',
+    '..',
+    'tokens',
+    'contract',
+    'forma_typography_contract.json',
+  ),
+).readAsStringSync();
+
+/// Builds an acme typography.json filling every contract role with an Inter
+/// style (family aliased to a declared fontFamily token).
+String _typographyJson() {
+  final contract = TypographyContract.fromJson(
+    jsonDecode(_realTypographyContract()) as Map<String, Object?>,
+    file: 'typography-contract',
+  );
+  final roles = <String, Object?>{r'$type': 'typography'};
+  for (final role in contract.roles) {
+    roles[role.name] = <String, Object?>{
+      r'$value': <String, Object?>{
+        'fontFamily': '{families.inter}',
+        'fontSize': <String, Object?>{'value': 16, 'unit': 'px'},
+        'fontWeight': 400,
+      },
+    };
+  }
+  final doc = <String, Object?>{
+    'families': <String, Object?>{
+      r'$type': 'fontFamily',
+      'inter': <String, Object?>{
+        r'$value': 'Inter',
+        r'$extensions': <String, Object?>{'com.forma.weightAxis': true},
+      },
+    },
+    'roles': roles,
+  };
+  return const JsonEncoder.withIndent('  ').convert(doc);
 }

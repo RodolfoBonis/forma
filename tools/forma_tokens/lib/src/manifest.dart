@@ -13,6 +13,21 @@ const mixExtensionKey = 'com.forma.mix';
 /// `$extensions` key (on a mode document) holding the contrast waiver list.
 const waiversExtensionKey = 'com.forma.contrast-waivers';
 
+/// `$extensions` key (on a brand `fontFamily` token) opting the family into a
+/// `wght` `FontVariation` alongside `fontWeight` in every style that uses it.
+const weightAxisExtensionKey = 'com.forma.weightAxis';
+
+/// `$extensions` key (on a brand `fontFamily` token) opting the family into
+/// being emitted as `fontFamily: '<Family>', package: '<brand package>'`
+/// instead of the fully-resolved `packages/<brand package>/<Family>` name, so a
+/// family named later on top of a style resolves inside the brand package.
+const packageScopedExtensionKey = 'com.forma.packageScoped';
+
+/// `$extensions` key (on a `typography` token) carrying the authored px line
+/// box height, kept next to the DTCG `lineHeight` multiple so the generated
+/// `height` is bit-identical to a hand-written `lineHeightPx / fontSize`.
+const lineHeightPxExtensionKey = 'com.forma.lineHeightPx';
+
 /// A generated Dart token class: its source JSON, namespace root, class name,
 /// modifier and output path.
 class GeneratedClass {
@@ -166,6 +181,71 @@ class HolderSpec {
   final String classModifier;
 }
 
+/// The typography section of a brand manifest: the per-brand `FormaTypeScale`
+/// holder (class name, output path, modifier) and the `typography.json` source.
+class TypographySpec {
+  /// Creates a [TypographySpec].
+  const new({
+    required this.className,
+    required this.target,
+    required this.source,
+    required this.classModifier,
+  });
+
+  /// Parses the `typography` object.
+  factory fromJson(Map<String, Object?> json, {required String file}) {
+    // Read each field as a string with a TokenError on the wrong type, so a
+    // manifest typo like `"class": 5` fails with a located message instead of
+    // an uncaught TypeError from a bare `as String?` cast.
+    final className = _string(json, 'class', file: file);
+    final target = _string(json, 'target', file: file);
+    final source = _string(json, 'source', file: file);
+    if (className == null || target == null || source == null) {
+      throw TokenError(
+        'brand "typography" needs "class", "target", "source"',
+        file: file,
+      );
+    }
+    return TypographySpec(
+      className: className,
+      target: target,
+      source: source,
+      classModifier:
+          _string(json, 'classModifier', file: file) ?? 'abstract final class',
+    );
+  }
+
+  /// Reads a string field, or `null` when absent. A present non-string value is
+  /// a [TokenError] (not a raw `TypeError` from an `as String?` cast).
+  static String? _string(
+    Map<String, Object?> json,
+    String key, {
+    required String file,
+  }) {
+    final value = json[key];
+    if (value == null) return null;
+    if (value is! String) {
+      throw TokenError(
+        'brand "typography" "$key" must be a string',
+        file: file,
+      );
+    }
+    return value;
+  }
+
+  /// The holder class name (e.g. `PfTypeScale`).
+  final String className;
+
+  /// Output path without extension, relative to the package dir.
+  final String target;
+
+  /// The `typography.json` file (relative to the brand token dir).
+  final String source;
+
+  /// Class declaration modifier.
+  final String classModifier;
+}
+
 /// The semantic section of a brand manifest.
 ///
 /// Describes the v4 `FormaColors` holder (this class's own fields) and — via
@@ -262,6 +342,7 @@ class BrandManifest {
     required this.packageName,
     required this.primitives,
     required this.semantics,
+    required this.typography,
   });
 
   /// Parses `tokens/brands/<brand>/manifest.json`.
@@ -271,14 +352,16 @@ class BrandManifest {
     final packageName = json['packageName'] as String?;
     final primitivesRaw = json['primitives'];
     final semanticsRaw = json['semantics'];
+    final typographyRaw = json['typography'];
     if (brand == null ||
         packageDir == null ||
         packageName == null ||
         primitivesRaw is! Map<String, Object?> ||
-        semanticsRaw is! Map<String, Object?>) {
+        semanticsRaw is! Map<String, Object?> ||
+        typographyRaw is! Map<String, Object?>) {
       throw TokenError(
         'brand manifest needs "brand", "package", "packageName", '
-        '"primitives", "semantics"',
+        '"primitives", "semantics", "typography"',
         file: file,
       );
     }
@@ -288,6 +371,7 @@ class BrandManifest {
       packageName: packageName,
       primitives: GeneratedClass.fromJson(primitivesRaw, file: file),
       semantics: SemanticSpec.fromJson(semanticsRaw, file: file),
+      typography: TypographySpec.fromJson(typographyRaw, file: file),
     );
   }
 
@@ -305,6 +389,9 @@ class BrandManifest {
 
   /// The semantic-colour holder.
   final SemanticSpec semantics;
+
+  /// The per-brand typography holder.
+  final TypographySpec typography;
 
   /// The `package:` import URI for the brand's primitives re-export file.
   String get primitivesImport {

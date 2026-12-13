@@ -188,6 +188,8 @@ ParsedToken _parseToken(
     );
   }
 
+  final type = _readType(node, file: file, path: path) ?? inheritedType;
+
   if (rawValue is String) {
     final trimmed = rawValue.trim();
     if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
@@ -195,7 +197,6 @@ ParsedToken _parseToken(
       if (target.isEmpty) {
         throw TokenError('empty alias "{}"', file: file, path: path);
       }
-      final type = _readType(node, file: file, path: path) ?? inheritedType;
       if (type == null) {
         throw TokenError(
           r'alias token has no resolvable $type (set it on the token or a '
@@ -214,6 +215,19 @@ ParsedToken _parseToken(
         extensions: extensions,
       );
     }
+    // A bare (non-alias) string is only valid for a fontFamily token; every
+    // other type's $value is an object.
+    if (type == TokenType.fontFamily) {
+      return ParsedToken(
+        path: path,
+        type: TokenType.fontFamily,
+        value: FontFamilyValue(rawValue),
+        source: rawValue,
+        file: file,
+        description: description,
+        extensions: extensions,
+      );
+    }
     throw TokenError(
       'string value must be an alias wrapped in "{...}" (got "$rawValue")',
       file: file,
@@ -221,7 +235,6 @@ ParsedToken _parseToken(
     );
   }
 
-  final type = _readType(node, file: file, path: path) ?? inheritedType;
   if (type == null) {
     throw TokenError(
       r'token has no resolvable $type (set it on the token or a parent group)',
@@ -238,6 +251,14 @@ ParsedToken _parseToken(
       parsed = parseDimensionValue(rawValue, file: file, path: path);
     case TokenType.duration:
       parsed = parseDurationValue(rawValue, file: file, path: path);
+    case TokenType.fontFamily:
+      throw TokenError(
+        r'fontFamily $value must be a family name string',
+        file: file,
+        path: path,
+      );
+    case TokenType.typography:
+      parsed = parseTypographyValue(rawValue, file: file, path: path);
   }
 
   return ParsedToken(

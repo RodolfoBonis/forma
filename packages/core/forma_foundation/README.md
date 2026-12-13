@@ -4,11 +4,14 @@ Foundation layer of the [Forma Design System](https://github.com/RodolfoBonis/fo
 
 Provides the brand-agnostic base every Forma package builds on:
 
-- **Design tokens** — `FormaSpacing`, `FormaRadius`, `FormaDurations`, `FormaTypography`.
+- **Design tokens** — `FormaSpacing`, `FormaRadius`, `FormaDurations`.
 - **Theme engine** — `FormaTheme.build` produces a Material 3 `ThemeData` and registers
   the Forma extensions.
-- **Contracts** — `FormaThemeExtension` (semantic color slots) and
-  `FormaTypographyExtension` (a font-driven type scale, so each brand can ship its own typeface).
+- **Contracts** — `FormaColors` (grouped v4 semantic colours, read via
+  `context.forma.colors`) and `FormaTypeScale` (a role-named v4 type scale, read via
+  `context.forma.typography`), plus the legacy `FormaThemeExtension` /
+  `FormaTypographyExtension` kept until components migrate off them. Each brand bundles
+  its own fonts; nothing is fetched at runtime.
 
 It contains no components and no brand colors. Theme packages fill the contracts; `forma_ui`
 consumes them.
@@ -16,9 +19,19 @@ consumes them.
 ```dart
 import 'package:forma_foundation/forma_foundation.dart';
 
+// With a brand's generated v4 type scale (the preferred path):
 final theme = FormaTheme.build(
   extension: myBrandExtension,
-  fontFamily: 'Inter',
+  typography: MyBrandTypeScale.scale,
+  seedColor: const Color(0xFF9B2242),
+);
+
+// Or from a single bundled family — pass the package-resolved name
+// (`packages/<package>/<family>`), since a font declared in a package
+// registers under that name and a bare `'Inter'` would fall back:
+final theme = FormaTheme.build(
+  extension: myBrandExtension,
+  fontFamily: 'packages/forma_theme_plantao_facil/Inter',
   seedColor: const Color(0xFF9B2242),
 );
 ```

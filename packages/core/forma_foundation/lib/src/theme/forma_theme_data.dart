@@ -1,11 +1,12 @@
 import 'package:forma_foundation/src/theme/forma_colors.g.dart';
+import 'package:forma_foundation/src/theme/forma_type_scale.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The Forma v4 theme object: the single [ThemeExtension] that carries the
 /// grouped Forma design decisions for a theme.
 ///
-/// Today it holds the semantic [colors] ([FormaColors]). Typography, density
-/// and the rest join in later phases.
+/// Today it holds the semantic [colors] ([FormaColors]) and the [typography]
+/// ([FormaTypeScale]). Density and the rest join in later phases.
 ///
 /// It is constructed by `FormaTheme.build`, by brand themes and by
 /// [FormaColors.fromLegacy]; apps are not meant to instantiate it directly.
@@ -18,18 +19,25 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// ```dart
 /// final color = context.forma.colors.text.primary;
+/// final style = context.forma.typography.bodyMd;
 /// ```
 @immutable
 class FormaThemeData extends ThemeExtension<FormaThemeData> {
   /// Creates a [FormaThemeData].
-  const new({required this.colors});
+  const new({required this.colors, required this.typography});
 
   /// The semantic colour contract for this theme.
   final FormaColors colors;
 
+  /// The role-named type scale for this theme.
+  final FormaTypeScale typography;
+
   @override
-  FormaThemeData copyWith({FormaColors? colors}) {
-    return FormaThemeData(colors: colors ?? this.colors);
+  FormaThemeData copyWith({FormaColors? colors, FormaTypeScale? typography}) {
+    return FormaThemeData(
+      colors: colors ?? this.colors,
+      typography: typography ?? this.typography,
+    );
   }
 
   @override
@@ -38,17 +46,22 @@ class FormaThemeData extends ThemeExtension<FormaThemeData> {
     double t,
   ) {
     if (other is! FormaThemeData) return this;
-    return FormaThemeData(colors: FormaColors.lerp(colors, other.colors, t));
+    return FormaThemeData(
+      colors: FormaColors.lerp(colors, other.colors, t),
+      typography: FormaTypeScale.lerp(typography, other.typography, t),
+    );
   }
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is FormaThemeData && other.colors == colors;
+    return other is FormaThemeData &&
+        other.colors == colors &&
+        other.typography == typography;
   }
 
   @override
-  int get hashCode => colors.hashCode;
+  int get hashCode => Object.hash(colors, typography);
 }
 
 /// Reads the [FormaThemeData] registered on the active theme.

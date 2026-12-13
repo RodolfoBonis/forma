@@ -1,15 +1,15 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Forma typography scale exposed as a [ThemeExtension].
 ///
-/// Unlike the legacy static `FormaTypography` (which is hard-wired to Inter),
-/// this extension resolves every text style from the brand's `fontFamily`,
-/// so each theme can ship its own typeface. Build it via
-/// [FormaTypographyExtension.fromFont] inside the theme factory and register
-/// it in [ThemeData.extensions].
+/// The legacy, flat type scale (18 slots named by pixel size). New code reads
+/// the v4 role-named `FormaTypeScale` via `context.forma.typography`; this
+/// extension is temporary scaffolding, removed in phase 3 once components
+/// migrate off it (v4 deletes what it replaces — it is not deprecated).
 ///
-/// Read it from a widget with `Theme.of(context).extension<…>()`, or the
+/// Build it via [FormaTypographyExtension.fromFont] (a single bundled family)
+/// or from a `FormaTypeScale` via its `toLegacy()`, and register it in
+/// [ThemeData.extensions]. Read it with the
 /// [BuildContextFormaTypography.formaTypography] shortcut.
 @immutable
 class FormaTypographyExtension
@@ -36,33 +36,30 @@ class FormaTypographyExtension
     required this.nav10Bold,
   });
 
-  /// Builds the scale from a Google Fonts [fontFamily].
+  /// Builds the scale from a single [fontFamily].
   ///
-  /// Falls back to a plain [TextStyle] carrying [fontFamily] when the font
-  /// cannot be resolved (offline, tests with runtime fetching disabled, or an
-  /// unknown family), so theme construction never throws.
+  /// Returns plain [TextStyle]s carrying [fontFamily]; it performs **no**
+  /// network fetch and never downloads a font. The family must be bundled by
+  /// the app or the brand package (declared under `flutter: fonts:` in a
+  /// pubspec), otherwise text falls back to the platform default.
+  ///
+  /// A font declared inside a package registers under the name
+  /// `packages/<package>/<family>`, so pass that fully-resolved string (e.g.
+  /// `packages/forma_theme_plantao_facil/Inter`) — a bare family name resolves
+  /// only against fonts the running app declares itself.
+  ///
+  /// New code should prefer the generated v4 `FormaTypeScale` (which also
+  /// bundles its fonts and, for families that opt into `com.forma.weightAxis`,
+  /// carries a `wght` variation per style); this remains for themes and the
+  /// template that still describe their type by a single family name.
   factory fromFont(String fontFamily) {
     TextStyle style(double size, FontWeight weight, {double? letterSpacing}) {
-      final fallback = TextStyle(
+      return TextStyle(
         fontFamily: fontFamily,
         fontSize: size,
         fontWeight: weight,
         letterSpacing: letterSpacing,
       );
-      // Skip Google Fonts when runtime fetching is off (e.g. in tests):
-      // `getFont` would otherwise schedule an unawaited font load that throws
-      // asynchronously into the zone, which a synchronous catch can't handle.
-      if (!GoogleFonts.config.allowRuntimeFetching) return fallback;
-      try {
-        return GoogleFonts.getFont(
-          fontFamily,
-          fontSize: size,
-          fontWeight: weight,
-          letterSpacing: letterSpacing,
-        );
-      } on Exception {
-        return fallback;
-      }
     }
 
     return FormaTypographyExtension(

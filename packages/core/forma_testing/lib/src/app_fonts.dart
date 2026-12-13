@@ -17,9 +17,10 @@ import 'package:flutter/services.dart' show FontLoader, rootBundle;
 /// that same prefixed family, which is exactly how `TextStyle(package: …)`
 /// resolves them, so bundled brand fonts render correctly.
 ///
-/// Fonts resolved at runtime through `google_fonts` (e.g. Inter) are *not* in
-/// the manifest; register those from a file with [loadFontFiles], otherwise
-/// they fall back to the placeholder test font.
+/// A font not declared in any pubspec is *not* in the manifest; register it
+/// from a file with [loadFontFiles], otherwise it falls back to the placeholder
+/// test font. (Forma brands all bundle their fonts, so they are in the
+/// manifest and this path covers them.)
 ///
 /// Flutter always writes a `FontManifest.json` into the test bundle (an empty
 /// list when the package declares no fonts), so a missing manifest is a broken
@@ -48,10 +49,10 @@ Future<void> loadAppFonts() async {
 
 /// Registers the font files at [paths] under [family].
 ///
-/// For fonts that are not declared in any pubspec and so are absent from
-/// `FontManifest.json`: typically a family the app resolves at runtime through
-/// `google_fonts`, which tests cannot fetch. Paths are relative to the package
-/// under test (the working directory of `flutter test`).
+/// For a font not declared in any pubspec and so absent from
+/// `FontManifest.json` (e.g. one a test wants to load from an arbitrary file).
+/// Paths are relative to the package under test (the working directory of
+/// `flutter test`).
 ///
 /// Pass one file per static weight, or a single variable font.
 Future<void> loadFontFiles(String family, List<String> paths) async {

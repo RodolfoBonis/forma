@@ -111,6 +111,8 @@ Two custom `$extensions` keys drive generation:
 tokens/
   contract/forma_contract.json   # the v4 FormaColors contract (groups), the
                                  #   legacy->v4 mapping, and contrast pairs
+  contract/forma_typography_contract.json  # the v4 FormaTypeScale roles and
+                                 #   their legacy FormaTypographyExtension slots
   core/                          # brand-agnostic scales → forma_foundation
     manifest.json
     spacing.json  radius.json  durations.json
@@ -118,6 +120,7 @@ tokens/
     manifest.json                # Dart class names, target paths, modes
     primitives.json              # the brand colour palette
     modes/<mode>.json            # slot → primitive mapping, per theme mode
+    typography.json              # the brand's font families + 18 type roles
   tokens.resolved.json           # GENERATED: every token fully resolved + alias chain
 ```
 
@@ -141,6 +144,8 @@ or two tokens that would collide on one member name, fail the build.
 - **A core scale value** → add it to `core/<scale>.json`. It appears on the
   matching class (`FormaSpacing`, `FormaRadius`, `FormaDurations`).
 - **A brand colour primitive** → add it to `brands/<brand>/primitives.json`.
+- **A brand type role / font** → edit `brands/<brand>/typography.json` (see
+  [Typography](#typography) below).
 - **A brand semantic mapping** → add/point a token in
   `brands/<brand>/modes/<mode>.json`. A mode is authored once in the v4 groups
   (`bg`, `surface`, `text`, `border`, `icon`, `brand`, `secondary`, `accent`,
@@ -192,6 +197,131 @@ The build re-measures every waived pair and fails if the waiver is **stale**
 from the measured one by more than 0.01 (update it). A translucent foreground is
 composited over its background before measuring; a translucent background is
 rejected.
+
+## Typography
+
+Typography is defined once, like colours. The roles live in
+`contract/forma_typography_contract.json`; each brand authors those roles in
+`brands/<brand>/typography.json`. The pipeline generates:
+
+- `FormaTypeScale` (in `forma_foundation`) — one `TextStyle` field per role,
+  with `copyWith`, `lerp`, `==`, and `FormaTypeScale.fromLegacy` /`toLegacy`
+  bridging the legacy `FormaTypographyExtension`. Read it from a widget with
+  `context.forma.typography` (e.g. `context.forma.typography.bodyMd`).
+- `<Prefix>TypeScale` per brand (e.g. `PfTypeScale`) — the brand's `scale`,
+  each `TextStyle` resolved from the fonts bundled in that brand's package.
+
+### The contract
+
+`contract/forma_typography_contract.json` lists the 18 roles, in order, each
+with a `name` (the `FormaTypeScale` field, e.g. `bodyMd`), the `legacy`
+`FormaTypographyExtension` slot it maps to one-to-one (e.g. `body14`), and a
+one-line `description` (emitted as dartdoc). The mapping must be **total** over
+the 18 legacy slots and **one-to-one** — the legacy extension is projected from
+the scale through it, so a role is defined once.
+
+### A brand's `typography.json`
+
+Two groups:
+
+- `families` (`$type: fontFamily`) — the brand's typeface names, each a plain
+  string `$value` (e.g. `"inter": { "$value": "Inter" }`). The family must be
+  bundled by the brand package (declared under `flutter: fonts:` in its
+  pubspec, with the OFL licence alongside the `.ttf`). A family may opt into a
+  variable-font weight axis (`com.forma.weightAxis`) and into a package-scoped
+  family (`com.forma.packageScoped`) — see the options below.
+- `roles` (`$type: typography`) — one DTCG `typography` composite per role,
+  with `fontFamily` (a `"{families.<name>}"` alias), `fontSize`, `fontWeight`,
+  and optional `letterSpacing` (px) and `lineHeight` (a number — see below).
+
+```jsonc
+"bodyMd": {
+  "$value": {
+    "fontFamily": "{families.inter}",
+    "fontSize": { "value": 14, "unit": "px" },
+    "fontWeight": 400
+  }
+}
+```
+
+The tool validates every role is present, no unknown role, every referenced
+family is declared (and bundled under `flutter: fonts:` in the brand's pubspec,
+with its asset present on disk), weights are a multiple of 100 within 100..900,
+and sizes are positive — naming the file and token on the first problem.
+
+By default each generated `TextStyle` names its family as the fully-resolved
+`packages/<brand package>/<Family>` string, with **no** `package:` argument —
+exactly the string Flutter's `TextStyle` constructor computes from a
+`fontFamily` + `package` pair, so rendering is identical. Emitting it this way
+means a later `copyWith(fontFamily:)` or a merged `TextStyle(fontFamily:)`
+replaces the family cleanly, instead of a stored package re-prefixing the new
+family into a path that does not exist (`packages/<brand>/monospace`). A family
+that opts into `com.forma.packageScoped` is emitted with a separate `package:`
+argument instead — see the options below.
+
+**`lineHeight`: a DTCG number, with an exact px escape hatch.** DTCG 2025.10's
+typography `lineHeight` is a unitless number (a multiple of the font size), so
+that is what `$value.lineHeight` holds (keeping the files valid for other DTCG
+tools and a future Figma Variables sync). When you need a specific px line box
+height *and* bit-exact output, add the authored px to the token's
+`$extensions["com.forma.lineHeightPx"]`; the generator then emits
+`height: <px> / <fontSize>` (bit-identical to a hand-written division, e.g.
+Gestalar's `44 / 40`) and **fails** if `$value.lineHeight` is not the same
+double as `px / fontSize`, printing the expected number so you can paste it.
+Without the extension, the generator emits the multiple as written. Omit
+`lineHeight` entirely for a role with no line height (the three Inter brands do).
+`letterSpacing` stays a px dimension (logical-pixel tracking), used directly and
+optional.
+
+```jsonc
+"display": {
+  "$value": {
+    "fontFamily": "{families.fraunces}",
+    "fontSize": { "value": 40, "unit": "px" },
+    "fontWeight": 600,
+    "lineHeight": 1.1,
+    "letterSpacing": { "value": -0.4, "unit": "px" }
+  },
+  "$extensions": { "com.forma.lineHeightPx": 44 }
+}
+```
+
+**Options that keep a brand's 3.x rendering (`com.forma.weightAxis`,
+`com.forma.packageScoped`).** Both are per-family opt-ins set in
+`$extensions` on a `fontFamily` primitive, same shape and strictness: a
+non-bool value, the key on a level where it has no effect (a role token, or the
+`families` group), and any misspelt `com.forma.*` key are each a `TokenError`
+naming the file and token. Both default **off** — leave them off for a new
+brand, and turn one on only to reproduce how an existing brand rendered before
+the token migration. Each has a trap.
+
+- `com.forma.weightAxis: true` emits a `wght` `FontVariation` next to
+  `fontWeight` in every style that uses the family, so the weight renders even
+  where a platform does not map `fontWeight` onto the axis (Gestalar's Fraunces
+  + DM Sans do this). **The trap:** an explicit `wght` axis value *beats*
+  `fontWeight`, so a `copyWith(fontWeight:)` or a raw `TextStyle(fontWeight:)`
+  override is ignored — the rendered weight stays the token's. Leave it off (as
+  Inter does) when components or app code override `fontWeight` on top of a
+  theme style.
+- `com.forma.packageScoped: true` emits the style as
+  `fontFamily: '<Family>', package: '<brand package>'` instead of the resolved
+  `packages/<brand package>/<Family>` name (Gestalar's two families do this to
+  keep their 3.x behaviour). **The trap:** the stored package re-prefixes any
+  family named later on top of the style, so a bare family set through
+  `copyWith(fontFamily:)` or a `TextStyle` merge resolves *inside* the brand
+  package — `monospace` becomes `packages/<brand package>/monospace`, and an
+  app's own font does not resolve. Leave it off (as the three Inter brands do)
+  when app code sets a bare family on top of a theme style.
+
+### How to add a role or change a brand's scale
+
+- **Add a role:** add it to `contract/forma_typography_contract.json` (name +
+  legacy slot + description), add a matching slot to
+  `FormaTypographyExtension` (hand-written), add the role to **every** brand's
+  `typography.json`, then `melos run tokens:build`. A new role arrives in a
+  minor version; apps start from a brand's scale and use `copyWith`.
+- **Change a brand's scale:** edit that brand's `typography.json` and run
+  `melos run tokens:build`; review the diff and the catalog goldens.
 
 ## Commands
 
