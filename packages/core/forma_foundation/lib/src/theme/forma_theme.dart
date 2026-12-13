@@ -1,4 +1,6 @@
+import 'package:forma_foundation/src/theme/forma_colors.g.dart';
 import 'package:forma_foundation/src/theme/forma_shape_extension.dart';
+import 'package:forma_foundation/src/theme/forma_theme_data.dart';
 import 'package:forma_foundation/src/theme/forma_theme_extension.dart';
 import 'package:forma_foundation/src/theme/forma_typography_extension.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,12 +18,19 @@ class FormaTheme {
   ///
   /// Pass [shape] to tune radii and control sizes (e.g.
   /// [FormaShapeExtension.desktop]); defaults to [FormaShapeExtension.mobile].
+  ///
+  /// Pass [colors] (the v4 [FormaColors] contract) to register a
+  /// [FormaThemeData], which components read via `context.forma`. When omitted,
+  /// a [FormaThemeData] is still registered, derived from [extension] via
+  /// [FormaColors.fromLegacy], so `context.forma` works for every Forma theme
+  /// even while components still read the legacy [extension].
   static ThemeData build({
     required FormaThemeExtension extension,
     required String fontFamily,
     required Color seedColor,
     Brightness brightness = Brightness.light,
     FormaShapeExtension shape = FormaShapeExtension.mobile,
+    FormaColors? colors,
   }) {
     final colorScheme = ColorScheme.fromSeed(
       seedColor: seedColor,
@@ -40,7 +49,15 @@ class FormaTheme {
       visualDensity: shape.visualDensity,
       scaffoldBackgroundColor: extension.appBackground,
       textTheme: _buildTextTheme(typography, extension),
-      extensions: <ThemeExtension<dynamic>>[extension, typography, shape],
+      extensions: <ThemeExtension<dynamic>>[
+        extension,
+        typography,
+        shape,
+        // Always register a FormaThemeData so `context.forma` works for every
+        // Forma theme. When no v4 [colors] are supplied, derive them from the
+        // legacy [extension] so components see what they render today.
+        FormaThemeData(colors: colors ?? FormaColors.fromLegacy(extension)),
+      ],
     );
   }
 

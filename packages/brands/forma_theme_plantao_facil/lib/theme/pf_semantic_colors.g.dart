@@ -5,38 +5,75 @@
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_plantao_facil/tokens/pf_colors.dart';
 
-/// Generated semantic colour mapping for the plantao_facil brand.
+/// Generated v4 semantic colours (FormaColors) for the plantao_facil brand.
 ///
-/// Maps the Forma contract slots to brand primitives (and derived steps).
-/// Consumed by the hand-written theme.
+/// Maps the Forma v4 contract to brand primitives. Read it via
+/// `context.forma.colors`.
 abstract final class PfSemanticColors {
   /// Semantic Forma colours for the Plantão Fácil light theme.
-  static const FormaThemeExtension light = FormaThemeExtension(
-    appBackground: PfColors.neutral50,
-    cardBackground: PfColors.white,
-    primaryColor: PfColors.primary700,
-    primarySurface: PfColors.primary50,
-    primaryBorder: PfColors.primary200,
-    secondaryColor: PfColors.secondary500,
-    secondarySurface: PfColors.secondary50,
-    accentColor: PfColors.accent500,
-    accentSurface: PfColors.accent50,
-    textPrimary: PfColors.neutral900,
-    textMuted: PfColors.neutral600,
-    textHint: PfColors.neutral400,
-    border: PfColors.neutral200,
-    borderStrong: PfColors.neutral400,
-    successColor: PfColors.success,
-    successSurface: PfColors.successSurface,
-    successText: PfColors.successText,
-    warningColor: PfColors.warning,
-    warningSurface: PfColors.warningSurface,
-    warningText: PfColors.warningText,
-    urgencySurface: PfColors.urgencySurface,
-    errorColor: PfColors.error,
-    errorSurface: PfColors.errorSurface,
-    errorText: PfColors.errorText,
-    infoSurface: PfColors.infoSurface,
-    infoText: PfColors.infoText,
+  static const FormaColors light = FormaColors(
+    bg: FormaBgColors(canvas: PfColors.neutral50, subtle: PfColors.neutral50),
+    surface: FormaSurfaceColors(
+      base: PfColors.white,
+      raised: PfColors.white,
+      sunken: PfColors.neutral50,
+    ),
+    text: FormaTextColors(
+      primary: PfColors.neutral900,
+      secondary: PfColors.neutral600,
+      tertiary: PfColors.neutral400,
+      disabled: PfColors.neutral400,
+      brand: PfColors.primary700,
+      onBrand: PfColors.white,
+    ),
+    border: FormaBorderColors(
+      subtle: PfColors.neutral200,
+      base: PfColors.neutral200,
+      strong: PfColors.neutral400,
+      focus: PfColors.primary700,
+    ),
+    icon: FormaIconColors(
+      base: PfColors.neutral900,
+      muted: PfColors.neutral400,
+      onBrand: PfColors.white,
+    ),
+    brand: FormaBrandColors(
+      base: PfColors.primary700,
+      hover: PfColors.primary700,
+      pressed: PfColors.primary700,
+      soft: PfColors.primary50,
+      softBorder: PfColors.primary200,
+      subtle: PfColors.primary50,
+    ),
+    secondary: FormaSecondaryColors(
+      base: PfColors.secondary500,
+      soft: PfColors.secondary50,
+    ),
+    accent: FormaAccentColors(
+      base: PfColors.accent500,
+      soft: PfColors.accent50,
+    ),
+    feedback: FormaFeedbackColors(
+      success: FormaFeedbackTone(
+        solid: PfColors.success,
+        soft: PfColors.successSurface,
+        onSoft: PfColors.successText,
+      ),
+      warning: FormaFeedbackTone(
+        solid: PfColors.warning,
+        soft: PfColors.warningSurface,
+        onSoft: PfColors.warningText,
+      ),
+      danger: FormaFeedbackTone(
+        solid: PfColors.error,
+        soft: PfColors.errorSurface,
+        onSoft: PfColors.errorText,
+      ),
+      info: FormaFeedbackTone(
+        solid: PfColors.infoText,
+        soft: PfColors.infoSurface,
+        onSoft: PfColors.infoText,
+      ),
+    ),
   );
 }

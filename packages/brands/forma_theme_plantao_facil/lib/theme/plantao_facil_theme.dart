@@ -1,4 +1,5 @@
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:forma_theme_plantao_facil/theme/pf_legacy_colors.g.dart';
 import 'package:forma_theme_plantao_facil/theme/pf_semantic_colors.g.dart';
 import 'package:forma_theme_plantao_facil/tokens/pf_colors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,12 +9,14 @@ import 'package:material_ui/material_ui.dart';
 /// Uses [FormaTheme.build] to produce a [ThemeData] seeded with
 /// Verde Floresta primary, Indigo secondary, and Terracota accent.
 ///
-/// The semantic colour mapping comes from the generated
-/// [PfSemanticColors] (source of truth: `tokens/`).
+/// The legacy colour contract comes from the generated [PfLegacyColors]; the
+/// v4 [FormaColors] contract (read via `context.forma.colors`) comes from
+/// [PfSemanticColors]. Source of truth for both: `tokens/`.
 class PlantaoFacilTheme {
   /// Light theme for Plantao Facil.
   static ThemeData get light => FormaTheme.build(
-    extension: PfSemanticColors.light,
+    extension: PfLegacyColors.light,
+    colors: PfSemanticColors.light,
     fontFamily: 'Inter',
     seedColor: PfColors.primary700,
   );

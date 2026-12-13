@@ -1790,7 +1790,7 @@
       },
       "aliasChain": []
     },
-    "semantic.dominus.dark.accentColor": {
+    "semantic.dominus.dark.accent.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -1805,7 +1805,7 @@
         "{dominus.brass}"
       ]
     },
-    "semantic.dominus.dark.accentSurface": {
+    "semantic.dominus.dark.accent.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -1820,7 +1820,7 @@
         "{dominus.brassSubtle}"
       ]
     },
-    "semantic.dominus.dark.appBackground": {
+    "semantic.dominus.dark.bg.canvas": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -1835,7 +1835,22 @@
         "{dominus.bg.canvas}"
       ]
     },
-    "semantic.dominus.dark.border": {
+    "semantic.dominus.dark.bg.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.054901960784313725,
+          0.043137254901960784,
+          0.058823529411764705
+        ],
+        "hex": "#0E0B0F"
+      },
+      "aliasChain": [
+        "{dominus.bg.canvas}"
+      ]
+    },
+    "semantic.dominus.dark.border.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -1850,142 +1865,7 @@
         "{dominus.border.subtle}"
       ]
     },
-    "semantic.dominus.dark.borderStrong": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.22745098039215686,
-          0.2,
-          0.25098039215686274
-        ],
-        "hex": "#3A3340"
-      },
-      "aliasChain": [
-        "{dominus.border.default}"
-      ]
-    },
-    "semantic.dominus.dark.cardBackground": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.09019607843137255,
-          0.07450980392156863,
-          0.10196078431372549
-        ],
-        "hex": "#17131A"
-      },
-      "aliasChain": [
-        "{dominus.bg.surface}"
-      ]
-    },
-    "semantic.dominus.dark.errorColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8980392156862745,
-          0.2823529411764706,
-          0.30196078431372547
-        ],
-        "hex": "#E5484D"
-      },
-      "aliasChain": [
-        "{dominus.danger}"
-      ]
-    },
-    "semantic.dominus.dark.errorSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.1803921568627451,
-          0.08235294117647059,
-          0.09019607843137255
-        ],
-        "hex": "#2E1517"
-      },
-      "aliasChain": [
-        "{dominus.dangerSurface}"
-      ]
-    },
-    "semantic.dominus.dark.errorText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9490196078431372,
-          0.6,
-          0.6078431372549019
-        ],
-        "hex": "#F2999B"
-      },
-      "aliasChain": [
-        "{dominus.dangerText}"
-      ]
-    },
-    "semantic.dominus.dark.infoSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.08235294117647059,
-          0.12549019607843137,
-          0.22745098039215686
-        ],
-        "hex": "#15203A"
-      },
-      "aliasChain": [
-        "{dominus.infoSurface}"
-      ]
-    },
-    "semantic.dominus.dark.infoText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.6588235294117647,
-          0.7607843137254902,
-          0.9686274509803922
-        ],
-        "hex": "#A8C2F7"
-      },
-      "aliasChain": [
-        "{dominus.infoText}"
-      ]
-    },
-    "semantic.dominus.dark.onPrimary": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "hex": "#FFFFFF"
-      },
-      "aliasChain": [
-        "{dominus.text.onPrimary}"
-      ]
-    },
-    "semantic.dominus.dark.primaryBorder": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.35294117647058826,
-          0.13725490196078433,
-          0.20392156862745098
-        ],
-        "hex": "#5A2334"
-      },
-      "aliasChain": [
-        "{dominus.brand.primaryBorder}"
-      ]
-    },
-    "semantic.dominus.dark.primaryColor": {
+    "semantic.dominus.dark.border.focus": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2000,7 +1880,52 @@
         "{dominus.brand.primary}"
       ]
     },
-    "semantic.dominus.dark.primaryHover": {
+    "semantic.dominus.dark.border.strong": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.22745098039215686,
+          0.2,
+          0.25098039215686274
+        ],
+        "hex": "#3A3340"
+      },
+      "aliasChain": [
+        "{dominus.border.default}"
+      ]
+    },
+    "semantic.dominus.dark.border.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16470588235294117,
+          0.1411764705882353,
+          0.18823529411764706
+        ],
+        "hex": "#2A2430"
+      },
+      "aliasChain": [
+        "{dominus.border.subtle}"
+      ]
+    },
+    "semantic.dominus.dark.brand.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6078431372549019,
+          0.13333333333333333,
+          0.25882352941176473
+        ],
+        "hex": "#9B2242"
+      },
+      "aliasChain": [
+        "{dominus.brand.primary}"
+      ]
+    },
+    "semantic.dominus.dark.brand.hover": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2015,7 +1940,7 @@
         "{dominus.brand.primaryHover}"
       ]
     },
-    "semantic.dominus.dark.primaryPress": {
+    "semantic.dominus.dark.brand.pressed": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2030,7 +1955,7 @@
         "{dominus.brand.primaryPress}"
       ]
     },
-    "semantic.dominus.dark.primarySubtle": {
+    "semantic.dominus.dark.brand.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2045,7 +1970,22 @@
         "{dominus.brand.primarySubtle}"
       ]
     },
-    "semantic.dominus.dark.primarySurface": {
+    "semantic.dominus.dark.brand.softBorder": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.35294117647058826,
+          0.13725490196078433,
+          0.20392156862745098
+        ],
+        "hex": "#5A2334"
+      },
+      "aliasChain": [
+        "{dominus.brand.primaryBorder}"
+      ]
+    },
+    "semantic.dominus.dark.brand.subtle": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2060,67 +2000,97 @@
         "{dominus.brand.primarySubtle}"
       ]
     },
-    "semantic.dominus.dark.secondaryColor": {
+    "semantic.dominus.dark.feedback.danger.onSoft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.7803921568627451,
-          0.47843137254901963,
-          0.5764705882352941
+          0.9490196078431372,
+          0.6,
+          0.6078431372549019
         ],
-        "hex": "#C77A93"
+        "hex": "#F2999B"
       },
       "aliasChain": [
-        "{dominus.roleSub}"
+        "{dominus.dangerText}"
       ]
     },
-    "semantic.dominus.dark.secondarySurface": {
+    "semantic.dominus.dark.feedback.danger.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.16470588235294117,
-          0.09019607843137255,
-          0.11372549019607843
+          0.1803921568627451,
+          0.08235294117647059,
+          0.09019607843137255
         ],
-        "hex": "#2A171D"
+        "hex": "#2E1517"
       },
       "aliasChain": [
-        "{dominus.roleSubSubtle}"
+        "{dominus.dangerSurface}"
       ]
     },
-    "semantic.dominus.dark.successColor": {
+    "semantic.dominus.dark.feedback.danger.solid": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.3058823529411765,
-          0.6039215686274509,
-          0.4196078431372549
+          0.8980392156862745,
+          0.2823529411764706,
+          0.30196078431372547
         ],
-        "hex": "#4E9A6B"
+        "hex": "#E5484D"
       },
       "aliasChain": [
-        "{dominus.success}"
+        "{dominus.danger}"
       ]
     },
-    "semantic.dominus.dark.successSurface": {
+    "semantic.dominus.dark.feedback.info.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6588235294117647,
+          0.7607843137254902,
+          0.9686274509803922
+        ],
+        "hex": "#A8C2F7"
+      },
+      "aliasChain": [
+        "{dominus.infoText}"
+      ]
+    },
+    "semantic.dominus.dark.feedback.info.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
           0.08235294117647059,
-          0.15294117647058825,
-          0.10980392156862745
+          0.12549019607843137,
+          0.22745098039215686
         ],
-        "hex": "#15271C"
+        "hex": "#15203A"
       },
       "aliasChain": [
-        "{dominus.successSurface}"
+        "{dominus.infoSurface}"
       ]
     },
-    "semantic.dominus.dark.successText": {
+    "semantic.dominus.dark.feedback.info.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.43137254901960786,
+          0.592156862745098,
+          0.9411764705882353
+        ],
+        "hex": "#6E97F0"
+      },
+      "aliasChain": [
+        "{dominus.info}"
+      ]
+    },
+    "semantic.dominus.dark.feedback.success.onSoft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2135,22 +2105,97 @@
         "{dominus.successText}"
       ]
     },
-    "semantic.dominus.dark.surfaceElevated": {
+    "semantic.dominus.dark.feedback.success.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.13333333333333333,
-          0.10588235294117647,
-          0.1568627450980392
+          0.08235294117647059,
+          0.15294117647058825,
+          0.10980392156862745
         ],
-        "hex": "#221B28"
+        "hex": "#15271C"
       },
       "aliasChain": [
-        "{dominus.bg.surfaceElevated}"
+        "{dominus.successSurface}"
       ]
     },
-    "semantic.dominus.dark.textHint": {
+    "semantic.dominus.dark.feedback.success.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3058823529411765,
+          0.6039215686274509,
+          0.4196078431372549
+        ],
+        "hex": "#4E9A6B"
+      },
+      "aliasChain": [
+        "{dominus.success}"
+      ]
+    },
+    "semantic.dominus.dark.feedback.warning.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9333333333333333,
+          0.7529411764705882,
+          0.47843137254901963
+        ],
+        "hex": "#EEC07A"
+      },
+      "aliasChain": [
+        "{dominus.warningText}"
+      ]
+    },
+    "semantic.dominus.dark.feedback.warning.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16470588235294117,
+          0.12941176470588237,
+          0.07450980392156863
+        ],
+        "hex": "#2A2113"
+      },
+      "aliasChain": [
+        "{dominus.warningSurface}"
+      ]
+    },
+    "semantic.dominus.dark.feedback.warning.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8470588235294118,
+          0.6039215686274509,
+          0.24705882352941178
+        ],
+        "hex": "#D89A3F"
+      },
+      "aliasChain": [
+        "{dominus.warning}"
+      ]
+    },
+    "semantic.dominus.dark.icon.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9607843137254902,
+          0.9450980392156862,
+          0.9568627450980393
+        ],
+        "hex": "#F5F1F4"
+      },
+      "aliasChain": [
+        "{dominus.text.primary}"
+      ]
+    },
+    "semantic.dominus.dark.icon.muted": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2165,7 +2210,157 @@
         "{dominus.text.muted}"
       ]
     },
-    "semantic.dominus.dark.textMuted": {
+    "semantic.dominus.dark.icon.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{dominus.text.onPrimary}"
+      ]
+    },
+    "semantic.dominus.dark.secondary.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7803921568627451,
+          0.47843137254901963,
+          0.5764705882352941
+        ],
+        "hex": "#C77A93"
+      },
+      "aliasChain": [
+        "{dominus.roleSub}"
+      ]
+    },
+    "semantic.dominus.dark.secondary.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16470588235294117,
+          0.09019607843137255,
+          0.11372549019607843
+        ],
+        "hex": "#2A171D"
+      },
+      "aliasChain": [
+        "{dominus.roleSubSubtle}"
+      ]
+    },
+    "semantic.dominus.dark.surface.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.09019607843137255,
+          0.07450980392156863,
+          0.10196078431372549
+        ],
+        "hex": "#17131A"
+      },
+      "aliasChain": [
+        "{dominus.bg.surface}"
+      ]
+    },
+    "semantic.dominus.dark.surface.raised": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.10588235294117647,
+          0.1568627450980392
+        ],
+        "hex": "#221B28"
+      },
+      "aliasChain": [
+        "{dominus.bg.surfaceElevated}"
+      ]
+    },
+    "semantic.dominus.dark.surface.sunken": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.054901960784313725,
+          0.043137254901960784,
+          0.058823529411764705
+        ],
+        "hex": "#0E0B0F"
+      },
+      "aliasChain": [
+        "{dominus.bg.canvas}"
+      ]
+    },
+    "semantic.dominus.dark.text.brand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6078431372549019,
+          0.13333333333333333,
+          0.25882352941176473
+        ],
+        "hex": "#9B2242"
+      },
+      "aliasChain": [
+        "{dominus.brand.primary}"
+      ]
+    },
+    "semantic.dominus.dark.text.disabled": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.48627450980392156,
+          0.4470588235294118,
+          0.5019607843137255
+        ],
+        "hex": "#7C7280"
+      },
+      "aliasChain": [
+        "{dominus.text.muted}"
+      ]
+    },
+    "semantic.dominus.dark.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{dominus.text.onPrimary}"
+      ]
+    },
+    "semantic.dominus.dark.text.primary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9607843137254902,
+          0.9450980392156862,
+          0.9568627450980393
+        ],
+        "hex": "#F5F1F4"
+      },
+      "aliasChain": [
+        "{dominus.text.primary}"
+      ]
+    },
+    "semantic.dominus.dark.text.secondary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2180,19 +2375,19 @@
         "{dominus.text.secondary}"
       ]
     },
-    "semantic.dominus.dark.textPrimary": {
+    "semantic.dominus.dark.text.tertiary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.9607843137254902,
-          0.9450980392156862,
-          0.9568627450980393
+          0.48627450980392156,
+          0.4470588235294118,
+          0.5019607843137255
         ],
-        "hex": "#F5F1F4"
+        "hex": "#7C7280"
       },
       "aliasChain": [
-        "{dominus.text.primary}"
+        "{dominus.text.muted}"
       ]
     },
     "semantic.dominus.dark.urgencySurface": {
@@ -2210,52 +2405,7 @@
         "{dominus.safewordSurface}"
       ]
     },
-    "semantic.dominus.dark.warningColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8470588235294118,
-          0.6039215686274509,
-          0.24705882352941178
-        ],
-        "hex": "#D89A3F"
-      },
-      "aliasChain": [
-        "{dominus.warning}"
-      ]
-    },
-    "semantic.dominus.dark.warningSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.16470588235294117,
-          0.12941176470588237,
-          0.07450980392156863
-        ],
-        "hex": "#2A2113"
-      },
-      "aliasChain": [
-        "{dominus.warningSurface}"
-      ]
-    },
-    "semantic.dominus.dark.warningText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9333333333333333,
-          0.7529411764705882,
-          0.47843137254901963
-        ],
-        "hex": "#EEC07A"
-      },
-      "aliasChain": [
-        "{dominus.warningText}"
-      ]
-    },
-    "semantic.gestalar.dark.accentColor": {
+    "semantic.gestalar.dark.accent.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2270,7 +2420,7 @@
         "{gestalar.sage.400}"
       ]
     },
-    "semantic.gestalar.dark.accentSurface": {
+    "semantic.gestalar.dark.accent.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2285,7 +2435,7 @@
         "{gestalar.sage.900}"
       ]
     },
-    "semantic.gestalar.dark.appBackground": {
+    "semantic.gestalar.dark.bg.canvas": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2300,37 +2450,7 @@
         "{gestalar.ink.950}"
       ]
     },
-    "semantic.gestalar.dark.border": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.21176470588235294,
-          0.17647058823529413,
-          0.1607843137254902
-        ],
-        "hex": "#362D29"
-      },
-      "aliasChain": [
-        "{gestalar.ink.800}"
-      ]
-    },
-    "semantic.gestalar.dark.borderStrong": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.2784313725490196,
-          0.23921568627450981,
-          0.2196078431372549
-        ],
-        "hex": "#473D38"
-      },
-      "aliasChain": [
-        "{gestalar.ink.700}"
-      ]
-    },
-    "semantic.gestalar.dark.cardBackground": {
+    "semantic.gestalar.dark.bg.subtle": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2345,112 +2465,67 @@
         "{gestalar.ink.900}"
       ]
     },
-    "semantic.gestalar.dark.errorColor": {
+    "semantic.gestalar.dark.border.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.9333333333333333,
-          0.6039215686274509,
-          0.6274509803921569
+          0.21176470588235294,
+          0.17647058823529413,
+          0.1607843137254902
         ],
-        "hex": "#EE9AA0"
+        "hex": "#362D29"
       },
       "aliasChain": [
-        "{gestalar.berry.300}"
+        "{gestalar.ink.800}"
       ]
     },
-    "semantic.gestalar.dark.errorSurface": {
+    "semantic.gestalar.dark.border.focus": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.29411764705882354,
-          0.08627450980392157,
-          0.10980392156862745
+          0.9215686274509803,
+          0.6588235294117647,
+          0.5607843137254902
         ],
-        "hex": "#4B161C"
+        "hex": "#EBA88F"
       },
       "aliasChain": [
-        "{gestalar.berry.900}"
+        "{gestalar.terracotta.300}"
       ]
     },
-    "semantic.gestalar.dark.errorText": {
+    "semantic.gestalar.dark.border.strong": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.9333333333333333,
-          0.6039215686274509,
-          0.6274509803921569
+          0.2784313725490196,
+          0.23921568627450981,
+          0.2196078431372549
         ],
-        "hex": "#EE9AA0"
+        "hex": "#473D38"
       },
       "aliasChain": [
-        "{gestalar.berry.300}"
+        "{gestalar.ink.700}"
       ]
     },
-    "semantic.gestalar.dark.infoSurface": {
+    "semantic.gestalar.dark.border.subtle": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.09019607843137255,
-          0.2,
-          0.25098039215686274
+          0.21176470588235294,
+          0.17647058823529413,
+          0.1607843137254902
         ],
-        "hex": "#173340"
+        "hex": "#362D29"
       },
       "aliasChain": [
-        "{gestalar.sky.900}"
+        "{gestalar.ink.800}"
       ]
     },
-    "semantic.gestalar.dark.infoText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.611764705882353,
-          0.7764705882352941,
-          0.8549019607843137
-        ],
-        "hex": "#9CC6DA"
-      },
-      "aliasChain": [
-        "{gestalar.sky.300}"
-      ]
-    },
-    "semantic.gestalar.dark.onPrimary": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.10196078431372549,
-          0.08235294117647059,
-          0.07450980392156863
-        ],
-        "hex": "#1A1513"
-      },
-      "aliasChain": [
-        "{gestalar.ink.950}"
-      ]
-    },
-    "semantic.gestalar.dark.primaryBorder": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.3215686274509804,
-          0.1568627450980392,
-          0.11372549019607843
-        ],
-        "hex": "#52281D"
-      },
-      "aliasChain": [
-        "{gestalar.terracotta.900}"
-      ]
-    },
-    "semantic.gestalar.dark.primaryColor": {
+    "semantic.gestalar.dark.brand.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2465,7 +2540,7 @@
         "{gestalar.terracotta.400}"
       ]
     },
-    "semantic.gestalar.dark.primaryHover": {
+    "semantic.gestalar.dark.brand.hover": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2483,7 +2558,7 @@
         "t": 0.5
       }
     },
-    "semantic.gestalar.dark.primaryPress": {
+    "semantic.gestalar.dark.brand.pressed": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2498,22 +2573,7 @@
         "{gestalar.terracotta.300}"
       ]
     },
-    "semantic.gestalar.dark.primarySubtle": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.3215686274509804,
-          0.1568627450980392,
-          0.11372549019607843
-        ],
-        "hex": "#52281D"
-      },
-      "aliasChain": [
-        "{gestalar.terracotta.900}"
-      ]
-    },
-    "semantic.gestalar.dark.primarySurface": {
+    "semantic.gestalar.dark.brand.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2528,67 +2588,127 @@
         "{gestalar.terracotta.950}"
       ]
     },
-    "semantic.gestalar.dark.secondaryColor": {
+    "semantic.gestalar.dark.brand.softBorder": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.5607843137254902,
-          0.6745098039215687,
-          0.5764705882352941
+          0.3215686274509804,
+          0.1568627450980392,
+          0.11372549019607843
         ],
-        "hex": "#8FAC93"
+        "hex": "#52281D"
       },
       "aliasChain": [
-        "{gestalar.sage.400}"
+        "{gestalar.terracotta.900}"
       ]
     },
-    "semantic.gestalar.dark.secondarySurface": {
+    "semantic.gestalar.dark.brand.subtle": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.17254901960784313,
-          0.22745098039215686,
-          0.1843137254901961
+          0.3215686274509804,
+          0.1568627450980392,
+          0.11372549019607843
         ],
-        "hex": "#2C3A2F"
+        "hex": "#52281D"
       },
       "aliasChain": [
-        "{gestalar.sage.900}"
+        "{gestalar.terracotta.900}"
       ]
     },
-    "semantic.gestalar.dark.successColor": {
+    "semantic.gestalar.dark.feedback.danger.onSoft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.5607843137254902,
-          0.6745098039215687,
-          0.5764705882352941
+          0.9333333333333333,
+          0.6039215686274509,
+          0.6274509803921569
         ],
-        "hex": "#8FAC93"
+        "hex": "#EE9AA0"
       },
       "aliasChain": [
-        "{gestalar.sage.400}"
+        "{gestalar.berry.300}"
       ]
     },
-    "semantic.gestalar.dark.successSurface": {
+    "semantic.gestalar.dark.feedback.danger.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.17254901960784313,
-          0.22745098039215686,
-          0.1843137254901961
+          0.29411764705882354,
+          0.08627450980392157,
+          0.10980392156862745
         ],
-        "hex": "#2C3A2F"
+        "hex": "#4B161C"
       },
       "aliasChain": [
-        "{gestalar.sage.900}"
+        "{gestalar.berry.900}"
       ]
     },
-    "semantic.gestalar.dark.successText": {
+    "semantic.gestalar.dark.feedback.danger.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9333333333333333,
+          0.6039215686274509,
+          0.6274509803921569
+        ],
+        "hex": "#EE9AA0"
+      },
+      "aliasChain": [
+        "{gestalar.berry.300}"
+      ]
+    },
+    "semantic.gestalar.dark.feedback.info.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.611764705882353,
+          0.7764705882352941,
+          0.8549019607843137
+        ],
+        "hex": "#9CC6DA"
+      },
+      "aliasChain": [
+        "{gestalar.sky.300}"
+      ]
+    },
+    "semantic.gestalar.dark.feedback.info.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.09019607843137255,
+          0.2,
+          0.25098039215686274
+        ],
+        "hex": "#173340"
+      },
+      "aliasChain": [
+        "{gestalar.sky.900}"
+      ]
+    },
+    "semantic.gestalar.dark.feedback.info.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.611764705882353,
+          0.7764705882352941,
+          0.8549019607843137
+        ],
+        "hex": "#9CC6DA"
+      },
+      "aliasChain": [
+        "{gestalar.sky.300}"
+      ]
+    },
+    "semantic.gestalar.dark.feedback.success.onSoft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2603,7 +2723,172 @@
         "{gestalar.sage.300}"
       ]
     },
-    "semantic.gestalar.dark.surfaceElevated": {
+    "semantic.gestalar.dark.feedback.success.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.17254901960784313,
+          0.22745098039215686,
+          0.1843137254901961
+        ],
+        "hex": "#2C3A2F"
+      },
+      "aliasChain": [
+        "{gestalar.sage.900}"
+      ]
+    },
+    "semantic.gestalar.dark.feedback.success.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5607843137254902,
+          0.6745098039215687,
+          0.5764705882352941
+        ],
+        "hex": "#8FAC93"
+      },
+      "aliasChain": [
+        "{gestalar.sage.400}"
+      ]
+    },
+    "semantic.gestalar.dark.feedback.warning.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9490196078431372,
+          0.803921568627451,
+          0.45098039215686275
+        ],
+        "hex": "#F2CD73"
+      },
+      "aliasChain": [
+        "{gestalar.honey.300}"
+      ]
+    },
+    "semantic.gestalar.dark.feedback.warning.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2901960784313726,
+          0.20784313725490197,
+          0.03137254901960784
+        ],
+        "hex": "#4A3508"
+      },
+      "aliasChain": [
+        "{gestalar.honey.900}"
+      ]
+    },
+    "semantic.gestalar.dark.feedback.warning.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9490196078431372,
+          0.803921568627451,
+          0.45098039215686275
+        ],
+        "hex": "#F2CD73"
+      },
+      "aliasChain": [
+        "{gestalar.honey.300}"
+      ]
+    },
+    "semantic.gestalar.dark.icon.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8274509803921568,
+          0.788235294117647,
+          0.7647058823529411
+        ],
+        "hex": "#D3C9C3"
+      },
+      "aliasChain": [
+        "{gestalar.ink.200}"
+      ]
+    },
+    "semantic.gestalar.dark.icon.muted": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4588235294117647,
+          0.403921568627451,
+          0.37254901960784315
+        ],
+        "hex": "#75675F"
+      },
+      "aliasChain": [
+        "{gestalar.ink.500}"
+      ]
+    },
+    "semantic.gestalar.dark.icon.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.08235294117647059,
+          0.07450980392156863
+        ],
+        "hex": "#1A1513"
+      },
+      "aliasChain": [
+        "{gestalar.ink.950}"
+      ]
+    },
+    "semantic.gestalar.dark.secondary.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5607843137254902,
+          0.6745098039215687,
+          0.5764705882352941
+        ],
+        "hex": "#8FAC93"
+      },
+      "aliasChain": [
+        "{gestalar.sage.400}"
+      ]
+    },
+    "semantic.gestalar.dark.secondary.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.17254901960784313,
+          0.22745098039215686,
+          0.1843137254901961
+        ],
+        "hex": "#2C3A2F"
+      },
+      "aliasChain": [
+        "{gestalar.sage.900}"
+      ]
+    },
+    "semantic.gestalar.dark.surface.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16862745098039217,
+          0.13725490196078433,
+          0.12549019607843137
+        ],
+        "hex": "#2B2320"
+      },
+      "aliasChain": [
+        "{gestalar.ink.900}"
+      ]
+    },
+    "semantic.gestalar.dark.surface.raised": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2618,22 +2903,82 @@
         "{gestalar.ink.800}"
       ]
     },
-    "semantic.gestalar.dark.textHint": {
+    "semantic.gestalar.dark.surface.sunken": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.5764705882352941,
-          0.5215686274509804,
-          0.48627450980392156
+          0.10196078431372549,
+          0.08235294117647059,
+          0.07450980392156863
         ],
-        "hex": "#93857C"
+        "hex": "#1A1513"
       },
       "aliasChain": [
-        "{gestalar.ink.400}"
+        "{gestalar.ink.950}"
       ]
     },
-    "semantic.gestalar.dark.textMuted": {
+    "semantic.gestalar.dark.text.brand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9215686274509803,
+          0.6588235294117647,
+          0.5607843137254902
+        ],
+        "hex": "#EBA88F"
+      },
+      "aliasChain": [
+        "{gestalar.terracotta.300}"
+      ]
+    },
+    "semantic.gestalar.dark.text.disabled": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3607843137254902,
+          0.3137254901960784,
+          0.2901960784313726
+        ],
+        "hex": "#5C504A"
+      },
+      "aliasChain": [
+        "{gestalar.ink.600}"
+      ]
+    },
+    "semantic.gestalar.dark.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.08235294117647059,
+          0.07450980392156863
+        ],
+        "hex": "#1A1513"
+      },
+      "aliasChain": [
+        "{gestalar.ink.950}"
+      ]
+    },
+    "semantic.gestalar.dark.text.primary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.984313725490196,
+          0.9647058823529412,
+          0.9372549019607843
+        ],
+        "hex": "#FBF6EF"
+      },
+      "aliasChain": [
+        "{gestalar.sand.100}"
+      ]
+    },
+    "semantic.gestalar.dark.text.secondary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2648,19 +2993,19 @@
         "{gestalar.ink.300}"
       ]
     },
-    "semantic.gestalar.dark.textPrimary": {
+    "semantic.gestalar.dark.text.tertiary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.984313725490196,
-          0.9647058823529412,
-          0.9372549019607843
+          0.5764705882352941,
+          0.5215686274509804,
+          0.48627450980392156
         ],
-        "hex": "#FBF6EF"
+        "hex": "#93857C"
       },
       "aliasChain": [
-        "{gestalar.sand.100}"
+        "{gestalar.ink.400}"
       ]
     },
     "semantic.gestalar.dark.urgencySurface": {
@@ -2678,52 +3023,7 @@
         "{gestalar.terracotta.900}"
       ]
     },
-    "semantic.gestalar.dark.warningColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9490196078431372,
-          0.803921568627451,
-          0.45098039215686275
-        ],
-        "hex": "#F2CD73"
-      },
-      "aliasChain": [
-        "{gestalar.honey.300}"
-      ]
-    },
-    "semantic.gestalar.dark.warningSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.2901960784313726,
-          0.20784313725490197,
-          0.03137254901960784
-        ],
-        "hex": "#4A3508"
-      },
-      "aliasChain": [
-        "{gestalar.honey.900}"
-      ]
-    },
-    "semantic.gestalar.dark.warningText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9490196078431372,
-          0.803921568627451,
-          0.45098039215686275
-        ],
-        "hex": "#F2CD73"
-      },
-      "aliasChain": [
-        "{gestalar.honey.300}"
-      ]
-    },
-    "semantic.gestalar.light.accentColor": {
+    "semantic.gestalar.light.accent.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2738,7 +3038,7 @@
         "{gestalar.sage.600}"
       ]
     },
-    "semantic.gestalar.light.accentSurface": {
+    "semantic.gestalar.light.accent.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2753,7 +3053,7 @@
         "{gestalar.sage.100}"
       ]
     },
-    "semantic.gestalar.light.appBackground": {
+    "semantic.gestalar.light.bg.canvas": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2768,7 +3068,22 @@
         "{gestalar.sand.100}"
       ]
     },
-    "semantic.gestalar.light.border": {
+    "semantic.gestalar.light.bg.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9568627450980393,
+          0.9254901960784314,
+          0.8784313725490196
+        ],
+        "hex": "#F4ECE0"
+      },
+      "aliasChain": [
+        "{gestalar.sand.200}"
+      ]
+    },
+    "semantic.gestalar.light.border.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2783,7 +3098,22 @@
         "{gestalar.sand.300}"
       ]
     },
-    "semantic.gestalar.light.borderStrong": {
+    "semantic.gestalar.light.border.focus": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7843137254901961,
+          0.403921568627451,
+          0.29411764705882354
+        ],
+        "hex": "#C8674B"
+      },
+      "aliasChain": [
+        "{gestalar.terracotta.500}"
+      ]
+    },
+    "semantic.gestalar.light.border.strong": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2798,127 +3128,22 @@
         "{gestalar.sand.400}"
       ]
     },
-    "semantic.gestalar.light.cardBackground": {
+    "semantic.gestalar.light.border.subtle": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          1.0,
-          1.0,
-          1.0
+          0.9176470588235294,
+          0.8745098039215686,
+          0.807843137254902
         ],
-        "hex": "#FFFFFF"
+        "hex": "#EADFCE"
       },
       "aliasChain": [
-        "{gestalar.white}"
+        "{gestalar.sand.300}"
       ]
     },
-    "semantic.gestalar.light.errorColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.788235294117647,
-          0.2901960784313726,
-          0.3333333333333333
-        ],
-        "hex": "#C94A55"
-      },
-      "aliasChain": [
-        "{gestalar.berry.500}"
-      ]
-    },
-    "semantic.gestalar.light.errorSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.984313725490196,
-          0.8901960784313725,
-          0.8941176470588236
-        ],
-        "hex": "#FBE3E4"
-      },
-      "aliasChain": [
-        "{gestalar.berry.100}"
-      ]
-    },
-    "semantic.gestalar.light.errorText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.5607843137254902,
-          0.17254901960784313,
-          0.21176470588235294
-        ],
-        "hex": "#8F2C36"
-      },
-      "aliasChain": [
-        "{gestalar.berry.700}"
-      ]
-    },
-    "semantic.gestalar.light.infoSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8784313725490196,
-          0.9333333333333333,
-          0.9607843137254902
-        ],
-        "hex": "#E0EEF5"
-      },
-      "aliasChain": [
-        "{gestalar.sky.100}"
-      ]
-    },
-    "semantic.gestalar.light.infoText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.1843137254901961,
-          0.3843137254901961,
-          0.48627450980392156
-        ],
-        "hex": "#2F627C"
-      },
-      "aliasChain": [
-        "{gestalar.sky.700}"
-      ]
-    },
-    "semantic.gestalar.light.onPrimary": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "hex": "#FFFFFF"
-      },
-      "aliasChain": [
-        "{gestalar.white}"
-      ]
-    },
-    "semantic.gestalar.light.primaryBorder": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9803921568627451,
-          0.8980392156862745,
-          0.8627450980392157
-        ],
-        "hex": "#FAE5DC"
-      },
-      "aliasChain": [
-        "{gestalar.terracotta.100}"
-      ]
-    },
-    "semantic.gestalar.light.primaryColor": {
+    "semantic.gestalar.light.brand.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2933,7 +3158,7 @@
         "{gestalar.terracotta.600}"
       ]
     },
-    "semantic.gestalar.light.primaryHover": {
+    "semantic.gestalar.light.brand.hover": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2951,7 +3176,7 @@
         "t": 0.5
       }
     },
-    "semantic.gestalar.light.primaryPress": {
+    "semantic.gestalar.light.brand.pressed": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2966,22 +3191,7 @@
         "{gestalar.terracotta.700}"
       ]
     },
-    "semantic.gestalar.light.primarySubtle": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9803921568627451,
-          0.8980392156862745,
-          0.8627450980392157
-        ],
-        "hex": "#FAE5DC"
-      },
-      "aliasChain": [
-        "{gestalar.terracotta.100}"
-      ]
-    },
-    "semantic.gestalar.light.primarySurface": {
+    "semantic.gestalar.light.brand.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -2996,67 +3206,127 @@
         "{gestalar.terracotta.50}"
       ]
     },
-    "semantic.gestalar.light.secondaryColor": {
+    "semantic.gestalar.light.brand.softBorder": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.37254901960784315,
-          0.48627450980392156,
-          0.396078431372549
+          0.9803921568627451,
+          0.8980392156862745,
+          0.8627450980392157
         ],
-        "hex": "#5F7C65"
+        "hex": "#FAE5DC"
       },
       "aliasChain": [
-        "{gestalar.sage.600}"
+        "{gestalar.terracotta.100}"
       ]
     },
-    "semantic.gestalar.light.secondarySurface": {
+    "semantic.gestalar.light.brand.subtle": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
+          0.9803921568627451,
+          0.8980392156862745,
+          0.8627450980392157
+        ],
+        "hex": "#FAE5DC"
+      },
+      "aliasChain": [
+        "{gestalar.terracotta.100}"
+      ]
+    },
+    "semantic.gestalar.light.feedback.danger.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5607843137254902,
+          0.17254901960784313,
+          0.21176470588235294
+        ],
+        "hex": "#8F2C36"
+      },
+      "aliasChain": [
+        "{gestalar.berry.700}"
+      ]
+    },
+    "semantic.gestalar.light.feedback.danger.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.984313725490196,
           0.8901960784313725,
-          0.9254901960784314,
           0.8941176470588236
         ],
-        "hex": "#E3ECE4"
+        "hex": "#FBE3E4"
       },
       "aliasChain": [
-        "{gestalar.sage.100}"
+        "{gestalar.berry.100}"
       ]
     },
-    "semantic.gestalar.light.successColor": {
+    "semantic.gestalar.light.feedback.danger.solid": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.37254901960784315,
-          0.48627450980392156,
-          0.396078431372549
+          0.788235294117647,
+          0.2901960784313726,
+          0.3333333333333333
         ],
-        "hex": "#5F7C65"
+        "hex": "#C94A55"
       },
       "aliasChain": [
-        "{gestalar.sage.600}"
+        "{gestalar.berry.500}"
       ]
     },
-    "semantic.gestalar.light.successSurface": {
+    "semantic.gestalar.light.feedback.info.onSoft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.8901960784313725,
-          0.9254901960784314,
-          0.8941176470588236
+          0.1843137254901961,
+          0.3843137254901961,
+          0.48627450980392156
         ],
-        "hex": "#E3ECE4"
+        "hex": "#2F627C"
       },
       "aliasChain": [
-        "{gestalar.sage.100}"
+        "{gestalar.sky.700}"
       ]
     },
-    "semantic.gestalar.light.successText": {
+    "semantic.gestalar.light.feedback.info.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8784313725490196,
+          0.9333333333333333,
+          0.9607843137254902
+        ],
+        "hex": "#E0EEF5"
+      },
+      "aliasChain": [
+        "{gestalar.sky.100}"
+      ]
+    },
+    "semantic.gestalar.light.feedback.info.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1843137254901961,
+          0.3843137254901961,
+          0.48627450980392156
+        ],
+        "hex": "#2F627C"
+      },
+      "aliasChain": [
+        "{gestalar.sky.700}"
+      ]
+    },
+    "semantic.gestalar.light.feedback.success.onSoft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3071,7 +3341,112 @@
         "{gestalar.sage.700}"
       ]
     },
-    "semantic.gestalar.light.surfaceElevated": {
+    "semantic.gestalar.light.feedback.success.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8901960784313725,
+          0.9254901960784314,
+          0.8941176470588236
+        ],
+        "hex": "#E3ECE4"
+      },
+      "aliasChain": [
+        "{gestalar.sage.100}"
+      ]
+    },
+    "semantic.gestalar.light.feedback.success.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.37254901960784315,
+          0.48627450980392156,
+          0.396078431372549
+        ],
+        "hex": "#5F7C65"
+      },
+      "aliasChain": [
+        "{gestalar.sage.600}"
+      ]
+    },
+    "semantic.gestalar.light.feedback.warning.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2901960784313726,
+          0.20784313725490197,
+          0.03137254901960784
+        ],
+        "hex": "#4A3508"
+      },
+      "aliasChain": [
+        "{gestalar.honey.900}"
+      ]
+    },
+    "semantic.gestalar.light.feedback.warning.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9882352941176471,
+          0.9372549019607843,
+          0.8117647058823529
+        ],
+        "hex": "#FCEFCF"
+      },
+      "aliasChain": [
+        "{gestalar.honey.100}"
+      ]
+    },
+    "semantic.gestalar.light.feedback.warning.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5803921568627451,
+          0.4117647058823529,
+          0.058823529411764705
+        ],
+        "hex": "#94690F"
+      },
+      "aliasChain": [
+        "{gestalar.honey.700}"
+      ]
+    },
+    "semantic.gestalar.light.icon.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.2784313725490196,
+          0.23921568627450981,
+          0.2196078431372549
+        ],
+        "hex": "#473D38"
+      },
+      "aliasChain": [
+        "{gestalar.ink.700}"
+      ]
+    },
+    "semantic.gestalar.light.icon.muted": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5764705882352941,
+          0.5215686274509804,
+          0.48627450980392156
+        ],
+        "hex": "#93857C"
+      },
+      "aliasChain": [
+        "{gestalar.ink.400}"
+      ]
+    },
+    "semantic.gestalar.light.icon.onBrand": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3086,22 +3461,142 @@
         "{gestalar.white}"
       ]
     },
-    "semantic.gestalar.light.textHint": {
+    "semantic.gestalar.light.secondary.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.4588235294117647,
-          0.403921568627451,
-          0.37254901960784315
+          0.37254901960784315,
+          0.48627450980392156,
+          0.396078431372549
         ],
-        "hex": "#75675F"
+        "hex": "#5F7C65"
       },
       "aliasChain": [
-        "{gestalar.ink.500}"
+        "{gestalar.sage.600}"
       ]
     },
-    "semantic.gestalar.light.textMuted": {
+    "semantic.gestalar.light.secondary.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8901960784313725,
+          0.9254901960784314,
+          0.8941176470588236
+        ],
+        "hex": "#E3ECE4"
+      },
+      "aliasChain": [
+        "{gestalar.sage.100}"
+      ]
+    },
+    "semantic.gestalar.light.surface.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
+    "semantic.gestalar.light.surface.raised": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
+    "semantic.gestalar.light.surface.sunken": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9568627450980393,
+          0.9254901960784314,
+          0.8784313725490196
+        ],
+        "hex": "#F4ECE0"
+      },
+      "aliasChain": [
+        "{gestalar.sand.200}"
+      ]
+    },
+    "semantic.gestalar.light.text.brand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5568627450980392,
+          0.2549019607843137,
+          0.17647058823529413
+        ],
+        "hex": "#8E412D"
+      },
+      "aliasChain": [
+        "{gestalar.terracotta.700}"
+      ]
+    },
+    "semantic.gestalar.light.text.disabled": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7098039215686275,
+          0.6588235294117647,
+          0.6274509803921569
+        ],
+        "hex": "#B5A8A0"
+      },
+      "aliasChain": [
+        "{gestalar.ink.300}"
+      ]
+    },
+    "semantic.gestalar.light.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
+    "semantic.gestalar.light.text.primary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.16862745098039217,
+          0.13725490196078433,
+          0.12549019607843137
+        ],
+        "hex": "#2B2320"
+      },
+      "aliasChain": [
+        "{gestalar.ink.900}"
+      ]
+    },
+    "semantic.gestalar.light.text.secondary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3116,19 +3611,19 @@
         "{gestalar.ink.600}"
       ]
     },
-    "semantic.gestalar.light.textPrimary": {
+    "semantic.gestalar.light.text.tertiary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.16862745098039217,
-          0.13725490196078433,
-          0.12549019607843137
+          0.4588235294117647,
+          0.403921568627451,
+          0.37254901960784315
         ],
-        "hex": "#2B2320"
+        "hex": "#75675F"
       },
       "aliasChain": [
-        "{gestalar.ink.900}"
+        "{gestalar.ink.500}"
       ]
     },
     "semantic.gestalar.light.urgencySurface": {
@@ -3146,52 +3641,7 @@
         "{gestalar.peach.100}"
       ]
     },
-    "semantic.gestalar.light.warningColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.5803921568627451,
-          0.4117647058823529,
-          0.058823529411764705
-        ],
-        "hex": "#94690F"
-      },
-      "aliasChain": [
-        "{gestalar.honey.700}"
-      ]
-    },
-    "semantic.gestalar.light.warningSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9882352941176471,
-          0.9372549019607843,
-          0.8117647058823529
-        ],
-        "hex": "#FCEFCF"
-      },
-      "aliasChain": [
-        "{gestalar.honey.100}"
-      ]
-    },
-    "semantic.gestalar.light.warningText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.2901960784313726,
-          0.20784313725490197,
-          0.03137254901960784
-        ],
-        "hex": "#4A3508"
-      },
-      "aliasChain": [
-        "{gestalar.honey.900}"
-      ]
-    },
-    "semantic.plantao_facil.light.accentColor": {
+    "semantic.plantao_facil.light.accent.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3206,7 +3656,7 @@
         "{plantao_facil.accent.500}"
       ]
     },
-    "semantic.plantao_facil.light.accentSurface": {
+    "semantic.plantao_facil.light.accent.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3221,7 +3671,7 @@
         "{plantao_facil.accent.50}"
       ]
     },
-    "semantic.plantao_facil.light.appBackground": {
+    "semantic.plantao_facil.light.bg.canvas": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3236,7 +3686,22 @@
         "{plantao_facil.neutral.50}"
       ]
     },
-    "semantic.plantao_facil.light.border": {
+    "semantic.plantao_facil.light.bg.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9411764705882353,
+          0.9254901960784314,
+          0.8941176470588236
+        ],
+        "hex": "#F0ECE4"
+      },
+      "aliasChain": [
+        "{plantao_facil.neutral.50}"
+      ]
+    },
+    "semantic.plantao_facil.light.border.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3251,127 +3716,7 @@
         "{plantao_facil.neutral.200}"
       ]
     },
-    "semantic.plantao_facil.light.borderStrong": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.6078431372549019,
-          0.5882352941176471,
-          0.5764705882352941
-        ],
-        "hex": "#9B9693"
-      },
-      "aliasChain": [
-        "{plantao_facil.neutral.400}"
-      ]
-    },
-    "semantic.plantao_facil.light.cardBackground": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "hex": "#FFFFFF"
-      },
-      "aliasChain": [
-        "{plantao_facil.white}"
-      ]
-    },
-    "semantic.plantao_facil.light.errorColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7529411764705882,
-          0.2235294117647059,
-          0.16862745098039217
-        ],
-        "hex": "#C0392B"
-      },
-      "aliasChain": [
-        "{plantao_facil.error}"
-      ]
-    },
-    "semantic.plantao_facil.light.errorSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9921568627450981,
-          0.8705882352941177,
-          0.8705882352941177
-        ],
-        "hex": "#FDDEDE"
-      },
-      "aliasChain": [
-        "{plantao_facil.errorSurface}"
-      ]
-    },
-    "semantic.plantao_facil.light.errorText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.5725490196078431,
-          0.16862745098039217,
-          0.12941176470588237
-        ],
-        "hex": "#922B21"
-      },
-      "aliasChain": [
-        "{plantao_facil.errorText}"
-      ]
-    },
-    "semantic.plantao_facil.light.infoSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9254901960784314,
-          0.9176470588235294,
-          0.9764705882352941
-        ],
-        "hex": "#ECEAF9"
-      },
-      "aliasChain": [
-        "{plantao_facil.infoSurface}"
-      ]
-    },
-    "semantic.plantao_facil.light.infoText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.23921568627450981,
-          0.2,
-          0.6
-        ],
-        "hex": "#3D3399"
-      },
-      "aliasChain": [
-        "{plantao_facil.infoText}"
-      ]
-    },
-    "semantic.plantao_facil.light.primaryBorder": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7215686274509804,
-          0.8784313725490196,
-          0.803921568627451
-        ],
-        "hex": "#B8E0CD"
-      },
-      "aliasChain": [
-        "{plantao_facil.primary.200}"
-      ]
-    },
-    "semantic.plantao_facil.light.primaryColor": {
+    "semantic.plantao_facil.light.border.focus": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3386,97 +3731,7 @@
         "{plantao_facil.primary.700}"
       ]
     },
-    "semantic.plantao_facil.light.primarySurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8627450980392157,
-          0.9411764705882353,
-          0.9058823529411765
-        ],
-        "hex": "#DCF0E7"
-      },
-      "aliasChain": [
-        "{plantao_facil.primary.50}"
-      ]
-    },
-    "semantic.plantao_facil.light.secondaryColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.3333333333333333,
-          0.28627450980392155,
-          0.7843137254901961
-        ],
-        "hex": "#5549C8"
-      },
-      "aliasChain": [
-        "{plantao_facil.secondary.500}"
-      ]
-    },
-    "semantic.plantao_facil.light.secondarySurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9254901960784314,
-          0.9176470588235294,
-          0.9764705882352941
-        ],
-        "hex": "#ECEAF9"
-      },
-      "aliasChain": [
-        "{plantao_facil.secondary.50}"
-      ]
-    },
-    "semantic.plantao_facil.light.successColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.10196078431372549,
-          0.4196078431372549,
-          0.2901960784313726
-        ],
-        "hex": "#1A6B4A"
-      },
-      "aliasChain": [
-        "{plantao_facil.success}"
-      ]
-    },
-    "semantic.plantao_facil.light.successSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8313725490196079,
-          0.9294117647058824,
-          0.8549019607843137
-        ],
-        "hex": "#D4EDDA"
-      },
-      "aliasChain": [
-        "{plantao_facil.successSurface}"
-      ]
-    },
-    "semantic.plantao_facil.light.successText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.10196078431372549,
-          0.4196078431372549,
-          0.18823529411764706
-        ],
-        "hex": "#1A6B30"
-      },
-      "aliasChain": [
-        "{plantao_facil.successText}"
-      ]
-    },
-    "semantic.plantao_facil.light.textHint": {
+    "semantic.plantao_facil.light.border.strong": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3491,7 +3746,472 @@
         "{plantao_facil.neutral.400}"
       ]
     },
-    "semantic.plantao_facil.light.textMuted": {
+    "semantic.plantao_facil.light.border.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9098039215686274,
+          0.8941176470588236,
+          0.8627450980392157
+        ],
+        "hex": "#E8E4DC"
+      },
+      "aliasChain": [
+        "{plantao_facil.neutral.200}"
+      ]
+    },
+    "semantic.plantao_facil.light.brand.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.4196078431372549,
+          0.2901960784313726
+        ],
+        "hex": "#1A6B4A"
+      },
+      "aliasChain": [
+        "{plantao_facil.primary.700}"
+      ]
+    },
+    "semantic.plantao_facil.light.brand.hover": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.4196078431372549,
+          0.2901960784313726
+        ],
+        "hex": "#1A6B4A"
+      },
+      "aliasChain": [
+        "{plantao_facil.primary.700}"
+      ]
+    },
+    "semantic.plantao_facil.light.brand.pressed": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.4196078431372549,
+          0.2901960784313726
+        ],
+        "hex": "#1A6B4A"
+      },
+      "aliasChain": [
+        "{plantao_facil.primary.700}"
+      ]
+    },
+    "semantic.plantao_facil.light.brand.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8627450980392157,
+          0.9411764705882353,
+          0.9058823529411765
+        ],
+        "hex": "#DCF0E7"
+      },
+      "aliasChain": [
+        "{plantao_facil.primary.50}"
+      ]
+    },
+    "semantic.plantao_facil.light.brand.softBorder": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7215686274509804,
+          0.8784313725490196,
+          0.803921568627451
+        ],
+        "hex": "#B8E0CD"
+      },
+      "aliasChain": [
+        "{plantao_facil.primary.200}"
+      ]
+    },
+    "semantic.plantao_facil.light.brand.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8627450980392157,
+          0.9411764705882353,
+          0.9058823529411765
+        ],
+        "hex": "#DCF0E7"
+      },
+      "aliasChain": [
+        "{plantao_facil.primary.50}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.danger.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5725490196078431,
+          0.16862745098039217,
+          0.12941176470588237
+        ],
+        "hex": "#922B21"
+      },
+      "aliasChain": [
+        "{plantao_facil.errorText}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.danger.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9921568627450981,
+          0.8705882352941177,
+          0.8705882352941177
+        ],
+        "hex": "#FDDEDE"
+      },
+      "aliasChain": [
+        "{plantao_facil.errorSurface}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.danger.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7529411764705882,
+          0.2235294117647059,
+          0.16862745098039217
+        ],
+        "hex": "#C0392B"
+      },
+      "aliasChain": [
+        "{plantao_facil.error}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.info.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.23921568627450981,
+          0.2,
+          0.6
+        ],
+        "hex": "#3D3399"
+      },
+      "aliasChain": [
+        "{plantao_facil.infoText}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.info.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9254901960784314,
+          0.9176470588235294,
+          0.9764705882352941
+        ],
+        "hex": "#ECEAF9"
+      },
+      "aliasChain": [
+        "{plantao_facil.infoSurface}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.info.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.23921568627450981,
+          0.2,
+          0.6
+        ],
+        "hex": "#3D3399"
+      },
+      "aliasChain": [
+        "{plantao_facil.infoText}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.success.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.4196078431372549,
+          0.18823529411764706
+        ],
+        "hex": "#1A6B30"
+      },
+      "aliasChain": [
+        "{plantao_facil.successText}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.success.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8313725490196079,
+          0.9294117647058824,
+          0.8549019607843137
+        ],
+        "hex": "#D4EDDA"
+      },
+      "aliasChain": [
+        "{plantao_facil.successSurface}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.success.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.4196078431372549,
+          0.2901960784313726
+        ],
+        "hex": "#1A6B4A"
+      },
+      "aliasChain": [
+        "{plantao_facil.success}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.warning.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5725490196078431,
+          0.3764705882352941,
+          0.0392156862745098
+        ],
+        "hex": "#92600A"
+      },
+      "aliasChain": [
+        "{plantao_facil.warningText}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.warning.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.9529411764705882,
+          0.8
+        ],
+        "hex": "#FFF3CC"
+      },
+      "aliasChain": [
+        "{plantao_facil.warningSurface}"
+      ]
+    },
+    "semantic.plantao_facil.light.feedback.warning.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9098039215686274,
+          0.7215686274509804,
+          0.29411764705882354
+        ],
+        "hex": "#E8B84B"
+      },
+      "aliasChain": [
+        "{plantao_facil.warning}"
+      ]
+    },
+    "semantic.plantao_facil.light.icon.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.058823529411764705,
+          0.058823529411764705,
+          0.058823529411764705
+        ],
+        "hex": "#0F0F0F"
+      },
+      "aliasChain": [
+        "{plantao_facil.neutral.900}"
+      ]
+    },
+    "semantic.plantao_facil.light.icon.muted": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6078431372549019,
+          0.5882352941176471,
+          0.5764705882352941
+        ],
+        "hex": "#9B9693"
+      },
+      "aliasChain": [
+        "{plantao_facil.neutral.400}"
+      ]
+    },
+    "semantic.plantao_facil.light.icon.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{plantao_facil.white}"
+      ]
+    },
+    "semantic.plantao_facil.light.secondary.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.3333333333333333,
+          0.28627450980392155,
+          0.7843137254901961
+        ],
+        "hex": "#5549C8"
+      },
+      "aliasChain": [
+        "{plantao_facil.secondary.500}"
+      ]
+    },
+    "semantic.plantao_facil.light.secondary.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9254901960784314,
+          0.9176470588235294,
+          0.9764705882352941
+        ],
+        "hex": "#ECEAF9"
+      },
+      "aliasChain": [
+        "{plantao_facil.secondary.50}"
+      ]
+    },
+    "semantic.plantao_facil.light.surface.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{plantao_facil.white}"
+      ]
+    },
+    "semantic.plantao_facil.light.surface.raised": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{plantao_facil.white}"
+      ]
+    },
+    "semantic.plantao_facil.light.surface.sunken": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9411764705882353,
+          0.9254901960784314,
+          0.8941176470588236
+        ],
+        "hex": "#F0ECE4"
+      },
+      "aliasChain": [
+        "{plantao_facil.neutral.50}"
+      ]
+    },
+    "semantic.plantao_facil.light.text.brand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.4196078431372549,
+          0.2901960784313726
+        ],
+        "hex": "#1A6B4A"
+      },
+      "aliasChain": [
+        "{plantao_facil.primary.700}"
+      ]
+    },
+    "semantic.plantao_facil.light.text.disabled": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6078431372549019,
+          0.5882352941176471,
+          0.5764705882352941
+        ],
+        "hex": "#9B9693"
+      },
+      "aliasChain": [
+        "{plantao_facil.neutral.400}"
+      ]
+    },
+    "semantic.plantao_facil.light.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{plantao_facil.white}"
+      ]
+    },
+    "semantic.plantao_facil.light.text.primary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.058823529411764705,
+          0.058823529411764705,
+          0.058823529411764705
+        ],
+        "hex": "#0F0F0F"
+      },
+      "aliasChain": [
+        "{plantao_facil.neutral.900}"
+      ]
+    },
+    "semantic.plantao_facil.light.text.secondary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3506,19 +4226,19 @@
         "{plantao_facil.neutral.600}"
       ]
     },
-    "semantic.plantao_facil.light.textPrimary": {
+    "semantic.plantao_facil.light.text.tertiary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.058823529411764705,
-          0.058823529411764705,
-          0.058823529411764705
+          0.6078431372549019,
+          0.5882352941176471,
+          0.5764705882352941
         ],
-        "hex": "#0F0F0F"
+        "hex": "#9B9693"
       },
       "aliasChain": [
-        "{plantao_facil.neutral.900}"
+        "{plantao_facil.neutral.400}"
       ]
     },
     "semantic.plantao_facil.light.urgencySurface": {
@@ -3536,52 +4256,7 @@
         "{plantao_facil.urgencySurface}"
       ]
     },
-    "semantic.plantao_facil.light.warningColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9098039215686274,
-          0.7215686274509804,
-          0.29411764705882354
-        ],
-        "hex": "#E8B84B"
-      },
-      "aliasChain": [
-        "{plantao_facil.warning}"
-      ]
-    },
-    "semantic.plantao_facil.light.warningSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          0.9529411764705882,
-          0.8
-        ],
-        "hex": "#FFF3CC"
-      },
-      "aliasChain": [
-        "{plantao_facil.warningSurface}"
-      ]
-    },
-    "semantic.plantao_facil.light.warningText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.5725490196078431,
-          0.3764705882352941,
-          0.0392156862745098
-        ],
-        "hex": "#92600A"
-      },
-      "aliasChain": [
-        "{plantao_facil.warningText}"
-      ]
-    },
-    "semantic.spooliq.dark.accentColor": {
+    "semantic.spooliq.dark.accent.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3596,7 +4271,7 @@
         "{spooliq.accent.500}"
       ]
     },
-    "semantic.spooliq.dark.accentSurface": {
+    "semantic.spooliq.dark.accent.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3609,7 +4284,7 @@
       },
       "aliasChain": []
     },
-    "semantic.spooliq.dark.appBackground": {
+    "semantic.spooliq.dark.bg.canvas": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3624,7 +4299,22 @@
         "{spooliq.neutral.1000}"
       ]
     },
-    "semantic.spooliq.dark.border": {
+    "semantic.spooliq.dark.bg.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0784313725490196,
+          0.0784313725490196,
+          0.0784313725490196
+        ],
+        "hex": "#141414"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.1000}"
+      ]
+    },
+    "semantic.spooliq.dark.border.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3639,128 +4329,7 @@
         "{spooliq.neutral.800}"
       ]
     },
-    "semantic.spooliq.dark.borderStrong": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.22745098039215686,
-          0.22745098039215686,
-          0.22745098039215686
-        ],
-        "hex": "#3A3A3A"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.cardBackground": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.10196078431372549,
-          0.10196078431372549,
-          0.10196078431372549
-        ],
-        "hex": "#1A1A1A"
-      },
-      "aliasChain": [
-        "{spooliq.neutral.950}"
-      ]
-    },
-    "semantic.spooliq.dark.errorColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9372549019607843,
-          0.3254901960784314,
-          0.3137254901960784
-        ],
-        "hex": "#EF5350"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.errorSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.1803921568627451,
-          0.08235294117647059,
-          0.09019607843137255
-        ],
-        "hex": "#2E1517"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.errorText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9568627450980393,
-          0.6392156862745098,
-          0.6313725490196078
-        ],
-        "hex": "#F4A3A1"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.infoSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.06274509803921569,
-          0.13725490196078433,
-          0.22745098039215686
-        ],
-        "hex": "#10233A"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.infoText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.5490196078431373,
-          0.7843137254901961,
-          0.9490196078431372
-        ],
-        "hex": "#8CC8F2"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.onPrimary": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "hex": "#FFFFFF"
-      },
-      "aliasChain": [
-        "{spooliq.neutral.0}"
-      ]
-    },
-    "semantic.spooliq.dark.primaryBorder": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.35294117647058826,
-          0.1803921568627451,
-          0.1803921568627451
-        ],
-        "hex": "#5A2E2E"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.primaryColor": {
+    "semantic.spooliq.dark.border.focus": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3775,7 +4344,50 @@
         "{spooliq.primary.500}"
       ]
     },
-    "semantic.spooliq.dark.primaryHover": {
+    "semantic.spooliq.dark.border.strong": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.22745098039215686,
+          0.22745098039215686,
+          0.22745098039215686
+        ],
+        "hex": "#3A3A3A"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.border.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1803921568627451,
+          0.1803921568627451,
+          0.1803921568627451
+        ],
+        "hex": "#2E2E2E"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.800}"
+      ]
+    },
+    "semantic.spooliq.dark.brand.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.4196078431372549,
+          0.4196078431372549
+        ],
+        "hex": "#FF6B6B"
+      },
+      "aliasChain": [
+        "{spooliq.primary.500}"
+      ]
+    },
+    "semantic.spooliq.dark.brand.hover": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3790,7 +4402,7 @@
         "{spooliq.primary.400}"
       ]
     },
-    "semantic.spooliq.dark.primaryPress": {
+    "semantic.spooliq.dark.brand.pressed": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3805,20 +4417,7 @@
         "{spooliq.primary.600}"
       ]
     },
-    "semantic.spooliq.dark.primarySubtle": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.22745098039215686,
-          0.12549019607843137,
-          0.12549019607843137
-        ],
-        "hex": "#3A2020"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.primarySurface": {
+    "semantic.spooliq.dark.brand.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3831,7 +4430,234 @@
       },
       "aliasChain": []
     },
-    "semantic.spooliq.dark.secondaryColor": {
+    "semantic.spooliq.dark.brand.softBorder": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.35294117647058826,
+          0.1803921568627451,
+          0.1803921568627451
+        ],
+        "hex": "#5A2E2E"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.brand.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.22745098039215686,
+          0.12549019607843137,
+          0.12549019607843137
+        ],
+        "hex": "#3A2020"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.danger.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9568627450980393,
+          0.6392156862745098,
+          0.6313725490196078
+        ],
+        "hex": "#F4A3A1"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.danger.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1803921568627451,
+          0.08235294117647059,
+          0.09019607843137255
+        ],
+        "hex": "#2E1517"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.danger.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9372549019607843,
+          0.3254901960784314,
+          0.3137254901960784
+        ],
+        "hex": "#EF5350"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.info.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.5490196078431373,
+          0.7843137254901961,
+          0.9490196078431372
+        ],
+        "hex": "#8CC8F2"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.info.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.06274509803921569,
+          0.13725490196078433,
+          0.22745098039215686
+        ],
+        "hex": "#10233A"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.info.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.00784313725490196,
+          0.5333333333333333,
+          0.8196078431372549
+        ],
+        "hex": "#0288D1"
+      },
+      "aliasChain": [
+        "{spooliq.info}"
+      ]
+    },
+    "semantic.spooliq.dark.feedback.success.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.43529411764705883,
+          0.8627450980392157,
+          0.8117647058823529
+        ],
+        "hex": "#6FDCCF"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.success.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.058823529411764705,
+          0.15294117647058825,
+          0.1450980392156863
+        ],
+        "hex": "#0F2725"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.success.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.12156862745098039,
+          0.7490196078431373,
+          0.6901960784313725
+        ],
+        "hex": "#1FBFB0"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.warning.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9647058823529412,
+          0.7529411764705882,
+          0.5607843137254902
+        ],
+        "hex": "#F6C08F"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.warning.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.1803921568627451,
+          0.13333333333333333,
+          0.07450980392156863
+        ],
+        "hex": "#2E2213"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.feedback.warning.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9568627450980393,
+          0.6352941176470588,
+          0.3803921568627451
+        ],
+        "hex": "#F4A261"
+      },
+      "aliasChain": [
+        "{spooliq.warning}"
+      ]
+    },
+    "semantic.spooliq.dark.icon.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9490196078431372,
+          0.9490196078431372,
+          0.9490196078431372
+        ],
+        "hex": "#F2F2F2"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.icon.muted": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.43137254901960786,
+          0.43137254901960786,
+          0.43137254901960786
+        ],
+        "hex": "#6E6E6E"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.icon.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.0}"
+      ]
+    },
+    "semantic.spooliq.dark.secondary.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3846,7 +4672,7 @@
         "{spooliq.accent.500}"
       ]
     },
-    "semantic.spooliq.dark.secondarySurface": {
+    "semantic.spooliq.dark.secondary.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3859,46 +4685,22 @@
       },
       "aliasChain": []
     },
-    "semantic.spooliq.dark.successColor": {
+    "semantic.spooliq.dark.surface.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.12156862745098039,
-          0.7490196078431373,
-          0.6901960784313725
+          0.10196078431372549,
+          0.10196078431372549,
+          0.10196078431372549
         ],
-        "hex": "#1FBFB0"
+        "hex": "#1A1A1A"
       },
-      "aliasChain": []
+      "aliasChain": [
+        "{spooliq.neutral.950}"
+      ]
     },
-    "semantic.spooliq.dark.successSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.058823529411764705,
-          0.15294117647058825,
-          0.1450980392156863
-        ],
-        "hex": "#0F2725"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.successText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.43529411764705883,
-          0.8627450980392157,
-          0.8117647058823529
-        ],
-        "hex": "#6FDCCF"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.surfaceElevated": {
+    "semantic.spooliq.dark.surface.raised": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3913,7 +4715,37 @@
         "{spooliq.neutral.850}"
       ]
     },
-    "semantic.spooliq.dark.textHint": {
+    "semantic.spooliq.dark.surface.sunken": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0784313725490196,
+          0.0784313725490196,
+          0.0784313725490196
+        ],
+        "hex": "#141414"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.1000}"
+      ]
+    },
+    "semantic.spooliq.dark.text.brand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.4196078431372549,
+          0.4196078431372549
+        ],
+        "hex": "#FF6B6B"
+      },
+      "aliasChain": [
+        "{spooliq.primary.500}"
+      ]
+    },
+    "semantic.spooliq.dark.text.disabled": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3926,7 +4758,35 @@
       },
       "aliasChain": []
     },
-    "semantic.spooliq.dark.textMuted": {
+    "semantic.spooliq.dark.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.0}"
+      ]
+    },
+    "semantic.spooliq.dark.text.primary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9490196078431372,
+          0.9490196078431372,
+          0.9490196078431372
+        ],
+        "hex": "#F2F2F2"
+      },
+      "aliasChain": []
+    },
+    "semantic.spooliq.dark.text.secondary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -3939,16 +4799,16 @@
       },
       "aliasChain": []
     },
-    "semantic.spooliq.dark.textPrimary": {
+    "semantic.spooliq.dark.text.tertiary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.9490196078431372,
-          0.9490196078431372,
-          0.9490196078431372
+          0.43137254901960786,
+          0.43137254901960786,
+          0.43137254901960786
         ],
-        "hex": "#F2F2F2"
+        "hex": "#6E6E6E"
       },
       "aliasChain": []
     },
@@ -3965,48 +4825,7 @@
       },
       "aliasChain": []
     },
-    "semantic.spooliq.dark.warningColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9568627450980393,
-          0.6352941176470588,
-          0.3803921568627451
-        ],
-        "hex": "#F4A261"
-      },
-      "aliasChain": [
-        "{spooliq.warning}"
-      ]
-    },
-    "semantic.spooliq.dark.warningSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.1803921568627451,
-          0.13333333333333333,
-          0.07450980392156863
-        ],
-        "hex": "#2E2213"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.dark.warningText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9647058823529412,
-          0.7529411764705882,
-          0.5607843137254902
-        ],
-        "hex": "#F6C08F"
-      },
-      "aliasChain": []
-    },
-    "semantic.spooliq.light.accentColor": {
+    "semantic.spooliq.light.accent.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4021,7 +4840,7 @@
         "{spooliq.accent.500}"
       ]
     },
-    "semantic.spooliq.light.accentSurface": {
+    "semantic.spooliq.light.accent.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4036,7 +4855,7 @@
         "{spooliq.accent.50}"
       ]
     },
-    "semantic.spooliq.light.appBackground": {
+    "semantic.spooliq.light.bg.canvas": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4051,7 +4870,22 @@
         "{spooliq.neutral.50}"
       ]
     },
-    "semantic.spooliq.light.border": {
+    "semantic.spooliq.light.bg.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9686274509803922,
+          0.9686274509803922,
+          0.9686274509803922
+        ],
+        "hex": "#F7F7F7"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.50}"
+      ]
+    },
+    "semantic.spooliq.light.border.base": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4066,142 +4900,7 @@
         "{spooliq.neutral.150}"
       ]
     },
-    "semantic.spooliq.light.borderStrong": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8509803921568627,
-          0.8509803921568627,
-          0.8509803921568627
-        ],
-        "hex": "#D9D9D9"
-      },
-      "aliasChain": [
-        "{spooliq.neutral.200}"
-      ]
-    },
-    "semantic.spooliq.light.cardBackground": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "hex": "#FFFFFF"
-      },
-      "aliasChain": [
-        "{spooliq.neutral.0}"
-      ]
-    },
-    "semantic.spooliq.light.errorColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8509803921568627,
-          0.18823529411764706,
-          0.1450980392156863
-        ],
-        "hex": "#D93025"
-      },
-      "aliasChain": [
-        "{spooliq.error}"
-      ]
-    },
-    "semantic.spooliq.light.errorSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9725490196078431,
-          0.8431372549019608,
-          0.8549019607843137
-        ],
-        "hex": "#F8D7DA"
-      },
-      "aliasChain": [
-        "{spooliq.errorLight}"
-      ]
-    },
-    "semantic.spooliq.light.errorText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7176470588235294,
-          0.10980392156862745,
-          0.10980392156862745
-        ],
-        "hex": "#B71C1C"
-      },
-      "aliasChain": [
-        "{spooliq.errorDark}"
-      ]
-    },
-    "semantic.spooliq.light.infoSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.8196078431372549,
-          0.9254901960784314,
-          0.9450980392156862
-        ],
-        "hex": "#D1ECF1"
-      },
-      "aliasChain": [
-        "{spooliq.infoLight}"
-      ]
-    },
-    "semantic.spooliq.light.infoText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.00392156862745098,
-          0.3411764705882353,
-          0.6078431372549019
-        ],
-        "hex": "#01579B"
-      },
-      "aliasChain": [
-        "{spooliq.infoDark}"
-      ]
-    },
-    "semantic.spooliq.light.onPrimary": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "hex": "#FFFFFF"
-      },
-      "aliasChain": [
-        "{spooliq.neutral.0}"
-      ]
-    },
-    "semantic.spooliq.light.primaryBorder": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          0.788235294117647,
-          0.788235294117647
-        ],
-        "hex": "#FFC9C9"
-      },
-      "aliasChain": [
-        "{spooliq.primary.200}"
-      ]
-    },
-    "semantic.spooliq.light.primaryColor": {
+    "semantic.spooliq.light.border.focus": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4216,7 +4915,52 @@
         "{spooliq.primary.500}"
       ]
     },
-    "semantic.spooliq.light.primaryHover": {
+    "semantic.spooliq.light.border.strong": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8509803921568627,
+          0.8509803921568627,
+          0.8509803921568627
+        ],
+        "hex": "#D9D9D9"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.200}"
+      ]
+    },
+    "semantic.spooliq.light.border.subtle": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9098039215686274,
+          0.9098039215686274,
+          0.9098039215686274
+        ],
+        "hex": "#E8E8E8"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.150}"
+      ]
+    },
+    "semantic.spooliq.light.brand.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.4196078431372549,
+          0.4196078431372549
+        ],
+        "hex": "#FF6B6B"
+      },
+      "aliasChain": [
+        "{spooliq.primary.500}"
+      ]
+    },
+    "semantic.spooliq.light.brand.hover": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4231,7 +4975,7 @@
         "{spooliq.primary.600}"
       ]
     },
-    "semantic.spooliq.light.primaryPress": {
+    "semantic.spooliq.light.brand.pressed": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4246,22 +4990,7 @@
         "{spooliq.primary.700}"
       ]
     },
-    "semantic.spooliq.light.primarySubtle": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          0.8901960784313725,
-          0.8901960784313725
-        ],
-        "hex": "#FFE3E3"
-      },
-      "aliasChain": [
-        "{spooliq.primary.100}"
-      ]
-    },
-    "semantic.spooliq.light.primarySurface": {
+    "semantic.spooliq.light.brand.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4276,67 +5005,127 @@
         "{spooliq.primary.50}"
       ]
     },
-    "semantic.spooliq.light.secondaryColor": {
+    "semantic.spooliq.light.brand.softBorder": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.14901960784313725,
-          0.7725490196078432,
-          0.7725490196078432
+          1.0,
+          0.788235294117647,
+          0.788235294117647
         ],
-        "hex": "#26C5C5"
+        "hex": "#FFC9C9"
       },
       "aliasChain": [
-        "{spooliq.accent.500}"
+        "{spooliq.primary.200}"
       ]
     },
-    "semantic.spooliq.light.secondarySurface": {
+    "semantic.spooliq.light.brand.subtle": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.9019607843137255,
-          0.9686274509803922,
-          0.9686274509803922
+          1.0,
+          0.8901960784313725,
+          0.8901960784313725
         ],
-        "hex": "#E6F7F7"
+        "hex": "#FFE3E3"
       },
       "aliasChain": [
-        "{spooliq.accent.50}"
+        "{spooliq.primary.100}"
       ]
     },
-    "semantic.spooliq.light.successColor": {
+    "semantic.spooliq.light.feedback.danger.onSoft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.0,
-          0.6509803921568628,
-          0.6
+          0.7176470588235294,
+          0.10980392156862745,
+          0.10980392156862745
         ],
-        "hex": "#00A699"
+        "hex": "#B71C1C"
       },
       "aliasChain": [
-        "{spooliq.success}"
+        "{spooliq.errorDark}"
       ]
     },
-    "semantic.spooliq.light.successSurface": {
+    "semantic.spooliq.light.feedback.danger.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.8313725490196079,
-          0.9294117647058824,
+          0.9725490196078431,
+          0.8431372549019608,
           0.8549019607843137
         ],
-        "hex": "#D4EDDA"
+        "hex": "#F8D7DA"
       },
       "aliasChain": [
-        "{spooliq.successLight}"
+        "{spooliq.errorLight}"
       ]
     },
-    "semantic.spooliq.light.successText": {
+    "semantic.spooliq.light.feedback.danger.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8509803921568627,
+          0.18823529411764706,
+          0.1450980392156863
+        ],
+        "hex": "#D93025"
+      },
+      "aliasChain": [
+        "{spooliq.error}"
+      ]
+    },
+    "semantic.spooliq.light.feedback.info.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.00392156862745098,
+          0.3411764705882353,
+          0.6078431372549019
+        ],
+        "hex": "#01579B"
+      },
+      "aliasChain": [
+        "{spooliq.infoDark}"
+      ]
+    },
+    "semantic.spooliq.light.feedback.info.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8196078431372549,
+          0.9254901960784314,
+          0.9450980392156862
+        ],
+        "hex": "#D1ECF1"
+      },
+      "aliasChain": [
+        "{spooliq.infoLight}"
+      ]
+    },
+    "semantic.spooliq.light.feedback.info.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.00784313725490196,
+          0.5333333333333333,
+          0.8196078431372549
+        ],
+        "hex": "#0288D1"
+      },
+      "aliasChain": [
+        "{spooliq.info}"
+      ]
+    },
+    "semantic.spooliq.light.feedback.success.onSoft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4351,22 +5140,97 @@
         "{spooliq.successDark}"
       ]
     },
-    "semantic.spooliq.light.surfaceElevated": {
+    "semantic.spooliq.light.feedback.success.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8313725490196079,
+          0.9294117647058824,
+          0.8549019607843137
+        ],
+        "hex": "#D4EDDA"
+      },
+      "aliasChain": [
+        "{spooliq.successLight}"
+      ]
+    },
+    "semantic.spooliq.light.feedback.success.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0,
+          0.6509803921568628,
+          0.6
+        ],
+        "hex": "#00A699"
+      },
+      "aliasChain": [
+        "{spooliq.success}"
+      ]
+    },
+    "semantic.spooliq.light.feedback.warning.onSoft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.7058823529411765,
+          0.3254901960784314,
+          0.16470588235294117
+        ],
+        "hex": "#B4532A"
+      },
+      "aliasChain": [
+        "{spooliq.warningDark}"
+      ]
+    },
+    "semantic.spooliq.light.feedback.warning.soft": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
           1.0,
-          1.0,
-          1.0
+          0.9529411764705882,
+          0.803921568627451
         ],
-        "hex": "#FFFFFF"
+        "hex": "#FFF3CD"
       },
       "aliasChain": [
-        "{spooliq.neutral.0}"
+        "{spooliq.warningLight}"
       ]
     },
-    "semantic.spooliq.light.textHint": {
+    "semantic.spooliq.light.feedback.warning.solid": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9568627450980393,
+          0.6352941176470588,
+          0.3803921568627451
+        ],
+        "hex": "#F4A261"
+      },
+      "aliasChain": [
+        "{spooliq.warning}"
+      ]
+    },
+    "semantic.spooliq.light.icon.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.900}"
+      ]
+    },
+    "semantic.spooliq.light.icon.muted": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4381,7 +5245,157 @@
         "{spooliq.neutral.400}"
       ]
     },
-    "semantic.spooliq.light.textMuted": {
+    "semantic.spooliq.light.icon.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.0}"
+      ]
+    },
+    "semantic.spooliq.light.secondary.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.14901960784313725,
+          0.7725490196078432,
+          0.7725490196078432
+        ],
+        "hex": "#26C5C5"
+      },
+      "aliasChain": [
+        "{spooliq.accent.500}"
+      ]
+    },
+    "semantic.spooliq.light.secondary.soft": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9019607843137255,
+          0.9686274509803922,
+          0.9686274509803922
+        ],
+        "hex": "#E6F7F7"
+      },
+      "aliasChain": [
+        "{spooliq.accent.50}"
+      ]
+    },
+    "semantic.spooliq.light.surface.base": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.0}"
+      ]
+    },
+    "semantic.spooliq.light.surface.raised": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.0}"
+      ]
+    },
+    "semantic.spooliq.light.surface.sunken": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.9686274509803922,
+          0.9686274509803922,
+          0.9686274509803922
+        ],
+        "hex": "#F7F7F7"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.50}"
+      ]
+    },
+    "semantic.spooliq.light.text.brand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          0.4196078431372549,
+          0.4196078431372549
+        ],
+        "hex": "#FF6B6B"
+      },
+      "aliasChain": [
+        "{spooliq.primary.500}"
+      ]
+    },
+    "semantic.spooliq.light.text.disabled": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.615686274509804,
+          0.615686274509804,
+          0.615686274509804
+        ],
+        "hex": "#9D9D9D"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.400}"
+      ]
+    },
+    "semantic.spooliq.light.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.0}"
+      ]
+    },
+    "semantic.spooliq.light.text.primary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.900}"
+      ]
+    },
+    "semantic.spooliq.light.text.secondary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -4396,19 +5410,19 @@
         "{spooliq.neutral.500}"
       ]
     },
-    "semantic.spooliq.light.textPrimary": {
+    "semantic.spooliq.light.text.tertiary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.13333333333333333,
-          0.13333333333333333,
-          0.13333333333333333
+          0.615686274509804,
+          0.615686274509804,
+          0.615686274509804
         ],
-        "hex": "#222222"
+        "hex": "#9D9D9D"
       },
       "aliasChain": [
-        "{spooliq.neutral.900}"
+        "{spooliq.neutral.400}"
       ]
     },
     "semantic.spooliq.light.urgencySurface": {
@@ -4424,51 +5438,6 @@
       },
       "aliasChain": [
         "{spooliq.errorLight}"
-      ]
-    },
-    "semantic.spooliq.light.warningColor": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.9568627450980393,
-          0.6352941176470588,
-          0.3803921568627451
-        ],
-        "hex": "#F4A261"
-      },
-      "aliasChain": [
-        "{spooliq.warning}"
-      ]
-    },
-    "semantic.spooliq.light.warningSurface": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          1.0,
-          0.9529411764705882,
-          0.803921568627451
-        ],
-        "hex": "#FFF3CD"
-      },
-      "aliasChain": [
-        "{spooliq.warningLight}"
-      ]
-    },
-    "semantic.spooliq.light.warningText": {
-      "type": "color",
-      "value": {
-        "colorSpace": "srgb",
-        "components": [
-          0.7058823529411765,
-          0.3254901960784314,
-          0.16470588235294117
-        ],
-        "hex": "#B4532A"
-      },
-      "aliasChain": [
-        "{spooliq.warningDark}"
       ]
     },
     "spacing.base": {

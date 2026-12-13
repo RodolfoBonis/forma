@@ -7,7 +7,7 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_gestalar/forma_theme_gestalar.dart';
-import 'package:forma_theme_gestalar/theme/gestalar_semantic_colors.g.dart';
+import 'package:forma_theme_gestalar/theme/gestalar_legacy_colors.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// WCAG 2.x contrast ratio between two opaque colours, using Flutter's own
@@ -22,14 +22,15 @@ double _contrast(Color a, Color b) {
 
 String _pkgFamily(String family) => 'packages/forma_theme_gestalar/$family';
 
-/// Reads the hand-written `primaryHover` hex from a Gestalar mode JSON file.
+/// Reads the hand-written `brand.hover` hex from a Gestalar mode JSON file.
 ///
 /// The test runs with the package root as its working directory, so `tokens/`
 /// sits three levels up.
 String _hoverHex(String mode) {
   final file = File('../../../tokens/brands/gestalar/modes/$mode.json');
   final json = jsonDecode(file.readAsStringSync()) as Map<String, Object?>;
-  final hover = json['primaryHover']! as Map<String, Object?>;
+  final brand = json['brand']! as Map<String, Object?>;
+  final hover = brand['hover']! as Map<String, Object?>;
   final value = hover[r'$value']! as Map<String, Object?>;
   return value['hex']! as String;
 }
@@ -163,13 +164,13 @@ void main() {
     // pins the two together so the JSON can never drift from what ships: the
     // tool's lerp must reproduce Flutter's Color.lerp byte-for-byte (item 1).
     test('light', () {
-      final hover = GestalarSemanticColors.light.primaryHover;
+      final hover = GestalarLegacyColors.light.primaryHover;
       expect(hover, isNotNull);
       expect(hover!.toARGB32(), _argbFromHex(_hoverHex('light')));
     });
 
     test('dark', () {
-      final hover = GestalarSemanticColors.dark.primaryHover;
+      final hover = GestalarLegacyColors.dark.primaryHover;
       expect(hover, isNotNull);
       expect(hover!.toARGB32(), _argbFromHex(_hoverHex('dark')));
     });

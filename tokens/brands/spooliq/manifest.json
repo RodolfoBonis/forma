@@ -13,6 +13,11 @@
     "class": "SpooliqSemanticColors",
     "target": "lib/theme/spooliq_semantic_colors",
     "classModifier": "abstract final class",
+    "legacy": {
+      "class": "SpooliqLegacyColors",
+      "target": "lib/theme/spooliq_legacy_colors",
+      "classModifier": "abstract final class"
+    },
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" },
       { "name": "dark", "member": "dark", "source": "modes/dark.json" }

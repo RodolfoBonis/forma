@@ -112,6 +112,59 @@ void main() {
     });
   });
 
+  group('FormaTheme.build registers a FormaThemeData', () {
+    test('without colors, derives one from the legacy extension', () {
+      final theme = FormaTheme.build(
+        extension: _extension,
+        fontFamily: 'Inter',
+        seedColor: const Color(0xFF9B2242),
+      );
+      final forma = theme.extension<FormaThemeData>();
+      expect(forma, isNotNull);
+      // The derived v4 colours are exactly FormaColors.fromLegacy(extension).
+      expect(forma!.colors, FormaColors.fromLegacy(_extension));
+      expect(forma.colors.bg.canvas, _extension.appBackground);
+    });
+
+    test('with colors, registers exactly the ones passed', () {
+      final colors = FormaColors.fromLegacy(_extension).copyWith(
+        bg: const FormaBgColors(
+          canvas: Color(0xFF123456),
+          subtle: Color(0xFF123456),
+        ),
+      );
+      final theme = FormaTheme.build(
+        extension: _extension,
+        fontFamily: 'Inter',
+        seedColor: const Color(0xFF9B2242),
+        colors: colors,
+      );
+      expect(theme.extension<FormaThemeData>()!.colors, colors);
+    });
+
+    testWidgets('context.forma resolves for a build without colors', (
+      tester,
+    ) async {
+      late FormaColors read;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: FormaTheme.build(
+            extension: _extension,
+            fontFamily: 'Inter',
+            seedColor: const Color(0xFF9B2242),
+          ),
+          home: Builder(
+            builder: (context) {
+              read = context.forma.colors;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(read, FormaColors.fromLegacy(_extension));
+    });
+  });
+
   group('FormaTypographyExtension', () {
     test('lerp interpolates between two scales', () {
       final a = FormaTypographyExtension.fromFont('Inter');

@@ -1,12 +1,14 @@
 @Timeout(Duration(minutes: 2))
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:forma_tokens/forma_tokens.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
-/// End-to-end tests for the CLI's exit codes (item 11). These run the actual
+/// End-to-end tests for the CLI's exit codes. These run the actual
 /// `bin/forma_tokens.dart` entry point in a subprocess so the real `build` and
 /// `check` exit codes are exercised, not just the in-memory pipeline.
 void main() {
@@ -23,7 +25,7 @@ void main() {
   );
 
   void writeFixture(Directory dir) {
-    _fixture.forEach((rel, content) {
+    _fixture().forEach((rel, content) {
       File(p.join(dir.path, rel))
         ..parent.createSync(recursive: true)
         ..writeAsStringSync(content);
@@ -37,6 +39,12 @@ void main() {
     expect(
       File(p.join(root.path, 'packages/brands/acme/lib/acme_colors.g.dart'))
           .existsSync(),
+      isTrue,
+    );
+    expect(
+      File(
+        p.join(root.path, 'packages/brands/acme/lib/acme_legacy_colors.g.dart'),
+      ).existsSync(),
       isTrue,
     );
   });
@@ -67,41 +75,115 @@ void main() {
     expect(check.exitCode, 1);
   });
 
-  test('build exits 1 on an invalid fixture (unknown slot)', () {
+  test('build exits 1 on an invalid fixture (unknown v4 token)', () {
     writeFixture(root);
+    final mode = jsonDecode(_modeJson()) as Map<String, Object?>;
+    (mode['bg']! as Map<String, Object?>)['bogus'] = <String, Object?>{
+      r'$value': '{acme.white}',
+    };
     File(p.join(root.path, 'tokens/brands/acme/modes/light.json'))
-        .writeAsStringSync(r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{acme.white}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" },
-  "bogusSlot": { "$value": "{acme.white}" }
-}
-''');
+        .writeAsStringSync(const JsonEncoder.withIndent('  ').convert(mode));
     final build = runCli(<String>['build', '--root', root.path]);
     expect(build.exitCode, 1);
     expect(build.stderr.toString(), contains('unknown slot'));
   });
 }
 
-const _contract = '''
-{
-  "slots": {
-    "appBackground": { "required": true, "description": "bg" },
-    "textPrimary": { "required": true },
-    "primaryColor": { "required": true }
-  },
-  "contrast": [
-    {
-      "id": "textPrimary-on-appBackground",
-      "foreground": "textPrimary",
-      "background": "appBackground",
-      "minRatio": 4.5
+String _realContract() => File(
+  p.join(
+    Directory.current.path,
+    '..',
+    '..',
+    'tokens',
+    'contract',
+    'forma_contract.json',
+  ),
+).readAsStringSync();
+
+/// Builds a complete v4 mode filling every contract token with an acme alias.
+String _modeJson() {
+  const white = <String>{
+    'bg.canvas',
+    'bg.subtle',
+    'surface.base',
+    'surface.raised',
+    'surface.sunken',
+    'text.onBrand',
+    'icon.onBrand',
+    'brand.soft',
+    'brand.subtle',
+    'secondary.soft',
+    'accent.soft',
+    'feedback.success.soft',
+    'feedback.warning.soft',
+    'feedback.danger.soft',
+    'feedback.info.soft',
+  };
+  const brand = <String>{
+    'brand.base',
+    'text.brand',
+    'border.focus',
+    'brand.softBorder',
+    'secondary.base',
+    'accent.base',
+    'feedback.success.solid',
+    'feedback.warning.solid',
+    'feedback.danger.solid',
+    'feedback.info.solid',
+  };
+  String aliasFor(String path) {
+    if (white.contains(path)) return '{acme.white}';
+    if (brand.contains(path)) return '{acme.brand.500}';
+    if (path == 'brand.pressed') return '{acme.brand.700}';
+    return '{acme.black}';
+  }
+
+  final contract = ColorContract.fromJson(
+    jsonDecode(_realContract()) as Map<String, Object?>,
+    file: 'contract',
+  );
+  final flat = <String, Object?>{};
+  for (final path in contract.v4Paths) {
+    flat[path] = <String, Object?>{r'$value': aliasFor(path)};
+  }
+  flat['brand.hover'] = <String, Object?>{
+    r'$value': <String, Object?>{
+      'colorSpace': 'srgb',
+      'components': <double>[
+        0.3764705882352941,
+        0.18823529411764706,
+        0.09411764705882353,
+      ],
+      'hex': '#603018',
+    },
+    r'$extensions': <String, Object?>{
+      'com.forma.mix': <String, Object?>{
+        'a': '{acme.brand.500}',
+        'b': '{acme.brand.700}',
+        't': 0.5,
+      },
+    },
+  };
+  flat['urgencySurface'] = <String, Object?>{r'$value': '{acme.white}'};
+
+  final doc = <String, Object?>{r'$type': 'color'};
+  for (final entry in flat.entries) {
+    final segments = entry.key.split('.');
+    var node = doc;
+    for (var i = 0; i < segments.length - 1; i++) {
+      final existing = node[segments[i]];
+      if (existing is Map<String, Object?>) {
+        node = existing;
+      } else {
+        final child = <String, Object?>{};
+        node[segments[i]] = child;
+        node = child;
+      }
     }
-  ]
+    node[segments.last] = entry.value;
+  }
+  return const JsonEncoder.withIndent('  ').convert(doc);
 }
-''';
 
 const _coreManifest = '''
 {
@@ -142,6 +224,11 @@ const _brandManifest = '''
     "class": "AcmeSemanticColors",
     "target": "lib/acme_semantic_colors",
     "classModifier": "abstract final class",
+    "legacy": {
+      "class": "AcmeLegacyColors",
+      "target": "lib/acme_legacy_colors",
+      "classModifier": "abstract final class"
+    },
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" }
     ]
@@ -165,25 +252,23 @@ const _primitives = r'''
         "components": [0.5019607843137255, 0.25098039215686274, 0.12549019607843137],
         "hex": "#804020"
       }
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.25098039215686274, 0.12549019607843137, 0.06274509803921569],
+        "hex": "#402010"
+      }
     }
   }
 }
 ''';
 
-const _mode = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{acme.white}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" }
-}
-''';
-
-const _fixture = <String, String>{
-  'tokens/contract/forma_contract.json': _contract,
+Map<String, String> _fixture() => <String, String>{
+  'tokens/contract/forma_contract.json': _realContract(),
   'tokens/core/manifest.json': _coreManifest,
   'tokens/core/scale.json': _scale,
   'tokens/brands/acme/manifest.json': _brandManifest,
   'tokens/brands/acme/primitives.json': _primitives,
-  'tokens/brands/acme/modes/light.json': _mode,
+  'tokens/brands/acme/modes/light.json': _modeJson(),
 };

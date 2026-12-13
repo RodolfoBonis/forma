@@ -1,110 +1,177 @@
 {
   "$type": "color",
   "$description": "Semantic Forma colours for the SpoolIQ light theme.",
-  "appBackground": {
-    "$value": "{spooliq.neutral.50}"
+  "bg": {
+    "canvas": {
+      "$value": "{spooliq.neutral.50}"
+    },
+    "subtle": {
+      "$value": "{spooliq.neutral.50}"
+    }
   },
-  "cardBackground": {
-    "$value": "{spooliq.neutral.0}"
+  "surface": {
+    "base": {
+      "$value": "{spooliq.neutral.0}"
+    },
+    "raised": {
+      "$value": "{spooliq.neutral.0}"
+    },
+    "sunken": {
+      "$value": "{spooliq.neutral.50}"
+    }
   },
-  "primaryColor": {
-    "$value": "{spooliq.primary.500}"
-  },
-  "primarySurface": {
-    "$value": "{spooliq.primary.50}"
-  },
-  "primaryBorder": {
-    "$value": "{spooliq.primary.200}"
-  },
-  "secondaryColor": {
-    "$value": "{spooliq.accent.500}"
-  },
-  "secondarySurface": {
-    "$value": "{spooliq.accent.50}"
-  },
-  "accentColor": {
-    "$value": "{spooliq.accent.500}"
-  },
-  "accentSurface": {
-    "$value": "{spooliq.accent.50}"
-  },
-  "textPrimary": {
-    "$value": "{spooliq.neutral.900}"
-  },
-  "textMuted": {
-    "$value": "{spooliq.neutral.500}"
-  },
-  "textHint": {
-    "$value": "{spooliq.neutral.400}"
+  "text": {
+    "primary": {
+      "$value": "{spooliq.neutral.900}"
+    },
+    "secondary": {
+      "$value": "{spooliq.neutral.500}"
+    },
+    "tertiary": {
+      "$value": "{spooliq.neutral.400}"
+    },
+    "disabled": {
+      "$value": "{spooliq.neutral.400}"
+    },
+    "brand": {
+      "$value": "{spooliq.primary.500}"
+    },
+    "onBrand": {
+      "$value": "{spooliq.neutral.0}"
+    }
   },
   "border": {
-    "$value": "{spooliq.neutral.150}"
+    "subtle": {
+      "$value": "{spooliq.neutral.150}"
+    },
+    "base": {
+      "$value": "{spooliq.neutral.150}"
+    },
+    "strong": {
+      "$value": "{spooliq.neutral.200}"
+    },
+    "focus": {
+      "$value": "{spooliq.primary.500}"
+    }
   },
-  "borderStrong": {
-    "$value": "{spooliq.neutral.200}"
+  "icon": {
+    "base": {
+      "$value": "{spooliq.neutral.900}"
+    },
+    "muted": {
+      "$value": "{spooliq.neutral.400}"
+    },
+    "onBrand": {
+      "$value": "{spooliq.neutral.0}"
+    }
   },
-  "successColor": {
-    "$value": "{spooliq.success}"
+  "brand": {
+    "base": {
+      "$value": "{spooliq.primary.500}"
+    },
+    "hover": {
+      "$value": "{spooliq.primary.600}"
+    },
+    "pressed": {
+      "$value": "{spooliq.primary.700}"
+    },
+    "soft": {
+      "$value": "{spooliq.primary.50}"
+    },
+    "softBorder": {
+      "$value": "{spooliq.primary.200}"
+    },
+    "subtle": {
+      "$value": "{spooliq.primary.100}"
+    }
   },
-  "successSurface": {
-    "$value": "{spooliq.successLight}"
+  "secondary": {
+    "base": {
+      "$value": "{spooliq.accent.500}"
+    },
+    "soft": {
+      "$value": "{spooliq.accent.50}"
+    }
   },
-  "successText": {
-    "$value": "{spooliq.successDark}"
+  "accent": {
+    "base": {
+      "$value": "{spooliq.accent.500}"
+    },
+    "soft": {
+      "$value": "{spooliq.accent.50}"
+    }
   },
-  "warningColor": {
-    "$value": "{spooliq.warning}"
-  },
-  "warningSurface": {
-    "$value": "{spooliq.warningLight}"
-  },
-  "warningText": {
-    "$value": "{spooliq.warningDark}"
+  "feedback": {
+    "success": {
+      "solid": {
+        "$value": "{spooliq.success}"
+      },
+      "soft": {
+        "$value": "{spooliq.successLight}"
+      },
+      "onSoft": {
+        "$value": "{spooliq.successDark}"
+      }
+    },
+    "warning": {
+      "solid": {
+        "$value": "{spooliq.warning}"
+      },
+      "soft": {
+        "$value": "{spooliq.warningLight}"
+      },
+      "onSoft": {
+        "$value": "{spooliq.warningDark}"
+      }
+    },
+    "danger": {
+      "solid": {
+        "$value": "{spooliq.error}"
+      },
+      "soft": {
+        "$value": "{spooliq.errorLight}"
+      },
+      "onSoft": {
+        "$value": "{spooliq.errorDark}"
+      }
+    },
+    "info": {
+      "solid": {
+        "$value": "{spooliq.info}"
+      },
+      "soft": {
+        "$value": "{spooliq.infoLight}"
+      },
+      "onSoft": {
+        "$value": "{spooliq.infoDark}"
+      }
+    }
   },
   "urgencySurface": {
-    "$value": "{spooliq.errorLight}"
-  },
-  "errorColor": {
-    "$value": "{spooliq.error}"
-  },
-  "errorSurface": {
-    "$value": "{spooliq.errorLight}"
-  },
-  "errorText": {
-    "$value": "{spooliq.errorDark}"
-  },
-  "infoSurface": {
-    "$value": "{spooliq.infoLight}"
-  },
-  "infoText": {
-    "$value": "{spooliq.infoDark}"
-  },
-  "primaryHover": {
-    "$value": "{spooliq.primary.600}"
-  },
-  "primaryPress": {
-    "$value": "{spooliq.primary.700}"
-  },
-  "primarySubtle": {
-    "$value": "{spooliq.primary.100}"
-  },
-  "onPrimary": {
-    "$value": "{spooliq.neutral.0}"
-  },
-  "surfaceElevated": {
-    "$value": "{spooliq.neutral.0}"
+    "$value": "{spooliq.errorLight}",
+    "$description": "Legacy-only slot: urgency surface for high-priority items. Not part of the v4 contract; removed in v5."
   },
   "$extensions": {
     "com.forma.contrast-waivers": [
       {
-        "pair": "onPrimary-on-primaryColor",
+        "pair": "text.onBrand-on-brand.base",
         "ratio": 2.78,
         "reason": "SpoolIQ pairs its coral primary (#FF6B6B) with a white onPrimary — the existing button pairing mirrored from spooliq-web. Measured 2.78:1 (< 4.5:1). Brand colours are carried over unchanged in the phase-1 token migration; revisit when the SpoolIQ palette is retuned."
       },
       {
-        "pair": "successText-on-successSurface",
+        "pair": "feedback.success.onSoft-on-feedback.success.soft",
         "ratio": 3.63,
         "reason": "SpoolIQ successDark (#008489) on successLight (#D4EDDA) measures 3.63:1 (< 4.5:1). Existing brand status colours, carried over unchanged in phase 1."
+      },
+      {
+        "pair": "text.secondary-on-surface.base",
+        "ratio": 4.23,
+        "reason": "SpoolIQ neutral/500 (#7B7B7B) muted text on the white surface.base measures 4.23:1 (< 4.5:1). New v4 pair; existing brand neutral carried over unchanged in the colour-contract phase, revisit when the SpoolIQ palette is retuned."
+      },
+      {
+        "pair": "text.secondary-on-bg.canvas",
+        "ratio": 3.95,
+        "reason": "SpoolIQ neutral/500 (#7B7B7B) muted text on the neutral/50 bg.canvas measures 3.95:1 (< 4.5:1). New v4 pair; existing brand neutral carried over unchanged in the colour-contract phase, revisit when the SpoolIQ palette is retuned."
       }
     ]
   }
