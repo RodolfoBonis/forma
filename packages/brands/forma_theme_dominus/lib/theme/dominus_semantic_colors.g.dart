@@ -5,43 +5,78 @@
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_dominus/tokens/dominus_colors.dart';
 
-/// Generated semantic colour mapping for the dominus brand.
+/// Generated v4 semantic colours (FormaColors) for the dominus brand.
 ///
-/// Maps the Forma contract slots to brand primitives (and derived steps).
-/// Consumed by the hand-written theme.
+/// Maps the Forma v4 contract to brand primitives. Read it via
+/// `context.forma.colors`.
 abstract final class DominusSemanticColors {
   /// Semantic Forma colours for the Dominus dark theme (dark-only).
-  static const FormaThemeExtension dark = FormaThemeExtension(
-    appBackground: DominusColors.bgCanvas,
-    cardBackground: DominusColors.bgSurface,
-    primaryColor: DominusColors.brandPrimary,
-    primarySurface: DominusColors.brandPrimarySubtle,
-    primaryBorder: DominusColors.brandPrimaryBorder,
-    secondaryColor: DominusColors.roleSub,
-    secondarySurface: DominusColors.roleSubSubtle,
-    accentColor: DominusColors.brass,
-    accentSurface: DominusColors.brassSubtle,
-    textPrimary: DominusColors.textPrimary,
-    textMuted: DominusColors.textSecondary,
-    textHint: DominusColors.textMuted,
-    border: DominusColors.borderSubtle,
-    borderStrong: DominusColors.borderDefault,
-    successColor: DominusColors.success,
-    successSurface: DominusColors.successSurface,
-    successText: DominusColors.successText,
-    warningColor: DominusColors.warning,
-    warningSurface: DominusColors.warningSurface,
-    warningText: DominusColors.warningText,
-    urgencySurface: DominusColors.safewordSurface,
-    errorColor: DominusColors.danger,
-    errorSurface: DominusColors.dangerSurface,
-    errorText: DominusColors.dangerText,
-    infoSurface: DominusColors.infoSurface,
-    infoText: DominusColors.infoText,
-    primaryHover: DominusColors.brandPrimaryHover,
-    primaryPress: DominusColors.brandPrimaryPress,
-    primarySubtle: DominusColors.brandPrimarySubtle,
-    onPrimary: DominusColors.textOnPrimary,
-    surfaceElevated: DominusColors.bgSurfaceElevated,
+  static const FormaColors dark = FormaColors(
+    bg: FormaBgColors(
+      canvas: DominusColors.bgCanvas,
+      subtle: DominusColors.bgCanvas,
+    ),
+    surface: FormaSurfaceColors(
+      base: DominusColors.bgSurface,
+      raised: DominusColors.bgSurfaceElevated,
+      sunken: DominusColors.bgCanvas,
+    ),
+    text: FormaTextColors(
+      primary: DominusColors.textPrimary,
+      secondary: DominusColors.textSecondary,
+      tertiary: DominusColors.textMuted,
+      disabled: DominusColors.textMuted,
+      brand: DominusColors.brandPrimary,
+      onBrand: DominusColors.textOnPrimary,
+    ),
+    border: FormaBorderColors(
+      subtle: DominusColors.borderSubtle,
+      base: DominusColors.borderSubtle,
+      strong: DominusColors.borderDefault,
+      focus: DominusColors.brandPrimary,
+    ),
+    icon: FormaIconColors(
+      base: DominusColors.textPrimary,
+      muted: DominusColors.textMuted,
+      onBrand: DominusColors.textOnPrimary,
+    ),
+    brand: FormaBrandColors(
+      base: DominusColors.brandPrimary,
+      hover: DominusColors.brandPrimaryHover,
+      pressed: DominusColors.brandPrimaryPress,
+      soft: DominusColors.brandPrimarySubtle,
+      softBorder: DominusColors.brandPrimaryBorder,
+      subtle: DominusColors.brandPrimarySubtle,
+    ),
+    secondary: FormaSecondaryColors(
+      base: DominusColors.roleSub,
+      soft: DominusColors.roleSubSubtle,
+    ),
+    accent: FormaAccentColors(
+      base: DominusColors.brass,
+      soft: DominusColors.brassSubtle,
+    ),
+    feedback: FormaFeedbackColors(
+      success: FormaFeedbackTone(
+        solid: DominusColors.success,
+        soft: DominusColors.successSurface,
+        onSoft: DominusColors.successText,
+      ),
+      warning: FormaFeedbackTone(
+        solid: DominusColors.warning,
+        soft: DominusColors.warningSurface,
+        onSoft: DominusColors.warningText,
+      ),
+      danger: FormaFeedbackTone(
+        solid: DominusColors.danger,
+        soft: DominusColors.dangerSurface,
+        onSoft: DominusColors.dangerText,
+      ),
+      info: FormaFeedbackTone(
+        solid: DominusColors.info,
+        soft: DominusColors.infoSurface,
+        onSoft: DominusColors.infoText,
+      ),
+    ),
   );
 }

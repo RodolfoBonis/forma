@@ -1,4 +1,5 @@
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:forma_theme_spooliq/theme/spooliq_legacy_colors.g.dart';
 import 'package:forma_theme_spooliq/theme/spooliq_semantic_colors.g.dart';
 import 'package:forma_theme_spooliq/tokens/spooliq_colors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,25 +10,33 @@ import 'package:material_ui/material_ui.dart';
 /// controls, 8px radii). Apply with
 /// `MaterialApp(theme: SpooliqTheme.light, darkTheme: SpooliqTheme.dark)`.
 ///
-/// The semantic colour mappings come from the generated
-/// [SpooliqSemanticColors] (source of truth: `tokens/`).
+/// The legacy colour contract comes from the generated [SpooliqLegacyColors];
+/// the v4 [FormaColors] contract (read via `context.forma.colors`) comes from
+/// [SpooliqSemanticColors]. Source of truth for both: `tokens/`.
 abstract final class SpooliqTheme {
-  /// Semantic colors for the light variant.
-  static const FormaThemeExtension lightColors = SpooliqSemanticColors.light;
+  /// Semantic colors for the light variant (legacy contract).
+  static const FormaThemeExtension lightColors = SpooliqLegacyColors.light;
 
-  /// Semantic colors for the dark variant.
-  static const FormaThemeExtension darkColors = SpooliqSemanticColors.dark;
+  /// Semantic colors for the dark variant (legacy contract).
+  static const FormaThemeExtension darkColors = SpooliqLegacyColors.dark;
 
   /// SpoolIQ light theme.
-  static ThemeData get light => _build(lightColors, Brightness.light);
+  static ThemeData get light =>
+      _build(lightColors, SpooliqSemanticColors.light, Brightness.light);
 
   /// SpoolIQ dark theme.
-  static ThemeData get dark => _build(darkColors, Brightness.dark);
+  static ThemeData get dark =>
+      _build(darkColors, SpooliqSemanticColors.dark, Brightness.dark);
 
-  static ThemeData _build(FormaThemeExtension c, Brightness brightness) {
+  static ThemeData _build(
+    FormaThemeExtension c,
+    FormaColors colors,
+    Brightness brightness,
+  ) {
     const shape = FormaShapeExtension.desktop;
     final base = FormaTheme.build(
       extension: c,
+      colors: colors,
       fontFamily: 'Inter',
       seedColor: SpooliqColors.primary500,
       brightness: brightness,

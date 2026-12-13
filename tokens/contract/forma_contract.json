@@ -1,45 +1,171 @@
 {
-  "$description": "The Forma semantic colour contract: the FormaThemeExtension slots every brand x mode fills, and the foreground/background contrast pairs each must satisfy (or waive).",
-  "slots": {
-    "appBackground": { "required": true, "description": "Main scaffold / page background." },
-    "cardBackground": { "required": true, "description": "Default card / container surface." },
-    "primaryColor": { "required": true, "description": "Primary brand color for key actions and accents." },
-    "primarySurface": { "required": true, "description": "Light tinted surface for primary-related containers." },
-    "primaryBorder": { "required": true, "description": "Border color used alongside primary surfaces." },
-    "secondaryColor": { "required": true, "description": "Secondary brand color." },
-    "secondarySurface": { "required": true, "description": "Light tinted surface for secondary containers." },
-    "accentColor": { "required": true, "description": "Accent color for highlights and decorative elements." },
-    "accentSurface": { "required": true, "description": "Light tinted surface for accent containers." },
-    "textPrimary": { "required": true, "description": "Primary text color — headings, body copy." },
-    "textMuted": { "required": true, "description": "Muted text color — secondary labels, metadata." },
-    "textHint": { "required": true, "description": "Hint text color — placeholders, disabled labels." },
-    "border": { "required": true, "description": "Default border / divider color." },
-    "borderStrong": { "required": true, "description": "Stronger border for focused or emphasized elements." },
-    "successColor": { "required": true, "description": "Success semantic color — icons, indicators." },
-    "successSurface": { "required": true, "description": "Success surface background." },
-    "successText": { "required": true, "description": "Success foreground text." },
-    "warningColor": { "required": true, "description": "Warning semantic color — icons, indicators." },
-    "warningSurface": { "required": true, "description": "Warning surface background." },
-    "warningText": { "required": true, "description": "Warning foreground text." },
-    "urgencySurface": { "required": true, "description": "Urgency surface background (high-priority items)." },
-    "errorColor": { "required": true, "description": "Error / destructive semantic color." },
-    "errorSurface": { "required": true, "description": "Error surface background." },
-    "errorText": { "required": true, "description": "Error foreground text." },
-    "infoSurface": { "required": true, "description": "Informational surface background." },
-    "infoText": { "required": true, "description": "Informational foreground text." },
-    "primaryHover": { "required": false, "fallbackSlot": "primaryColor", "description": "Primary brand color in the hovered state." },
-    "primaryPress": { "required": false, "fallbackSlot": "primaryColor", "description": "Primary brand color in the pressed state." },
-    "primarySubtle": { "required": false, "fallbackSlot": "primarySurface", "description": "Subtle primary-tinted surface." },
-    "onPrimary": { "required": false, "fallbackHex": "#FFFFFF", "description": "Foreground color rendered on top of primaryColor." },
-    "surfaceElevated": { "required": false, "fallbackSlot": "cardBackground", "description": "Elevated surface above cardBackground." }
+  "$description": "The Forma v4 semantic colour contract: the grouped FormaColors slots every brand x mode fills, the foreground/background contrast pairs each must satisfy (or waive), and the mapping from every legacy FormaThemeExtension slot to the v4 token that replaces it. The legacy holder is generated from the v4 values through this mapping, so a mode is authored once.",
+  "root": {
+    "class": "FormaColors",
+    "target": "lib/src/theme/forma_colors",
+    "description": "The Forma v4 semantic colour contract.\n\nA grouped set of brand colours every Forma theme fills in. Read it from the active theme via `context.forma.colors` (e.g. `context.forma.colors.text.primary`). Immutable; combine with [copyWith] and interpolate with [FormaColors.lerp]."
+  },
+  "groups": [
+    {
+      "field": "bg",
+      "class": "FormaBgColors",
+      "description": "Page-level background colours.",
+      "tokens": [
+        { "name": "canvas", "description": "The main page / scaffold background." },
+        { "name": "subtle", "description": "A slightly recessed page background, below [canvas]." }
+      ]
+    },
+    {
+      "field": "surface",
+      "class": "FormaSurfaceColors",
+      "description": "Container surface colours.",
+      "tokens": [
+        { "name": "base", "description": "The default container / card surface." },
+        { "name": "raised", "description": "An elevated surface above [base] (sheets, popovers, raised cards)." },
+        { "name": "sunken", "description": "An inset / well surface below [base]." }
+      ]
+    },
+    {
+      "field": "text",
+      "class": "FormaTextColors",
+      "description": "Foreground text colours.",
+      "tokens": [
+        { "name": "primary", "description": "Primary text — headings and body copy." },
+        { "name": "secondary", "description": "Secondary text — supporting labels and metadata." },
+        { "name": "tertiary", "description": "Tertiary text — hints, placeholders and captions." },
+        { "name": "disabled", "description": "Disabled / inactive text and labels." },
+        { "name": "brand", "description": "Brand-coloured text on neutral or soft surfaces." },
+        { "name": "onBrand", "description": "Text rendered on top of a brand fill." }
+      ]
+    },
+    {
+      "field": "border",
+      "class": "FormaBorderColors",
+      "description": "Border and divider colours.",
+      "tokens": [
+        { "name": "subtle", "description": "A low-emphasis border / divider." },
+        { "name": "base", "description": "The default border / divider." },
+        { "name": "strong", "description": "A high-emphasis border for emphasised elements." },
+        { "name": "focus", "description": "The focus-ring / active-input border." }
+      ]
+    },
+    {
+      "field": "icon",
+      "class": "FormaIconColors",
+      "description": "Icon tint colours.",
+      "tokens": [
+        { "name": "base", "description": "The default icon tint on neutral surfaces." },
+        { "name": "muted", "description": "A low-emphasis icon tint." },
+        { "name": "onBrand", "description": "Icon tint on top of a brand fill." }
+      ]
+    },
+    {
+      "field": "brand",
+      "class": "FormaBrandColors",
+      "description": "Primary brand colours and their interaction steps.",
+      "tokens": [
+        { "name": "base", "description": "The primary brand colour for key actions and accents." },
+        { "name": "hover", "description": "The brand colour in the hovered state." },
+        { "name": "pressed", "description": "The brand colour in the pressed state." },
+        { "name": "soft", "description": "A soft, tinted surface for brand-related containers." },
+        { "name": "softBorder", "description": "The border that sits alongside [soft] surfaces." },
+        { "name": "subtle", "description": "A subtle brand-tinted surface, distinct from [soft]." }
+      ]
+    },
+    {
+      "field": "secondary",
+      "class": "FormaSecondaryColors",
+      "description": "Secondary brand colours.",
+      "tokens": [
+        { "name": "base", "description": "The secondary brand colour." },
+        { "name": "soft", "description": "A soft, tinted surface for secondary containers." }
+      ]
+    },
+    {
+      "field": "accent",
+      "class": "FormaAccentColors",
+      "description": "Accent colours for highlights and decoration.",
+      "tokens": [
+        { "name": "base", "description": "The accent colour for highlights and decorative elements." },
+        { "name": "soft", "description": "A soft, tinted surface for accent containers." }
+      ]
+    },
+    {
+      "field": "feedback",
+      "class": "FormaFeedbackColors",
+      "description": "Status / feedback colours, each carrying a solid, soft and onSoft tone.",
+      "toneClass": "FormaFeedbackTone",
+      "toneDescription": "A single status tone: a solid colour plus its soft surface and the foreground that sits on that surface.",
+      "tones": [
+        { "name": "solid", "description": "The solid status colour — icons and indicators." },
+        { "name": "soft", "description": "A soft status surface background." },
+        { "name": "onSoft", "description": "The foreground text / icon colour on the [soft] surface." }
+      ],
+      "tokens": [
+        { "name": "success", "description": "Success — a positive or completed state." },
+        { "name": "warning", "description": "Warning — a cautionary state that needs attention." },
+        { "name": "danger", "description": "Danger — an error or destructive state." },
+        { "name": "info", "description": "Info — a neutral, informational state." }
+      ]
+    }
+  ],
+  "legacy": {
+    "appBackground": "bg.canvas",
+    "cardBackground": "surface.base",
+    "surfaceElevated": "surface.raised",
+    "primaryColor": "brand.base",
+    "primaryHover": "brand.hover",
+    "primaryPress": "brand.pressed",
+    "primarySurface": "brand.soft",
+    "primaryBorder": "brand.softBorder",
+    "primarySubtle": "brand.subtle",
+    "onPrimary": "text.onBrand",
+    "secondaryColor": "secondary.base",
+    "secondarySurface": "secondary.soft",
+    "accentColor": "accent.base",
+    "accentSurface": "accent.soft",
+    "textPrimary": "text.primary",
+    "textMuted": "text.secondary",
+    "textHint": "text.tertiary",
+    "border": "border.base",
+    "borderStrong": "border.strong",
+    "successColor": "feedback.success.solid",
+    "successSurface": "feedback.success.soft",
+    "successText": "feedback.success.onSoft",
+    "warningColor": "feedback.warning.solid",
+    "warningSurface": "feedback.warning.soft",
+    "warningText": "feedback.warning.onSoft",
+    "errorColor": "feedback.danger.solid",
+    "errorSurface": "feedback.danger.soft",
+    "errorText": "feedback.danger.onSoft",
+    "infoSurface": "feedback.info.soft",
+    "infoText": "feedback.info.onSoft",
+    "urgencySurface": {
+      "legacyOnly": true,
+      "description": "Urgency surface background for high-priority items. Domain-specific and not part of the v4 contract; kept as a legacy-only slot each mode still supplies, and going away in v5."
+    }
+  },
+  "legacyFallbacks": {
+    "bg.subtle": "bg.canvas",
+    "surface.sunken": "bg.canvas",
+    "text.disabled": "text.tertiary",
+    "text.brand": "brand.base",
+    "border.subtle": "border.base",
+    "border.focus": "brand.base",
+    "icon.base": "text.primary",
+    "icon.muted": "text.tertiary",
+    "icon.onBrand": "text.onBrand",
+    "feedback.info.solid": "feedback.info.onSoft"
   },
   "contrast": [
-    { "id": "textPrimary-on-appBackground", "foreground": "textPrimary", "background": "appBackground", "minRatio": 4.5 },
-    { "id": "textPrimary-on-cardBackground", "foreground": "textPrimary", "background": "cardBackground", "minRatio": 4.5 },
-    { "id": "onPrimary-on-primaryColor", "foreground": "onPrimary", "background": "primaryColor", "minRatio": 4.5 },
-    { "id": "successText-on-successSurface", "foreground": "successText", "background": "successSurface", "minRatio": 4.5 },
-    { "id": "warningText-on-warningSurface", "foreground": "warningText", "background": "warningSurface", "minRatio": 4.5 },
-    { "id": "errorText-on-errorSurface", "foreground": "errorText", "background": "errorSurface", "minRatio": 4.5 },
-    { "id": "infoText-on-infoSurface", "foreground": "infoText", "background": "infoSurface", "minRatio": 4.5 }
+    { "id": "text.primary-on-bg.canvas", "foreground": "text.primary", "background": "bg.canvas", "minRatio": 4.5 },
+    { "id": "text.primary-on-surface.base", "foreground": "text.primary", "background": "surface.base", "minRatio": 4.5 },
+    { "id": "text.secondary-on-surface.base", "foreground": "text.secondary", "background": "surface.base", "minRatio": 4.5 },
+    { "id": "text.secondary-on-bg.canvas", "foreground": "text.secondary", "background": "bg.canvas", "minRatio": 4.5 },
+    { "id": "text.onBrand-on-brand.base", "foreground": "text.onBrand", "background": "brand.base", "minRatio": 4.5 },
+    { "id": "feedback.success.onSoft-on-feedback.success.soft", "foreground": "feedback.success.onSoft", "background": "feedback.success.soft", "minRatio": 4.5 },
+    { "id": "feedback.warning.onSoft-on-feedback.warning.soft", "foreground": "feedback.warning.onSoft", "background": "feedback.warning.soft", "minRatio": 4.5 },
+    { "id": "feedback.danger.onSoft-on-feedback.danger.soft", "foreground": "feedback.danger.onSoft", "background": "feedback.danger.soft", "minRatio": 4.5 },
+    { "id": "feedback.info.onSoft-on-feedback.info.soft", "foreground": "feedback.info.onSoft", "background": "feedback.info.soft", "minRatio": 4.5 }
   ]
 }

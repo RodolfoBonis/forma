@@ -1,44 +1,127 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:forma_tokens/forma_tokens.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
-/// A small, self-contained token tree the pipeline can run against. Tests tweak
-/// individual files via [files] before calling [materialise].
-class _Fixture {
-  new() : files = Map<String, String>.from(_baseline);
+/// The real v4 contract, read from the repo so the fixture never drifts from
+/// the shipped contract. The pipeline package's cwd under `dart test` is its
+/// own directory, so the repo root is two levels up.
+String _realContract() {
+  final file = File(
+    p.join(
+      Directory.current.path,
+      '..',
+      '..',
+      'tokens',
+      'contract',
+      'forma_contract.json',
+    ),
+  );
+  return file.readAsStringSync();
+}
 
-  final Map<String, String> files;
-
-  void materialise(Directory root) {
-    files.forEach((rel, content) {
-      File(p.join(root.path, rel))
-        ..parent.createSync(recursive: true)
-        ..writeAsStringSync(content);
-    });
+/// Builds a complete v4 mode document that fills every contract token with an
+/// alias to an `acme` primitive, plus the legacy-only `urgencySurface` and a
+/// `brand.hover` mix. [leaves] overrides individual dotted paths.
+String _modeJson({
+  Map<String, Object?> leaves = const <String, Object?>{},
+  Map<String, Object?>? extensions,
+  String? description,
+}) {
+  // Default alias per path family, chosen so every contrast pair passes:
+  // black text on white surfaces (21:1), white onBrand on the #804020 brand
+  // base (7.86:1), black onSoft on white soft (21:1).
+  const white = <String>{
+    'bg.canvas',
+    'bg.subtle',
+    'surface.base',
+    'surface.raised',
+    'surface.sunken',
+    'text.onBrand',
+    'icon.onBrand',
+    'brand.soft',
+    'brand.subtle',
+    'secondary.soft',
+    'accent.soft',
+    'feedback.success.soft',
+    'feedback.warning.soft',
+    'feedback.danger.soft',
+    'feedback.info.soft',
+  };
+  const brand = <String>{
+    'brand.base',
+    'text.brand',
+    'border.focus',
+    'brand.softBorder',
+    'secondary.base',
+    'accent.base',
+    'feedback.success.solid',
+    'feedback.warning.solid',
+    'feedback.danger.solid',
+    'feedback.info.solid',
+  };
+  String aliasFor(String path) {
+    if (white.contains(path)) return '{acme.white}';
+    if (brand.contains(path)) return '{acme.brand.500}';
+    if (path == 'brand.pressed') return '{acme.brand.700}';
+    return '{acme.black}';
   }
-}
 
-const _contract = '''
-{
-  "slots": {
-    "appBackground": { "required": true, "description": "bg" },
-    "textPrimary": { "required": true },
-    "primaryColor": { "required": true },
-    "primaryHover": { "required": false, "fallbackSlot": "primaryColor" },
-    "onPrimary": { "required": false, "fallbackHex": "#FFFFFF" }
-  },
-  "contrast": [
-    {
-      "id": "textPrimary-on-appBackground",
-      "foreground": "textPrimary",
-      "background": "appBackground",
-      "minRatio": 4.5
+  final contract = ColorContract.fromJson(
+    jsonDecode(_realContract()) as Map<String, Object?>,
+    file: 'contract',
+  );
+  final flat = <String, Object?>{};
+  for (final path in contract.v4Paths) {
+    flat[path] = <String, Object?>{r'$value': aliasFor(path)};
+  }
+  // brand.hover is the default-pressed midpoint mix.
+  flat['brand.hover'] = <String, Object?>{
+    r'$value': <String, Object?>{
+      'colorSpace': 'srgb',
+      'components': <double>[
+        0.3764705882352941,
+        0.18823529411764706,
+        0.09411764705882353,
+      ],
+      'hex': '#603018',
+    },
+    r'$description': 'Midpoint hover.',
+    r'$extensions': <String, Object?>{
+      'com.forma.mix': <String, Object?>{
+        'a': '{acme.brand.500}',
+        'b': '{acme.brand.700}',
+        't': 0.5,
+      },
+    },
+  };
+  flat['urgencySurface'] = <String, Object?>{r'$value': '{acme.white}'};
+  flat.addAll(leaves);
+
+  final doc = <String, Object?>{
+    r'$type': 'color',
+    r'$description': ?description,
+  };
+  for (final entry in flat.entries) {
+    final segments = entry.key.split('.');
+    var node = doc;
+    for (var i = 0; i < segments.length - 1; i++) {
+      final existing = node[segments[i]];
+      if (existing is Map<String, Object?>) {
+        node = existing;
+      } else {
+        final child = <String, Object?>{};
+        node[segments[i]] = child;
+        node = child;
+      }
     }
-  ]
+    node[segments.last] = entry.value;
+  }
+  if (extensions != null) doc[r'$extensions'] = extensions;
+  return const JsonEncoder.withIndent('  ').convert(doc);
 }
-''';
 
 const _coreManifest = '''
 {
@@ -79,6 +162,11 @@ const _brandManifest = '''
     "class": "AcmeSemanticColors",
     "target": "lib/acme_semantic_colors",
     "classModifier": "abstract final class",
+    "legacy": {
+      "class": "AcmeLegacyColors",
+      "target": "lib/acme_legacy_colors",
+      "classModifier": "abstract final class"
+    },
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" }
     ]
@@ -127,42 +215,61 @@ const _primitives = r'''
 }
 ''';
 
-const _mode = r'''
-{
-  "$type": "color",
-  "$description": "Acme light.",
-  "appBackground": { "$value": "{acme.white}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" },
-  "primaryHover": {
-    "$value": {
-      "colorSpace": "srgb",
-      "components": [0.3764705882352941, 0.18823529411764706, 0.09411764705882353],
-      "hex": "#603018"
-    },
-    "$description": "Midpoint hover.",
-    "$extensions": {
-      "com.forma.mix": {
-        "a": "{acme.brand.500}",
-        "b": "{acme.brand.700}",
-        "t": 0.5
-      }
-    }
+const _modePath = 'tokens/brands/acme/modes/light.json';
+const _primitivesPath = 'tokens/brands/acme/primitives.json';
+
+/// A small, self-contained token tree the pipeline can run against. Tests tweak
+/// individual files via [files] before calling [materialise].
+class _Fixture {
+  new() : files = Map<String, String>.from(_baseline());
+
+  final Map<String, String> files;
+
+  void materialise(Directory root) {
+    files.forEach((rel, content) {
+      File(p.join(root.path, rel))
+        ..parent.createSync(recursive: true)
+        ..writeAsStringSync(content);
+    });
   }
 }
-''';
 
-const _baseline = <String, String>{
-  'tokens/contract/forma_contract.json': _contract,
+Map<String, String> _baseline() => <String, String>{
+  'tokens/contract/forma_contract.json': _realContract(),
   'tokens/core/manifest.json': _coreManifest,
   'tokens/core/scale.json': _scale,
   'tokens/brands/acme/manifest.json': _brandManifest,
   'tokens/brands/acme/primitives.json': _primitives,
-  'tokens/brands/acme/modes/light.json': _mode,
+  'tokens/brands/acme/modes/light.json': _modeJson(description: 'Acme light.'),
 };
 
-const _modePath = 'tokens/brands/acme/modes/light.json';
-const _primitivesPath = 'tokens/brands/acme/primitives.json';
+/// A copy of the real contract JSON with [mutate] applied, re-encoded.
+String _contractWith(void Function(Map<String, Object?> json) mutate) {
+  final json = jsonDecode(_realContract()) as Map<String, Object?>;
+  mutate(json);
+  return const JsonEncoder.withIndent('  ').convert(json);
+}
+
+/// A `com.forma.mix` slot value: the #603018 midpoint of `acme.brand.500` and
+/// `acme.brand.700` at t=0.5. [a] overrides the first operand.
+Map<String, Object?> _mix({String a = '{acme.brand.500}'}) => <String, Object?>{
+  r'$value': <String, Object?>{
+    'colorSpace': 'srgb',
+    'components': <double>[
+      0.3764705882352941,
+      0.18823529411764706,
+      0.09411764705882353,
+    ],
+    'hex': '#603018',
+  },
+  r'$extensions': <String, Object?>{
+    'com.forma.mix': <String, Object?>{
+      'a': a,
+      'b': '{acme.brand.700}',
+      't': 0.5,
+    },
+  },
+};
 
 void main() {
   late Directory root;
@@ -179,7 +286,8 @@ void main() {
   }
 
   group('a passing build', () {
-    test('emits the expected Dart and is deterministic', () {
+    test('emits the v4 + legacy holders, contract classes and is '
+        'deterministic', () {
       final result = runFixture(_Fixture());
 
       expect(result.orphans, isEmpty);
@@ -189,45 +297,89 @@ void main() {
         'packages/brands/acme/lib/acme_colors.g.dart',
       );
       expect(colors, contains('static const Color white = Color(0xFFFFFFFF);'));
-      // A same-class alias emits a bare member reference (item 5).
       expect(colors, contains('static const Color onBrand = white;'));
-      // The com.forma.dartName override is honoured.
       expect(
         colors,
         contains('static const Color brandBlueLegacy = Color(0xFF0000FF);'),
       );
-      // A colour with alpha round-trips to an 8-digit ARGB literal.
       expect(colors, contains('static const Color scrim = Color(0x80000000);'));
 
-      final semantic = contentOf(
+      // The v4 FormaColors holder: grouped, with the mix carrying a `!` for the
+      // required brand.hover field.
+      final v4 = contentOf(
         result,
         'packages/brands/acme/lib/acme_semantic_colors.g.dart',
       );
-      expect(semantic, contains('appBackground: AcmeColors.white,'));
-      expect(semantic, contains('primaryColor: AcmeColors.brand500,'));
-      // The mix slot emits Color.lerp of the two operands (item 2).
+      expect(v4, contains('static final FormaColors light = FormaColors('));
+      expect(v4, contains('bg: const FormaBgColors('));
+      expect(v4, contains('base: AcmeColors.brand500,'));
       expect(
-        semantic,
+        v4,
         contains(
-          'primaryHover: Color.lerp(AcmeColors.brand500, AcmeColors.brand700',
+          'hover: Color.lerp(AcmeColors.brand500, AcmeColors.brand700, 0.5)!,',
         ),
       );
-      // The slot's $description becomes a // comment above it (item 9).
-      expect(semantic, contains('// Midpoint hover.'));
 
-      // The override is reported.
+      // The legacy FormaThemeExtension holder, via the mapping: the mix maps to
+      // the optional primaryHover (a Color?), so no `!`.
+      final legacy = contentOf(
+        result,
+        'packages/brands/acme/lib/acme_legacy_colors.g.dart',
+      );
+      expect(
+        legacy,
+        contains('FormaThemeExtension light = FormaThemeExtension('),
+      );
+      expect(legacy, contains('primaryColor: AcmeColors.brand500,'));
+      expect(
+        legacy,
+        contains(
+          'primaryHover: Color.lerp(AcmeColors.brand500, AcmeColors.brand700, '
+          '0.5),',
+        ),
+      );
+      expect(legacy, contains('urgencySurface: AcmeColors.white,'));
+
+      // The slot $description is emitted as a // comment in both holders.
+      expect(v4, contains('// Midpoint hover.'));
+      expect(legacy, contains('// Midpoint hover.'));
+
+      // The applied com.forma.dartName override is reported.
       expect(
         result.overrides.map((o) => o.dartName),
         contains('brandBlueLegacy'),
       );
 
-      // Resolved JSON carries the alpha component and hex, and the mix.
+      // The v4 contract classes land in the foundation package: final classes,
+      // a lerp factory, and the fromLegacy factory (item 6 / item 5).
+      final contract = contentOf(
+        result,
+        'packages/core/foundation/lib/src/theme/forma_colors.g.dart',
+      );
+      expect(contract, contains('final class FormaColors {'));
+      expect(contract, contains('final class FormaBgColors {'));
+      expect(contract, contains('final class FormaFeedbackTone {'));
+      expect(contract, contains('factory lerp(FormaColors a, FormaColors b,'));
+      expect(
+        contract,
+        contains('factory fromLegacy(FormaThemeExtension legacy)'),
+      );
+      // The retired static-method lint ignore is gone.
+      expect(
+        contract,
+        isNot(contains('prefer_constructors_over_static_methods')),
+      );
+
+      // Resolved JSON carries v4 tokens, the alpha primitive and the mix.
       final resolved = contentOf(result, 'tokens/tokens.resolved.json');
+      expect(resolved, contains('semantic.acme.light.bg.canvas'));
+      expect(resolved, contains('semantic.acme.light.feedback.success.solid'));
+      expect(resolved, contains('semantic.acme.light.urgencySurface'));
       expect(resolved, contains('"hex": "#00000080"'));
       expect(resolved, contains('"alpha": 0.5019607843137255'));
       expect(resolved, contains('"mix"'));
 
-      // Determinism: a second run produces byte-identical output.
+      // Determinism.
       final again = TokenPipeline(root: root.path).run();
       for (final file in result.files) {
         expect(contentOf(again, file.path), file.contents);
@@ -235,26 +387,59 @@ void main() {
     });
   });
 
+  group('v4 validation', () {
+    test('a mode missing a v4 token fails, naming the token', () {
+      // Author a mode without bg.subtle.
+      final full = jsonDecode(_modeJson()) as Map<String, Object?>;
+      (full['bg']! as Map<String, Object?>).remove('subtle');
+      final f = _Fixture()
+        ..files[_modePath] = const JsonEncoder.withIndent('  ').convert(full);
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('bg.subtle'), contains('empty')),
+          ),
+        ),
+      );
+    });
+
+    test('a mode with an unknown v4 token fails', () {
+      final full = jsonDecode(_modeJson()) as Map<String, Object?>;
+      (full['bg']! as Map<String, Object?>)['bogus'] = <String, Object?>{
+        r'$value': '{acme.white}',
+      };
+      final f = _Fixture()
+        ..files[_modePath] = const JsonEncoder.withIndent('  ').convert(full);
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('bg.bogus'), contains('unknown')),
+          ),
+        ),
+      );
+    });
+  });
+
   group('item 1 — waivers cannot mask a regression', () {
     test('a waiver on a pair that now passes is a stale-waiver error', () {
       final f = _Fixture()
-        ..files[_modePath] = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{acme.white}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" },
-  "$extensions": {
-    "com.forma.contrast-waivers": [
-      {
-        "pair": "textPrimary-on-appBackground",
-        "ratio": 1.04,
-        "reason": "stale"
-      }
-    ]
-  }
-}
-''';
+        ..files[_modePath] = _modeJson(
+          extensions: <String, Object?>{
+            'com.forma.contrast-waivers': <Object?>[
+              <String, Object?>{
+                'pair': 'text.primary-on-bg.canvas',
+                'ratio': 1.04,
+                'reason': 'stale',
+              },
+            ],
+          },
+        );
       expect(
         () => runFixture(f),
         throwsA(
@@ -269,19 +454,16 @@ void main() {
 
     test('a waiver without a ratio is rejected', () {
       final f = _Fixture()
-        ..files[_modePath] = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{acme.white}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" },
-  "$extensions": {
-    "com.forma.contrast-waivers": [
-      { "pair": "textPrimary-on-appBackground", "reason": "no ratio" }
-    ]
-  }
-}
-''';
+        ..files[_modePath] = _modeJson(
+          extensions: <String, Object?>{
+            'com.forma.contrast-waivers': <Object?>[
+              <String, Object?>{
+                'pair': 'text.primary-on-bg.canvas',
+                'reason': 'no ratio',
+              },
+            ],
+          },
+        );
       expect(
         () => runFixture(f),
         throwsA(
@@ -297,7 +479,7 @@ void main() {
 
   group('item 2 — a mix slot has one source of truth', () {
     test(r'fails when the written $value disagrees with lerp(a, b, t)', () {
-      // brand.700 is now black, so the midpoint shifts, but the slot still
+      // brand.700 is now black, so the midpoint shifts, but brand.hover still
       // declares #603018.
       final f = _Fixture()
         ..files[_primitivesPath] = r'''
@@ -318,11 +500,7 @@ void main() {
       }
     },
     "700": {
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [0, 0, 0],
-        "hex": "#000000"
-      }
+      "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
     }
   },
   "onBrand": { "$value": "{acme.white}" }
@@ -342,28 +520,28 @@ void main() {
 
     test('fails when a mix operand does not exist', () {
       final f = _Fixture()
-        ..files[_modePath] = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{acme.white}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" },
-  "primaryHover": {
-    "$value": {
-      "colorSpace": "srgb",
-      "components": [0.3764705882352941, 0.18823529411764706, 0.09411764705882353],
-      "hex": "#603018"
-    },
-    "$extensions": {
-      "com.forma.mix": {
-        "a": "{acme.brand.500}",
-        "b": "{acme.brand.999}",
-        "t": 0.5
-      }
-    }
-  }
-}
-''';
+        ..files[_modePath] = _modeJson(
+          leaves: <String, Object?>{
+            'brand.hover': <String, Object?>{
+              r'$value': <String, Object?>{
+                'colorSpace': 'srgb',
+                'components': <double>[
+                  0.3764705882352941,
+                  0.18823529411764706,
+                  0.09411764705882353,
+                ],
+                'hex': '#603018',
+              },
+              r'$extensions': <String, Object?>{
+                'com.forma.mix': <String, Object?>{
+                  'a': '{acme.brand.500}',
+                  'b': '{acme.brand.999}',
+                  't': 0.5,
+                },
+              },
+            },
+          },
+        );
       expect(
         () => runFixture(f),
         throwsA(
@@ -380,14 +558,11 @@ void main() {
   group('item 3 — contrast cannot pass spuriously', () {
     test('a translucent background is rejected', () {
       final f = _Fixture()
-        ..files[_modePath] = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{acme.scrim}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" }
-}
-''';
+        ..files[_modePath] = _modeJson(
+          leaves: <String, Object?>{
+            'bg.canvas': <String, Object?>{r'$value': '{acme.scrim}'},
+          },
+        );
       expect(
         () => runFixture(f),
         throwsA(
@@ -448,9 +623,7 @@ void main() {
     });
   });
 
-  group('check staleness (item 11)', () {
-    // Replicates the CLI `check` comparison (CRLF-normalised) so the test
-    // exercises the real staleness path, not a tautology.
+  group('check staleness', () {
     List<String> staleAgainstDisk(PipelineResult r) {
       final stale = <String>[];
       for (final file in r.files) {
@@ -475,11 +648,8 @@ void main() {
           ..parent.createSync(recursive: true)
           ..writeAsStringSync(file.contents);
       }
-
-      // Nothing edited: the real check path reports no staleness.
       expect(staleAgainstDisk(TokenPipeline(root: root.path).run()), isEmpty);
 
-      // Hand-edit one generated file.
       File(p.join(root.path, 'packages/brands/acme/lib/acme_colors.g.dart'))
           .writeAsStringSync('// tampered\n');
 
@@ -489,10 +659,9 @@ void main() {
       ]);
     });
 
-    test('a working tree with CRLF line endings is not stale (item 9)', () {
+    test('a working tree with CRLF line endings is not stale', () {
       final result = runFixture(_Fixture());
       for (final file in result.files) {
-        // Simulate core.autocrlf=true checking the file out with CRLF.
         File(p.join(root.path, file.path))
           ..parent.createSync(recursive: true)
           ..writeAsStringSync(file.contents.replaceAll('\n', '\r\n'));
@@ -546,14 +715,11 @@ void main() {
 
     test('a semantic slot aliasing a non-colour token fails', () {
       final f = _Fixture()
-        ..files[_modePath] = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{scale.xs}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" }
-}
-''';
+        ..files[_modePath] = _modeJson(
+          leaves: <String, Object?>{
+            'bg.canvas': <String, Object?>{r'$value': '{scale.xs}'},
+          },
+        );
       expect(
         () => runFixture(f),
         throwsA(
@@ -581,11 +747,7 @@ void main() {
   },
   "grp": {
     "$root": {
-      "$value": {
-        "colorSpace": "srgb",
-        "components": [0, 0, 0],
-        "hex": "#000000"
-      }
+      "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
     }
   }
 }
@@ -604,14 +766,13 @@ void main() {
 
     test(r'$ref references are rejected', () {
       final f = _Fixture()
-        ..files[_modePath] = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": { "$ref": "#/white" } },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" }
-}
-''';
+        ..files[_modePath] = _modeJson(
+          leaves: <String, Object?>{
+            'bg.canvas': <String, Object?>{
+              r'$value': <String, Object?>{r'$ref': '#/white'},
+            },
+          },
+        );
       expect(
         () => runFixture(f),
         throwsA(
@@ -625,8 +786,7 @@ void main() {
     });
   });
 
-  group('review hardening (items 2, 3, 4, 8)', () {
-    // A second brand so the cross-brand guard has a real other-brand root.
+  group('cross-brand guards and orphans', () {
     const otherManifest = '''
 {
   "brand": "other",
@@ -643,6 +803,11 @@ void main() {
     "class": "OtherSemanticColors",
     "target": "lib/other_semantic_colors",
     "classModifier": "abstract final class",
+    "legacy": {
+      "class": "OtherLegacyColors",
+      "target": "lib/other_legacy_colors",
+      "classModifier": "abstract final class"
+    },
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" }
     ]
@@ -657,33 +822,38 @@ void main() {
   },
   "black": {
     "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" }
+  },
+  "brand": {
+    "500": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.5019607843137255, 0.25098039215686274, 0.12549019607843137],
+        "hex": "#804020"
+      }
+    },
+    "700": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [0.25098039215686274, 0.12549019607843137, 0.06274509803921569],
+        "hex": "#402010"
+      }
+    }
   }
-}
-''';
-    const otherMode = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{other.white}" },
-  "textPrimary": { "$value": "{other.black}" },
-  "primaryColor": { "$value": "{other.black}" }
 }
 ''';
 
     _Fixture twoBrands() => _Fixture()
       ..files['tokens/brands/other/manifest.json'] = otherManifest
       ..files['tokens/brands/other/primitives.json'] = otherPrimitives
-      ..files['tokens/brands/other/modes/light.json'] = otherMode;
+      ..files['tokens/brands/other/modes/light.json'] = _modeJson();
 
-    test('item 2 — a semantic slot aliasing another brand is rejected', () {
+    test('a semantic slot aliasing another brand is rejected', () {
       final f = twoBrands()
-        ..files[_modePath] = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{acme.white}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{other.white}" }
-}
-''';
+        ..files[_modePath] = _modeJson(
+          leaves: <String, Object?>{
+            'bg.canvas': <String, Object?>{r'$value': '{other.white}'},
+          },
+        );
       expect(
         () => runFixture(f),
         throwsA(
@@ -696,30 +866,30 @@ void main() {
       );
     });
 
-    test('item 2 — a mix operand aliasing another brand is rejected', () {
+    test('a mix operand aliasing another brand is rejected', () {
       final f = twoBrands()
-        ..files[_modePath] = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{acme.white}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" },
-  "primaryHover": {
-    "$value": {
-      "colorSpace": "srgb",
-      "components": [0.3764705882352941, 0.18823529411764706, 0.09411764705882353],
-      "hex": "#603018"
-    },
-    "$extensions": {
-      "com.forma.mix": {
-        "a": "{other.white}",
-        "b": "{acme.brand.700}",
-        "t": 0.5
-      }
-    }
-  }
-}
-''';
+        ..files[_modePath] = _modeJson(
+          leaves: <String, Object?>{
+            'brand.hover': <String, Object?>{
+              r'$value': <String, Object?>{
+                'colorSpace': 'srgb',
+                'components': <double>[
+                  0.3764705882352941,
+                  0.18823529411764706,
+                  0.09411764705882353,
+                ],
+                'hex': '#603018',
+              },
+              r'$extensions': <String, Object?>{
+                'com.forma.mix': <String, Object?>{
+                  'a': '{other.white}',
+                  'b': '{acme.brand.700}',
+                  't': 0.5,
+                },
+              },
+            },
+          },
+        );
       expect(
         () => runFixture(f),
         throwsA(
@@ -732,119 +902,211 @@ void main() {
       );
     });
 
-    test(
-      'item 3 — deleting a brand surfaces its generated files as orphans',
-      () {
-        // Build the baseline to disk, then delete the brand's tokens entirely.
-        final result = runFixture(_Fixture());
-        for (final file in result.files) {
-          File(p.join(root.path, file.path))
-            ..parent.createSync(recursive: true)
-            ..writeAsStringSync(file.contents);
-        }
-        Directory(p.join(root.path, 'tokens', 'brands', 'acme'))
-            .deleteSync(recursive: true);
+    test('deleting a brand surfaces its generated files as orphans', () {
+      final result = runFixture(_Fixture());
+      for (final file in result.files) {
+        File(p.join(root.path, file.path))
+          ..parent.createSync(recursive: true)
+          ..writeAsStringSync(file.contents);
+      }
+      Directory(p.join(root.path, 'tokens', 'brands', 'acme'))
+          .deleteSync(recursive: true);
 
-        // The brand is gone from the manifests, but its left-behind .g.dart are
-        // still scanned (the scan covers all of packages/, not just the
-        // manifested dirs) and reported.
-        final again = TokenPipeline(root: root.path).run();
-        expect(
-          again.orphans,
-          containsAll(<String>[
-            'packages/brands/acme/lib/acme_colors.g.dart',
-            'packages/brands/acme/lib/acme_semantic_colors.g.dart',
-          ]),
-        );
-      },
-    );
+      final again = TokenPipeline(root: root.path).run();
+      expect(
+        again.orphans,
+        containsAll(<String>[
+          'packages/brands/acme/lib/acme_colors.g.dart',
+          'packages/brands/acme/lib/acme_semantic_colors.g.dart',
+          'packages/brands/acme/lib/acme_legacy_colors.g.dart',
+        ]),
+      );
+    });
+  });
 
+  group('item 1 — const-ness is per holder', () {
+    // A mode whose only mix is on a v4-only token (border.focus); every mapped
+    // legacy slot is a plain alias.
+    _Fixture v4OnlyMix() => _Fixture()
+      ..files[_modePath] = _modeJson(
+        leaves: <String, Object?>{
+          'brand.hover': <String, Object?>{r'$value': '{acme.brand.700}'},
+          'border.focus': _mix(),
+        },
+      );
+
+    test('a mix on a v4-only token keeps the legacy holder const', () {
+      final result = runFixture(v4OnlyMix());
+      final legacy = contentOf(
+        result,
+        'packages/brands/acme/lib/acme_legacy_colors.g.dart',
+      );
+      final v4 = contentOf(
+        result,
+        'packages/brands/acme/lib/acme_semantic_colors.g.dart',
+      );
+      // No legacy slot maps to border.focus, so the legacy holder stays const.
+      expect(legacy, contains('static const FormaThemeExtension light ='));
+      // The v4 holder carries the mix, so it is final; the border group is
+      // non-const (focus is a lerp) while bg stays const.
+      expect(v4, contains('static final FormaColors light ='));
+      expect(v4, contains('border: FormaBorderColors('));
+      expect(v4, contains('focus: Color.lerp('));
+      expect(v4, contains('bg: const FormaBgColors('));
+    });
+
+    test('a mix on a mapped token makes both holders final', () {
+      // Baseline: brand.hover mixes and maps to the optional primaryHover.
+      final result = runFixture(_Fixture());
+      final legacy = contentOf(
+        result,
+        'packages/brands/acme/lib/acme_legacy_colors.g.dart',
+      );
+      final v4 = contentOf(
+        result,
+        'packages/brands/acme/lib/acme_semantic_colors.g.dart',
+      );
+      expect(legacy, contains('static final FormaThemeExtension light ='));
+      expect(v4, contains('static final FormaColors light ='));
+      expect(v4, contains('brand: FormaBrandColors('));
+    });
+
+    test('a mix inside one feedback tone marks the other tones const', () {
+      final result = runFixture(
+        _Fixture()
+          ..files[_modePath] = _modeJson(
+            leaves: <String, Object?>{
+              'brand.hover': <String, Object?>{r'$value': '{acme.brand.700}'},
+              'feedback.danger.solid': _mix(),
+            },
+          ),
+      );
+      final v4 = contentOf(
+        result,
+        'packages/brands/acme/lib/acme_semantic_colors.g.dart',
+      );
+      final legacy = contentOf(
+        result,
+        'packages/brands/acme/lib/acme_legacy_colors.g.dart',
+      );
+      // The feedback group is non-const; the mix tone is a bare constructor…
+      expect(v4, contains('feedback: FormaFeedbackColors('));
+      expect(v4, contains('danger: FormaFeedbackTone('));
+      expect(v4, contains('solid: Color.lerp('));
+      // …but the sibling tones stay const.
+      expect(v4, contains('success: const FormaFeedbackTone('));
+      // errorColor maps to feedback.danger.solid (a required slot), so the
+      // legacy holder is final with the `!` the required field needs.
+      expect(legacy, contains('static final FormaThemeExtension light ='));
+      expect(legacy, contains('errorColor: Color.lerp('));
+    });
+  });
+
+  group('item 4 — mix validation (ported to the v4 fixture)', () {
     Matcher mixThrows(Object matcher) =>
         throwsA(isA<TokenError>().having((e) => e.message, 'message', matcher));
 
-    // Builds a fixture whose primaryHover carries a given mix JSON value.
-    _Fixture withMix(String mixJson) => _Fixture()
-      ..files[_modePath] =
-          '''
-{
-  "\$type": "color",
-  "appBackground": { "\$value": "{acme.white}" },
-  "textPrimary": { "\$value": "{acme.black}" },
-  "primaryColor": { "\$value": "{acme.brand.500}" },
-  "primaryHover": {
-    "\$value": {
-      "colorSpace": "srgb",
-      "components": [0.3764705882352941, 0.18823529411764706, 0.09411764705882353],
-      "hex": "#603018"
-    },
-    "\$extensions": { "com.forma.mix": $mixJson }
-  }
-}
-''';
+    _Fixture withBrandHover(Object? mixExtension) => _Fixture()
+      ..files[_modePath] = _modeJson(
+        leaves: <String, Object?>{
+          'brand.hover': <String, Object?>{
+            r'$value': <String, Object?>{
+              'colorSpace': 'srgb',
+              'components': <double>[
+                0.3764705882352941,
+                0.18823529411764706,
+                0.09411764705882353,
+              ],
+              'hex': '#603018',
+            },
+            r'$extensions': <String, Object?>{'com.forma.mix': mixExtension},
+          },
+        },
+      );
 
-    test('item 4 — a mix that is not an object is rejected', () {
+    test('a mix that is not an object is rejected', () {
       expect(
-        () => runFixture(withMix('5')),
+        () => runFixture(withBrandHover(5)),
         mixThrows(contains('com.forma.mix')),
       );
     });
 
-    test('item 4 — a missing t is rejected (no silent 0.5)', () {
-      const mix = '{ "a": "{acme.white}", "b": "{acme.black}" }';
-      expect(() => runFixture(withMix(mix)), mixThrows(contains('t')));
-    });
-
-    test('item 4 — a string t is rejected (no type-cast crash)', () {
-      const mix = '{ "a": "{acme.white}", "b": "{acme.black}", "t": "0.5" }';
-      expect(() => runFixture(withMix(mix)), mixThrows(contains('t')));
-    });
-
-    test('item 4 — a t outside 0..1 is rejected', () {
-      const mix = '{ "a": "{acme.white}", "b": "{acme.black}", "t": 1.5 }';
+    test('a missing t is rejected (no silent 0.5)', () {
       expect(
-        () => runFixture(withMix(mix)),
+        () => runFixture(
+          withBrandHover(<String, Object?>{
+            'a': '{acme.white}',
+            'b': '{acme.black}',
+          }),
+        ),
+        mixThrows(contains('t')),
+      );
+    });
+
+    test('a string t is rejected (no type-cast crash)', () {
+      expect(
+        () => runFixture(
+          withBrandHover(<String, Object?>{
+            'a': '{acme.white}',
+            'b': '{acme.black}',
+            't': '0.5',
+          }),
+        ),
+        mixThrows(contains('t')),
+      );
+    });
+
+    test('a t outside 0..1 is rejected', () {
+      expect(
+        () => runFixture(
+          withBrandHover(<String, Object?>{
+            'a': '{acme.white}',
+            'b': '{acme.black}',
+            't': 1.5,
+          }),
+        ),
         mixThrows(allOf(contains('t'), contains('0..1'))),
       );
     });
 
-    test('item 4 — a mix with t other than 0.5 computes the midpoint', () {
-      // t=0.25 between #804020 and #402010 on the normalised channels:
-      // red (128/255)*0.75 + (64/255)*0.25 = 112/255 => 112 (#70), etc.
+    test('a mix with t other than 0.5 computes the right colour', () {
+      // t=0.25 between #804020 and #402010 => #70381C.
       final f = _Fixture()
-        ..files[_modePath] = r'''
-{
-  "$type": "color",
-  "appBackground": { "$value": "{acme.white}" },
-  "textPrimary": { "$value": "{acme.black}" },
-  "primaryColor": { "$value": "{acme.brand.500}" },
-  "primaryHover": {
-    "$value": {
-      "colorSpace": "srgb",
-      "components": [0.4392156862745098, 0.2196078431372549, 0.10980392156862745],
-      "hex": "#70381C"
-    },
-    "$extensions": {
-      "com.forma.mix": {
-        "a": "{acme.brand.500}",
-        "b": "{acme.brand.700}",
-        "t": 0.25
-      }
-    }
-  }
-}
-''';
-      final result = runFixture(f);
-      final semantic = contentOf(
-        result,
+        ..files[_modePath] = _modeJson(
+          leaves: <String, Object?>{
+            'brand.hover': <String, Object?>{
+              r'$value': <String, Object?>{
+                'colorSpace': 'srgb',
+                'components': <double>[
+                  0.4392156862745098,
+                  0.2196078431372549,
+                  0.10980392156862745,
+                ],
+                'hex': '#70381C',
+              },
+              r'$extensions': <String, Object?>{
+                'com.forma.mix': <String, Object?>{
+                  'a': '{acme.brand.500}',
+                  'b': '{acme.brand.700}',
+                  't': 0.25,
+                },
+              },
+            },
+          },
+        );
+      final v4 = contentOf(
+        runFixture(f),
         'packages/brands/acme/lib/acme_semantic_colors.g.dart',
       );
       expect(
-        semantic,
+        v4,
         contains('Color.lerp(AcmeColors.brand500, AcmeColors.brand700, 0.25)'),
       );
     });
+  });
 
-    test('item 8 — the marker is matched only on the first line', () {
+  group('orphan scan (ported)', () {
+    test('the marker is matched only on the first line', () {
       _Fixture().materialise(root);
       File(p.join(root.path, 'packages', 'quote_test.dart'))
         ..parent.createSync(recursive: true)
@@ -856,7 +1118,7 @@ void main() {
       expect(result.orphans, isNot(contains('packages/quote_test.dart')));
     });
 
-    test('item 8 — a non-UTF-8 .json is skipped, not a crash', () {
+    test('a non-UTF-8 .json is skipped, not a crash', () {
       _Fixture().materialise(root);
       File(p.join(root.path, 'packages', 'bad.json'))
         ..parent.createSync(recursive: true)
@@ -869,7 +1131,7 @@ void main() {
       expect(result.orphans, isNot(contains('packages/bad.json')));
     });
 
-    test('item 8 — a symlink to a generated file is not followed', () {
+    test('a symlink to a generated file is not followed', () {
       _Fixture().materialise(root);
       final target = File(p.join(root.path, 'outside', 'gen.g.dart'))
         ..parent.createSync(recursive: true)
@@ -881,6 +1143,128 @@ void main() {
           .createSync(target.path);
       final result = TokenPipeline(root: root.path).run();
       expect(result.orphans, isNot(contains('packages/link.g.dart')));
+    });
+  });
+
+  group('item 2/3 — contract validation', () {
+    Matcher cThrows(Object m) =>
+        throwsA(isA<TokenError>().having((e) => e.message, 'message', m));
+
+    _Fixture withContract(String json) =>
+        _Fixture()..files['tokens/contract/forma_contract.json'] = json;
+
+    Map<String, Object?> groupOf(Map<String, Object?> j, String field) =>
+        (j['groups']! as List).cast<Map<String, Object?>>().firstWhere(
+          (g) => g['field'] == field,
+        );
+
+    test('a duplicate token name in a group is rejected', () {
+      final f = withContract(
+        _contractWith((j) {
+          (groupOf(j, 'bg')['tokens']! as List).add(<String, Object?>{
+            'name': 'canvas',
+            'description': 'dup',
+          });
+        }),
+      );
+      expect(
+        () => runFixture(f),
+        cThrows(allOf(contains('duplicate'), contains('canvas'))),
+      );
+    });
+
+    test('a non-string token name is rejected (no TypeError)', () {
+      final f = withContract(
+        _contractWith((j) {
+          (groupOf(j, 'bg')['tokens']! as List)
+                  .cast<Map<String, Object?>>()
+                  .first['name'] =
+              5;
+        }),
+      );
+      expect(() => runFixture(f), cThrows(contains('must be a string')));
+    });
+
+    test('a token named default is rejected with a clear error', () {
+      final f = withContract(
+        _contractWith((j) {
+          (groupOf(j, 'bg')['tokens']! as List)
+                  .cast<Map<String, Object?>>()
+                  .first['name'] =
+              'default';
+        }),
+      );
+      expect(
+        () => runFixture(f),
+        cThrows(allOf(contains('default'), contains('reserved'))),
+      );
+    });
+
+    test('two legacy slots mapping to one v4 token are rejected', () {
+      final f = withContract(
+        _contractWith((j) {
+          (j['legacy']! as Map<String, Object?>)['cardBackground'] =
+              'bg.canvas';
+        }),
+      );
+      expect(
+        () => runFixture(f),
+        cThrows(allOf(contains('one-to-one'), contains('bg.canvas'))),
+      );
+    });
+
+    test('a duplicate contrast pair id is rejected', () {
+      final f = withContract(
+        _contractWith((j) {
+          final contrast = j['contrast']! as List;
+          contrast.add(Map<String, Object?>.from(contrast.first as Map));
+        }),
+      );
+      expect(
+        () => runFixture(f),
+        cThrows(contains('duplicate contrast pair id')),
+      );
+    });
+
+    test('a v4-only token without a legacyFallback is rejected', () {
+      final f = withContract(
+        _contractWith((j) {
+          (j['legacyFallbacks']! as Map<String, Object?>).remove('bg.subtle');
+        }),
+      );
+      expect(
+        () => runFixture(f),
+        cThrows(allOf(contains('bg.subtle'), contains('legacyFallback'))),
+      );
+    });
+
+    test(
+      'a legacyFallback that chains (points at a non-target) is rejected',
+      () {
+        final f = withContract(
+          _contractWith((j) {
+            (j['legacyFallbacks']! as Map<String, Object?>)['bg.subtle'] =
+                'surface.sunken';
+          }),
+        );
+        expect(
+          () => runFixture(f),
+          cThrows(allOf(contains('surface.sunken'), contains('no chains'))),
+        );
+      },
+    );
+
+    test('a contrast-waiver extension nested in a group is rejected', () {
+      final full = jsonDecode(_modeJson()) as Map<String, Object?>;
+      (full['bg']! as Map<String, Object?>)[r'$extensions'] = <String, Object?>{
+        'com.forma.contrast-waivers': <Object?>[],
+      };
+      final f = _Fixture()
+        ..files[_modePath] = const JsonEncoder.withIndent('  ').convert(full);
+      expect(
+        () => runFixture(f),
+        cThrows(contains('may only appear at the mode document root')),
+      );
     });
   });
 }

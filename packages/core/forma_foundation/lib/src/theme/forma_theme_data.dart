@@ -1,0 +1,74 @@
+import 'package:forma_foundation/src/theme/forma_colors.g.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The Forma v4 theme object: the single [ThemeExtension] that carries the
+/// grouped Forma design decisions for a theme.
+///
+/// Today it holds the semantic [colors] ([FormaColors]). Typography, density
+/// and the rest join in later phases.
+///
+/// It is constructed by `FormaTheme.build`, by brand themes and by
+/// [FormaColors.fromLegacy]; apps are not meant to instantiate it directly.
+/// Adding a field is a minor-version change that requires every direct
+/// constructor call to pass it, so prefer starting from a brand theme (or
+/// `FormaTheme.build`) and using [copyWith] over calling the constructor.
+///
+/// Register one with [ThemeData.extensions] (via `FormaTheme.build` or a brand
+/// theme) and read it from a widget with `context.forma`:
+///
+/// ```dart
+/// final color = context.forma.colors.text.primary;
+/// ```
+@immutable
+class FormaThemeData extends ThemeExtension<FormaThemeData> {
+  /// Creates a [FormaThemeData].
+  const new({required this.colors});
+
+  /// The semantic colour contract for this theme.
+  final FormaColors colors;
+
+  @override
+  FormaThemeData copyWith({FormaColors? colors}) {
+    return FormaThemeData(colors: colors ?? this.colors);
+  }
+
+  @override
+  FormaThemeData lerp(
+    covariant ThemeExtension<FormaThemeData>? other,
+    double t,
+  ) {
+    if (other is! FormaThemeData) return this;
+    return FormaThemeData(colors: FormaColors.lerp(colors, other.colors, t));
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is FormaThemeData && other.colors == colors;
+  }
+
+  @override
+  int get hashCode => colors.hashCode;
+}
+
+/// Reads the [FormaThemeData] registered on the active theme.
+extension FormaThemeContext on BuildContext {
+  /// The [FormaThemeData] for the current theme.
+  ///
+  /// Throws a [FlutterError] with an actionable message when no
+  /// [FormaThemeData] is registered — build the theme with `FormaTheme.build`
+  /// (or a brand theme), which registers one.
+  FormaThemeData get forma {
+    final data = Theme.of(this).extension<FormaThemeData>();
+    if (data == null) {
+      throw FlutterError(
+        'No FormaThemeData found in the current theme.\n'
+        'Forma components read colours from `context.forma`, which requires a '
+        'FormaThemeData registered in ThemeData.extensions. Build the theme '
+        'with FormaTheme.build (or a brand theme such as GestalarTheme.light), '
+        'both of which register one.',
+      );
+    }
+    return data;
+  }
+}

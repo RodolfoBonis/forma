@@ -48,10 +48,19 @@ abstract final class FormaTestTheme {
     surfaceElevated: Color(0xFF221B28),
   );
 
-  /// Builds a [ThemeData] carrying [colors], an Inter-based
-  /// [FormaTypographyExtension], and—when [shape] is supplied—a
-  /// [FormaShapeExtension] (pass [FormaShapeExtension.desktop] for the compact,
-  /// pointer-first form).
+  /// The canonical fake v4 [FormaColors].
+  ///
+  /// Derived from [colors] through [FormaColors.fromLegacy] — the same legacy
+  /// -> v4 mapping the generator and `FormaTheme.build` use — so a test that
+  /// reads `context.forma.colors.<group>.<token>` sees the same colours the
+  /// legacy [FormaThemeExtension] exposes. `final`, not `const`, because
+  /// `fromLegacy` composes the holder at runtime.
+  static final FormaColors v4Colors = FormaColors.fromLegacy(colors);
+
+  /// Builds a [ThemeData] carrying [colors], a [FormaThemeData] (the fake
+  /// [v4Colors]), an Inter-based [FormaTypographyExtension], and—when [shape]
+  /// is supplied—a [FormaShapeExtension] (pass [FormaShapeExtension.desktop]
+  /// for the compact, pointer-first form).
   ///
   /// `FormaTypographyExtension.fromFont('Inter')` returns a plain fallback type
   /// scale when Google Fonts runtime fetching is disabled (the state tests run
@@ -60,6 +69,7 @@ abstract final class FormaTestTheme {
     return ThemeData(
       extensions: <ThemeExtension<dynamic>>[
         colors,
+        FormaThemeData(colors: v4Colors),
         FormaTypographyExtension.fromFont('Inter'),
         ?shape,
       ],

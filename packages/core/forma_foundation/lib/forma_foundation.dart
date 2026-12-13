@@ -5,9 +5,11 @@
 /// consumes. Brand-agnostic and component-free.
 library;
 
+export 'src/theme/forma_colors.g.dart';
 export 'src/theme/forma_shape_extension.dart';
 // Theme
 export 'src/theme/forma_theme.dart';
+export 'src/theme/forma_theme_data.dart';
 export 'src/theme/forma_theme_extension.dart';
 export 'src/theme/forma_typography_extension.dart';
 // Tokens

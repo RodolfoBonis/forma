@@ -1,82 +1,154 @@
 {
   "$type": "color",
   "$description": "Semantic Forma colours for the Plantão Fácil light theme.",
-  "appBackground": {
-    "$value": "{plantao_facil.neutral.50}"
+  "bg": {
+    "canvas": {
+      "$value": "{plantao_facil.neutral.50}"
+    },
+    "subtle": {
+      "$value": "{plantao_facil.neutral.50}"
+    }
   },
-  "cardBackground": {
-    "$value": "{plantao_facil.white}"
+  "surface": {
+    "base": {
+      "$value": "{plantao_facil.white}"
+    },
+    "raised": {
+      "$value": "{plantao_facil.white}"
+    },
+    "sunken": {
+      "$value": "{plantao_facil.neutral.50}"
+    }
   },
-  "primaryColor": {
-    "$value": "{plantao_facil.primary.700}"
-  },
-  "primarySurface": {
-    "$value": "{plantao_facil.primary.50}"
-  },
-  "primaryBorder": {
-    "$value": "{plantao_facil.primary.200}"
-  },
-  "secondaryColor": {
-    "$value": "{plantao_facil.secondary.500}"
-  },
-  "secondarySurface": {
-    "$value": "{plantao_facil.secondary.50}"
-  },
-  "accentColor": {
-    "$value": "{plantao_facil.accent.500}"
-  },
-  "accentSurface": {
-    "$value": "{plantao_facil.accent.50}"
-  },
-  "textPrimary": {
-    "$value": "{plantao_facil.neutral.900}"
-  },
-  "textMuted": {
-    "$value": "{plantao_facil.neutral.600}"
-  },
-  "textHint": {
-    "$value": "{plantao_facil.neutral.400}"
+  "text": {
+    "primary": {
+      "$value": "{plantao_facil.neutral.900}"
+    },
+    "secondary": {
+      "$value": "{plantao_facil.neutral.600}"
+    },
+    "tertiary": {
+      "$value": "{plantao_facil.neutral.400}"
+    },
+    "disabled": {
+      "$value": "{plantao_facil.neutral.400}"
+    },
+    "brand": {
+      "$value": "{plantao_facil.primary.700}"
+    },
+    "onBrand": {
+      "$value": "{plantao_facil.white}"
+    }
   },
   "border": {
-    "$value": "{plantao_facil.neutral.200}"
+    "subtle": {
+      "$value": "{plantao_facil.neutral.200}"
+    },
+    "base": {
+      "$value": "{plantao_facil.neutral.200}"
+    },
+    "strong": {
+      "$value": "{plantao_facil.neutral.400}"
+    },
+    "focus": {
+      "$value": "{plantao_facil.primary.700}"
+    }
   },
-  "borderStrong": {
-    "$value": "{plantao_facil.neutral.400}"
+  "icon": {
+    "base": {
+      "$value": "{plantao_facil.neutral.900}"
+    },
+    "muted": {
+      "$value": "{plantao_facil.neutral.400}"
+    },
+    "onBrand": {
+      "$value": "{plantao_facil.white}"
+    }
   },
-  "successColor": {
-    "$value": "{plantao_facil.success}"
+  "brand": {
+    "base": {
+      "$value": "{plantao_facil.primary.700}"
+    },
+    "hover": {
+      "$value": "{plantao_facil.primary.700}"
+    },
+    "pressed": {
+      "$value": "{plantao_facil.primary.700}"
+    },
+    "soft": {
+      "$value": "{plantao_facil.primary.50}"
+    },
+    "softBorder": {
+      "$value": "{plantao_facil.primary.200}"
+    },
+    "subtle": {
+      "$value": "{plantao_facil.primary.50}"
+    }
   },
-  "successSurface": {
-    "$value": "{plantao_facil.successSurface}"
+  "secondary": {
+    "base": {
+      "$value": "{plantao_facil.secondary.500}"
+    },
+    "soft": {
+      "$value": "{plantao_facil.secondary.50}"
+    }
   },
-  "successText": {
-    "$value": "{plantao_facil.successText}"
+  "accent": {
+    "base": {
+      "$value": "{plantao_facil.accent.500}"
+    },
+    "soft": {
+      "$value": "{plantao_facil.accent.50}"
+    }
   },
-  "warningColor": {
-    "$value": "{plantao_facil.warning}"
-  },
-  "warningSurface": {
-    "$value": "{plantao_facil.warningSurface}"
-  },
-  "warningText": {
-    "$value": "{plantao_facil.warningText}"
+  "feedback": {
+    "success": {
+      "solid": {
+        "$value": "{plantao_facil.success}"
+      },
+      "soft": {
+        "$value": "{plantao_facil.successSurface}"
+      },
+      "onSoft": {
+        "$value": "{plantao_facil.successText}"
+      }
+    },
+    "warning": {
+      "solid": {
+        "$value": "{plantao_facil.warning}"
+      },
+      "soft": {
+        "$value": "{plantao_facil.warningSurface}"
+      },
+      "onSoft": {
+        "$value": "{plantao_facil.warningText}"
+      }
+    },
+    "danger": {
+      "solid": {
+        "$value": "{plantao_facil.error}"
+      },
+      "soft": {
+        "$value": "{plantao_facil.errorSurface}"
+      },
+      "onSoft": {
+        "$value": "{plantao_facil.errorText}"
+      }
+    },
+    "info": {
+      "solid": {
+        "$value": "{plantao_facil.infoText}"
+      },
+      "soft": {
+        "$value": "{plantao_facil.infoSurface}"
+      },
+      "onSoft": {
+        "$value": "{plantao_facil.infoText}"
+      }
+    }
   },
   "urgencySurface": {
-    "$value": "{plantao_facil.urgencySurface}"
-  },
-  "errorColor": {
-    "$value": "{plantao_facil.error}"
-  },
-  "errorSurface": {
-    "$value": "{plantao_facil.errorSurface}"
-  },
-  "errorText": {
-    "$value": "{plantao_facil.errorText}"
-  },
-  "infoSurface": {
-    "$value": "{plantao_facil.infoSurface}"
-  },
-  "infoText": {
-    "$value": "{plantao_facil.infoText}"
+    "$value": "{plantao_facil.urgencySurface}",
+    "$description": "Legacy-only slot: urgency surface for high-priority items. Not part of the v4 contract; removed in v5."
   }
 }

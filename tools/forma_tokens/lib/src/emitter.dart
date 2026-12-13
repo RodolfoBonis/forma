@@ -5,6 +5,7 @@
 library;
 
 import 'package:dart_style/dart_style.dart';
+import 'package:forma_tokens/src/color_contract.dart';
 import 'package:forma_tokens/src/manifest.dart';
 import 'package:forma_tokens/src/model.dart';
 import 'package:forma_tokens/src/names.dart';
@@ -155,7 +156,8 @@ class SemanticMember {
   final bool isConst;
 }
 
-/// Emits the `.g.dart` holder of `FormaThemeExtension` constants for a brand.
+/// Emits the `.g.dart` holder of `FormaThemeExtension` constants for a brand
+/// (the legacy colour contract, generated through the legacy mapping).
 String emitSemanticHolder(
   SemanticSpec spec, {
   required String sourcePath,
@@ -184,14 +186,395 @@ String emitSemanticHolder(
     buffer.writeln(
       '  $keyword FormaThemeExtension ${m.member} = FormaThemeExtension(',
     );
+    // When the holder member is `static final` (a derived mix forced it off
+    // `const`), a plain `Color(0x…)` literal argument is no longer in a const
+    // context, so it needs an explicit `const` to satisfy
+    // `prefer_const_constructors`.
     for (final slot in m.slots) {
       _writeLineComment(buffer, slot.description, indent: '    ');
-      buffer.writeln('    ${slot.slot}: ${slot.expr},');
+      buffer.writeln('    ${slot.slot}: ${_leaf(slot.expr, m.isConst)},');
     }
     buffer.writeln('  );');
   }
   buffer.writeln('}');
   return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+/// A single mode's v4 colour values, keyed by dotted v4 token path.
+class ColorsMember {
+  /// Creates a [ColorsMember].
+  const new({
+    required this.member,
+    required this.description,
+    required this.isConst,
+    required this.exprByPath,
+    this.descByPath = const <String, String>{},
+  });
+
+  /// The Dart member name (e.g. `light`).
+  final String member;
+
+  /// Dartdoc for the member.
+  final String? description;
+
+  /// Whether the whole expression is a compile-time constant.
+  final bool isConst;
+
+  /// v4 token path → Dart expression.
+  final Map<String, String> exprByPath;
+
+  /// v4 token path → its `$description` (emitted as a `//` comment), if any.
+  final Map<String, String> descByPath;
+}
+
+/// Emits the `.g.dart` holder of `FormaColors` constants for a brand (the v4
+/// contract). Structure follows [contract]'s groups/tokens/tones.
+String emitColorsHolder(
+  ColorContract contract, {
+  required String className,
+  required String classModifier,
+  required String sourcePath,
+  required String primitivesImport,
+  required String classDescription,
+  required List<ColorsMember> members,
+  required bool needsColorImport,
+}) {
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln();
+  if (needsColorImport) {
+    buffer.writeln("import 'package:flutter/painting.dart';");
+  }
+  buffer
+    ..writeln("import 'package:forma_foundation/forma_foundation.dart';")
+    ..writeln("import '$primitivesImport';")
+    ..writeln();
+  _writeDoc(buffer, classDescription, indent: '');
+  buffer.writeln('$classModifier $className {');
+  for (final m in members) {
+    _writeDoc(buffer, m.description, indent: '  ');
+    final keyword = m.isConst ? 'static const' : 'static final';
+    buffer.writeln(
+      '  $keyword ${contract.rootClass} ${m.member} = '
+      '${contract.rootClass}(',
+    );
+    for (final group in contract.groups) {
+      // `const` is placed at the outermost level that is itself a compile-time
+      // constant. When the member is `static const`, every nested constructor
+      // is already in a const context. When it is `static final` (a mix forced
+      // it off `const`), a fully-constant group (or, within a non-const
+      // feedback group, a fully-constant tone) is marked `const` on its own, so
+      // the generated code satisfies `prefer_const_constructors` whether the
+      // mix sits in a plain group, a single feedback tone, or a v4-only token.
+      final groupConst = !m.isConst && _groupIsConst(group, m.exprByPath);
+      final groupCtx = m.isConst || groupConst;
+      final gp = groupConst ? 'const ' : '';
+      buffer.writeln('    ${group.field}: $gp${group.className}(');
+      if (group.isFeedback) {
+        for (final token in group.tokens) {
+          final toneConst =
+              !groupCtx && _toneIsConst(group, token, m.exprByPath);
+          final toneCtx = groupCtx || toneConst;
+          final tp = toneConst ? 'const ' : '';
+          buffer.writeln('      ${token.name}: $tp${group.toneClass}(');
+          for (final tone in group.tones) {
+            final path = '${group.field}.${token.name}.${tone.name}';
+            _writeLineComment(buffer, m.descByPath[path], indent: '        ');
+            buffer.writeln(
+              '        ${tone.name}: ${_leaf(m.exprByPath[path]!, toneCtx)},',
+            );
+          }
+          buffer.writeln('      ),');
+        }
+      } else {
+        for (final token in group.tokens) {
+          final path = '${group.field}.${token.name}';
+          _writeLineComment(buffer, m.descByPath[path], indent: '      ');
+          buffer.writeln(
+            '      ${token.name}: ${_leaf(m.exprByPath[path]!, groupCtx)},',
+          );
+        }
+      }
+      buffer.writeln('    ),');
+    }
+    buffer.writeln('  );');
+  }
+  buffer.writeln('}');
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+/// Wraps a leaf colour expression in `const` when it is a const-constructible
+/// literal (`Color(0x…)`) that would otherwise sit outside a const context (so
+/// `prefer_const_constructors` stays satisfied). References and `Color.lerp`
+/// are left untouched.
+String _leaf(String expr, bool inConstContext) {
+  if (!inConstContext && expr.startsWith('Color(0x')) return 'const $expr';
+  return expr;
+}
+
+/// Whether every token in [group] is a const-constructible value (no
+/// `Color.lerp` mix), so its nested constructor can be marked `const` inside a
+/// non-const holder member.
+bool _groupIsConst(ColorGroup group, Map<String, String> exprByPath) {
+  for (final path in group.paths) {
+    if (exprByPath[path]?.contains('Color.lerp(') ?? false) return false;
+  }
+  return true;
+}
+
+/// Whether a single feedback [token]'s tone-triple is const-constructible (no
+/// `Color.lerp` mix among its tones), so its `FormaFeedbackTone(...)` can be
+/// marked `const` inside a non-const feedback group.
+bool _toneIsConst(
+  ColorGroup group,
+  ColorTokenDef token,
+  Map<String, String> exprByPath,
+) {
+  for (final tone in group.tones) {
+    final path = '${group.field}.${token.name}.${tone.name}';
+    if (exprByPath[path]?.contains('Color.lerp(') ?? false) return false;
+  }
+  return true;
+}
+
+/// A field on a generated contract class: its name, Dart type and dartdoc, and
+/// whether the type is a nested contract class (which lerps via its own
+/// `lerp`) rather than a plain `Color` (which lerps via `Color.lerp`).
+class _ClassField {
+  const new(this.name, this.type, this.description, {this.isNested = false});
+
+  final String name;
+  final String type;
+  final String description;
+  final bool isNested;
+}
+
+/// Emits `forma_colors.g.dart`: the `FormaColors` root plus one class per group
+/// (and the feedback tone class). Each is an immutable `final class` with a
+/// const constructor of required named parameters, `copyWith`, a `lerp`
+/// factory, and `==`/`hashCode`. The root also carries a `fromLegacy` factory.
+String emitColorContractClasses(
+  ColorContract contract, {
+  required String sourcePath,
+  required String foundationPackage,
+}) {
+  final note = _constructorNote(contract.rootClass);
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln()
+    ..writeln("import 'package:flutter/foundation.dart';")
+    ..writeln("import 'package:flutter/painting.dart';")
+    ..writeln(
+      "import 'package:$foundationPackage/src/theme/forma_theme_extension.dart';",
+    )
+    ..writeln();
+
+  // The feedback tone class first (groups reference it).
+  for (final group in contract.groups) {
+    if (!group.isFeedback) continue;
+    _emitValueClass(
+      buffer,
+      className: group.toneClass!,
+      description: group.toneDescription ?? 'A status tone.',
+      note: note,
+      fields: <_ClassField>[
+        for (final tone in group.tones)
+          _ClassField(tone.name, 'Color', tone.description),
+      ],
+    );
+  }
+
+  // One class per group.
+  for (final group in contract.groups) {
+    if (group.isFeedback) {
+      _emitValueClass(
+        buffer,
+        className: group.className,
+        description: group.description,
+        note: note,
+        fields: <_ClassField>[
+          for (final token in group.tokens)
+            _ClassField(
+              token.name,
+              group.toneClass!,
+              token.description,
+              isNested: true,
+            ),
+        ],
+      );
+    } else {
+      _emitValueClass(
+        buffer,
+        className: group.className,
+        description: group.description,
+        note: note,
+        fields: <_ClassField>[
+          for (final token in group.tokens)
+            _ClassField(token.name, 'Color', token.description),
+        ],
+      );
+    }
+  }
+
+  // The root FormaColors, with the fromLegacy factory.
+  _emitValueClass(
+    buffer,
+    className: contract.rootClass,
+    description: contract.rootDescription ?? 'The Forma v4 colour contract.',
+    note: note,
+    extraConstructor: _buildFromLegacyFactory(contract),
+    fields: <_ClassField>[
+      for (final group in contract.groups)
+        _ClassField(
+          group.field,
+          group.className,
+          group.description,
+          isNested: true,
+        ),
+    ],
+  );
+
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+/// The shared dartdoc note (appended to every generated contract class) that
+/// states the constructor-compatibility contract truthfully.
+String _constructorNote(String rootClass) =>
+    'Constructed by brand packages and by [$rootClass.fromLegacy]. Adding a '
+    'token or field is a minor-version change that requires every direct '
+    'constructor call to pass it, so prefer starting from a brand holder and '
+    'using [copyWith] over calling the constructor directly.';
+
+/// Builds the `FormaColors.fromLegacy(FormaThemeExtension legacy)` factory,
+/// filling each v4 token from the legacy slot the contract maps it to (or, for
+/// a v4-only token, from its `legacyFallback`), reading the `resolved*` getter
+/// for an optional slot.
+String _buildFromLegacyFactory(ColorContract contract) {
+  final buffer = StringBuffer();
+  void ln([String line = '']) => buffer.writeln(line);
+
+  ln(
+    '  /// Creates a [${contract.rootClass}] from a legacy '
+    '[FormaThemeExtension].',
+  );
+  ln('  ///');
+  ln('  /// Maps each v4 token to the legacy slot the contract pairs it with');
+  ln('  /// (reading the `resolved*` getter for an optional slot), and fills');
+  ln('  /// each v4-only token from its declared `legacyFallback`. Lets');
+  ln('  /// `context.forma` work for a theme built from the legacy contract');
+  ln('  /// alone.');
+  ln('  factory fromLegacy(FormaThemeExtension legacy) {');
+  ln('    return ${contract.rootClass}(');
+  for (final group in contract.groups) {
+    ln('      ${group.field}: ${group.className}(');
+    if (group.isFeedback) {
+      for (final token in group.tokens) {
+        ln('        ${token.name}: ${group.toneClass}(');
+        for (final tone in group.tones) {
+          final path = '${group.field}.${token.name}.${tone.name}';
+          ln('          ${tone.name}: ${contract.legacyExprFor(path)},');
+        }
+        ln('        ),');
+      }
+    } else {
+      for (final token in group.tokens) {
+        final path = '${group.field}.${token.name}';
+        ln('        ${token.name}: ${contract.legacyExprFor(path)},');
+      }
+    }
+    ln('      ),');
+  }
+  ln('    );');
+  ln('  }');
+  return buffer.toString();
+}
+
+void _emitValueClass(
+  StringBuffer buffer, {
+  required String className,
+  required String description,
+  required String note,
+  required List<_ClassField> fields,
+  String? extraConstructor,
+}) {
+  // A local sink keeps every line a plain function call (not a repeated
+  // `buffer.writeln`), so the generated classes stay cascade-lint clean.
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(buffer, '$description\n\n$note', indent: '');
+  ln('@immutable');
+  ln('final class $className {');
+
+  // Constructor.
+  ln('  /// Creates a [$className].');
+  ln('  const new({');
+  for (final f in fields) {
+    ln('    required this.${f.name},');
+  }
+  ln('  });');
+  if (extraConstructor != null) {
+    ln();
+    buffer.write(extraConstructor);
+  }
+  ln();
+
+  // lerp factory (a constructor, so it is declared before the fields to
+  // satisfy `sort_constructors_first`; the class name is omitted per the
+  // declaring-constructor syntax, so call it as `$className.lerp`).
+  ln('  /// Linearly interpolates between [a] and [b] by [t].');
+  ln('  factory lerp($className a, $className b, double t) {');
+  ln('    return $className(');
+  for (final f in fields) {
+    if (f.isNested) {
+      ln('      ${f.name}: ${f.type}.lerp(a.${f.name}, b.${f.name}, t),');
+    } else {
+      ln('      ${f.name}: Color.lerp(a.${f.name}, b.${f.name}, t)!,');
+    }
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // Fields.
+  for (final f in fields) {
+    _writeDoc(buffer, f.description, indent: '  ');
+    ln('  final ${f.type} ${f.name};');
+    ln();
+  }
+
+  // copyWith.
+  ln('  /// Returns a copy with the given fields replaced.');
+  ln('  $className copyWith({');
+  for (final f in fields) {
+    ln('    ${f.type}? ${f.name},');
+  }
+  ln('  }) {');
+  ln('    return $className(');
+  for (final f in fields) {
+    ln('      ${f.name}: ${f.name} ?? this.${f.name},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // ==.
+  ln('  @override');
+  ln('  bool operator ==(Object other) {');
+  ln('    if (identical(this, other)) return true;');
+  ln('    return other is $className');
+  for (final f in fields) {
+    final last = f == fields.last;
+    ln('        && other.${f.name} == ${f.name}${last ? ';' : ''}');
+  }
+  ln('  }');
+  ln();
+
+  // hashCode.
+  ln('  @override');
+  ln('  int get hashCode =>');
+  ln('      Object.hash(${fields.map((f) => f.name).join(', ')});');
+  ln('}');
+  ln();
 }
 
 String _header(String sourcePath) =>

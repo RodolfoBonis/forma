@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:forma_tokens/src/alias_resolver.dart';
+import 'package:forma_tokens/src/color_contract.dart';
 import 'package:forma_tokens/src/contract.dart';
 import 'package:forma_tokens/src/emitter.dart';
 import 'package:forma_tokens/src/manifest.dart';
@@ -33,6 +34,44 @@ class _MixSpec {
   final String a;
   final String b;
   final double t;
+}
+
+/// A single v4 token's computed form within a mode.
+class _Computed {
+  const new({
+    required this.baseExpr,
+    required this.color,
+    required this.chain,
+    required this.isMix,
+    required this.needsColor,
+    this.description,
+  });
+
+  /// The Dart expression (for a mix, *without* the trailing `!`).
+  final String baseExpr;
+
+  /// The resolved colour value.
+  final ColorValue color;
+
+  /// The alias chain for `tokens.resolved.json`.
+  final List<String> chain;
+
+  /// Whether this slot is a `Color.lerp` mix (so a required field needs `!`).
+  final bool isMix;
+
+  /// Whether the expression is a colour literal or `Color.lerp` (needs the
+  /// painting import).
+  final bool needsColor;
+
+  /// The token's `$description`, if any.
+  final String? description;
+
+  /// The expression for a required (non-nullable) field.
+  String get requiredExpr => isMix ? '$baseExpr!' : baseExpr;
+
+  /// The expression for the given legacy slot (nullable slots drop the `!`).
+  String exprForLegacySlot(String slot) =>
+      isMix && optionalLegacySlots.contains(slot) ? baseExpr : requiredExpr;
 }
 
 /// A file the pipeline expects on disk, with its canonical contents.
@@ -103,12 +142,13 @@ class TokenPipeline {
     final contrastResults = <ContrastResult>[];
     final overrides = <AppliedOverride>[];
 
-    // 1. Contract.
+    // 1. Contract (v4 grouped colour contract + legacy mapping).
     final contractFile = p.join(_tokensDir, 'contract', 'forma_contract.json');
-    final contract = Contract.fromJson(
+    final colorContract = ColorContract.fromJson(
       _readJsonObject(contractFile),
       file: _rel(contractFile),
     );
+    final contract = colorContract.toValidationContract();
 
     // Global primitive/scale namespace + root → class registry.
     final global = <String, ParsedToken>{};
@@ -134,6 +174,19 @@ class TokenPipeline {
         ),
       );
     }
+
+    // The generated v4 contract classes (FormaColors + one class per group)
+    // live in the foundation package.
+    files.add(
+      GeneratedFile(
+        _joinRel(core.packageDir, '${colorContract.rootTarget}.g.dart'),
+        emitColorContractClasses(
+          colorContract,
+          sourcePath: _rel(contractFile),
+          foundationPackage: core.packageName,
+        ),
+      ),
+    );
 
     // 3. Brand primitives.
     final brands = _loadBrandManifests();
@@ -172,18 +225,21 @@ class TokenPipeline {
       };
     }
 
-    // 4. Brand semantics (per mode).
+    // 4. Brand semantics (per mode): author v4, generate v4 + legacy holders.
     for (final brand in brands) {
       final dir = p.join(_tokensDir, 'brands', brand.brand);
-      final members = <SemanticMember>[];
-      var needsColorImport = false;
+      final v4Members = <ColorsMember>[];
+      final legacyMembers = <SemanticMember>[];
+      var v4NeedsColor = false;
+      var legacyNeedsColor = false;
 
       for (final mode in brand.semantics.modes) {
         final modeFile = p.join(dir, mode.source);
         final file = _rel(modeFile);
-        final doc = parseSemanticMode(_readJsonObject(modeFile), file: file);
+        final json = _readJsonObject(modeFile);
+        final doc = _parseV4Mode(json, file: file);
 
-        final provided = doc.slots.map((t) => t.path).toSet();
+        final provided = doc.tokens.keys.toSet();
         contract.validateSlots(
           provided,
           brand: brand.brand,
@@ -191,21 +247,20 @@ class TokenPipeline {
           file: file,
         );
 
+        final computed = <String, _Computed>{};
         final resolvedColors = <String, ColorValue>{};
-        final slotValues = <SemanticSlotValue>[];
-        var isConst = true;
 
-        for (final slot in doc.slots) {
+        for (final entry in doc.tokens.entries) {
+          final path = entry.key;
+          final slot = entry.value;
           final mixRaw = slot.extensions[mixExtensionKey];
-          final mix = _parseMix(
-            mixRaw,
-            modeFile: modeFile,
-            slotPath: slot.path,
-          );
+          final mix = _parseMix(mixRaw, modeFile: modeFile, slotPath: path);
           var color = _resolveSlotColor(slot, global, file: file);
 
-          final String expr;
+          final String baseExpr;
           final List<String> chain;
+          var isMix = false;
+          var needsColor = false;
           if (mix != null) {
             _assertSameBrand(
               mix.a,
@@ -213,7 +268,7 @@ class TokenPipeline {
               brandRoots: brandRoots,
               brandName: brand.brand,
               file: file,
-              slotPath: slot.path,
+              slotPath: path,
             );
             _assertSameBrand(
               mix.b,
@@ -221,7 +276,7 @@ class TokenPipeline {
               brandRoots: brandRoots,
               brandName: brand.brand,
               file: file,
-              slotPath: slot.path,
+              slotPath: path,
             );
             color = _resolveMix(
               slot,
@@ -230,15 +285,12 @@ class TokenPipeline {
               declared: color,
               modeFile: modeFile,
             );
-            // A required slot is non-null, so keep the `!`; an optional slot
-            // is `Color?`, where `!` would be flagged unnecessary.
-            final required = contract.slots[slot.path]?.required ?? false;
-            expr =
+            baseExpr =
                 'Color.lerp(${refs.refFor(mix.a)}, ${refs.refFor(mix.b)}, '
-                '${mix.t})${required ? '!' : ''}';
+                '${mix.t})';
             chain = const <String>[];
-            isConst = false;
-            needsColorImport = true;
+            isMix = true;
+            needsColor = true;
           } else if (slot.isAlias) {
             final target = slot.alias!.target;
             _assertSameBrand(
@@ -247,28 +299,30 @@ class TokenPipeline {
               brandRoots: brandRoots,
               brandName: brand.brand,
               file: file,
-              slotPath: slot.path,
+              slotPath: path,
             );
-            expr = refs.refFor(target);
+            baseExpr = refs.refFor(target);
             chain = <String>[
               '{$target}',
               ...resolveToken(target, global).aliasChain.map((t) => '{$t}'),
             ];
           } else {
-            expr = colorLiteral(color);
+            baseExpr = colorLiteral(color);
             chain = const <String>[];
-            needsColorImport = true;
+            needsColor = true;
           }
-          resolvedColors[slot.path] = color;
-          slotValues.add(
-            SemanticSlotValue(
-              slot: slot.path,
-              expr: expr,
-              description: slot.description,
-            ),
-          );
 
-          resolved['semantic.${brand.brand}.${mode.name}.${slot.path}'] =
+          computed[path] = _Computed(
+            baseExpr: baseExpr,
+            color: color,
+            chain: chain,
+            isMix: isMix,
+            needsColor: needsColor,
+            description: slot.description,
+          );
+          resolvedColors[path] = color;
+
+          resolved['semantic.${brand.brand}.${mode.name}.$path'] =
               <String, Object?>{
                 'type': 'color',
                 'value': color.toJson(),
@@ -288,33 +342,112 @@ class TokenPipeline {
           ),
         );
 
-        members.add(
+        // v4 holder member. Const-ness is per holder: the v4 holder is
+        // `static const` unless one of its v4 tokens is a mix.
+        final exprByPath = <String, String>{};
+        final descByPath = <String, String>{};
+        var v4IsConst = true;
+        for (final path in colorContract.v4Paths) {
+          final c = computed[path]!;
+          exprByPath[path] = c.requiredExpr;
+          if (c.needsColor) v4NeedsColor = true;
+          if (c.isMix) v4IsConst = false;
+          if (c.description != null) descByPath[path] = c.description!;
+        }
+        v4Members.add(
+          ColorsMember(
+            member: mode.member,
+            description: doc.description,
+            isConst: v4IsConst,
+            exprByPath: exprByPath,
+            descByPath: descByPath,
+          ),
+        );
+
+        // Legacy holder member (through the legacy mapping). Const-ness is
+        // computed only from the slots this holder emits, so a mix on a
+        // v4-only token (one no legacy slot maps to) does not force the legacy
+        // holder off `static const`.
+        final legacySlots = <SemanticSlotValue>[];
+        var legacyIsConst = true;
+        for (final legacySlot in colorContract.legacyOrder) {
+          final String path;
+          if (colorContract.legacyMap.containsKey(legacySlot)) {
+            path = colorContract.legacyMap[legacySlot]!;
+          } else {
+            // Legacy-only slot (e.g. urgencySurface): authored under its own
+            // name in the mode file.
+            path = legacySlot;
+          }
+          final c = computed[path]!;
+          if (c.needsColor) legacyNeedsColor = true;
+          if (c.isMix) legacyIsConst = false;
+          legacySlots.add(
+            SemanticSlotValue(
+              slot: legacySlot,
+              expr: c.exprForLegacySlot(legacySlot),
+              description: c.description,
+            ),
+          );
+        }
+        legacyMembers.add(
           SemanticMember(
             member: mode.member,
             description: doc.description,
-            slots: slotValues,
-            isConst: isConst,
+            slots: legacySlots,
+            isConst: legacyIsConst,
           ),
         );
       }
 
-      final target = '${brand.semantics.target}.g.dart';
+      // Emit the v4 FormaColors holder.
+      final v4Target = '${brand.semantics.target}.g.dart';
       files.add(
         GeneratedFile(
-          _joinRel(brand.packageDir, target),
-          emitSemanticHolder(
-            brand.semantics,
+          _joinRel(brand.packageDir, v4Target),
+          emitColorsHolder(
+            colorContract,
+            className: brand.semantics.className,
+            classModifier: brand.semantics.classModifier,
             sourcePath: 'tokens/brands/${brand.brand}/modes/*.json',
             primitivesImport: brand.primitivesImport,
             classDescription:
-                'Generated semantic colour mapping for the ${brand.brand} '
-                'brand.\n\nMaps the Forma contract slots to brand primitives '
-                '(and derived steps). Consumed by the hand-written theme.',
-            members: members,
-            needsColorImport: needsColorImport,
+                'Generated v4 semantic colours (FormaColors) for the '
+                '${brand.brand} brand.\n\nMaps the Forma v4 contract to brand '
+                'primitives. Read it via `context.forma.colors`.',
+            members: v4Members,
+            needsColorImport: v4NeedsColor,
           ),
         ),
       );
+
+      // Emit the legacy FormaThemeExtension holder (via the mapping).
+      final legacy = brand.semantics.legacy;
+      if (legacy != null) {
+        final legacyTarget = '${legacy.target}.g.dart';
+        files.add(
+          GeneratedFile(
+            _joinRel(brand.packageDir, legacyTarget),
+            emitSemanticHolder(
+              SemanticSpec(
+                className: legacy.className,
+                target: legacy.target,
+                classModifier: legacy.classModifier,
+                modes: brand.semantics.modes,
+              ),
+              sourcePath: 'tokens/brands/${brand.brand}/modes/*.json',
+              primitivesImport: brand.primitivesImport,
+              classDescription:
+                  'Generated legacy semantic colours (FormaThemeExtension) for '
+                  'the ${brand.brand} brand.\n\nGenerated from the v4 mode '
+                  'values through the contract legacy mapping. Kept until '
+                  'components migrate to `context.forma.colors`.',
+              members: legacyMembers,
+              needsColorImport: legacyNeedsColor,
+            ),
+          ),
+        );
+      }
     }
 
     // 6. Resolved-tokens JSON (sorted for a stable diff).
@@ -344,6 +477,62 @@ class TokenPipeline {
       overrides: overrides,
       orphans: orphans,
     );
+  }
+
+  /// Parses a v4 mode file into a flat `v4 path -> token` map (plus any
+  /// legacy-only top-level slots), the doc-level `$extensions` (contrast
+  /// waivers) and `$description`.
+  _V4Mode _parseV4Mode(Map<String, Object?> json, {required String file}) {
+    _rejectMisplacedWaivers(json, file: file, isRoot: true);
+    // Reuse the nested token walker: it mounts tokens under a sentinel root,
+    // handles `$type` inheritance, aliases and the mix extension. Strip the
+    // sentinel so paths read `bg.canvas`, `feedback.success.solid`, etc.
+    const sentinel = '__mode__';
+    final mounted = parseTokenDocument(json, rootPath: sentinel, file: file);
+    final tokens = <String, ParsedToken>{};
+    for (final entry in mounted.entries) {
+      final path = entry.key.substring(sentinel.length + 1);
+      tokens[path] = entry.value;
+    }
+    final extensionsRaw = json[r'$extensions'];
+    final extensions = extensionsRaw is Map<String, Object?>
+        ? extensionsRaw
+        : const <String, Object?>{};
+    final description = json[r'$description'];
+    return _V4Mode(
+      tokens: tokens,
+      extensions: extensions,
+      description: description is String ? description : null,
+    );
+  }
+
+  /// Rejects a `com.forma.contrast-waivers` extension anywhere but the mode
+  /// document root. A waiver nested in a group or token is silently ignored by
+  /// the waiver reader, so it is rejected here rather than masking a contrast
+  /// failure the author believed they had waived.
+  void _rejectMisplacedWaivers(
+    Map<String, Object?> node, {
+    required String file,
+    required bool isRoot,
+  }) {
+    if (!isRoot) {
+      final ext = node[r'$extensions'];
+      if (ext is Map<String, Object?> && ext.containsKey(waiversExtensionKey)) {
+        throw TokenError(
+          '"$waiversExtensionKey" may only appear at the mode document root, '
+          'not nested in a group or token',
+          file: file,
+        );
+      }
+    }
+    for (final entry in node.entries) {
+      // Do not descend into `$extensions` itself (its contents are not tokens).
+      if (entry.key == r'$extensions') continue;
+      final value = entry.value;
+      if (value is Map<String, Object?>) {
+        _rejectMisplacedWaivers(value, file: file, isRoot: false);
+      }
+    }
   }
 
   List<ParsedToken> _parsePrimitiveFile(
@@ -707,4 +896,22 @@ class TokenPipeline {
   /// The path of [path] relative to [root], always forward-slash separated.
   String _rel(String path) =>
       p.relative(path, from: root).replaceAll(r'\', '/');
+}
+
+/// A parsed v4 mode document.
+class _V4Mode {
+  const new({
+    required this.tokens,
+    required this.extensions,
+    required this.description,
+  });
+
+  /// v4 token path -> parsed token (plus any legacy-only top-level slot).
+  final Map<String, ParsedToken> tokens;
+
+  /// Document-level `$extensions` (contrast waivers).
+  final Map<String, Object?> extensions;
+
+  /// Document `$description` (member dartdoc).
+  final String? description;
 }

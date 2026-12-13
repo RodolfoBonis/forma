@@ -1,97 +1,154 @@
 {
   "$type": "color",
   "$description": "Semantic Forma colours for the Dominus dark theme (dark-only).",
-  "appBackground": {
-    "$value": "{dominus.bg.canvas}"
+  "bg": {
+    "canvas": {
+      "$value": "{dominus.bg.canvas}"
+    },
+    "subtle": {
+      "$value": "{dominus.bg.canvas}"
+    }
   },
-  "cardBackground": {
-    "$value": "{dominus.bg.surface}"
+  "surface": {
+    "base": {
+      "$value": "{dominus.bg.surface}"
+    },
+    "raised": {
+      "$value": "{dominus.bg.surfaceElevated}"
+    },
+    "sunken": {
+      "$value": "{dominus.bg.canvas}"
+    }
   },
-  "primaryColor": {
-    "$value": "{dominus.brand.primary}"
-  },
-  "primarySurface": {
-    "$value": "{dominus.brand.primarySubtle}"
-  },
-  "primaryBorder": {
-    "$value": "{dominus.brand.primaryBorder}"
-  },
-  "secondaryColor": {
-    "$value": "{dominus.roleSub}"
-  },
-  "secondarySurface": {
-    "$value": "{dominus.roleSubSubtle}"
-  },
-  "accentColor": {
-    "$value": "{dominus.brass}"
-  },
-  "accentSurface": {
-    "$value": "{dominus.brassSubtle}"
-  },
-  "textPrimary": {
-    "$value": "{dominus.text.primary}"
-  },
-  "textMuted": {
-    "$value": "{dominus.text.secondary}"
-  },
-  "textHint": {
-    "$value": "{dominus.text.muted}"
+  "text": {
+    "primary": {
+      "$value": "{dominus.text.primary}"
+    },
+    "secondary": {
+      "$value": "{dominus.text.secondary}"
+    },
+    "tertiary": {
+      "$value": "{dominus.text.muted}"
+    },
+    "disabled": {
+      "$value": "{dominus.text.muted}"
+    },
+    "brand": {
+      "$value": "{dominus.brand.primary}"
+    },
+    "onBrand": {
+      "$value": "{dominus.text.onPrimary}"
+    }
   },
   "border": {
-    "$value": "{dominus.border.subtle}"
+    "subtle": {
+      "$value": "{dominus.border.subtle}"
+    },
+    "base": {
+      "$value": "{dominus.border.subtle}"
+    },
+    "strong": {
+      "$value": "{dominus.border.default}"
+    },
+    "focus": {
+      "$value": "{dominus.brand.primary}"
+    }
   },
-  "borderStrong": {
-    "$value": "{dominus.border.default}"
+  "icon": {
+    "base": {
+      "$value": "{dominus.text.primary}"
+    },
+    "muted": {
+      "$value": "{dominus.text.muted}"
+    },
+    "onBrand": {
+      "$value": "{dominus.text.onPrimary}"
+    }
   },
-  "successColor": {
-    "$value": "{dominus.success}"
+  "brand": {
+    "base": {
+      "$value": "{dominus.brand.primary}"
+    },
+    "hover": {
+      "$value": "{dominus.brand.primaryHover}"
+    },
+    "pressed": {
+      "$value": "{dominus.brand.primaryPress}"
+    },
+    "soft": {
+      "$value": "{dominus.brand.primarySubtle}"
+    },
+    "softBorder": {
+      "$value": "{dominus.brand.primaryBorder}"
+    },
+    "subtle": {
+      "$value": "{dominus.brand.primarySubtle}"
+    }
   },
-  "successSurface": {
-    "$value": "{dominus.successSurface}"
+  "secondary": {
+    "base": {
+      "$value": "{dominus.roleSub}"
+    },
+    "soft": {
+      "$value": "{dominus.roleSubSubtle}"
+    }
   },
-  "successText": {
-    "$value": "{dominus.successText}"
+  "accent": {
+    "base": {
+      "$value": "{dominus.brass}"
+    },
+    "soft": {
+      "$value": "{dominus.brassSubtle}"
+    }
   },
-  "warningColor": {
-    "$value": "{dominus.warning}"
-  },
-  "warningSurface": {
-    "$value": "{dominus.warningSurface}"
-  },
-  "warningText": {
-    "$value": "{dominus.warningText}"
+  "feedback": {
+    "success": {
+      "solid": {
+        "$value": "{dominus.success}"
+      },
+      "soft": {
+        "$value": "{dominus.successSurface}"
+      },
+      "onSoft": {
+        "$value": "{dominus.successText}"
+      }
+    },
+    "warning": {
+      "solid": {
+        "$value": "{dominus.warning}"
+      },
+      "soft": {
+        "$value": "{dominus.warningSurface}"
+      },
+      "onSoft": {
+        "$value": "{dominus.warningText}"
+      }
+    },
+    "danger": {
+      "solid": {
+        "$value": "{dominus.danger}"
+      },
+      "soft": {
+        "$value": "{dominus.dangerSurface}"
+      },
+      "onSoft": {
+        "$value": "{dominus.dangerText}"
+      }
+    },
+    "info": {
+      "solid": {
+        "$value": "{dominus.info}"
+      },
+      "soft": {
+        "$value": "{dominus.infoSurface}"
+      },
+      "onSoft": {
+        "$value": "{dominus.infoText}"
+      }
+    }
   },
   "urgencySurface": {
-    "$value": "{dominus.safewordSurface}"
-  },
-  "errorColor": {
-    "$value": "{dominus.danger}"
-  },
-  "errorSurface": {
-    "$value": "{dominus.dangerSurface}"
-  },
-  "errorText": {
-    "$value": "{dominus.dangerText}"
-  },
-  "infoSurface": {
-    "$value": "{dominus.infoSurface}"
-  },
-  "infoText": {
-    "$value": "{dominus.infoText}"
-  },
-  "primaryHover": {
-    "$value": "{dominus.brand.primaryHover}"
-  },
-  "primaryPress": {
-    "$value": "{dominus.brand.primaryPress}"
-  },
-  "primarySubtle": {
-    "$value": "{dominus.brand.primarySubtle}"
-  },
-  "onPrimary": {
-    "$value": "{dominus.text.onPrimary}"
-  },
-  "surfaceElevated": {
-    "$value": "{dominus.bg.surfaceElevated}"
+    "$value": "{dominus.safewordSurface}",
+    "$description": "Legacy-only slot: urgency surface for high-priority items. Not part of the v4 contract; removed in v5."
   }
 }

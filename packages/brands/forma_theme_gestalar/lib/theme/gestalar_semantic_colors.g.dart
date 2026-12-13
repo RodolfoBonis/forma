@@ -6,96 +6,167 @@ import 'package:flutter/painting.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_colors.dart';
 
-/// Generated semantic colour mapping for the gestalar brand.
+/// Generated v4 semantic colours (FormaColors) for the gestalar brand.
 ///
-/// Maps the Forma contract slots to brand primitives (and derived steps).
-/// Consumed by the hand-written theme.
+/// Maps the Forma v4 contract to brand primitives. Read it via
+/// `context.forma.colors`.
 abstract final class GestalarSemanticColors {
   /// Semantic Forma colours for the Gestalar light theme.
-  static final FormaThemeExtension light = FormaThemeExtension(
-    appBackground: GestalarColors.sand100,
-    cardBackground: GestalarColors.white,
-    primaryColor: GestalarColors.terracotta600,
-    primarySurface: GestalarColors.terracotta50,
-    primaryBorder: GestalarColors.terracotta100,
-    secondaryColor: GestalarColors.sage600,
-    secondarySurface: GestalarColors.sage100,
-    accentColor: GestalarColors.sage600,
-    accentSurface: GestalarColors.sage100,
-    textPrimary: GestalarColors.ink900,
-    textMuted: GestalarColors.ink600,
-    textHint: GestalarColors.ink500,
-    border: GestalarColors.sand300,
-    borderStrong: GestalarColors.sand400,
-    successColor: GestalarColors.sage600,
-    successSurface: GestalarColors.sage100,
-    successText: GestalarColors.sage700,
-    warningColor: GestalarColors.honey700,
-    warningSurface: GestalarColors.honey100,
-    // Derived text slot: the warning fill honey/700 gives only 4.29:1 on
-    // honey/100, which fails small-text AA at the 11px FormaBadge renders. The
-    // darkest step honey/900 reaches 10.19:1 for readable warning labels.
-    warningText: GestalarColors.honey900,
-    urgencySurface: GestalarColors.peach100,
-    errorColor: GestalarColors.berry500,
-    errorSurface: GestalarColors.berry100,
-    errorText: GestalarColors.berry700,
-    infoSurface: GestalarColors.sky100,
-    infoText: GestalarColors.sky700,
-    // Rest is brand/default (terracotta/600), press is brand/pressed
-    // (terracotta/700). Hover is the step between them — no ramp token exists
-    // at 650 — so it is the midpoint of default and pressed.
-    primaryHover: Color.lerp(
-      GestalarColors.terracotta600,
-      GestalarColors.terracotta700,
-      0.5,
+  static final FormaColors light = FormaColors(
+    bg: const FormaBgColors(
+      canvas: GestalarColors.sand100,
+      subtle: GestalarColors.sand200,
     ),
-    primaryPress: GestalarColors.terracotta700,
-    primarySubtle: GestalarColors.terracotta100,
-    onPrimary: GestalarColors.white,
-    surfaceElevated: GestalarColors.white,
+    surface: const FormaSurfaceColors(
+      base: GestalarColors.white,
+      raised: GestalarColors.white,
+      sunken: GestalarColors.sand200,
+    ),
+    text: const FormaTextColors(
+      primary: GestalarColors.ink900,
+      secondary: GestalarColors.ink600,
+      tertiary: GestalarColors.ink500,
+      disabled: GestalarColors.ink300,
+      brand: GestalarColors.terracotta700,
+      onBrand: GestalarColors.white,
+    ),
+    border: const FormaBorderColors(
+      subtle: GestalarColors.sand300,
+      base: GestalarColors.sand300,
+      strong: GestalarColors.sand400,
+      focus: GestalarColors.terracotta500,
+    ),
+    icon: const FormaIconColors(
+      base: GestalarColors.ink700,
+      muted: GestalarColors.ink400,
+      onBrand: GestalarColors.white,
+    ),
+    brand: FormaBrandColors(
+      base: GestalarColors.terracotta600,
+      // Rest is brand/default (terracotta/600), press is brand/pressed
+      // (terracotta/700). Hover is the step between them — no ramp token exists
+      // at 650 — so it is the midpoint of default and pressed.
+      hover: Color.lerp(
+        GestalarColors.terracotta600,
+        GestalarColors.terracotta700,
+        0.5,
+      )!,
+      pressed: GestalarColors.terracotta700,
+      soft: GestalarColors.terracotta50,
+      softBorder: GestalarColors.terracotta100,
+      subtle: GestalarColors.terracotta100,
+    ),
+    secondary: const FormaSecondaryColors(
+      base: GestalarColors.sage600,
+      soft: GestalarColors.sage100,
+    ),
+    accent: const FormaAccentColors(
+      base: GestalarColors.sage600,
+      soft: GestalarColors.sage100,
+    ),
+    feedback: const FormaFeedbackColors(
+      success: FormaFeedbackTone(
+        solid: GestalarColors.sage600,
+        soft: GestalarColors.sage100,
+        onSoft: GestalarColors.sage700,
+      ),
+      warning: FormaFeedbackTone(
+        solid: GestalarColors.honey700,
+        soft: GestalarColors.honey100,
+        // Derived text slot: the warning fill honey/700 gives only 4.29:1 on
+        // honey/100, which fails small-text AA at the 11px FormaBadge renders.
+        // The darkest step honey/900 reaches 10.19:1 for readable warning
+        // labels.
+        onSoft: GestalarColors.honey900,
+      ),
+      danger: FormaFeedbackTone(
+        solid: GestalarColors.berry500,
+        soft: GestalarColors.berry100,
+        onSoft: GestalarColors.berry700,
+      ),
+      info: FormaFeedbackTone(
+        solid: GestalarColors.sky700,
+        soft: GestalarColors.sky100,
+        onSoft: GestalarColors.sky700,
+      ),
+    ),
   );
 
   /// Semantic Forma colours for the Gestalar dark theme (warm dark brown).
-  static final FormaThemeExtension dark = FormaThemeExtension(
-    appBackground: GestalarColors.ink950,
-    cardBackground: GestalarColors.ink900,
-    primaryColor: GestalarColors.terracotta400,
-    primarySurface: GestalarColors.terracotta950,
-    primaryBorder: GestalarColors.terracotta900,
-    secondaryColor: GestalarColors.sage400,
-    secondarySurface: GestalarColors.sage900,
-    accentColor: GestalarColors.sage400,
-    accentSurface: GestalarColors.sage900,
-    textPrimary: GestalarColors.sand100,
-    textMuted: GestalarColors.ink300,
-    textHint: GestalarColors.ink400,
-    border: GestalarColors.ink800,
-    borderStrong: GestalarColors.ink700,
-    successColor: GestalarColors.sage400,
-    successSurface: GestalarColors.sage900,
-    successText: GestalarColors.sage300,
-    warningColor: GestalarColors.honey300,
-    warningSurface: GestalarColors.honey900,
-    // Derived: honey/300 on honey/900 is 7.63:1 (comfortably ≥ 4.5:1).
-    warningText: GestalarColors.honey300,
-    urgencySurface: GestalarColors.terracotta900,
-    errorColor: GestalarColors.berry300,
-    errorSurface: GestalarColors.berry900,
-    errorText: GestalarColors.berry300,
-    infoSurface: GestalarColors.sky900,
-    infoText: GestalarColors.sky300,
-    // Rest is brand/default (terracotta/400), press is brand/pressed
-    // (terracotta/300). Hover is the midpoint of default and pressed (lighter,
-    // as dark-theme interaction lightens).
-    primaryHover: Color.lerp(
-      GestalarColors.terracotta400,
-      GestalarColors.terracotta300,
-      0.5,
+  static final FormaColors dark = FormaColors(
+    bg: const FormaBgColors(
+      canvas: GestalarColors.ink950,
+      subtle: GestalarColors.ink900,
     ),
-    primaryPress: GestalarColors.terracotta300,
-    primarySubtle: GestalarColors.terracotta900,
-    onPrimary: GestalarColors.ink950,
-    surfaceElevated: GestalarColors.ink800,
+    surface: const FormaSurfaceColors(
+      base: GestalarColors.ink900,
+      raised: GestalarColors.ink800,
+      sunken: GestalarColors.ink950,
+    ),
+    text: const FormaTextColors(
+      primary: GestalarColors.sand100,
+      secondary: GestalarColors.ink300,
+      tertiary: GestalarColors.ink400,
+      disabled: GestalarColors.ink600,
+      brand: GestalarColors.terracotta300,
+      onBrand: GestalarColors.ink950,
+    ),
+    border: const FormaBorderColors(
+      subtle: GestalarColors.ink800,
+      base: GestalarColors.ink800,
+      strong: GestalarColors.ink700,
+      focus: GestalarColors.terracotta300,
+    ),
+    icon: const FormaIconColors(
+      base: GestalarColors.ink200,
+      muted: GestalarColors.ink500,
+      onBrand: GestalarColors.ink950,
+    ),
+    brand: FormaBrandColors(
+      base: GestalarColors.terracotta400,
+      // Rest is brand/default (terracotta/400), press is brand/pressed
+      // (terracotta/300). Hover is the midpoint of default and pressed
+      // (lighter, as dark-theme interaction lightens).
+      hover: Color.lerp(
+        GestalarColors.terracotta400,
+        GestalarColors.terracotta300,
+        0.5,
+      )!,
+      pressed: GestalarColors.terracotta300,
+      soft: GestalarColors.terracotta950,
+      softBorder: GestalarColors.terracotta900,
+      subtle: GestalarColors.terracotta900,
+    ),
+    secondary: const FormaSecondaryColors(
+      base: GestalarColors.sage400,
+      soft: GestalarColors.sage900,
+    ),
+    accent: const FormaAccentColors(
+      base: GestalarColors.sage400,
+      soft: GestalarColors.sage900,
+    ),
+    feedback: const FormaFeedbackColors(
+      success: FormaFeedbackTone(
+        solid: GestalarColors.sage400,
+        soft: GestalarColors.sage900,
+        onSoft: GestalarColors.sage300,
+      ),
+      warning: FormaFeedbackTone(
+        solid: GestalarColors.honey300,
+        soft: GestalarColors.honey900,
+        // Derived: honey/300 on honey/900 is 7.63:1 (comfortably ≥ 4.5:1).
+        onSoft: GestalarColors.honey300,
+      ),
+      danger: FormaFeedbackTone(
+        solid: GestalarColors.berry300,
+        soft: GestalarColors.berry900,
+        onSoft: GestalarColors.berry300,
+      ),
+      info: FormaFeedbackTone(
+        solid: GestalarColors.sky300,
+        soft: GestalarColors.sky900,
+        onSoft: GestalarColors.sky300,
+      ),
+    ),
   );
 }

@@ -77,7 +77,11 @@ A component that two or more brands need is generalised and moved to
 ## Rules for component code (`forma_ui`)
 
 - Colours come from the theme contract, never from a literal. No `Color(0x…)`
-  and no `Colors.*` (except `Colors.transparent`).
+  and no `Colors.*` (except `Colors.transparent`). New code reads the grouped
+  v4 contract via `context.forma.colors` (e.g. `context.forma.colors.text
+  .primary`, `…feedback.danger.soft`); the flat legacy `FormaThemeExtension`
+  stays in place until every component has migrated, so existing components may
+  still read it (and the two are generated from the same tokens).
 - Text styles come from the theme typography, never from a raw `fontSize`.
 - Radii, control heights and density come from the theme, not from numbers in
   the widget.
@@ -171,9 +175,27 @@ from it:
   colour palettes, core scales) and the semantic colour mapping — and they feed
   the **current** contracts (`FormaThemeExtension`). A contract file drives slot
   validation and a WCAG contrast check (with per-mode waivers).
-- **Still to come:** the component tier; generating the `FormaThemeExtension`
-  class itself (today it is still hand-written); typography, shape/density and
-  the Gestalar-only tokens moving into the pipeline.
+- **Landed (phase 2a):** the v4 grouped colour contract. Each brand mode is now
+  authored once in v4 groups (`bg`, `surface`, `text`, `border`, `icon`,
+  `brand`, `secondary`, `accent`, `feedback`) under `tokens/`, and the pipeline
+  generates both the new `FormaColors` contract (one class per group, in
+  `forma_foundation`, plus a `<Prefix>SemanticColors` holder per brand) and the
+  legacy `<Prefix>LegacyColors` (`FormaThemeExtension`) through a legacy→v4
+  mapping in the contract file. The pipeline generates the `FormaColors`
+  contract classes and each brand's `<Prefix>SemanticColors` holder; the
+  `FormaThemeData` that carries the `FormaColors` is hand-written (not
+  generated). Read it with `context.forma.colors`. `FormaTheme.build` always
+  registers a `FormaThemeData` — the one you pass as `colors:`, or, when you do
+  not, one derived from the legacy `extension` via `FormaColors.fromLegacy` — so
+  `context.forma` works for every Forma theme. Components still read the legacy
+  `FormaThemeExtension`; they migrate to `context.forma.colors` in the next
+  phase.
+- **Still to come:** migrating components off `FormaThemeExtension` onto
+  `context.forma.colors`, then retiring the legacy holder and `urgencySurface`
+  (v5); the component tier. The `FormaColors` contract and the per-brand
+  holders are generated, but `FormaThemeData` is hand-written, and typography,
+  shape/density and the Gestalar-only tokens still need to move into the
+  pipeline (and join `FormaThemeData`).
 - One theme object and one engine that maps it to Material, so brands stop
   re-implementing `ColorScheme` and component themes.
 - Typography slots named by role (`bodyMd`, `titleLg`), not by pixel size.
@@ -182,5 +204,8 @@ from it:
 - Each brand becomes a brand kit (`forma_brand_<brand>`): theme, brand-only
   tokens and brand-only components.
 
-Until a tier lands, keep using the current contracts
-(`FormaThemeExtension`, `context.formaTypography`, `context.formaShape`).
+Until a tier lands, keep using the current contracts for what v4 does not yet
+cover: typography via `context.formaTypography`, shape/density via
+`context.formaShape`. For colours, new code should prefer `context.forma.colors`
+(the v4 contract); the legacy `FormaThemeExtension` stays only until components
+migrate.

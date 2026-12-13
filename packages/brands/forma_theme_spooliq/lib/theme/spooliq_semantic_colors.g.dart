@@ -6,78 +6,148 @@ import 'package:flutter/painting.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_spooliq/tokens/spooliq_colors.dart';
 
-/// Generated semantic colour mapping for the spooliq brand.
+/// Generated v4 semantic colours (FormaColors) for the spooliq brand.
 ///
-/// Maps the Forma contract slots to brand primitives (and derived steps).
-/// Consumed by the hand-written theme.
+/// Maps the Forma v4 contract to brand primitives. Read it via
+/// `context.forma.colors`.
 abstract final class SpooliqSemanticColors {
   /// Semantic Forma colours for the SpoolIQ light theme.
-  static const FormaThemeExtension light = FormaThemeExtension(
-    appBackground: SpooliqColors.neutral50,
-    cardBackground: SpooliqColors.neutral0,
-    primaryColor: SpooliqColors.primary500,
-    primarySurface: SpooliqColors.primary50,
-    primaryBorder: SpooliqColors.primary200,
-    secondaryColor: SpooliqColors.accent500,
-    secondarySurface: SpooliqColors.accent50,
-    accentColor: SpooliqColors.accent500,
-    accentSurface: SpooliqColors.accent50,
-    textPrimary: SpooliqColors.neutral900,
-    textMuted: SpooliqColors.neutral500,
-    textHint: SpooliqColors.neutral400,
-    border: SpooliqColors.neutral150,
-    borderStrong: SpooliqColors.neutral200,
-    successColor: SpooliqColors.success,
-    successSurface: SpooliqColors.successLight,
-    successText: SpooliqColors.successDark,
-    warningColor: SpooliqColors.warning,
-    warningSurface: SpooliqColors.warningLight,
-    warningText: SpooliqColors.warningDark,
-    urgencySurface: SpooliqColors.errorLight,
-    errorColor: SpooliqColors.error,
-    errorSurface: SpooliqColors.errorLight,
-    errorText: SpooliqColors.errorDark,
-    infoSurface: SpooliqColors.infoLight,
-    infoText: SpooliqColors.infoDark,
-    primaryHover: SpooliqColors.primary600,
-    primaryPress: SpooliqColors.primary700,
-    primarySubtle: SpooliqColors.primary100,
-    onPrimary: SpooliqColors.neutral0,
-    surfaceElevated: SpooliqColors.neutral0,
+  static const FormaColors light = FormaColors(
+    bg: FormaBgColors(
+      canvas: SpooliqColors.neutral50,
+      subtle: SpooliqColors.neutral50,
+    ),
+    surface: FormaSurfaceColors(
+      base: SpooliqColors.neutral0,
+      raised: SpooliqColors.neutral0,
+      sunken: SpooliqColors.neutral50,
+    ),
+    text: FormaTextColors(
+      primary: SpooliqColors.neutral900,
+      secondary: SpooliqColors.neutral500,
+      tertiary: SpooliqColors.neutral400,
+      disabled: SpooliqColors.neutral400,
+      brand: SpooliqColors.primary500,
+      onBrand: SpooliqColors.neutral0,
+    ),
+    border: FormaBorderColors(
+      subtle: SpooliqColors.neutral150,
+      base: SpooliqColors.neutral150,
+      strong: SpooliqColors.neutral200,
+      focus: SpooliqColors.primary500,
+    ),
+    icon: FormaIconColors(
+      base: SpooliqColors.neutral900,
+      muted: SpooliqColors.neutral400,
+      onBrand: SpooliqColors.neutral0,
+    ),
+    brand: FormaBrandColors(
+      base: SpooliqColors.primary500,
+      hover: SpooliqColors.primary600,
+      pressed: SpooliqColors.primary700,
+      soft: SpooliqColors.primary50,
+      softBorder: SpooliqColors.primary200,
+      subtle: SpooliqColors.primary100,
+    ),
+    secondary: FormaSecondaryColors(
+      base: SpooliqColors.accent500,
+      soft: SpooliqColors.accent50,
+    ),
+    accent: FormaAccentColors(
+      base: SpooliqColors.accent500,
+      soft: SpooliqColors.accent50,
+    ),
+    feedback: FormaFeedbackColors(
+      success: FormaFeedbackTone(
+        solid: SpooliqColors.success,
+        soft: SpooliqColors.successLight,
+        onSoft: SpooliqColors.successDark,
+      ),
+      warning: FormaFeedbackTone(
+        solid: SpooliqColors.warning,
+        soft: SpooliqColors.warningLight,
+        onSoft: SpooliqColors.warningDark,
+      ),
+      danger: FormaFeedbackTone(
+        solid: SpooliqColors.error,
+        soft: SpooliqColors.errorLight,
+        onSoft: SpooliqColors.errorDark,
+      ),
+      info: FormaFeedbackTone(
+        solid: SpooliqColors.info,
+        soft: SpooliqColors.infoLight,
+        onSoft: SpooliqColors.infoDark,
+      ),
+    ),
   );
 
   /// Semantic Forma colours for the SpoolIQ dark theme.
-  static const FormaThemeExtension dark = FormaThemeExtension(
-    appBackground: SpooliqColors.neutral1000,
-    cardBackground: SpooliqColors.neutral950,
-    primaryColor: SpooliqColors.primary500,
-    primarySurface: Color(0xFF2B1A1A),
-    primaryBorder: Color(0xFF5A2E2E),
-    secondaryColor: SpooliqColors.accent500,
-    secondarySurface: Color(0xFF122A2A),
-    accentColor: SpooliqColors.accent500,
-    accentSurface: Color(0xFF122A2A),
-    textPrimary: Color(0xFFF2F2F2),
-    textMuted: Color(0xFFA1A1A1),
-    textHint: Color(0xFF6E6E6E),
-    border: SpooliqColors.neutral800,
-    borderStrong: Color(0xFF3A3A3A),
-    successColor: Color(0xFF1FBFB0),
-    successSurface: Color(0xFF0F2725),
-    successText: Color(0xFF6FDCCF),
-    warningColor: SpooliqColors.warning,
-    warningSurface: Color(0xFF2E2213),
-    warningText: Color(0xFFF6C08F),
-    urgencySurface: Color(0xFF2E1517),
-    errorColor: Color(0xFFEF5350),
-    errorSurface: Color(0xFF2E1517),
-    errorText: Color(0xFFF4A3A1),
-    infoSurface: Color(0xFF10233A),
-    infoText: Color(0xFF8CC8F2),
-    primaryHover: SpooliqColors.primary400,
-    primaryPress: SpooliqColors.primary600,
-    primarySubtle: Color(0xFF3A2020),
-    onPrimary: SpooliqColors.neutral0,
-    surfaceElevated: SpooliqColors.neutral850,
+  static const FormaColors dark = FormaColors(
+    bg: FormaBgColors(
+      canvas: SpooliqColors.neutral1000,
+      subtle: SpooliqColors.neutral1000,
+    ),
+    surface: FormaSurfaceColors(
+      base: SpooliqColors.neutral950,
+      raised: SpooliqColors.neutral850,
+      sunken: SpooliqColors.neutral1000,
+    ),
+    text: FormaTextColors(
+      primary: Color(0xFFF2F2F2),
+      secondary: Color(0xFFA1A1A1),
+      tertiary: Color(0xFF6E6E6E),
+      disabled: Color(0xFF6E6E6E),
+      brand: SpooliqColors.primary500,
+      onBrand: SpooliqColors.neutral0,
+    ),
+    border: FormaBorderColors(
+      subtle: SpooliqColors.neutral800,
+      base: SpooliqColors.neutral800,
+      strong: Color(0xFF3A3A3A),
+      focus: SpooliqColors.primary500,
+    ),
+    icon: FormaIconColors(
+      base: Color(0xFFF2F2F2),
+      muted: Color(0xFF6E6E6E),
+      onBrand: SpooliqColors.neutral0,
+    ),
+    brand: FormaBrandColors(
+      base: SpooliqColors.primary500,
+      hover: SpooliqColors.primary400,
+      pressed: SpooliqColors.primary600,
+      soft: Color(0xFF2B1A1A),
+      softBorder: Color(0xFF5A2E2E),
+      subtle: Color(0xFF3A2020),
+    ),
+    secondary: FormaSecondaryColors(
+      base: SpooliqColors.accent500,
+      soft: Color(0xFF122A2A),
+    ),
+    accent: FormaAccentColors(
+      base: SpooliqColors.accent500,
+      soft: Color(0xFF122A2A),
+    ),
+    feedback: FormaFeedbackColors(
+      success: FormaFeedbackTone(
+        solid: Color(0xFF1FBFB0),
+        soft: Color(0xFF0F2725),
+        onSoft: Color(0xFF6FDCCF),
+      ),
+      warning: FormaFeedbackTone(
+        solid: SpooliqColors.warning,
+        soft: Color(0xFF2E2213),
+        onSoft: Color(0xFFF6C08F),
+      ),
+      danger: FormaFeedbackTone(
+        solid: Color(0xFFEF5350),
+        soft: Color(0xFF2E1517),
+        onSoft: Color(0xFFF4A3A1),
+      ),
+      info: FormaFeedbackTone(
+        solid: SpooliqColors.info,
+        soft: Color(0xFF10233A),
+        onSoft: Color(0xFF8CC8F2),
+      ),
+    ),
   );
 }

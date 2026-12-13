@@ -109,7 +109,8 @@ Two custom `$extensions` keys drive generation:
 
 ```
 tokens/
-  contract/forma_contract.json   # the FormaThemeExtension slot contract + contrast pairs
+  contract/forma_contract.json   # the v4 FormaColors contract (groups), the
+                                 #   legacy->v4 mapping, and contrast pairs
   core/                          # brand-agnostic scales → forma_foundation
     manifest.json
     spacing.json  radius.json  durations.json
@@ -140,17 +141,39 @@ or two tokens that would collide on one member name, fail the build.
 - **A core scale value** → add it to `core/<scale>.json`. It appears on the
   matching class (`FormaSpacing`, `FormaRadius`, `FormaDurations`).
 - **A brand colour primitive** → add it to `brands/<brand>/primitives.json`.
-- **A brand semantic mapping** → add/point a slot in
-  `brands/<brand>/modes/<mode>.json`. Every required contract slot must be
-  filled; unknown slots are rejected.
+- **A brand semantic mapping** → add/point a token in
+  `brands/<brand>/modes/<mode>.json`. A mode is authored once in the v4 groups
+  (`bg`, `surface`, `text`, `border`, `icon`, `brand`, `secondary`, `accent`,
+  `feedback`), plus the legacy-only `urgencySurface`. Every v4 token must be
+  filled; unknown tokens are rejected. The legacy `FormaThemeExtension` holder
+  is generated from these values through the mapping in the contract — do not
+  author it separately.
 
 ## Contract & contrast
 
-`contract/forma_contract.json` lists the semantic slots (which are required,
-and any optional-slot fallback) and the foreground/background **contrast pairs**
-every brand × mode must meet. A slot definition may only carry `required`,
-`description`, `fallbackSlot` and `fallbackHex`; an unknown key (a misspelt
-`required`) fails the build.
+`contract/forma_contract.json` is the v4 colour contract. It has three parts:
+
+- `root` + `groups` — the `FormaColors` contract: one group per field (`bg`,
+  `surface`, `text`, `border`, `icon`, `brand`, `secondary`, `accent`) with its
+  tokens, plus `feedback` (each token a `solid`/`soft`/`onSoft` tone). Every
+  token carries a one-line `description` that becomes its dartdoc. The generator
+  turns this into `FormaColors` and one class per group in `forma_foundation`,
+  and a `<Prefix>SemanticColors` holder per brand. Each brand × mode must fill
+  every token; an unknown token is rejected.
+- `legacy` — maps every legacy `FormaThemeExtension` slot to the v4 token that
+  replaces it (or declares it `{"legacyOnly": true}`, as `urgencySurface` is).
+  The mapping must be **total** over the 31 legacy slots and **one-to-one** (no
+  two slots on the same v4 token); the legacy `<Prefix>LegacyColors` holder is
+  generated from the v4 values through it, so a mode is authored once.
+- `legacyFallbacks` — the reverse direction, for `context.forma`: a v4 token
+  that no legacy slot maps to names a v4 token one *does* map to, so
+  `FormaColors.fromLegacy` can fill it from a theme built on the legacy
+  contract alone. Every v4 token must be exactly one of a mapping target or a
+  `legacyFallback` key — never both, never neither — and a fallback must point
+  at a mapping target directly (no chains). Example: `bg.subtle` →
+  `bg.canvas`, `border.focus` → `brand.base`.
+- `contrast` — the foreground/background **contrast pairs** every brand × mode
+  must meet, named by v4 token (e.g. `text.onBrand-on-brand.base`).
 
 A pair below its threshold fails the build unless the mode declares a waiver. A
 waiver needs the pair id, the **measured** `ratio`, and a written `reason`:
@@ -159,7 +182,7 @@ waiver needs the pair id, the **measured** `ratio`, and a written `reason`:
 // in a modes/<mode>.json file
 "$extensions": {
   "com.forma.contrast-waivers": [
-    { "pair": "onPrimary-on-primaryColor", "ratio": 2.78, "reason": "…" }
+    { "pair": "text.onBrand-on-brand.base", "ratio": 2.78, "reason": "…" }
   ]
 }
 ```

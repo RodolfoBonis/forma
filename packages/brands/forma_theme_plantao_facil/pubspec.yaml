@@ -18,6 +18,10 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  # Shared test harness: legacy<->v4 colour matcher (expectLegacyMatchesV4).
+  forma_testing: ^0.1.0
+  # Used only by test/flutter_test_config.dart to disable runtime font fetching.
+  google_fonts: ^6.2.1
 
 flutter:
   uses-material-design: true

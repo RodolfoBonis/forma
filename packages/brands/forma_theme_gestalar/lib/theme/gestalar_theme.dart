@@ -1,4 +1,5 @@
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:forma_theme_gestalar/theme/gestalar_legacy_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_semantic_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_theme_extension.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_colors.dart';
@@ -19,8 +20,10 @@ import 'package:material_ui/material_ui.dart';
 /// [GestalarThemeExtension] carrying the Gestalar-only tokens (couple roles,
 /// public tone, peach surface, brand text, focus border, elevations, motion).
 ///
-/// The semantic Forma colour mappings come from the generated
-/// [GestalarSemanticColors] (source of truth: `tokens/`).
+/// The legacy Forma colour mappings come from the generated
+/// [GestalarLegacyColors]; the v4 [FormaColors] contract (read via
+/// `context.forma.colors`) comes from [GestalarSemanticColors]. Source of
+/// truth for both: `tokens/`.
 abstract final class GestalarTheme {
   /// Gestalar shape/density — mobile, touch-first, on the Gestalar radius
   /// scale (buttons 16, inputs 12, cards 16, pills 999, sheets/dialogs 24)
@@ -39,17 +42,17 @@ abstract final class GestalarTheme {
     visualDensity: VisualDensity.standard,
   );
 
-  /// Semantic Forma colours for the light variant.
+  /// Semantic Forma colours for the light variant (legacy contract).
   ///
   /// `final` (not `const`) because `primaryHover` is a derived interaction
   /// step computed with [Color.lerp] in the generated mapping.
-  static final FormaThemeExtension lightColors = GestalarSemanticColors.light;
+  static final FormaThemeExtension lightColors = GestalarLegacyColors.light;
 
-  /// Semantic Forma colours for the dark variant (warm dark brown).
+  /// Semantic Forma colours for the dark variant (legacy contract).
   ///
   /// `final` (not `const`) because `primaryHover` is a derived interaction
   /// step computed with [Color.lerp] in the generated mapping.
-  static final FormaThemeExtension darkColors = GestalarSemanticColors.dark;
+  static final FormaThemeExtension darkColors = GestalarLegacyColors.dark;
 
   /// Gestalar-only tokens for the light variant.
   static const GestalarThemeExtension lightTokens = GestalarThemeExtension(
@@ -98,18 +101,29 @@ abstract final class GestalarTheme {
   );
 
   /// Gestalar light theme.
-  static ThemeData get light =>
-      _build(lightColors, lightTokens, Brightness.light);
+  static ThemeData get light => _build(
+    lightColors,
+    GestalarSemanticColors.light,
+    lightTokens,
+    Brightness.light,
+  );
 
   /// Gestalar dark theme (warm dark brown).
-  static ThemeData get dark => _build(darkColors, darkTokens, Brightness.dark);
+  static ThemeData get dark => _build(
+    darkColors,
+    GestalarSemanticColors.dark,
+    darkTokens,
+    Brightness.dark,
+  );
 
   static ThemeData _build(
     FormaThemeExtension c,
+    FormaColors colors,
     GestalarThemeExtension tokens,
     Brightness brightness,
   ) {
     final typography = GestalarTypography.build();
+    final forma = FormaThemeData(colors: colors);
     // We deliberately do NOT call `FormaTheme.build` here: it resolves its
     // `fontFamily` through `FormaTypographyExtension.fromFont`, which calls
     // `google_fonts` at runtime (a network fetch for the family by name).
@@ -129,7 +143,13 @@ abstract final class GestalarTheme {
       visualDensity: shape.visualDensity,
       scaffoldBackgroundColor: c.appBackground,
       textTheme: _textTheme(typography, c),
-      extensions: <ThemeExtension<dynamic>>[c, typography, shape, tokens],
+      extensions: <ThemeExtension<dynamic>>[
+        c,
+        typography,
+        shape,
+        tokens,
+        forma,
+      ],
     );
 
     final scheme = base.colorScheme.copyWith(
@@ -154,7 +174,13 @@ abstract final class GestalarTheme {
       canvasColor: c.appBackground,
       dividerColor: c.border,
       textTheme: _textTheme(typography, c),
-      extensions: <ThemeExtension<dynamic>>[c, typography, shape, tokens],
+      extensions: <ThemeExtension<dynamic>>[
+        c,
+        typography,
+        shape,
+        tokens,
+        forma,
+      ],
       focusColor: tokens.borderFocus.withValues(alpha: 0.12),
       hoverColor: c.textPrimary.withValues(alpha: 0.04),
       textSelectionTheme: TextSelectionThemeData(

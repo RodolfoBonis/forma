@@ -133,7 +133,44 @@ class SemanticMode {
   final String source;
 }
 
+/// A generated holder class: its name, output path and class modifier.
+class HolderSpec {
+  /// Creates a [HolderSpec].
+  const new({
+    required this.className,
+    required this.target,
+    required this.classModifier,
+  });
+
+  /// Parses a `{class, target, classModifier?}` object.
+  factory fromJson(Map<String, Object?> json, {required String file}) {
+    final className = json['class'] as String?;
+    final target = json['target'] as String?;
+    if (className == null || target == null) {
+      throw TokenError('a holder needs "class" and "target"', file: file);
+    }
+    return HolderSpec(
+      className: className,
+      target: target,
+      classModifier: json['classModifier'] as String? ?? 'abstract final class',
+    );
+  }
+
+  /// The Dart class name.
+  final String className;
+
+  /// Output path without extension, relative to the package dir.
+  final String target;
+
+  /// Class declaration modifier.
+  final String classModifier;
+}
+
 /// The semantic section of a brand manifest.
+///
+/// Describes the v4 `FormaColors` holder (this class's own fields) and — via
+/// [legacy] — the legacy `FormaThemeExtension` holder generated through the
+/// contract's legacy mapping, plus the modes both holders carry.
 class SemanticSpec {
   /// Creates a [SemanticSpec].
   const new({
@@ -141,10 +178,21 @@ class SemanticSpec {
     required this.target,
     required this.classModifier,
     required this.modes,
+    this.legacy,
   });
 
   /// Parses the `semantics` object.
   factory fromJson(Map<String, Object?> json, {required String file}) {
+    for (final key in json.keys) {
+      if (!_allowedKeys.contains(key)) {
+        throw TokenError(
+          'brand "semantics" has unknown key "$key" (allowed: '
+          '${_allowedKeys.join(', ')}); a misspelt key would be silently '
+          'ignored',
+          file: file,
+        );
+      }
+    }
     final className = json['class'] as String?;
     final target = json['target'] as String?;
     final modesRaw = json['modes'];
@@ -154,10 +202,24 @@ class SemanticSpec {
         file: file,
       );
     }
+    final legacyRaw = json['legacy'];
+    final HolderSpec? legacy;
+    if (legacyRaw == null) {
+      legacy = null;
+    } else if (legacyRaw is Map<String, Object?>) {
+      legacy = HolderSpec.fromJson(legacyRaw, file: file);
+    } else {
+      throw TokenError(
+        'brand "semantics" "legacy" must be an object (the legacy holder '
+        'spec), not a ${legacyRaw.runtimeType}',
+        file: file,
+      );
+    }
     return SemanticSpec(
       className: className,
       target: target,
       classModifier: json['classModifier'] as String? ?? 'abstract final class',
+      legacy: legacy,
       modes: <SemanticMode>[
         for (final m in modesRaw)
           SemanticMode.fromJson(m! as Map<String, Object?>, file: file),
@@ -165,7 +227,17 @@ class SemanticSpec {
     );
   }
 
-  /// The holder class name (e.g. `PfSemanticColors`).
+  /// Keys the `semantics` object may carry; anything else is a typo and
+  /// rejected, so a misspelt `legacy` cannot silently drop the legacy holder.
+  static const _allowedKeys = <String>{
+    'class',
+    'target',
+    'classModifier',
+    'legacy',
+    'modes',
+  };
+
+  /// The v4 holder class name (e.g. `PfSemanticColors`).
   final String className;
 
   /// Output path without extension, relative to the package dir.
@@ -173,6 +245,9 @@ class SemanticSpec {
 
   /// Class declaration modifier.
   final String classModifier;
+
+  /// The legacy `FormaThemeExtension` holder, generated via the legacy mapping.
+  final HolderSpec? legacy;
 
   /// The modes this brand ships.
   final List<SemanticMode> modes;
