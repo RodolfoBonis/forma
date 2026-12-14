@@ -1,6 +1,7 @@
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_plantao_facil/theme/pf_legacy_colors.g.dart';
 import 'package:forma_theme_plantao_facil/theme/pf_semantic_colors.g.dart';
+import 'package:forma_theme_plantao_facil/theme/pf_shape.g.dart';
 import 'package:forma_theme_plantao_facil/theme/pf_type_scale.g.dart';
 import 'package:forma_theme_plantao_facil/tokens/pf_colors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,13 +13,17 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The legacy colour contract comes from the generated [PfLegacyColors]; the
 /// v4 [FormaColors] contract (read via `context.forma.colors`) comes from
-/// [PfSemanticColors]. Source of truth for both: `tokens/`.
+/// [PfSemanticColors]. Shape & density come from the generated [PfShape] (read
+/// via `context.forma.shape` / `context.forma.density`). Source of truth for
+/// all: `tokens/`.
 class PlantaoFacilTheme {
   /// Light theme for Plantao Facil.
   static ThemeData get light => FormaTheme.build(
     extension: PfLegacyColors.light,
     colors: PfSemanticColors.light,
     typography: PfTypeScale.scale,
+    formaShape: PfShape.shape,
+    formaDensity: PfShape.density,
     seedColor: PfColors.primary700,
   );
 }

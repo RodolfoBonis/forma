@@ -88,7 +88,11 @@ A component that two or more brands need is generalised and moved to
   `context.formaTypography` (the legacy `FormaTypographyExtension`) until they
   migrate.
 - Radii, control heights and density come from the theme, not from numbers in
-  the widget.
+  the widget. New code reads the v4 contracts via `context.forma.shape` (e.g.
+  `context.forma.shape.button`) and `context.forma.density` (e.g.
+  `context.forma.density.buttonHeight`, `…minTouchTarget`, `…mode`); existing
+  components still read `context.formaShape` (the legacy `FormaShapeExtension`)
+  until they migrate.
 - Spacing uses `FormaSpacing`.
 - Icons use `FormaIcon(FormaIconKey.x)`, not `Icons.*`, so a brand can swap
   them.
@@ -211,12 +215,31 @@ from it:
   working), and into a separate `package:` argument via `com.forma.packageScoped`
   (Gestalar's two families do, so a bare family named on top of a style resolves
   inside the brand package; the Inter brands do not).
+- **Landed (phase 2c-1):** shape and density as generated tokens. Each brand
+  authors its corner radii and control density once in
+  `tokens/brands/<brand>/shape.json` (DTCG `dimension` tokens — a radius
+  aliases a core radius primitive only when the brand means to follow the core
+  scale; a value that merely equals a primitive is a literal, so Gestalar and
+  SpoolIQ use literals throughout while Plantão Fácil and Dominus alias — plus
+  a Forma-specific `mode` string and `fullWidthButtons` bool); the pipeline
+  generates the `FormaShape` and `FormaDensity` contracts and the
+  `FormaDensityMode` enum (in `forma_foundation`, with `fromLegacy`/`toLegacy`
+  bridging `FormaShapeExtension`: `expandButtons` ↔ `fullWidthButtons`,
+  `visualDensity` ↔ `mode` — `fromLegacy` is lossy for a `VisualDensity`
+  outside the contract's modes, which collapses to the default mode) and a
+  `<Prefix>Shape` holder per brand carrying `shape` and `density`.
+  `FormaThemeData` now carries `shape` and `density`; read them with
+  `context.forma.shape` and `context.forma.density`. `mode` and
+  `fullWidthButtons` are independent tokens (they coincide in every brand today,
+  but components will read `mode`, not `expandButtons`, in phase 3). Components
+  are not migrated yet; they still read `context.formaShape`.
 - **Still to come:** migrating components off `FormaThemeExtension` onto
   `context.forma.colors`, then retiring the legacy holder and `urgencySurface`
-  (v5); the component tier. The `FormaColors` contract and the per-brand
-  holders are generated, but `FormaThemeData` is hand-written, and
-  shape/density and the Gestalar-only styles (`numericXl`, `numericL`,
-  `callout`) still need to move into the pipeline (and join `FormaThemeData`).
+  (v5); the component tier. The `FormaColors`, `FormaTypeScale`, `FormaShape`
+  and `FormaDensity` contracts and the per-brand holders are generated, but
+  `FormaThemeData` is hand-written, and the Gestalar-only styles (`numericXl`,
+  `numericL`, `callout`) still need to move into the pipeline (and join
+  `FormaThemeData`).
 - One theme object and one engine that maps it to Material, so brands stop
   re-implementing `ColorScheme` and component themes.
 - Density as its own concept, instead of inferring "compact" from
@@ -224,12 +247,11 @@ from it:
 - Each brand becomes a brand kit (`forma_brand_<brand>`): theme, brand-only
   tokens and brand-only components.
 
-Until a tier lands, keep using the current contracts for what v4 does not yet
-cover: shape/density via `context.formaShape`. For colours and typography, new
-code should prefer `context.forma.colors` and `context.forma.typography` (the v4
-contracts); the legacy `FormaThemeExtension`/`FormaTypographyExtension` stay
-only until components migrate — they are temporary scaffolding, **removed** in
-phase 3 (not deprecated).
+New code should prefer the v4 contracts: `context.forma.colors`,
+`context.forma.typography`, `context.forma.shape` and `context.forma.density`.
+The legacy `FormaThemeExtension`/`FormaTypographyExtension`/`FormaShapeExtension`
+(the latter read via `context.formaShape`) stay only until components migrate —
+they are temporary scaffolding, **removed** in phase 3 (not deprecated).
 
 **v4 deletes what it replaces.** This is a guided major (v4) break: when a v4
 API supersedes an old one, the old one is removed in the same release, not kept

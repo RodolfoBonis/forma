@@ -22,6 +22,54 @@ String _realContract() {
   return file.readAsStringSync();
 }
 
+/// The real v4 shape & density contract, read from the repo so the fixture
+/// never drifts from the shipped contract.
+String _realShapeContract() {
+  final file = File(
+    p.join(
+      Directory.current.path,
+      '..',
+      '..',
+      'tokens',
+      'contract',
+      'forma_shape_contract.json',
+    ),
+  );
+  return file.readAsStringSync();
+}
+
+/// A valid brand `shape.json` as a Dart map, with [mutate] applied before
+/// encoding. Radii/sizes are literal dimensions except `input`, which aliases
+/// the fixture core scale to exercise the alias path.
+String _shapeJson([void Function(Map<String, Object?> json) mutate = _noop]) {
+  Map<String, Object?> dim(num v) => <String, Object?>{
+    r'$value': <String, Object?>{'value': v, 'unit': 'px'},
+  };
+  final json = <String, Object?>{
+    r'$description': 'Acme shape.',
+    'radii': <String, Object?>{
+      r'$type': 'dimension',
+      'button': dim(8),
+      'input': <String, Object?>{r'$value': '{scale.xs}'},
+      'card': dim(12),
+      'chip': dim(999),
+      'dialog': dim(16),
+    },
+    'density': <String, Object?>{
+      'mode': 'comfortable',
+      'fullWidthButtons': true,
+      'buttonHeight': dim(48),
+      'buttonHeightSm': dim(40),
+      'inputHeight': dim(48),
+      'minTouchTarget': dim(44),
+    },
+  };
+  mutate(json);
+  return const JsonEncoder.withIndent('  ').convert(json);
+}
+
+void _noop(Map<String, Object?> json) {}
+
 /// Builds a complete v4 mode document that fills every contract token with an
 /// alias to an `acme` primitive, plus the legacy-only `urgencySurface` and a
 /// `brand.hover` mix. [leaves] overrides individual dotted paths.
@@ -176,6 +224,12 @@ const _brandManifest = '''
     "target": "lib/acme_type_scale",
     "source": "typography.json",
     "classModifier": "abstract final class"
+  },
+  "shape": {
+    "class": "AcmeShape",
+    "target": "lib/acme_shape",
+    "source": "shape.json",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -248,7 +302,9 @@ Map<String, String> _baseline() => <String, String>{
   'tokens/brands/acme/manifest.json': _brandManifest,
   'tokens/brands/acme/primitives.json': _primitives,
   'tokens/brands/acme/modes/light.json': _modeJson(description: 'Acme light.'),
+  'tokens/contract/forma_shape_contract.json': _realShapeContract(),
   'tokens/brands/acme/typography.json': _typographyJson(),
+  'tokens/brands/acme/shape.json': _shapeJson(),
   // The brand package's pubspec + font asset, so the tool can verify that every
   // family the brand declares is bundled (see font validation).
   'packages/brands/acme/pubspec.yaml': brandPubspec(<String>['Inter']),
@@ -1042,6 +1098,12 @@ void main() {
     "target": "lib/other_type_scale",
     "source": "typography.json",
     "classModifier": "abstract final class"
+  },
+  "shape": {
+    "class": "OtherShape",
+    "target": "lib/other_shape",
+    "source": "shape.json",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -1078,6 +1140,7 @@ void main() {
       ..files['tokens/brands/other/primitives.json'] = otherPrimitives
       ..files['tokens/brands/other/modes/light.json'] = _modeJson()
       ..files['tokens/brands/other/typography.json'] = _typographyJson()
+      ..files['tokens/brands/other/shape.json'] = _shapeJson()
       ..files['packages/brands/other/pubspec.yaml'] = brandPubspec(<String>[
         'Inter',
       ])
@@ -1728,6 +1791,22 @@ void main() {
       );
     });
 
+    test('a family declared with an empty fonts asset list is rejected', () {
+      // Inter is declared under flutter: fonts: but carries no `fonts:` assets.
+      final f = _Fixture()
+        ..files['packages/brands/acme/pubspec.yaml'] =
+            'name: acme\n\nflutter:\n  fonts:\n    - family: Inter\n';
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>()
+              .having((e) => e.message, 'message', contains('lists no'))
+              .having((e) => e.message, 'message', contains('Inter'))
+              .having((e) => e.path, 'path', contains('families.inter')),
+        ),
+      );
+    });
+
     test('an empty family name is rejected', () {
       final doc = typoDoc();
       ((doc['families']! as Map<String, Object?>)['inter']!
@@ -1776,6 +1855,179 @@ void main() {
             allOf(contains('typography'), contains('class')),
           ),
         ),
+      );
+    });
+  });
+
+  group('shape & density', () {
+    Map<String, Object?> radii(Map<String, Object?> json) =>
+        json['radii']! as Map<String, Object?>;
+    Map<String, Object?> density(Map<String, Object?> json) =>
+        json['density']! as Map<String, Object?>;
+
+    void expectShapeError(
+      void Function(Map<String, Object?> json) mutate,
+      Matcher messageMatcher,
+    ) {
+      final f = _Fixture()
+        ..files['tokens/brands/acme/shape.json'] = _shapeJson(mutate);
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having((e) => e.message, 'message', messageMatcher),
+        ),
+      );
+    }
+
+    test('emits the foundation contract file and the per-brand holder', () {
+      final r = runFixture(_Fixture());
+      final contract = contentOf(
+        r,
+        'packages/core/foundation/lib/src/theme/forma_shape.g.dart',
+      );
+      expect(contract, contains('final class FormaShape'));
+      expect(contract, contains('final class FormaDensity'));
+      expect(contract, contains('enum FormaDensityMode'));
+
+      final holder = contentOf(r, 'packages/brands/acme/lib/acme_shape.g.dart');
+      expect(holder, contains('abstract final class AcmeShape'));
+      // The aliased radius resolves to the core scale reference.
+      expect(holder, contains('input: FormaScale.xs'));
+      // A literal radius is emitted as a bare number.
+      expect(holder, contains('chip: 999'));
+      expect(holder, contains('mode: FormaDensityMode.comfortable'));
+      expect(holder, contains('fullWidthButtons: true'));
+    });
+
+    test('rejects a missing radius', () {
+      expectShapeError(
+        (json) => radii(json).remove('button'),
+        allOf(contains('shape radius'), contains('button')),
+      );
+    });
+
+    test('rejects an unknown radius', () {
+      expectShapeError(
+        (json) => radii(json)['wiggle'] = <String, Object?>{
+          r'$value': <String, Object?>{'value': 4, 'unit': 'px'},
+        },
+        allOf(contains('unknown shape radius'), contains('wiggle')),
+      );
+    });
+
+    test('rejects an unknown density slot', () {
+      expectShapeError(
+        (json) => density(json)['blah'] = <String, Object?>{
+          r'$value': <String, Object?>{'value': 4, 'unit': 'px'},
+        },
+        allOf(contains('unknown density slot'), contains('blah')),
+      );
+    });
+
+    test('rejects a non-px unit', () {
+      expectShapeError(
+        (json) => radii(json)['button'] = <String, Object?>{
+          r'$value': <String, Object?>{'value': 8, 'unit': 'rem'},
+        },
+        contains('px'),
+      );
+    });
+
+    test('rejects a negative size', () {
+      expectShapeError(
+        (json) => density(json)['buttonHeight'] = <String, Object?>{
+          r'$value': <String, Object?>{'value': -1, 'unit': 'px'},
+        },
+        contains('must not be negative'),
+      );
+    });
+
+    test('rejects an invalid density mode', () {
+      expectShapeError(
+        (json) => density(json)['mode'] = 'weird',
+        allOf(contains('invalid density mode'), contains('weird')),
+      );
+    });
+
+    test('rejects a non-bool fullWidthButtons flag', () {
+      expectShapeError(
+        (json) => density(json)['fullWidthButtons'] = 'yes',
+        allOf(contains('fullWidthButtons'), contains('boolean')),
+      );
+    });
+
+    test('rejects a missing density mode', () {
+      expectShapeError(
+        (json) => density(json).remove('mode'),
+        allOf(contains('missing'), contains('mode')),
+      );
+    });
+
+    test('rejects an unknown com.forma.* extension in shape.json', () {
+      expectShapeError(
+        (json) =>
+            (radii(json)['button']! as Map<String, Object?>)[r'$extensions'] =
+                <String, Object?>{'com.forma.wat': true},
+        allOf(contains('unknown extension'), contains('com.forma.wat')),
+      );
+    });
+
+    test(r'rejects a non-dimension $type on the radii group', () {
+      expectShapeError(
+        (json) => radii(json)[r'$type'] = 'color',
+        allOf(contains(r'$type'), contains('must be a dimension')),
+      );
+    });
+
+    test(r'rejects a non-dimension $type overriding a slot', () {
+      expectShapeError(
+        (json) => (radii(json)['button']! as Map<String, Object?>)[r'$type'] =
+            'color',
+        allOf(contains('button'), contains('must be a dimension')),
+      );
+    });
+
+    test('rejects an alias resolving to a non-dimension token', () {
+      expectShapeError(
+        (json) => radii(json)['button'] = <String, Object?>{
+          r'$value': '{acme.white}',
+        },
+        contains('must resolve to a dimension'),
+      );
+    });
+
+    test('rejects a zero control size (> 0 required)', () {
+      expectShapeError(
+        (json) => density(json)['buttonHeight'] = <String, Object?>{
+          r'$value': <String, Object?>{'value': 0, 'unit': 'px'},
+        },
+        contains('must be greater than zero'),
+      );
+    });
+
+    test('allows a zero radius (a square corner)', () {
+      final f = _Fixture()
+        ..files['tokens/brands/acme/shape.json'] = _shapeJson(
+          (json) => radii(json)['button'] = <String, Object?>{
+            r'$value': <String, Object?>{'value': 0, 'unit': 'px'},
+          },
+        );
+      final r = runFixture(f);
+      final holder = contentOf(r, 'packages/brands/acme/lib/acme_shape.g.dart');
+      expect(holder, contains('button: 0'));
+    });
+
+    test('rejects a missing density size', () {
+      expectShapeError(
+        (json) => density(json).remove('buttonHeight'),
+        allOf(contains('density size'), contains('buttonHeight')),
+      );
+    });
+
+    test('rejects a missing fullWidthButtons', () {
+      expectShapeError(
+        (json) => density(json).remove('fullWidthButtons'),
+        allOf(contains('missing'), contains('fullWidthButtons')),
       );
     });
   });

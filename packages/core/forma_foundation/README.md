@@ -8,10 +8,13 @@ Provides the brand-agnostic base every Forma package builds on:
 - **Theme engine** — `FormaTheme.build` produces a Material 3 `ThemeData` and registers
   the Forma extensions.
 - **Contracts** — `FormaColors` (grouped v4 semantic colours, read via
-  `context.forma.colors`) and `FormaTypeScale` (a role-named v4 type scale, read via
-  `context.forma.typography`), plus the legacy `FormaThemeExtension` /
-  `FormaTypographyExtension` kept until components migrate off them. Each brand bundles
-  its own fonts; nothing is fetched at runtime.
+  `context.forma.colors`), `FormaTypeScale` (a role-named v4 type scale, read via
+  `context.forma.typography`), `FormaShape` (corner radii by role, read via
+  `context.forma.shape`) and `FormaDensity` (control sizing + a
+  `FormaDensityMode`, read via `context.forma.density`), plus the legacy
+  `FormaThemeExtension` / `FormaTypographyExtension` / `FormaShapeExtension`
+  kept until components migrate off them. Each brand bundles its own fonts;
+  nothing is fetched at runtime.
 
 It contains no components and no brand colors. Theme packages fill the contracts; `forma_ui`
 consumes them.

@@ -1,0 +1,19 @@
+{
+  "$description": "Plantão Fácil shape & density — touch-first mobile (the Forma mobile default). Radii reference the core radius scale; the legacy FormaShapeExtension is generated from these values.",
+  "radii": {
+    "$type": "dimension",
+    "button": { "$value": "{radius.button}" },
+    "input": { "$value": "{radius.input}" },
+    "card": { "$value": "{radius.card}" },
+    "chip": { "$value": "{radius.chip}" },
+    "dialog": { "$value": "{radius.cardLg}" }
+  },
+  "density": {
+    "mode": "comfortable",
+    "fullWidthButtons": true,
+    "buttonHeight": { "$value": { "value": 56, "unit": "px" } },
+    "buttonHeightSm": { "$value": { "value": 44, "unit": "px" } },
+    "inputHeight": { "$value": { "value": 56, "unit": "px" } },
+    "minTouchTarget": { "$value": { "value": 48, "unit": "px" } }
+  }
+}

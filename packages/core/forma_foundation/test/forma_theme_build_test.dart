@@ -118,4 +118,132 @@ void main() {
       expect(forma.typography.bodyMd.fontSize, 99);
     });
   });
+
+  group('FormaTheme.build shape & density', () {
+    // A v4 pair whose density is `compact` (so `visualDensity` is unambiguous)
+    // and whose radii differ from the mobile default.
+    const v4Shape = FormaShape(
+      button: 2,
+      input: 3,
+      card: 4,
+      chip: 5,
+      dialog: 6,
+    );
+    const v4Density = FormaDensity(
+      mode: FormaDensityMode.compact,
+      buttonHeight: 40,
+      buttonHeightSm: 32,
+      inputHeight: 40,
+      minTouchTarget: 36,
+      fullWidthButtons: false,
+    );
+
+    test('the v4 pair is registered as-is, projected to the legacy extension, '
+        'and drives visualDensity', () {
+      final theme = FormaTheme.build(
+        extension: legacy,
+        seedColor: seed,
+        fontFamily: 'Inter',
+        formaShape: v4Shape,
+        formaDensity: v4Density,
+      );
+      final forma = theme.extension<FormaThemeData>()!;
+      expect(forma.shape, v4Shape);
+      expect(forma.density, v4Density);
+
+      // The registered legacy extension equals toLegacy field by field.
+      final registered = theme.extension<FormaShapeExtension>()!;
+      final expected = v4Shape.toLegacy(v4Density);
+      expect(registered.buttonRadius, expected.buttonRadius);
+      expect(registered.inputRadius, expected.inputRadius);
+      expect(registered.cardRadius, expected.cardRadius);
+      expect(registered.chipRadius, expected.chipRadius);
+      expect(registered.dialogRadius, expected.dialogRadius);
+      expect(registered.buttonHeight, expected.buttonHeight);
+      expect(registered.buttonHeightSmall, expected.buttonHeightSmall);
+      expect(registered.inputHeight, expected.inputHeight);
+      expect(registered.minTouchTarget, expected.minTouchTarget);
+      expect(registered.expandButtons, expected.expandButtons);
+      expect(registered.visualDensity, expected.visualDensity);
+
+      expect(theme.visualDensity, v4Density.visualDensity);
+      expect(theme.visualDensity, VisualDensity.compact);
+    });
+
+    test('no shape arguments uses the mobile values', () {
+      final theme = FormaTheme.build(
+        extension: legacy,
+        seedColor: seed,
+        fontFamily: 'Inter',
+      );
+      final forma = theme.extension<FormaThemeData>()!;
+      expect(forma.shape, FormaShape.fromLegacy(FormaShapeExtension.mobile));
+      expect(
+        forma.density,
+        FormaDensity.fromLegacy(FormaShapeExtension.mobile),
+      );
+      expect(
+        theme.extension<FormaShapeExtension>()!.visualDensity,
+        FormaShapeExtension.mobile.visualDensity,
+      );
+      expect(theme.visualDensity, FormaShapeExtension.mobile.visualDensity);
+    });
+
+    test('a legacy density outside the contract modes is preserved, not '
+        'collapsed by the lossy FormaDensity.fromLegacy', () {
+      // A custom density that is neither standard nor compact. The lossy
+      // FormaDensity.fromLegacy would map it to comfortable -> standard, so
+      // reading visualDensity off the v4 density would silently drop it.
+      const custom = VisualDensity(horizontal: 1, vertical: 1);
+      final shape = FormaShapeExtension.mobile.copyWith(visualDensity: custom);
+      final theme = FormaTheme.build(
+        extension: legacy,
+        seedColor: seed,
+        fontFamily: 'Inter',
+        shape: shape,
+      );
+      // Both the ThemeData density and the registered legacy extension agree
+      // with the input custom density.
+      expect(theme.visualDensity, custom);
+      expect(theme.extension<FormaShapeExtension>()!.visualDensity, custom);
+    });
+
+    test('a lone formaShape throws ArgumentError', () {
+      expect(
+        () => FormaTheme.build(
+          extension: legacy,
+          seedColor: seed,
+          fontFamily: 'Inter',
+          formaShape: v4Shape,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('a lone formaDensity throws ArgumentError', () {
+      expect(
+        () => FormaTheme.build(
+          extension: legacy,
+          seedColor: seed,
+          fontFamily: 'Inter',
+          formaDensity: v4Density,
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('the legacy shape together with the v4 pair throws ArgumentError', () {
+      expect(
+        () => FormaTheme.build(
+          extension: legacy,
+          seedColor: seed,
+          fontFamily: 'Inter',
+          shape: FormaShapeExtension.mobile,
+          formaShape: v4Shape,
+          formaDensity: v4Density,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
 }

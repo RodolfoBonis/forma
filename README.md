@@ -314,7 +314,7 @@ theme-driven:
 ```bash
 melos run ci                                   # format + analyze + test
 grep -rn "Color(0x" packages/core/forma_ui/lib      # only justified neutrals
-grep -rn "fontSize:" packages/core/forma_ui/lib            # expect 0 (use context.forma.typography / context.formaTypography)
+grep -rn "fontSize:" packages/core/forma_ui/lib            # prefer context.forma.typography / context.formaTypography; known exceptions until phase 3: forma_avatar.dart, forma_badge.dart (size-driven initials/badge text)
 melos run gallery:dev                          # eyeball the component/theme
 ```
 

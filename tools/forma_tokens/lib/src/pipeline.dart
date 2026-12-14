@@ -19,6 +19,7 @@ import 'package:forma_tokens/src/manifest.dart';
 import 'package:forma_tokens/src/model.dart';
 import 'package:forma_tokens/src/names.dart';
 import 'package:forma_tokens/src/parser.dart';
+import 'package:forma_tokens/src/shape_contract.dart';
 import 'package:forma_tokens/src/typography_contract.dart';
 import 'package:forma_tokens/src/values.dart';
 import 'package:path/path.dart' as p;
@@ -177,6 +178,17 @@ class TokenPipeline {
       file: _rel(typoContractFile),
     );
 
+    // 1c. Shape & density contract (v4 FormaShape/FormaDensity + legacy map).
+    final shapeContractFile = p.join(
+      _tokensDir,
+      'contract',
+      'forma_shape_contract.json',
+    );
+    final shapeContract = ShapeContract.fromJson(
+      _readJsonObject(shapeContractFile),
+      file: _rel(shapeContractFile),
+    );
+
     // Global primitive/scale namespace + root → class registry.
     final global = <String, ParsedToken>{};
     final rootToClass = <String, String>{};
@@ -222,6 +234,18 @@ class TokenPipeline {
           emitTypeScaleContract(
             typoContract,
             sourcePath: _rel(typoContractFile),
+            foundationPackage: core.packageName,
+          ),
+        ),
+      )
+      // The generated FormaShape/FormaDensity contract classes also live in
+      // foundation.
+      ..add(
+        GeneratedFile(
+          _joinRel(core.packageDir, '${shapeContract.rootTarget}.g.dart'),
+          emitShapeContract(
+            shapeContract,
+            sourcePath: _rel(shapeContractFile),
             foundationPackage: core.packageName,
           ),
         ),
@@ -579,6 +603,74 @@ class TokenPipeline {
                 'fonts bundled in this package. Read it via '
                 '`context.forma.typography`.',
             styles: styles,
+          ),
+        ),
+      );
+    }
+
+    // 5b. Brand shape & density: one FormaShape/FormaDensity holder per brand.
+    for (final brand in brands) {
+      final doc = _parseShapeDoc(brand, shapeContract, refs, global);
+      final radiusExprByName = <String, String>{};
+      final sizeExprByName = <String, String>{};
+
+      for (final slot in shapeContract.radii) {
+        final v = doc.radii[slot.name];
+        if (v == null) {
+          throw TokenError(
+            'brand "${brand.brand}" leaves shape radius "${slot.name}" '
+            'undefined',
+            file: doc.file,
+          );
+        }
+        radiusExprByName[slot.name] = v.expr;
+        resolved['shape.${brand.brand}.radii.${slot.name}'] = <String, Object?>{
+          'type': 'dimension',
+          'value': <String, Object>{'value': v.value, 'unit': 'px'},
+          'aliasChain': v.chain,
+        };
+      }
+
+      for (final slot in shapeContract.sizes) {
+        final v = doc.sizes[slot.name];
+        if (v == null) {
+          throw TokenError(
+            'brand "${brand.brand}" leaves density size "${slot.name}" '
+            'undefined',
+            file: doc.file,
+          );
+        }
+        sizeExprByName[slot.name] = v.expr;
+        resolved['shape.${brand.brand}.density.${slot.name}'] =
+            <String, Object?>{
+              'type': 'dimension',
+              'value': <String, Object>{'value': v.value, 'unit': 'px'},
+              'aliasChain': v.chain,
+            };
+      }
+
+      resolved['shape.${brand.brand}.density.${shapeContract.modeName}'] =
+          <String, Object?>{'type': 'densityMode', 'value': doc.mode};
+      resolved['shape.${brand.brand}.density.${shapeContract.fullWidthName}'] =
+          <String, Object?>{'type': 'flag', 'value': doc.fullWidthButtons};
+
+      files.add(
+        GeneratedFile(
+          _joinRel(brand.packageDir, '${brand.shape.target}.g.dart'),
+          emitShapeHolder(
+            shapeContract,
+            className: brand.shape.className,
+            classModifier: brand.shape.classModifier,
+            sourcePath: 'tokens/brands/${brand.brand}/${brand.shape.source}',
+            foundationImport: foundationImport,
+            classDescription:
+                'Generated v4 shape & density (FormaShape/FormaDensity) for the '
+                '${brand.brand} brand.\n\nRead them via `context.forma.shape` '
+                'and `context.forma.density`.',
+            radiusExprByName: radiusExprByName,
+            modeExpr: '${shapeContract.modeEnum}.${doc.mode}',
+            sizeExprByName: sizeExprByName,
+            fullWidthExpr: doc.fullWidthButtons.toString(),
           ),
         ),
       );
@@ -1247,6 +1339,15 @@ class TokenPipeline {
           path: entry.key,
         );
       }
+      if (assets.isEmpty) {
+        throw TokenError(
+          'font family "$family" is declared in $pubspecRel but lists no '
+          '`fonts:` assets; a brand must bundle an asset for every family it '
+          'uses (a bare family name resolves to the platform fallback)',
+          file: doc.file,
+          path: entry.key,
+        );
+      }
       for (final asset in assets) {
         final assetFile = File(p.join(root, brand.packageDir, asset));
         if (!assetFile.existsSync()) {
@@ -1394,6 +1495,308 @@ class TokenPipeline {
   /// The path of [path] relative to [root], always forward-slash separated.
   String _rel(String path) =>
       p.relative(path, from: root).replaceAll(r'\', '/');
+
+  /// Parses a brand's `shape.json` into its radius and density-size values
+  /// (each with its Dart expression and resolved px value), the density mode
+  /// and the full-width-buttons flag. Rejects an unknown slot, an unsupported
+  /// unit, a non-`dimension` `$type`, a negative size (and a zero control size,
+  /// though a zero radius is allowed), an invalid mode, a non-bool flag and a
+  /// misplaced `com.forma.*` extension, naming the file and token.
+  _ShapeDoc _parseShapeDoc(
+    BrandManifest brand,
+    ShapeContract contract,
+    DartRefs refs,
+    Map<String, ParsedToken> global,
+  ) {
+    final dir = p.join(_tokensDir, 'brands', brand.brand);
+    final sourceFile = p.join(dir, brand.shape.source);
+    final file = _rel(sourceFile);
+    final json = _readJsonObject(sourceFile);
+    _rejectFormaExtensions(json, file: file, path: '');
+
+    final radiiRaw = json['radii'];
+    if (radiiRaw is! Map<String, Object?>) {
+      throw TokenError('shape.json needs a "radii" object', file: file);
+    }
+    final densityRaw = json['density'];
+    if (densityRaw is! Map<String, Object?>) {
+      throw TokenError('shape.json needs a "density" object', file: file);
+    }
+
+    // Resolve each group's inherited `$type` (the same way the token walker
+    // does), and reject a group that declares a non-`dimension` type: every
+    // radius and density size is a dimension.
+    final radiiType = _requireDimensionType(
+      _nodeType(radiiRaw, file: file, path: 'radii'),
+      path: 'radii',
+      file: file,
+    );
+    final densityType = _requireDimensionType(
+      _nodeType(densityRaw, file: file, path: 'density'),
+      path: 'density',
+      file: file,
+    );
+
+    final radiusNames = contract.radiusNames.toSet();
+    final radii = <String, _ShapeSlotValue>{};
+    for (final entry in radiiRaw.entries) {
+      final key = entry.key;
+      if (key.startsWith(r'$')) continue;
+      if (!radiusNames.contains(key)) {
+        throw TokenError(
+          'unknown shape radius "$key" (expected one of '
+          '${contract.radiusNames.join(', ')})',
+          file: file,
+          path: 'radii.$key',
+        );
+      }
+      radii[key] = _parseDimensionSlot(
+        entry.value,
+        name: 'radii.$key',
+        refs: refs,
+        global: global,
+        file: file,
+        inheritedType: radiiType,
+        positive: false,
+      );
+    }
+
+    final sizeNames = contract.sizeNames.toSet();
+    final sizes = <String, _ShapeSlotValue>{};
+    String? mode;
+    bool? fullWidth;
+    for (final entry in densityRaw.entries) {
+      final key = entry.key;
+      if (key.startsWith(r'$')) continue;
+      if (key == contract.modeName) {
+        final raw = entry.value;
+        if (raw is! String) {
+          throw TokenError(
+            'density "${contract.modeName}" must be a string',
+            file: file,
+            path: 'density.${contract.modeName}',
+          );
+        }
+        if (!contract.modeValues.any((v) => v.name == raw)) {
+          throw TokenError(
+            'invalid density mode "$raw" (expected one of '
+            '${contract.modeValues.map((v) => v.name).join(', ')})',
+            file: file,
+            path: 'density.${contract.modeName}',
+          );
+        }
+        mode = raw;
+      } else if (key == contract.fullWidthName) {
+        final raw = entry.value;
+        if (raw is! bool) {
+          throw TokenError(
+            'density "${contract.fullWidthName}" must be a boolean',
+            file: file,
+            path: 'density.${contract.fullWidthName}',
+          );
+        }
+        fullWidth = raw;
+      } else if (sizeNames.contains(key)) {
+        sizes[key] = _parseDimensionSlot(
+          entry.value,
+          name: 'density.$key',
+          refs: refs,
+          global: global,
+          file: file,
+          inheritedType: densityType,
+          positive: true,
+        );
+      } else {
+        throw TokenError(
+          'unknown density slot "$key"',
+          file: file,
+          path: 'density.$key',
+        );
+      }
+    }
+
+    if (mode == null) {
+      throw TokenError(
+        'density is missing "${contract.modeName}"',
+        file: file,
+        path: 'density',
+      );
+    }
+    if (fullWidth == null) {
+      throw TokenError(
+        'density is missing "${contract.fullWidthName}"',
+        file: file,
+        path: 'density',
+      );
+    }
+
+    return _ShapeDoc(
+      radii: radii,
+      sizes: sizes,
+      mode: mode,
+      fullWidthButtons: fullWidth,
+      file: file,
+    );
+  }
+
+  /// Parses one dimension slot's `$value` — an alias string (resolved to a Dart
+  /// reference and its px value) or a literal dimension object — rejecting a
+  /// non-px unit (via [parseDimensionValue]), a slot whose resolved `$type` is
+  /// not `dimension`, and an out-of-range value: negatives everywhere, and zero
+  /// too when [positive] is set (a control height or touch target must be > 0;
+  /// a radius of 0 is a legitimate square corner).
+  ///
+  /// [inheritedType] is the enclosing group's resolved `$type`; a slot may
+  /// override it with its own `$type`, and either must be `dimension`.
+  _ShapeSlotValue _parseDimensionSlot(
+    Object? raw, {
+    required String name,
+    required DartRefs refs,
+    required Map<String, ParsedToken> global,
+    required String file,
+    required TokenType? inheritedType,
+    required bool positive,
+  }) {
+    if (raw is! Map<String, Object?>) {
+      throw TokenError(
+        'shape slot "$name" must be a token object with a \$value',
+        file: file,
+        path: name,
+      );
+    }
+    _rejectFormaExtensions(raw, file: file, path: name);
+    // A slot's own `$type` overrides the group's; either must be `dimension`.
+    _requireDimensionType(
+      _nodeType(raw, file: file, path: name) ?? inheritedType,
+      path: name,
+      file: file,
+    );
+    if (!raw.containsKey(r'$value')) {
+      throw TokenError(
+        'shape slot "$name" must carry a \$value',
+        file: file,
+        path: name,
+      );
+    }
+    final value = raw[r'$value'];
+    if (value is String) {
+      final trimmed = value.trim();
+      if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) {
+        throw TokenError(
+          'shape slot "$name" string value must be a "{group.token}" alias',
+          file: file,
+          path: name,
+        );
+      }
+      final target = trimmed.substring(1, trimmed.length - 1).trim();
+      if (!global.containsKey(target)) {
+        throw TokenError(
+          'shape slot "$name" aliases "{$target}", which does not exist',
+          file: file,
+          path: name,
+        );
+      }
+      final resolved = resolveToken(target, global);
+      final dim = resolved.value;
+      if (dim is! DimensionValue) {
+        throw TokenError(
+          'shape slot "$name" must resolve to a dimension',
+          file: file,
+          path: name,
+        );
+      }
+      _rejectOutOfRange(dim.value, name: name, positive: positive, file: file);
+      return _ShapeSlotValue(
+        expr: refs.refFor(target),
+        value: dim.value,
+        chain: <String>['{$target}', ...resolved.aliasChain.map((t) => '{$t}')],
+      );
+    }
+    final dim = parseDimensionValue(value, file: file, path: name);
+    _rejectOutOfRange(dim.value, name: name, positive: positive, file: file);
+    return _ShapeSlotValue(
+      expr: numLiteral(dim.value),
+      value: dim.value,
+      chain: const <String>[],
+    );
+  }
+
+  /// Resolves a shape group's or slot's `$type`, rejecting any type other than
+  /// `dimension` (naming [path]); returns the resolved [TokenType] (or `null`
+  /// when none is declared and none is inherited) so a caller can pass it down
+  /// as the inherited type.
+  TokenType? _requireDimensionType(
+    TokenType? type, {
+    required String path,
+    required String file,
+  }) {
+    if (type != null && type != TokenType.dimension) {
+      throw TokenError(
+        'shape slot "$path" has \$type "${type.wire}", but every radius and '
+        'density size must be a dimension',
+        file: file,
+        path: path,
+      );
+    }
+    return type;
+  }
+
+  void _rejectOutOfRange(
+    num value, {
+    required String name,
+    required bool positive,
+    required String file,
+  }) {
+    if (value < 0) {
+      throw TokenError(
+        'shape slot "$name" must not be negative (got ${numLiteral(value)})',
+        file: file,
+        path: name,
+      );
+    }
+    if (positive && value == 0) {
+      throw TokenError(
+        'shape slot "$name" must be greater than zero',
+        file: file,
+        path: name,
+      );
+    }
+  }
+
+  /// Rejects any `com.forma.*` key inside an `$extensions` object anywhere in a
+  /// shape document: the shape pipeline reads no custom extensions, so one
+  /// would be silently ignored.
+  void _rejectFormaExtensions(
+    Map<String, Object?> node, {
+    required String file,
+    required String path,
+  }) {
+    final ext = node[r'$extensions'];
+    if (ext is Map<String, Object?>) {
+      for (final key in ext.keys) {
+        if (key.startsWith('com.forma.')) {
+          throw TokenError(
+            'unknown extension "$key"; shape.json reads no com.forma.* '
+            'extensions',
+            file: file,
+            path: path.isEmpty ? null : path,
+          );
+        }
+      }
+    }
+    for (final entry in node.entries) {
+      if (entry.key == r'$extensions') continue;
+      if (entry.key == r'$value') continue;
+      final value = entry.value;
+      if (value is Map<String, Object?>) {
+        _rejectFormaExtensions(
+          value,
+          file: file,
+          path: path.isEmpty ? entry.key : '$path.${entry.key}',
+        );
+      }
+    }
+  }
 }
 
 /// A parsed v4 mode document.
@@ -1442,4 +1845,44 @@ class _TypographyDoc {
 
   /// Source file (for diagnostics).
   final String file;
+}
+
+/// A parsed brand shape/density document.
+class _ShapeDoc {
+  const new({
+    required this.radii,
+    required this.sizes,
+    required this.mode,
+    required this.fullWidthButtons,
+    required this.file,
+  });
+
+  /// Radius slot name -> its resolved value.
+  final Map<String, _ShapeSlotValue> radii;
+
+  /// Density size slot name -> its resolved value.
+  final Map<String, _ShapeSlotValue> sizes;
+
+  /// The density mode value name (e.g. `comfortable`).
+  final String mode;
+
+  /// The full-width-buttons flag.
+  final bool fullWidthButtons;
+
+  /// Source file (for diagnostics).
+  final String file;
+}
+
+/// One resolved shape/density dimension slot.
+class _ShapeSlotValue {
+  const new({required this.expr, required this.value, required this.chain});
+
+  /// The Dart expression (a `FormaRadius.x` reference or a numeric literal).
+  final String expr;
+
+  /// The resolved px magnitude (for `tokens.resolved.json`).
+  final num value;
+
+  /// The alias chain for `tokens.resolved.json`.
+  final List<String> chain;
 }

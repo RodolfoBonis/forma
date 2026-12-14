@@ -31,5 +31,11 @@
     "target": "lib/theme/pf_type_scale",
     "source": "typography.json",
     "classModifier": "abstract final class"
+  },
+  "shape": {
+    "class": "PfShape",
+    "target": "lib/theme/pf_shape",
+    "source": "shape.json",
+    "classModifier": "abstract final class"
   }
 }

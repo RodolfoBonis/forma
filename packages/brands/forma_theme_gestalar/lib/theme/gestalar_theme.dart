@@ -1,6 +1,7 @@
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_legacy_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_semantic_colors.g.dart';
+import 'package:forma_theme_gestalar/theme/gestalar_shape.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_theme_extension.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_type_scale.g.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_colors.dart';
@@ -29,18 +30,8 @@ abstract final class GestalarTheme {
   /// Gestalar shape/density — mobile, touch-first, on the Gestalar radius
   /// scale (buttons 16, inputs 12, cards 16, pills 999, sheets/dialogs 24)
   /// with a 44pt minimum touch target per the spec.
-  static const FormaShapeExtension shape = FormaShapeExtension(
-    buttonRadius: 16,
-    inputRadius: 12,
-    cardRadius: 16,
-    chipRadius: 999,
-    dialogRadius: 24,
-    buttonHeight: 56,
-    buttonHeightSmall: 44,
-    inputHeight: 56,
-    minTouchTarget: 44,
-    expandButtons: true,
-    visualDensity: VisualDensity.standard,
+  static final FormaShapeExtension shape = GestalarShape.shape.toLegacy(
+    GestalarShape.density,
   );
 
   /// Semantic Forma colours for the light variant (legacy contract).
@@ -127,6 +118,8 @@ abstract final class GestalarTheme {
     final forma = FormaThemeData(
       colors: colors,
       typography: GestalarTypeScale.scale,
+      shape: GestalarShape.shape,
+      density: GestalarShape.density,
     );
     // We deliberately do NOT call `FormaTheme.build` here. Gestalar needs
     // more than the base engine produces: a heavily customised `ColorScheme`

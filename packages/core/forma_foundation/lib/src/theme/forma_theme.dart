@@ -1,4 +1,5 @@
 import 'package:forma_foundation/src/theme/forma_colors.g.dart';
+import 'package:forma_foundation/src/theme/forma_shape.g.dart';
 import 'package:forma_foundation/src/theme/forma_shape_extension.dart';
 import 'package:forma_foundation/src/theme/forma_theme_data.dart';
 import 'package:forma_foundation/src/theme/forma_theme_extension.dart';
@@ -30,8 +31,19 @@ class FormaTheme {
   /// Pass [brightness] to produce a dark theme (defaults to
   /// [Brightness.light] to preserve existing light-only themes).
   ///
-  /// Pass [shape] to tune radii and control sizes (e.g.
-  /// [FormaShapeExtension.desktop]); defaults to [FormaShapeExtension.mobile].
+  /// Shape & density come from either the v4 contracts or the legacy
+  /// [FormaShapeExtension]:
+  ///
+  /// * Pass [formaShape] and [formaDensity] together (e.g. from a brand's
+  ///   generated `<Prefix>Shape` holder). The legacy [FormaShapeExtension]
+  ///   registered on the theme is then `formaShape.toLegacy(formaDensity)`.
+  /// * Or pass [shape] (the legacy [FormaShapeExtension], e.g.
+  ///   [FormaShapeExtension.desktop]); the v4 [FormaShape]/[FormaDensity] are
+  ///   derived from it via `fromLegacy`.
+  /// * Or pass none of the three, which uses [FormaShapeExtension.mobile].
+  ///
+  /// Passing [shape] together with the v4 pair is ambiguous and throws an
+  /// [ArgumentError]; so does passing only one of [formaShape]/[formaDensity].
   ///
   /// Pass [colors] (the v4 [FormaColors] contract) to register a
   /// [FormaThemeData], which components read via `context.forma`. When omitted,
@@ -44,7 +56,9 @@ class FormaTheme {
     FormaTypeScale? typography,
     String? fontFamily,
     Brightness brightness = Brightness.light,
-    FormaShapeExtension shape = FormaShapeExtension.mobile,
+    FormaShapeExtension? shape,
+    FormaShape? formaShape,
+    FormaDensity? formaDensity,
     FormaColors? colors,
   }) {
     // A hard check in every build mode: an assert would vanish in release,
@@ -54,6 +68,26 @@ class FormaTheme {
       throw ArgumentError(
         'FormaTheme.build needs exactly one of `typography` (a FormaTypeScale) '
         'or `fontFamily` (a single bundled family), not both and not neither.',
+      );
+    }
+    // The v4 shape/density pair travels together; a lone one cannot build the
+    // other half of the contract.
+    if ((formaShape == null) != (formaDensity == null)) {
+      throw ArgumentError(
+        'FormaTheme.build needs `formaShape` and `formaDensity` together or '
+        'neither; pass both (the v4 contracts) or rely on `shape` (the legacy '
+        'FormaShapeExtension).',
+      );
+    }
+    // The legacy `shape` and the v4 pair are two ways to say the same thing;
+    // passing both is ambiguous. `shape` is nullable so an explicit
+    // `shape: FormaShapeExtension.mobile` is caught here too (identity on the
+    // default would have let it slip through).
+    if (formaShape != null && shape != null) {
+      throw ArgumentError(
+        'FormaTheme.build got both the v4 `formaShape`/`formaDensity` and a '
+        'legacy `shape`. Pass only the v4 pair; the legacy FormaShapeExtension '
+        'is derived from them via toLegacy.',
       );
     }
 
@@ -76,23 +110,47 @@ class FormaTheme {
       scale = FormaTypeScale.fromLegacy(legacyTypography);
     }
 
+    // Resolve the v4 shape/density and the legacy extension the same way: when
+    // the v4 pair is supplied, the legacy extension is `toLegacy` of it; when
+    // only the legacy `shape` is given, the v4 pair is `fromLegacy` of it.
+    final FormaShape v4Shape;
+    final FormaDensity v4Density;
+    final FormaShapeExtension legacyShape;
+    if (formaShape != null && formaDensity != null) {
+      v4Shape = formaShape;
+      v4Density = formaDensity;
+      legacyShape = formaShape.toLegacy(formaDensity);
+    } else {
+      final legacy = shape ?? FormaShapeExtension.mobile;
+      legacyShape = legacy;
+      v4Shape = FormaShape.fromLegacy(legacy);
+      v4Density = FormaDensity.fromLegacy(legacy);
+    }
+
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
-      visualDensity: shape.visualDensity,
+      // Read the density off `legacyShape`, which is the exact input on the
+      // legacy path and `formaShape.toLegacy(formaDensity)` on the v4 path.
+      // `FormaDensity.fromLegacy` is lossy (every VisualDensity but `compact`
+      // collapses to `comfortable` -> `standard`), so `v4Density.visualDensity`
+      // would silently drop a custom legacy density here.
+      visualDensity: legacyShape.visualDensity,
       scaffoldBackgroundColor: extension.appBackground,
       textTheme: _buildTextTheme(legacyTypography, extension),
       extensions: <ThemeExtension<dynamic>>[
         extension,
         legacyTypography,
-        shape,
+        legacyShape,
         // Always register a FormaThemeData so `context.forma` works for every
         // Forma theme. When no v4 [colors] are supplied, derive them from the
         // legacy [extension] so components see what they render today.
         FormaThemeData(
           colors: colors ?? FormaColors.fromLegacy(extension),
           typography: scale,
+          shape: v4Shape,
+          density: v4Density,
         ),
       ],
     );

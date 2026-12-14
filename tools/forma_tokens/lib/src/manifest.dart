@@ -246,6 +246,69 @@ class TypographySpec {
   final String classModifier;
 }
 
+/// The shape section of a brand manifest: the per-brand `FormaShape`/
+/// `FormaDensity` holder (class name, output path, modifier) and the
+/// `shape.json` source.
+class ShapeSpec {
+  /// Creates a [ShapeSpec].
+  const new({
+    required this.className,
+    required this.target,
+    required this.source,
+    required this.classModifier,
+  });
+
+  /// Parses the `shape` object.
+  factory fromJson(Map<String, Object?> json, {required String file}) {
+    // Read each field as a string with a TokenError on the wrong type, so a
+    // manifest typo like `"class": 5` fails with a located message instead of
+    // an uncaught TypeError from a bare `as String?` cast.
+    final className = _string(json, 'class', file: file);
+    final target = _string(json, 'target', file: file);
+    final source = _string(json, 'source', file: file);
+    if (className == null || target == null || source == null) {
+      throw TokenError(
+        'brand "shape" needs "class", "target", "source"',
+        file: file,
+      );
+    }
+    return ShapeSpec(
+      className: className,
+      target: target,
+      source: source,
+      classModifier:
+          _string(json, 'classModifier', file: file) ?? 'abstract final class',
+    );
+  }
+
+  /// Reads a string field, or `null` when absent. A present non-string value is
+  /// a [TokenError] (not a raw `TypeError` from an `as String?` cast).
+  static String? _string(
+    Map<String, Object?> json,
+    String key, {
+    required String file,
+  }) {
+    final value = json[key];
+    if (value == null) return null;
+    if (value is! String) {
+      throw TokenError('brand "shape" "$key" must be a string', file: file);
+    }
+    return value;
+  }
+
+  /// The holder class name (e.g. `PfShape`).
+  final String className;
+
+  /// Output path without extension, relative to the package dir.
+  final String target;
+
+  /// The `shape.json` file (relative to the brand token dir).
+  final String source;
+
+  /// Class declaration modifier.
+  final String classModifier;
+}
+
 /// The semantic section of a brand manifest.
 ///
 /// Describes the v4 `FormaColors` holder (this class's own fields) and — via
@@ -343,6 +406,7 @@ class BrandManifest {
     required this.primitives,
     required this.semantics,
     required this.typography,
+    required this.shape,
   });
 
   /// Parses `tokens/brands/<brand>/manifest.json`.
@@ -353,15 +417,17 @@ class BrandManifest {
     final primitivesRaw = json['primitives'];
     final semanticsRaw = json['semantics'];
     final typographyRaw = json['typography'];
+    final shapeRaw = json['shape'];
     if (brand == null ||
         packageDir == null ||
         packageName == null ||
         primitivesRaw is! Map<String, Object?> ||
         semanticsRaw is! Map<String, Object?> ||
-        typographyRaw is! Map<String, Object?>) {
+        typographyRaw is! Map<String, Object?> ||
+        shapeRaw is! Map<String, Object?>) {
       throw TokenError(
         'brand manifest needs "brand", "package", "packageName", '
-        '"primitives", "semantics", "typography"',
+        '"primitives", "semantics", "typography", "shape"',
         file: file,
       );
     }
@@ -372,6 +438,7 @@ class BrandManifest {
       primitives: GeneratedClass.fromJson(primitivesRaw, file: file),
       semantics: SemanticSpec.fromJson(semanticsRaw, file: file),
       typography: TypographySpec.fromJson(typographyRaw, file: file),
+      shape: ShapeSpec.fromJson(shapeRaw, file: file),
     );
   }
 
@@ -392,6 +459,9 @@ class BrandManifest {
 
   /// The per-brand typography holder.
   final TypographySpec typography;
+
+  /// The per-brand shape/density holder.
+  final ShapeSpec shape;
 
   /// The `package:` import URI for the brand's primitives re-export file.
   String get primitivesImport {

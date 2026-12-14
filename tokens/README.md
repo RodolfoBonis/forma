@@ -113,6 +113,8 @@ tokens/
                                  #   legacy->v4 mapping, and contrast pairs
   contract/forma_typography_contract.json  # the v4 FormaTypeScale roles and
                                  #   their legacy FormaTypographyExtension slots
+  contract/forma_shape_contract.json  # the v4 FormaShape/FormaDensity slots and
+                                 #   their legacy FormaShapeExtension fields
   core/                          # brand-agnostic scales → forma_foundation
     manifest.json
     spacing.json  radius.json  durations.json
@@ -121,6 +123,7 @@ tokens/
     primitives.json              # the brand colour palette
     modes/<mode>.json            # slot → primitive mapping, per theme mode
     typography.json              # the brand's font families + 18 type roles
+    shape.json                   # the brand's corner radii + control density
   tokens.resolved.json           # GENERATED: every token fully resolved + alias chain
 ```
 
@@ -146,6 +149,8 @@ or two tokens that would collide on one member name, fail the build.
 - **A brand colour primitive** → add it to `brands/<brand>/primitives.json`.
 - **A brand type role / font** → edit `brands/<brand>/typography.json` (see
   [Typography](#typography) below).
+- **A brand shape radius or density value** → edit `brands/<brand>/shape.json`
+  (see [Shape & density](#shape--density) below).
 - **A brand semantic mapping** → add/point a token in
   `brands/<brand>/modes/<mode>.json`. A mode is authored once in the v4 groups
   (`bg`, `surface`, `text`, `border`, `icon`, `brand`, `secondary`, `accent`,
@@ -322,6 +327,92 @@ the token migration. Each has a trap.
   minor version; apps start from a brand's scale and use `copyWith`.
 - **Change a brand's scale:** edit that brand's `typography.json` and run
   `melos run tokens:build`; review the diff and the catalog goldens.
+
+## Shape & density
+
+Shape and density are defined once, like colours and typography, and generated
+into two v4 contracts carried by `FormaThemeData`:
+
+- `FormaShape` (in `forma_foundation`) — corner radii by role
+  (`button`, `input`, `card`, `chip`, `dialog`). Read it from a widget with
+  `context.forma.shape`.
+- `FormaDensity` (in `forma_foundation`) — `mode` (a `FormaDensityMode`:
+  `comfortable` or `compact`), the control sizes (`buttonHeight`,
+  `buttonHeightSm`, `inputHeight`, `minTouchTarget`) and `fullWidthButtons`.
+  Read it with `context.forma.density`. `FormaDensity.visualDensity` derives a
+  Material `VisualDensity` from `mode`.
+
+Both bridge the legacy `FormaShapeExtension` with `fromLegacy` and `toLegacy`:
+`FormaShape.fromLegacy` / `FormaDensity.fromLegacy` read each contract's own
+fields from the legacy extension, and `FormaShape.toLegacy(density)` projects
+the pair back onto the single legacy extension (`buttonRadius`,
+`expandButtons` ↔ `fullWidthButtons`, `visualDensity` ↔ `mode`, …). Each brand
+gets a generated `<Prefix>Shape` holder with `shape` and `density` constants.
+
+### The contract
+
+`contract/forma_shape_contract.json` names the slots and the legacy
+`FormaShapeExtension` field each maps to one-to-one. It has a `shape` section
+(the radii) and a `density` section (the `sizes`, the `mode` and the
+`fullWidthButtons` flag). The mapping must be **total** over the 11
+`FormaShapeExtension` fields and one-to-one. The `mode` section also declares
+the `FormaDensityMode` enum (its name, each value and the `VisualDensity`
+constant it maps to, and the `default` used by `fromLegacy`); each value needs
+a distinct `VisualDensity` so the reverse mapping is unambiguous. The
+`fromLegacy` bridge is lossy for a `VisualDensity` the contract does not name:
+it collapses to the `default` mode, so a legacy density outside the contract's
+modes does not survive a `fromLegacy`/`toLegacy` round-trip.
+
+### A brand's `shape.json`
+
+Two groups:
+
+- `radii` (`$type: dimension`) — one DTCG `dimension` (px) per radius role.
+  Alias a `tokens/core/radius.json` primitive (e.g. `"{radius.card}"`) only
+  when the brand means to follow the core scale, so that a change to the
+  primitive should change the brand too. A value that merely happens to equal
+  a primitive is authored as a literal (Gestalar and SpoolIQ have their own
+  radius scales and use literals throughout).
+- `density` — the control sizes as DTCG `dimension` (px) tokens, plus two
+  **Forma-specific** values that are not DTCG types: `mode` (a bare string that
+  must be one of the contract's `FormaDensityMode` values) and
+  `fullWidthButtons` (a bare JSON boolean). The tool validates both against the
+  contract, so an invalid mode or a non-bool flag fails the build naming the
+  file and token.
+
+Every radius and density size must resolve to a `dimension`: a token (or its
+group) that declares a `$type` other than `dimension` fails the build. A
+control size (`buttonHeight`, `buttonHeightSm`, `inputHeight`,
+`minTouchTarget`) must be greater than zero; a radius may be zero (a square
+corner); a negative value is rejected everywhere.
+
+```jsonc
+{
+  "radii": {
+    "$type": "dimension",
+    "button": { "$value": "{radius.button}" },
+    "chip": { "$value": { "value": 999, "unit": "px" } }
+    // input, card, dialog …
+  },
+  "density": {
+    "mode": "comfortable",
+    "fullWidthButtons": true,
+    "buttonHeight": { "$value": { "value": 56, "unit": "px" } }
+    // buttonHeightSm, inputHeight, minTouchTarget …
+  }
+}
+```
+
+The tool rejects a missing slot, an unknown slot, a non-px unit, a negative
+size, an invalid `mode`, a non-bool `fullWidthButtons`, and any `com.forma.*`
+extension (shape.json reads none) — each a `TokenError` naming the file and
+token. `mode` and `fullWidthButtons` are independent tokens: the tool never
+derives one from the other, even though every brand pairs them today.
+
+### How to change a brand's shape or density
+
+Edit that brand's `shape.json` and run `melos run tokens:build`; review the
+diff and the catalog goldens.
 
 ## Commands
 

@@ -9,6 +9,7 @@ import 'package:forma_tokens/src/color_contract.dart';
 import 'package:forma_tokens/src/manifest.dart';
 import 'package:forma_tokens/src/model.dart';
 import 'package:forma_tokens/src/names.dart';
+import 'package:forma_tokens/src/shape_contract.dart';
 import 'package:forma_tokens/src/typography_contract.dart';
 
 /// Resolves an alias target path to its Dart reference (`ClassName.member`).
@@ -987,5 +988,349 @@ String emitTypeScaleHolder(
   buffer
     ..writeln('  );')
     ..writeln('}');
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+/// Emits `forma_shape.g.dart`: the `FormaShape` and `FormaDensity` contract
+/// classes plus the `FormaDensityMode` enum. Each class is an immutable
+/// `final class` with a const constructor of required named parameters,
+/// `copyWith`, a `lerp` factory, `==`/`hashCode`, and the `fromLegacy`/
+/// `toLegacy` bridges to the legacy `FormaShapeExtension`.
+String emitShapeContract(
+  ShapeContract contract, {
+  required String sourcePath,
+  required String foundationPackage,
+}) {
+  final shapeNote = _constructorNote(contract.shapeClass);
+  final densityNote = _constructorNote(contract.densityClass);
+
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln()
+    ..writeln("import 'dart:ui' show lerpDouble;")
+    ..writeln()
+    ..writeln("import '${contract.foundationImport}';")
+    ..writeln("import 'package:material_ui/material_ui.dart';")
+    ..writeln();
+  void ln([String line = '']) => buffer.writeln(line);
+
+  // The FormaDensityMode enum.
+  _writeDoc(buffer, contract.modeEnumDescription, indent: '');
+  ln('enum ${contract.modeEnum} {');
+  for (final value in contract.modeValues) {
+    final last = value == contract.modeValues.last;
+    _writeDoc(buffer, value.description, indent: '  ');
+    ln('  ${value.name}${last ? ';' : ','}');
+    if (!last) ln();
+  }
+  ln('}');
+  ln();
+
+  _emitShapeClass(buffer, contract, note: shapeNote);
+  ln();
+  _emitDensityClass(buffer, contract, note: densityNote);
+
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+void _emitShapeClass(
+  StringBuffer buffer,
+  ShapeContract c, {
+  required String note,
+}) {
+  final cls = c.shapeClass;
+  final radii = c.radii;
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(buffer, '${c.shapeDescription}\n\n$note', indent: '');
+  ln('@immutable');
+  ln('final class $cls {');
+
+  // Constructor.
+  ln('  /// Creates a [$cls].');
+  ln('  const new({');
+  for (final s in radii) {
+    ln('    required this.${s.name},');
+  }
+  ln('  });');
+  ln();
+
+  // fromLegacy.
+  ln('  /// Creates a [$cls] from a legacy [FormaShapeExtension].');
+  ln('  ///');
+  ln(
+    '  /// Fills each radius from the legacy field the contract pairs it with,',
+  );
+  ln(
+    '  /// so a theme built from the legacy extension alone still exposes the',
+  );
+  ln('  /// v4 shape via `context.forma.shape`.');
+  ln('  factory fromLegacy(FormaShapeExtension legacy) {');
+  ln('    return $cls(');
+  for (final s in radii) {
+    ln('      ${s.name}: legacy.${s.legacy},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // lerp.
+  ln('  /// Linearly interpolates between [a] and [b] by [t].');
+  ln('  factory lerp($cls a, $cls b, double t) {');
+  ln('    return $cls(');
+  for (final s in radii) {
+    ln('      ${s.name}: lerpDouble(a.${s.name}, b.${s.name}, t)!,');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // Fields.
+  for (final s in radii) {
+    _writeDoc(buffer, s.description, indent: '  ');
+    ln('  final double ${s.name};');
+    ln();
+  }
+
+  // toLegacy (combines with density, since the legacy extension spans both).
+  ln('  /// Projects this shape and [density] back onto the legacy');
+  ln(
+    '  /// [FormaShapeExtension], for themes and components that still read it.',
+  );
+  ln('  FormaShapeExtension toLegacy(${c.densityClass} density) {');
+  ln('    return FormaShapeExtension(');
+  for (final s in radii) {
+    ln('      ${s.legacy}: ${s.name},');
+  }
+  for (final s in c.sizes) {
+    ln('      ${s.legacy}: density.${s.name},');
+  }
+  ln('      ${c.fullWidthLegacy}: density.${c.fullWidthName},');
+  ln('      ${c.modeLegacy}: density.visualDensity,');
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // copyWith.
+  ln('  /// Returns a copy with the given radii replaced.');
+  ln('  $cls copyWith({');
+  for (final s in radii) {
+    ln('    double? ${s.name},');
+  }
+  ln('  }) {');
+  ln('    return $cls(');
+  for (final s in radii) {
+    ln('      ${s.name}: ${s.name} ?? this.${s.name},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // ==.
+  ln('  @override');
+  ln('  bool operator ==(Object other) {');
+  ln('    if (identical(this, other)) return true;');
+  ln('    return other is $cls');
+  for (final s in radii) {
+    final last = s == radii.last;
+    ln('        && other.${s.name} == ${s.name}${last ? ';' : ''}');
+  }
+  ln('  }');
+  ln();
+
+  // hashCode.
+  ln('  @override');
+  ln('  int get hashCode =>');
+  ln('      Object.hash(${radii.map((s) => s.name).join(', ')});');
+  ln('}');
+}
+
+void _emitDensityClass(
+  StringBuffer buffer,
+  ShapeContract c, {
+  required String note,
+}) {
+  final cls = c.densityClass;
+  final sizes = c.sizes;
+  final mode = c.modeName;
+  final flag = c.fullWidthName;
+  // Field order: mode, sizes..., fullWidthButtons.
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(buffer, '${c.densityDescription}\n\n$note', indent: '');
+  ln('@immutable');
+  ln('final class $cls {');
+
+  // Constructor.
+  ln('  /// Creates a [$cls].');
+  ln('  const new({');
+  ln('    required this.$mode,');
+  for (final s in sizes) {
+    ln('    required this.${s.name},');
+  }
+  ln('    required this.$flag,');
+  ln('  });');
+  ln();
+
+  // fromLegacy.
+  ln('  /// Creates a [$cls] from a legacy [FormaShapeExtension].');
+  ln('  ///');
+  ln('  /// Fills each slot from the legacy field the contract pairs it with,');
+  ln(
+    '  /// so a theme built from the legacy extension alone still exposes the',
+  );
+  ln('  /// v4 density via `context.forma.density`.');
+  ln('  ///');
+  ln('  /// The mapping of `${c.modeLegacy}` to `$mode` is lossy: any');
+  ln('  /// `VisualDensity` the contract does not name maps to');
+  ln('  /// [${c.modeEnum}.${c.modeDefault}], so a legacy extension whose');
+  ln("  /// density is outside the contract's modes does not round-trip.");
+  ln('  factory fromLegacy(FormaShapeExtension legacy) {');
+  ln('    return $cls(');
+  ln('      $mode: _${mode}FromLegacy(legacy.${c.modeLegacy}),');
+  for (final s in sizes) {
+    ln('      ${s.name}: legacy.${s.legacy},');
+  }
+  ln('      $flag: legacy.${c.fullWidthLegacy},');
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // lerp.
+  ln('  /// Linearly interpolates between [a] and [b] by [t].');
+  ln('  factory lerp($cls a, $cls b, double t) {');
+  ln('    return $cls(');
+  ln('      $mode: t < 0.5 ? a.$mode : b.$mode,');
+  for (final s in sizes) {
+    ln('      ${s.name}: lerpDouble(a.${s.name}, b.${s.name}, t)!,');
+  }
+  ln('      $flag: t < 0.5 ? a.$flag : b.$flag,');
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // Fields.
+  _writeDoc(buffer, c.modeDescription, indent: '  ');
+  ln('  final ${c.modeEnum} $mode;');
+  ln();
+  for (final s in sizes) {
+    _writeDoc(buffer, s.description, indent: '  ');
+    ln('  final double ${s.name};');
+    ln();
+  }
+  _writeDoc(buffer, c.fullWidthDescription, indent: '  ');
+  ln('  final bool $flag;');
+  ln();
+
+  // visualDensity getter.
+  ln('  /// The Material [VisualDensity] for [$mode].');
+  ln('  VisualDensity get visualDensity => switch ($mode) {');
+  for (final value in c.modeValues) {
+    ln(
+      '    ${c.modeEnum}.${value.name} => '
+      'VisualDensity.${value.visualDensity},',
+    );
+  }
+  ln('  };');
+  ln();
+
+  // copyWith.
+  ln('  /// Returns a copy with the given slots replaced.');
+  ln('  $cls copyWith({');
+  ln('    ${c.modeEnum}? $mode,');
+  for (final s in sizes) {
+    ln('    double? ${s.name},');
+  }
+  ln('    bool? $flag,');
+  ln('  }) {');
+  ln('    return $cls(');
+  ln('      $mode: $mode ?? this.$mode,');
+  for (final s in sizes) {
+    ln('      ${s.name}: ${s.name} ?? this.${s.name},');
+  }
+  ln('      $flag: $flag ?? this.$flag,');
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // ==.
+  final allFields = <String>[mode, for (final s in sizes) s.name, flag];
+  ln('  @override');
+  ln('  bool operator ==(Object other) {');
+  ln('    if (identical(this, other)) return true;');
+  ln('    return other is $cls');
+  for (final f in allFields) {
+    final last = f == allFields.last;
+    ln('        && other.$f == $f${last ? ';' : ''}');
+  }
+  ln('  }');
+  ln();
+
+  // hashCode.
+  ln('  @override');
+  ln('  int get hashCode => Object.hash(${allFields.join(', ')});');
+  ln();
+
+  // Private reverse mode mapping (VisualDensity -> mode), for fromLegacy.
+  ln('  static ${c.modeEnum} _${mode}FromLegacy(VisualDensity density) {');
+  for (final value in c.modeValues) {
+    if (value.name == c.modeDefault) continue;
+    ln('    if (density == VisualDensity.${value.visualDensity}) {');
+    ln('      return ${c.modeEnum}.${value.name};');
+    ln('    }');
+  }
+  ln('    return ${c.modeEnum}.${c.modeDefault};');
+  ln('  }');
+  ln('}');
+}
+
+/// Emits a per-brand shape/density holder (e.g. `PfShape`) carrying the brand's
+/// single `shape` ([ShapeContract.shapeClass]) and `density`
+/// ([ShapeContract.densityClass]) constants.
+String emitShapeHolder(
+  ShapeContract contract, {
+  required String className,
+  required String classModifier,
+  required String sourcePath,
+  required String foundationImport,
+  required String classDescription,
+  required Map<String, String> radiusExprByName,
+  required String modeExpr,
+  required Map<String, String> sizeExprByName,
+  required String fullWidthExpr,
+}) {
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln()
+    ..writeln("import '$foundationImport';")
+    ..writeln();
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(buffer, classDescription, indent: '');
+  ln('$classModifier $className {');
+
+  // shape.
+  ln('  /// The $className shape.');
+  ln('  static const ${contract.shapeClass} shape = ${contract.shapeClass}(');
+  for (final s in contract.radii) {
+    ln('    ${s.name}: ${radiusExprByName[s.name]},');
+  }
+  ln('  );');
+  ln();
+
+  // density.
+  ln('  /// The $className density.');
+  ln(
+    '  static const ${contract.densityClass} density = '
+    '${contract.densityClass}(',
+  );
+  ln('    ${contract.modeName}: $modeExpr,');
+  for (final s in contract.sizes) {
+    ln('    ${s.name}: ${sizeExprByName[s.name]},');
+  }
+  ln('    ${contract.fullWidthName}: $fullWidthExpr,');
+  ln('  );');
+
+  ln('}');
   return formatDart(buffer.toString(), file: '$sourcePath (generated)');
 }

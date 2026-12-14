@@ -77,10 +77,19 @@ abstract final class FormaTestTheme {
   /// `FormaTypographyExtension.fromFont('Inter')` returns plain `Inter`
   /// [TextStyle]s; it performs no network fetch.
   static ThemeData data({FormaShapeExtension? shape}) {
+    // The v4 shape/density mirror whichever legacy FormaShapeExtension the
+    // theme registers (mobile when none), so `context.forma.shape`/`.density`
+    // stay consistent with `context.formaShape`.
+    final shapeExt = shape ?? FormaShapeExtension.mobile;
     return ThemeData(
       extensions: <ThemeExtension<dynamic>>[
         colors,
-        FormaThemeData(colors: v4Colors, typography: v4Typography),
+        FormaThemeData(
+          colors: v4Colors,
+          typography: v4Typography,
+          shape: FormaShape.fromLegacy(shapeExt),
+          density: FormaDensity.fromLegacy(shapeExt),
+        ),
         FormaTypographyExtension.fromFont('Inter'),
         ?shape,
       ],

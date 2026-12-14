@@ -1,19 +1,23 @@
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_spooliq/theme/spooliq_legacy_colors.g.dart';
 import 'package:forma_theme_spooliq/theme/spooliq_semantic_colors.g.dart';
+import 'package:forma_theme_spooliq/theme/spooliq_shape.g.dart';
 import 'package:forma_theme_spooliq/theme/spooliq_type_scale.g.dart';
 import 'package:forma_theme_spooliq/tokens/spooliq_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// SpoolIQ themes built on the Forma Design System.
 ///
-/// Desktop-first: both variants use [FormaShapeExtension.desktop] (compact
-/// controls, 8px radii). Apply with
+/// Desktop-first: both variants use the generated [SpooliqShape] (compact
+/// controls, tight radii — the Forma desktop preset). Apply with
 /// `MaterialApp(theme: SpooliqTheme.light, darkTheme: SpooliqTheme.dark)`.
 ///
 /// The legacy colour contract comes from the generated [SpooliqLegacyColors];
 /// the v4 [FormaColors] contract (read via `context.forma.colors`) comes from
-/// [SpooliqSemanticColors]. Source of truth for both: `tokens/`.
+/// [SpooliqSemanticColors]. Shape & density come from the generated
+/// [SpooliqShape] (read via `context.forma.shape` / `context.forma.density`),
+/// and the legacy [FormaShapeExtension] is `SpooliqShape.shape.toLegacy`.
+/// Source of truth for all: `tokens/`.
 abstract final class SpooliqTheme {
   /// Semantic colors for the light variant (legacy contract).
   static const FormaThemeExtension lightColors = SpooliqLegacyColors.light;
@@ -34,14 +38,15 @@ abstract final class SpooliqTheme {
     FormaColors colors,
     Brightness brightness,
   ) {
-    const shape = FormaShapeExtension.desktop;
+    final shape = SpooliqShape.shape.toLegacy(SpooliqShape.density);
     final base = FormaTheme.build(
       extension: c,
       colors: colors,
       typography: SpooliqTypeScale.scale,
       seedColor: SpooliqColors.primary500,
       brightness: brightness,
-      shape: shape,
+      formaShape: SpooliqShape.shape,
+      formaDensity: SpooliqShape.density,
     );
     final scheme = base.colorScheme.copyWith(
       primary: c.primaryColor,
