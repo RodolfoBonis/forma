@@ -20,7 +20,7 @@ void main() {
       );
       final decoration = container.decoration! as BoxDecoration;
       expect(decoration.border, isA<Border>());
-      expect(decoration.color, testExtension.appBackground);
+      expect(decoration.color, FormaTestTheme.v4Colors.bg.canvas);
     });
   });
 }

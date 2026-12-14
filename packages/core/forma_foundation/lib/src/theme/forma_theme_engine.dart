@@ -25,9 +25,10 @@ extension FormaThemeEngine on FormaThemeData {
   ///
   /// [legacyColors] is the generated per-brand legacy colour contract
   /// (`<Prefix>LegacyColors`, a [FormaThemeExtension]). It is kept registered
-  /// as scaffolding for the components that still read it, and it is the source
-  /// of the colours mapped onto the Material surfaces until components migrate
-  /// to `context.forma.colors` in phase 3. The legacy typography and shape
+  /// as scaffolding (components no longer read it; removed in a later slice),
+  /// and it is the source of the colours mapped onto the Material surfaces
+  /// (byte-identical to what each brand renders today). The legacy typography
+  /// and shape
   /// extensions are derived from the v4 contracts
   /// (`FormaTypeScale.toLegacy` and `FormaShape.toLegacy`) and registered
   /// alongside it.
@@ -82,8 +83,10 @@ extension FormaThemeEngine on FormaThemeData {
       // value onto the legacy extension, so the two always agree.
       visualDensity: density.visualDensity,
       // Read from the legacy contract (not `colors.bg.canvas`): this is the
-      // exact colour every brand renders today, and v4↔legacy colour equality
-      // is not proven for every mode until phase 3.
+      // exact colour every brand renders today. (v4↔legacy colour equality is
+      // proven for every mode; the engine keeps mapping Material surfaces
+      // from the legacy contract until that scaffolding is removed in a
+      // later slice.)
       scaffoldBackgroundColor: c.appBackground,
       textTheme: textTheme,
       // Only the scaffolding + v4 extensions (all concrete types) go in the

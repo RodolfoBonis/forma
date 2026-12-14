@@ -41,14 +41,14 @@ class FormaSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
 
     return FormaShimmer(
       child: Container(
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: ext.border,
+          color: colors.border.base,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),

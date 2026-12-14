@@ -141,10 +141,14 @@ extension FormaThemeContext on BuildContext {
     if (data == null) {
       throw FlutterError(
         'No FormaThemeData found in the current theme.\n'
-        'Forma components read colours from `context.forma`, which requires a '
-        'FormaThemeData registered in ThemeData.extensions. Build the theme '
-        'with the theme engine (FormaThemeData.toThemeData) or a brand theme '
-        'such as GestalarTheme.light, both of which register one.',
+        'Every Forma component reads its design tokens from `context.forma`, '
+        'so the app must be wrapped in a Forma brand theme. Pass one to your '
+        'MaterialApp, e.g. `MaterialApp(theme: GestalarTheme.light)` (or '
+        'PlantaoFacilTheme / DominusTheme / SpooliqTheme), each of which '
+        'registers a FormaThemeData in ThemeData.extensions. A plain '
+        '`ThemeData()` does not, so a component rendered under it throws this '
+        'error. To build a theme by hand, assemble a FormaThemeData and call '
+        '`FormaThemeData.toThemeData`.',
       );
     }
     return data;

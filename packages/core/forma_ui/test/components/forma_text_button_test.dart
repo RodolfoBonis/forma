@@ -41,7 +41,7 @@ void main() {
       );
 
       final text = tester.widget<Text>(find.text('Entrar'));
-      expect(text.style?.color, testExtension.primaryColor);
+      expect(text.style?.color, FormaTestTheme.v4Colors.brand.base);
     });
 
     testWidgets('danger variant paints the label with errorColor', (
@@ -52,7 +52,7 @@ void main() {
       );
 
       final text = tester.widget<Text>(find.text('Apagar'));
-      expect(text.style?.color, testExtension.errorColor);
+      expect(text.style?.color, FormaTestTheme.v4Colors.feedback.danger.solid);
     });
 
     testWidgets('neutral variant paints the label with textMuted', (
@@ -63,7 +63,7 @@ void main() {
       );
 
       final text = tester.widget<Text>(find.text('Pular'));
-      expect(text.style?.color, testExtension.textMuted);
+      expect(text.style?.color, FormaTestTheme.v4Colors.text.secondary);
     });
   });
 }

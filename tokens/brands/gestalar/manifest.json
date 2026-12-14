@@ -53,7 +53,6 @@
   "components": {
     "class": "GestalarComponents",
     "target": "lib/theme/gestalar_components",
-    "source": "components.json",
     "classModifier": "abstract final class"
   }
 }

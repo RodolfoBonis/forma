@@ -20,7 +20,8 @@ Provides the brand-agnostic base every Forma package builds on:
   `FormaComponents` (per-component tokens such as badge/avatar/mode-toggle text
   weights, read via `context.forma.components`), plus the legacy
   `FormaThemeExtension` / `FormaTypographyExtension` / `FormaShapeExtension`
-  kept until components migrate off them. `FormaElevation`/`FormaMotion`/
+  kept only as scaffolding the engine registers (components no longer read
+  them; removed in a later slice). `FormaElevation`/`FormaMotion`/
   `FormaComponents` have no legacy extension; their shared defaults live in
   `FormaEffectsDefaults` and `FormaComponentDefaults`, which a `FormaThemeData`
   carries. Each brand bundles its own fonts; nothing is fetched at runtime.

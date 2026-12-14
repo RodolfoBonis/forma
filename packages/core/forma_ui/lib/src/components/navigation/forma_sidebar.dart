@@ -65,11 +65,9 @@ class FormaSidebarSection {
 /// Renders [sections] of [FormaSidebarItem]s between an optional [header] and
 /// [footer]. Animates between [expandedWidth] and [collapsedWidth]; when
 /// collapsed it shows icons only, each wrapped in a [Tooltip] carrying its
-/// label. The selected item gets a [FormaThemeExtension.primarySurface] pill
-/// with [FormaThemeExtension.primaryColor] icon and text. Painted on
-/// [FormaThemeExtension.cardBackground] with a right
-/// [FormaThemeExtension.border] and a bottom chevron toggle when
-/// [onToggleCollapsed] is provided.
+/// label. The selected item gets a `brand.soft` pill with a `brand.base` icon
+/// and text. Painted on the theme's `surface.base` with a right `border.base`
+/// and a bottom chevron toggle when [onToggleCollapsed] is provided.
 class FormaSidebar extends StatelessWidget {
   /// Creates a [FormaSidebar].
   const new({
@@ -108,7 +106,7 @@ class FormaSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
     final targetWidth = collapsed ? collapsedWidth : expandedWidth;
 
     // O modo (recolhida/expandida) muda na hora, mas a largura anima. O
@@ -120,8 +118,8 @@ class FormaSidebar extends StatelessWidget {
       width: targetWidth,
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
-        color: ext.cardBackground,
-        border: Border(right: BorderSide(color: ext.border)),
+        color: colors.surface.base,
+        border: Border(right: BorderSide(color: colors.border.base)),
       ),
       child: OverflowBox(
         alignment: Alignment.topLeft,
@@ -175,8 +173,8 @@ class _SidebarSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -191,7 +189,9 @@ class _SidebarSection extends StatelessWidget {
             ),
             child: Text(
               section.title!.toUpperCase(),
-              style: typo.overline10.copyWith(color: ext.textHint),
+              style: forma.typography.overline.copyWith(
+                color: colors.text.tertiary,
+              ),
             ),
           )
         else
@@ -211,9 +211,12 @@ class _SidebarItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final foreground = item.selected ? ext.primaryColor : ext.textMuted;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final foreground = item.selected
+        ? colors.brand.base
+        : colors.text.secondary;
 
     final row = Row(
       mainAxisAlignment: collapsed
@@ -227,7 +230,7 @@ class _SidebarItemTile extends StatelessWidget {
             child: Text(
               item.label,
               overflow: TextOverflow.ellipsis,
-              style: (item.selected ? typo.body14Medium : typo.body14).copyWith(
+              style: (item.selected ? typo.bodyMdStrong : typo.bodyMd).copyWith(
                 color: foreground,
               ),
             ),
@@ -257,7 +260,7 @@ class _SidebarItemTile extends StatelessWidget {
               height: 40,
               padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.md),
               decoration: BoxDecoration(
-                color: item.selected ? ext.primarySurface : Colors.transparent,
+                color: item.selected ? colors.brand.soft : Colors.transparent,
                 borderRadius: const BorderRadius.all(
                   Radius.circular(FormaRadius.input),
                 ),
@@ -288,17 +291,26 @@ class _SidebarBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
 
     final (bg, fg) = switch (variant) {
-      FormaSidebarBadgeVariant.neutral => (ext.appBackground, ext.textMuted),
-      FormaSidebarBadgeVariant.primary => (
-        ext.primarySurface,
-        ext.primaryColor,
+      FormaSidebarBadgeVariant.neutral => (
+        colors.bg.canvas,
+        colors.text.secondary,
       ),
-      FormaSidebarBadgeVariant.warning => (ext.warningSurface, ext.warningText),
-      FormaSidebarBadgeVariant.error => (ext.errorSurface, ext.errorText),
+      FormaSidebarBadgeVariant.primary => (
+        colors.brand.soft,
+        colors.brand.base,
+      ),
+      FormaSidebarBadgeVariant.warning => (
+        colors.feedback.warning.soft,
+        colors.feedback.warning.onSoft,
+      ),
+      FormaSidebarBadgeVariant.error => (
+        colors.feedback.danger.soft,
+        colors.feedback.danger.onSoft,
+      ),
     };
 
     return Container(
@@ -311,7 +323,7 @@ class _SidebarBadge extends StatelessWidget {
       child: Text(
         text,
         textAlign: TextAlign.center,
-        style: typo.caption12Med.copyWith(color: fg, height: 1.3),
+        style: forma.typography.captionStrong.copyWith(color: fg, height: 1.3),
       ),
     );
   }
@@ -325,11 +337,11 @@ class _CollapseToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: ext.border)),
+        border: Border(top: BorderSide(color: colors.border.base)),
       ),
       child: Semantics(
         button: true,
@@ -345,7 +357,7 @@ class _CollapseToggle extends StatelessWidget {
                 child: Icon(
                   collapsed ? Icons.chevron_right : Icons.chevron_left,
                   size: 20,
-                  color: ext.textMuted,
+                  color: colors.text.secondary,
                 ),
               ),
             ),

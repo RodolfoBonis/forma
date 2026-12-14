@@ -25,10 +25,10 @@ class FormaChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final foreground = color ?? ext.textMuted;
-    final borderColor = color ?? ext.border;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final foreground = color ?? colors.text.secondary;
+    final borderColor = color ?? colors.border.base;
 
     return Semantics(
       label: label,
@@ -36,7 +36,7 @@ class FormaChip extends StatelessWidget {
         height: _height,
         padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.md),
         decoration: BoxDecoration(
-          color: ext.cardBackground,
+          color: colors.surface.base,
           borderRadius: const BorderRadius.all(
             Radius.circular(FormaRadius.chip),
           ),
@@ -49,7 +49,10 @@ class FormaChip extends StatelessWidget {
               Icon(icon, size: 14, color: foreground),
               const SizedBox(width: FormaSpacing.xs),
             ],
-            Text(label, style: typo.caption12Med.copyWith(color: foreground)),
+            Text(
+              label,
+              style: forma.typography.captionStrong.copyWith(color: foreground),
+            ),
           ],
         ),
       ),

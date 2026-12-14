@@ -19,10 +19,9 @@ class FormaTab {
 /// An underline-style, animated tab strip for desktop layouts.
 ///
 /// A controlled widget: the caller owns the selected [index] and updates it in
-/// [onChanged]. The active tab is tinted with
-/// [FormaThemeExtension.primaryColor] and marked by an animated 2px underline
-/// indicator. Each tab is keyboard focusable, exposes button semantics, and
-/// shows a pointer cursor on hover.
+/// [onChanged]. The active tab is tinted with the theme's brand colour and
+/// marked by an animated 2px underline indicator. Each tab is keyboard
+/// focusable, exposes button semantics, and shows a pointer cursor on hover.
 class FormaTabs extends StatelessWidget {
   /// Creates a [FormaTabs] strip.
   const new({
@@ -43,11 +42,11 @@ class FormaTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: ext.border)),
+        border: Border(bottom: BorderSide(color: colors.border.base)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -73,9 +72,9 @@ class _FormaTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final color = selected ? ext.primaryColor : ext.textMuted;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final color = selected ? colors.brand.base : colors.text.secondary;
 
     return Semantics(
       button: true,
@@ -98,7 +97,7 @@ class _FormaTabButton extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(
                 bottom: BorderSide(
-                  color: selected ? ext.primaryColor : Colors.transparent,
+                  color: selected ? colors.brand.base : Colors.transparent,
                   width: 2,
                 ),
               ),
@@ -112,7 +111,7 @@ class _FormaTabButton extends StatelessWidget {
                 ],
                 Text(
                   tab.label,
-                  style: typo.body14Medium.copyWith(color: color),
+                  style: forma.typography.bodyMdStrong.copyWith(color: color),
                 ),
                 if (tab.count != null) ...[
                   const SizedBox(width: FormaSpacing.sm),
@@ -135,21 +134,21 @@ class _CountPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
       constraints: const BoxConstraints(minWidth: 18),
       decoration: BoxDecoration(
-        color: selected ? ext.primarySurface : ext.appBackground,
+        color: selected ? colors.brand.soft : colors.bg.canvas,
         borderRadius: const BorderRadius.all(Radius.circular(FormaRadius.chip)),
       ),
       child: Text(
         '$count',
         textAlign: TextAlign.center,
-        style: typo.caption12Med.copyWith(
-          color: selected ? ext.primaryColor : ext.textMuted,
+        style: forma.typography.captionStrong.copyWith(
+          color: selected ? colors.brand.base : colors.text.secondary,
           height: 1.3,
         ),
       ),

@@ -123,8 +123,10 @@ exposes them as its own `ThemeExtension` (with `copyWith`/`lerp`):
 Both fonts are OFL and **bundled with the package** as variable `.ttf` files under `fonts/`
 (declared in `pubspec.yaml`, referenced with `package: 'forma_theme_gestalar'`). Nothing is
 fetched from Google at runtime — the app stays offline-first and privacy-first. Weights are
-applied through a `wght` [FontVariation] in addition to `fontWeight`, so only the weights the
-spec uses render (Fraunces SemiBold; DM Sans Regular / Medium / SemiBold / Bold). Each family
+applied through a `wght` [FontVariation] alongside `fontWeight`, pinning each role to the weight
+the spec uses (Fraunces SemiBold; DM Sans Regular / Medium / SemiBold / Bold). A later
+`fontWeight` override does not move the pinned axis, though a requested weight `>= w600` still
+synthesises bold. Each family
 ships its `OFL.txt`. The spec's px size, line-height and tracking are preserved.
 
 Bundled size: **Fraunces ≈ 351 KB + DM Sans ≈ 234 KB** variable TTFs (upright only) + the two

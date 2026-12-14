@@ -46,8 +46,9 @@ class FormaPagination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     final canPrev = page > 1;
     final canNext = page < totalPages;
@@ -58,7 +59,7 @@ class FormaPagination extends StatelessWidget {
           Expanded(
             child: Text(
               _summary(total!, pageSize!),
-              style: typo.caption12.copyWith(color: ext.textMuted),
+              style: typo.caption.copyWith(color: colors.text.secondary),
             ),
           )
         else
@@ -72,7 +73,7 @@ class FormaPagination extends StatelessWidget {
         const SizedBox(width: FormaSpacing.xs),
         for (final entry in _pageEntries()) ...[
           if (entry == null)
-            _Ellipsis(color: ext.textHint, style: typo.caption12Med)
+            _Ellipsis(color: colors.text.tertiary, style: typo.captionStrong)
           else
             _PageButton(
               page: entry,
@@ -138,14 +139,17 @@ class _PageButtonState extends State<_PageButton> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     final bg = widget.selected
-        ? ext.primarySurface
-        : (_hovered ? ext.appBackground : Colors.transparent);
-    final fg = widget.selected ? ext.primaryColor : ext.textMuted;
-    final borderColor = widget.selected ? ext.primaryBorder : ext.border;
+        ? colors.brand.soft
+        : (_hovered ? colors.bg.canvas : Colors.transparent);
+    final fg = widget.selected ? colors.brand.base : colors.text.secondary;
+    final borderColor = widget.selected
+        ? colors.brand.softBorder
+        : colors.border.base;
 
     return Semantics(
       button: true,
@@ -170,7 +174,7 @@ class _PageButtonState extends State<_PageButton> {
             ),
             child: Text(
               '${widget.page}',
-              style: typo.caption12Med.copyWith(color: fg),
+              style: typo.captionStrong.copyWith(color: fg),
             ),
           ),
         ),
@@ -202,10 +206,10 @@ class _NavButtonState extends State<_NavButton> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final fg = widget.enabled ? ext.textMuted : ext.textHint;
+    final colors = context.forma.colors;
+    final fg = widget.enabled ? colors.text.secondary : colors.text.tertiary;
     final bg = _hovered && widget.enabled
-        ? ext.appBackground
+        ? colors.bg.canvas
         : Colors.transparent;
 
     return Semantics(
@@ -228,7 +232,7 @@ class _NavButtonState extends State<_NavButton> {
             decoration: BoxDecoration(
               color: bg,
               borderRadius: const BorderRadius.all(Radius.circular(8)),
-              border: Border.all(color: ext.border),
+              border: Border.all(color: colors.border.base),
             ),
             child: Icon(widget.icon, size: 18, color: fg),
           ),

@@ -182,10 +182,10 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final shape = context.formaShape;
-    final compact = !shape.expandButtons;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final compact = forma.density.mode == FormaDensityMode.compact;
     final hasError = widget.errorText != null;
 
     final trigger = CompositedTransformTarget(
@@ -209,14 +209,18 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
                 child: Text(
                   widget.value?.label ?? widget.hint,
                   overflow: TextOverflow.ellipsis,
-                  style: (compact ? typo.body14 : typo.body16).copyWith(
+                  style: (compact ? typo.bodyMd : typo.bodyLg).copyWith(
                     color: widget.value == null
-                        ? ext.textHint
-                        : ext.textPrimary,
+                        ? colors.text.tertiary
+                        : colors.text.primary,
                   ),
                 ),
               ),
-              Icon(Icons.keyboard_arrow_down, size: 18, color: ext.textMuted),
+              Icon(
+                Icons.keyboard_arrow_down,
+                size: 18,
+                color: colors.text.secondary,
+              ),
             ],
           ),
         ),
@@ -232,12 +236,12 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
             if (compact)
               Text(
                 widget.label!,
-                style: typo.caption12Med.copyWith(color: ext.textPrimary),
+                style: typo.captionStrong.copyWith(color: colors.text.primary),
               )
             else
               Text(
                 widget.label!.toUpperCase(),
-                style: typo.overline10.copyWith(color: ext.textMuted),
+                style: typo.overline.copyWith(color: colors.text.secondary),
               ),
             SizedBox(height: compact ? 6 : FormaSpacing.xs),
           ],
@@ -253,7 +257,9 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
               padding: const EdgeInsets.only(top: FormaSpacing.xs),
               child: Text(
                 widget.errorText!,
-                style: typo.caption12.copyWith(color: ext.errorColor),
+                style: typo.caption.copyWith(
+                  color: colors.feedback.danger.solid,
+                ),
               ),
             ),
         ],
@@ -262,9 +268,9 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
   }
 
   Widget _buildOverlay(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final shape = context.formaShape;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     return Stack(
       children: [
@@ -287,11 +293,11 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
                 focusNode: _overlayFocus,
                 onKeyEvent: _handleKey,
                 child: Material(
-                  color: ext.resolvedSurfaceElevated,
+                  color: colors.surface.raised,
                   elevation: 8,
                   shadowColor: Colors.black.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.all(
-                    Radius.circular(shape.dialogRadius),
+                    Radius.circular(forma.shape.dialog),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Column(
@@ -303,14 +309,16 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
                           controller: _searchController,
                           autofocus: true,
                           onChanged: _onQueryChanged,
-                          style: typo.body14.copyWith(color: ext.textPrimary),
-                          cursorColor: ext.primaryColor,
+                          style: typo.bodyMd.copyWith(
+                            color: colors.text.primary,
+                          ),
+                          cursorColor: colors.brand.base,
                           decoration: InputDecoration(
                             isDense: true,
                             prefixIcon: Icon(
                               Icons.search,
                               size: 16,
-                              color: ext.textMuted,
+                              color: colors.text.secondary,
                             ),
                             prefixIconConstraints: const BoxConstraints(
                               minWidth: 32,
@@ -333,21 +341,24 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
                               minHeight: 0,
                             ),
                             hintText: widget.hint,
-                            hintStyle: typo.body14.copyWith(
-                              color: ext.textHint,
+                            hintStyle: typo.bodyMd.copyWith(
+                              color: colors.text.tertiary,
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                               vertical: FormaSpacing.sm,
                             ),
                             filled: true,
-                            fillColor: ext.appBackground,
-                            border: _searchBorder(ext.border, 1),
-                            enabledBorder: _searchBorder(ext.border, 1),
-                            focusedBorder: _searchBorder(ext.primaryColor, 1.5),
+                            fillColor: colors.bg.canvas,
+                            border: _searchBorder(colors.border.base, 1),
+                            enabledBorder: _searchBorder(colors.border.base, 1),
+                            focusedBorder: _searchBorder(
+                              colors.brand.base,
+                              1.5,
+                            ),
                           ),
                         ),
                       ),
-                      Flexible(child: _buildResults(context, ext, typo)),
+                      Flexible(child: _buildResults(context, colors, typo)),
                     ],
                   ),
                 ),
@@ -361,19 +372,23 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
 
   Widget _buildResults(
     BuildContext context,
-    FormaThemeExtension ext,
-    FormaTypographyExtension typo,
+    FormaColors colors,
+    FormaTypeScale typo,
   ) {
     if (_hasError) {
       return Padding(
         padding: const EdgeInsets.all(FormaSpacing.base),
         child: Row(
           children: [
-            Icon(Icons.error_outline, size: 16, color: ext.errorColor),
+            Icon(
+              Icons.error_outline,
+              size: 16,
+              color: colors.feedback.danger.solid,
+            ),
             const SizedBox(width: FormaSpacing.sm),
             Text(
               'Erro ao buscar',
-              style: typo.caption12.copyWith(color: ext.errorColor),
+              style: typo.caption.copyWith(color: colors.feedback.danger.solid),
             ),
           ],
         ),
@@ -396,7 +411,7 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
         padding: const EdgeInsets.all(FormaSpacing.base),
         child: Text(
           widget.emptyText,
-          style: typo.caption12.copyWith(color: ext.textMuted),
+          style: typo.caption.copyWith(color: colors.text.secondary),
         ),
       );
     }
@@ -454,21 +469,21 @@ class _ComboTriggerBoxState extends State<_ComboTriggerBox> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final shape = context.formaShape;
+    final forma = context.forma;
+    final colors = forma.colors;
 
     Color borderColor;
     double borderWidth = 1;
     if (widget.hasError) {
-      borderColor = ext.errorColor;
+      borderColor = colors.feedback.danger.solid;
       borderWidth = 1.5;
     } else if (widget.open) {
-      borderColor = ext.primaryColor;
+      borderColor = colors.brand.base;
       borderWidth = 1.5;
     } else if (_hovered && widget.enabled) {
-      borderColor = ext.borderStrong;
+      borderColor = colors.border.strong;
     } else {
-      borderColor = ext.border;
+      borderColor = colors.border.base;
     }
 
     return MouseRegion(
@@ -482,11 +497,11 @@ class _ComboTriggerBoxState extends State<_ComboTriggerBox> {
         onTap: widget.enabled ? widget.onTap : null,
         child: AnimatedContainer(
           duration: FormaDurations.fade,
-          height: shape.inputHeight,
+          height: forma.density.inputHeight,
           padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.md),
           decoration: BoxDecoration(
-            color: widget.enabled ? ext.cardBackground : ext.appBackground,
-            borderRadius: BorderRadius.all(Radius.circular(shape.inputRadius)),
+            color: widget.enabled ? colors.surface.base : colors.bg.canvas,
+            borderRadius: BorderRadius.all(Radius.circular(forma.shape.input)),
             border: Border.all(color: borderColor, width: borderWidth),
           ),
           child: widget.child,
@@ -514,14 +529,15 @@ class _ComboOptionTile<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
     final enabled = option.enabled;
 
-    final bg = highlighted && enabled ? ext.primarySurface : Colors.transparent;
+    final bg = highlighted && enabled ? colors.brand.soft : Colors.transparent;
     final labelColor = !enabled
-        ? ext.textHint
-        : (selected ? ext.primaryColor : ext.textPrimary);
+        ? colors.text.tertiary
+        : (selected ? colors.brand.base : colors.text.primary);
 
     return MouseRegion(
       cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
@@ -551,19 +567,21 @@ class _ComboOptionTile<T> extends StatelessWidget {
                     Text(
                       option.label,
                       overflow: TextOverflow.ellipsis,
-                      style: typo.body14.copyWith(color: labelColor),
+                      style: typo.bodyMd.copyWith(color: labelColor),
                     ),
                     if (option.subtitle != null)
                       Text(
                         option.subtitle!,
                         overflow: TextOverflow.ellipsis,
-                        style: typo.caption12.copyWith(color: ext.textMuted),
+                        style: typo.caption.copyWith(
+                          color: colors.text.secondary,
+                        ),
                       ),
                   ],
                 ),
               ),
               if (selected)
-                Icon(Icons.check, size: 16, color: ext.primaryColor),
+                Icon(Icons.check, size: 16, color: colors.brand.base),
             ],
           ),
         ),

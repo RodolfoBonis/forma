@@ -17,9 +17,9 @@ class FormaStepIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
     return Semantics(
       label: 'Passo $currentStep de $totalSteps',
       child: Column(
@@ -39,7 +39,7 @@ class FormaStepIndicator extends StatelessWidget {
                 child: Container(
                   height: 6,
                   decoration: BoxDecoration(
-                    color: isCompleted ? ext.primaryColor : ext.primarySurface,
+                    color: isCompleted ? colors.brand.base : colors.brand.soft,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),
@@ -49,7 +49,7 @@ class FormaStepIndicator extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'Passo $currentStep de $totalSteps',
-            style: typo.caption12.copyWith(color: ext.textMuted),
+            style: typo.caption.copyWith(color: colors.text.secondary),
           ),
         ],
       ),

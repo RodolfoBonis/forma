@@ -29,13 +29,12 @@ final class FormaBadgeTokens {
   /// The badge label font size, in logical pixels.
   final double labelSize;
 
-  /// The badge label font weight. Phase 3 must apply this as a `fontWeight`,
-  /// never as a pinned `wght` `FontVariation`: under a brand whose fonts pin
-  /// the wght axis (Gestalar) the badge sets no family, so the rendered weight
-  /// comes from the ambient `DefaultTextStyle`. The Gestalar token (400) is the
-  /// value in the default text context, not a universal truth — in a
-  /// non-default ambient (e.g. one using `labelLarge`) the rendered axis
-  /// differs — so pinning the axis would change pixels in those contexts.
+  /// The badge label font weight. Applied as a plain `fontWeight`, never as a
+  /// pinned `wght` `FontVariation`. Under a brand whose fonts pin the wght axis
+  /// through `fontVariations` (Gestalar), a `fontWeight` does not move the
+  /// axis, but a requested weight >= w600 still synthesises bold — so the token
+  /// carries the weight the widget actually renders (the core default), not a
+  /// value chosen on the false premise that the field is cosmetic.
   final FontWeight labelWeight;
 
   /// Returns a copy with the given slots replaced.
@@ -77,14 +76,13 @@ final class FormaAvatarTokens {
     );
   }
 
-  /// The font weight of the avatar's initial character. Phase 3 must apply this
-  /// as a `fontWeight`, never as a pinned `wght` `FontVariation`: under a brand
-  /// whose fonts pin the wght axis (Gestalar) the avatar sets no family, so the
-  /// rendered weight comes from the ambient `DefaultTextStyle`. The Gestalar
-  /// token (400) is the value in the default text context, not a universal
-  /// truth — in a non-default ambient (e.g. one using `labelLarge`) the
-  /// rendered axis differs — so pinning the axis would change pixels in those
-  /// contexts.
+  /// The font weight of the avatar's initial character. Applied as a plain
+  /// `fontWeight`, never as a pinned `wght` `FontVariation`. Under a brand
+  /// whose fonts pin the wght axis through `fontVariations` (Gestalar), a
+  /// `fontWeight` does not move the axis, but a requested weight >= w600 still
+  /// synthesises bold — so the token carries the weight the widget actually
+  /// renders (the core default), not a value chosen on the false premise that
+  /// the field is cosmetic.
   final FontWeight initialsWeight;
 
   /// Returns a copy with the given slots replaced.

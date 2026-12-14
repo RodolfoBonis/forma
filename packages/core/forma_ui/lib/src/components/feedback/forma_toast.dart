@@ -199,9 +199,10 @@ class _ToastCardState extends State<_ToastCard>
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final (icon, accent) = _resolve(ext);
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final (icon, accent) = _resolve(colors);
 
     return FadeTransition(
       opacity: _curve,
@@ -219,11 +220,11 @@ class _ToastCardState extends State<_ToastCard>
               width: 380,
               padding: const EdgeInsets.all(FormaSpacing.md),
               decoration: BoxDecoration(
-                color: ext.resolvedSurfaceElevated,
+                color: colors.surface.raised,
                 borderRadius: const BorderRadius.all(
                   Radius.circular(FormaRadius.small),
                 ),
-                border: Border.all(color: ext.border),
+                border: Border.all(color: colors.border.base),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x1F000000),
@@ -244,15 +245,17 @@ class _ToastCardState extends State<_ToastCard>
                       children: [
                         Text(
                           widget.data.message,
-                          style: typo.body14Medium.copyWith(
-                            color: ext.textPrimary,
+                          style: typo.bodyMdStrong.copyWith(
+                            color: colors.text.primary,
                           ),
                         ),
                         if (widget.data.description != null) ...[
                           const SizedBox(height: 2),
                           Text(
                             widget.data.description!,
-                            style: typo.body13.copyWith(color: ext.textMuted),
+                            style: typo.bodySm.copyWith(
+                              color: colors.text.secondary,
+                            ),
                           ),
                         ],
                         if (widget.data.actionLabel != null) ...[
@@ -277,7 +280,11 @@ class _ToastCardState extends State<_ToastCard>
                       cursor: SystemMouseCursors.click,
                       child: GestureDetector(
                         onTap: _dismiss,
-                        child: Icon(Icons.close, size: 16, color: ext.textHint),
+                        child: Icon(
+                          Icons.close,
+                          size: 16,
+                          color: colors.text.tertiary,
+                        ),
                       ),
                     ),
                   ),
@@ -290,18 +297,24 @@ class _ToastCardState extends State<_ToastCard>
     );
   }
 
-  (IconData, Color) _resolve(FormaThemeExtension ext) {
+  (IconData, Color) _resolve(FormaColors colors) {
     return switch (widget.data.variant) {
-      FormaToastVariant.info => (Icons.info_outline, ext.infoText),
+      FormaToastVariant.info => (
+        Icons.info_outline,
+        colors.feedback.info.onSoft,
+      ),
       FormaToastVariant.success => (
         Icons.check_circle_outline,
-        ext.successColor,
+        colors.feedback.success.solid,
       ),
       FormaToastVariant.warning => (
         Icons.warning_amber_rounded,
-        ext.warningColor,
+        colors.feedback.warning.solid,
       ),
-      FormaToastVariant.error => (Icons.error_outline, ext.errorColor),
+      FormaToastVariant.error => (
+        Icons.error_outline,
+        colors.feedback.danger.solid,
+      ),
     };
   }
 }
@@ -315,7 +328,7 @@ class _ToastAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final typo = context.formaTypography;
+    final typo = context.forma.typography;
 
     return Semantics(
       button: true,
@@ -324,7 +337,7 @@ class _ToastAction extends StatelessWidget {
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           onTap: onTap,
-          child: Text(label, style: typo.body13Bold.copyWith(color: color)),
+          child: Text(label, style: typo.bodySmStrong.copyWith(color: color)),
         ),
       ),
     );

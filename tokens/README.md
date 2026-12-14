@@ -324,11 +324,15 @@ the token migration. Each has a trap.
 - `com.forma.weightAxis: true` emits a `wght` `FontVariation` next to
   `fontWeight` in every style that uses the family, so the weight renders even
   where a platform does not map `fontWeight` onto the axis (Gestalar's Fraunces
-  + DM Sans do this). **The trap:** an explicit `wght` axis value *beats*
-  `fontWeight`, so a `copyWith(fontWeight:)` or a raw `TextStyle(fontWeight:)`
-  override is ignored — the rendered weight stays the token's. Leave it off (as
-  Inter does) when components or app code override `fontWeight` on top of a
-  theme style.
+  + DM Sans do this). **The trap:** an explicit `wght` axis value pins the
+  variable axis, so a `copyWith(fontWeight:)` or raw `TextStyle(fontWeight:)`
+  override does not *move* the weight the glyph is drawn at — but it is not
+  inert. A requested weight `>= w600` still makes the engine synthesise bold on
+  top of the pinned axis, so overriding `fontWeight` to a semibold-or-heavier
+  value changes pixels (verified with a pixel-buffer render: on a wght-400
+  pinned base, w400 and w500 are identical, w600 and w700 are identical, and the
+  two pairs differ). Leave it off (as Inter does) when components or app code
+  set `fontWeight` on top of a theme style and must control the rendered weight.
 - `com.forma.packageScoped: true` emits the style as
   `fontFamily: '<Family>', package: '<brand package>'` instead of the resolved
   `packages/<brand package>/<Family>` name (Gestalar's two families do this to
@@ -565,17 +569,20 @@ contract/pipeline/emitter switches pick it up automatically. The real contract
 uses only `fontWeight` and `dimension`; `color`/`duration` are exercised by a
 fixture pipeline test.
 
-**A pinned `wght` axis vs. a `fontWeight` token (the Gestalar trap).** For
-badge and avatar, which set no font family, the rendered weight comes from the
-ambient `DefaultTextStyle`. Under a brand whose fonts pin the `wght` variation
-axis (Gestalar — see [`com.forma.weightAxis`](#typography)), that ambient axis
-beats any `fontWeight` the component sets. So the Gestalar token value (badge
-and avatar at 400) is the weight in the DEFAULT text context, not a universal
-truth: inside a non-default ambient (e.g. one using `labelLarge`) the rendered
-axis differs. Phase 3 must therefore apply a component-weight token as a plain
-`fontWeight`, never as a pinned `wght` `FontVariation`, or pixels change in
-those non-default contexts. (The mode toggle sets explicit theme styles, so its
-token is context-independent.)
+**A pinned `wght` axis vs. a `fontWeight` token (the Gestalar trap).** Under a
+brand whose fonts pin the `wght` variation axis (Gestalar — see
+[`com.forma.weightAxis`](#typography)), a `fontWeight` a component sets does NOT
+move that axis — but it is not cosmetic: a requested weight `>= w600` still
+makes the text engine synthesise bold on top of the pinned axis. So a
+component-weight token carries the weight the widget actually renders, and is
+applied as a plain `fontWeight`, never as a pinned `wght` `FontVariation`.
+Phase 2c-3 got this backwards and shipped Gestalar overrides (badge/avatar 400,
+selected mode-toggle 500) on the premise that the field was ignored; a
+pixel-buffer render disproved it — on a wght-400 pinned base, w400 and w500 are
+identical, w600 and w700 are identical, and the two pairs differ — so the
+overrides were removed and Gestalar inherits the core defaults (w600/w700/w700).
+(The mode toggle sets explicit theme styles, so its token is
+context-independent.)
 
 ### The shared core defaults
 
@@ -591,11 +598,10 @@ group per component field, one token per slot, each carrying its `$type` and
 `brands/<brand>/components.json` is **optional** and declared in the brand
 manifest (`components.source`), exactly like `effects.json`. A brand with no
 file inherits the core defaults for every slot; a brand with one authors only
-the slots that differ and omits the rest. Today only Gestalar has one: its two
-font families pin the `wght` variation axis, so a `fontWeight` a component sets
-on top of a theme style is ignored, and the file records the weight Gestalar
-actually renders (badge and avatar labels at 400, the selected mode-toggle
-label at 500). A slot may alias a token (resolved to a reference, with the
+the slots that differ and omits the rest. No brand currently ships one — every
+brand inherits the core defaults. (Gestalar briefly did, but the overrides were
+removed once a render proved they changed its pixels; see the trap above.) A
+slot may alias a token (resolved to a reference, with the
 owning class's import derived from the token's owner file); a brand may alias
 only its own and core tokens, never another brand's. The tool rejects an
 unknown component or slot (validated on the full path), a slot with no

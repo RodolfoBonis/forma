@@ -91,12 +91,11 @@ class FormaButton extends StatelessWidget {
   final bool isLoading;
 
   /// Fixed width. When null the button stretches to fill available width
-  /// if the theme's [FormaShapeExtension.expandButtons] is true, otherwise it
+  /// if the theme's [FormaDensity.fullWidthButtons] is true, otherwise it
   /// sizes to its content.
   final double? width;
 
-  /// Uses [FormaShapeExtension.buttonHeightSmall] instead of the regular
-  /// height.
+  /// Uses [FormaDensity.buttonHeightSm] instead of the regular height.
   final bool small;
 
   /// Optional leading icon displayed before the label.
@@ -107,13 +106,12 @@ class FormaButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final shape = context.formaShape;
-    final height = small ? shape.buttonHeightSmall : shape.buttonHeight;
+    final forma = context.forma;
+    final density = forma.density;
+    final height = small ? density.buttonHeightSm : density.buttonHeight;
     final effectiveWidth =
-        width ?? (shape.expandButtons ? double.infinity : null);
-    final colors = _resolveColors(ext);
+        width ?? (density.fullWidthButtons ? double.infinity : null);
+    final colors = _resolveColors(forma.colors);
     final isDisabled = variant == FormaButtonVariant.disabled;
     final effectiveOnPressed = isDisabled || isLoading ? null : onPressed;
 
@@ -131,14 +129,14 @@ class FormaButton extends StatelessWidget {
         return null;
       }),
       minimumSize: WidgetStatePropertyAll<Size>(
-        Size(shape.minTouchTarget, height),
+        Size(density.minTouchTarget, height),
       ),
       fixedSize: effectiveWidth == null
           ? WidgetStatePropertyAll<Size>(Size.fromHeight(height))
           : WidgetStatePropertyAll<Size>(Size(effectiveWidth, height)),
       shape: WidgetStatePropertyAll<OutlinedBorder>(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(shape.buttonRadius)),
+          borderRadius: BorderRadius.all(Radius.circular(forma.shape.button)),
         ),
       ),
       side: colors.borderColor != null
@@ -161,7 +159,11 @@ class FormaButton extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(colors.foreground),
             ),
           )
-        : _buildLabel(colors.foreground, typo, compact: !shape.expandButtons);
+        : _buildLabel(
+            colors.foreground,
+            forma.typography,
+            compact: density.mode == FormaDensityMode.compact,
+          );
 
     return Semantics(
       button: true,
@@ -177,10 +179,10 @@ class FormaButton extends StatelessWidget {
 
   Widget _buildLabel(
     Color foreground,
-    FormaTypographyExtension typo, {
+    FormaTypeScale typo, {
     required bool compact,
   }) {
-    final textStyle = (compact ? typo.body14Medium : typo.title15).copyWith(
+    final textStyle = (compact ? typo.bodyMdStrong : typo.titleSm).copyWith(
       color: foreground,
     );
 
@@ -198,29 +200,29 @@ class FormaButton extends StatelessWidget {
     );
   }
 
-  _ButtonColors _resolveColors(FormaThemeExtension ext) {
+  _ButtonColors _resolveColors(FormaColors colors) {
     return switch (variant) {
       FormaButtonVariant.primary => _ButtonColors(
-        background: ext.primaryColor,
+        background: colors.brand.base,
         foreground: Colors.white,
       ),
       FormaButtonVariant.secondary => _ButtonColors(
-        background: ext.cardBackground,
-        foreground: ext.textMuted,
-        borderColor: ext.border,
+        background: colors.surface.base,
+        foreground: colors.text.secondary,
+        borderColor: colors.border.base,
       ),
       FormaButtonVariant.danger => _ButtonColors(
-        background: ext.errorColor,
+        background: colors.feedback.danger.solid,
         foreground: Colors.white,
       ),
       FormaButtonVariant.ghost => _ButtonColors(
-        background: ext.primarySurface,
-        foreground: ext.primaryColor,
-        borderColor: ext.primaryBorder,
+        background: colors.brand.soft,
+        foreground: colors.brand.base,
+        borderColor: colors.brand.softBorder,
       ),
       FormaButtonVariant.disabled => _ButtonColors(
-        background: ext.border,
-        foreground: ext.textHint,
+        background: colors.border.base,
+        foreground: colors.text.tertiary,
       ),
     };
   }

@@ -30,15 +30,16 @@ class FormaPushNotification extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     return Container(
       padding: const EdgeInsets.all(FormaSpacing.md),
       decoration: BoxDecoration(
-        color: ext.cardBackground,
+        color: colors.surface.base,
         borderRadius: BorderRadius.circular(FormaRadius.cardLg),
-        border: Border.all(color: ext.border, width: 0.5),
+        border: Border.all(color: colors.border.base, width: 0.5),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.08),
@@ -53,7 +54,7 @@ class FormaPushNotification extends StatelessWidget {
         children: [
           Row(
             children: [
-              _buildAppIcon(ext, typo),
+              _buildAppIcon(colors, typo),
               const SizedBox(width: FormaSpacing.sm),
               Expanded(
                 child: Column(
@@ -61,11 +62,15 @@ class FormaPushNotification extends StatelessWidget {
                   children: [
                     Text(
                       appName,
-                      style: typo.body14Medium.copyWith(color: ext.textPrimary),
+                      style: typo.bodyMdStrong.copyWith(
+                        color: colors.text.primary,
+                      ),
                     ),
                     Text(
                       timestamp,
-                      style: typo.caption12.copyWith(color: ext.textMuted),
+                      style: typo.caption.copyWith(
+                        color: colors.text.secondary,
+                      ),
                     ),
                   ],
                 ),
@@ -73,26 +78,26 @@ class FormaPushNotification extends StatelessWidget {
             ],
           ),
           const SizedBox(height: FormaSpacing.sm),
-          Text(body, style: typo.body13.copyWith(color: ext.textPrimary)),
+          Text(body, style: typo.bodySm.copyWith(color: colors.text.primary)),
         ],
       ),
     );
   }
 
-  Widget _buildAppIcon(FormaThemeExtension ext, FormaTypographyExtension typo) {
+  Widget _buildAppIcon(FormaColors colors, FormaTypeScale typo) {
     if (appIcon != null) return SizedBox(width: 44, height: 44, child: appIcon);
 
     return Container(
       width: 44,
       height: 44,
       decoration: BoxDecoration(
-        color: ext.primaryColor,
+        color: colors.brand.base,
         borderRadius: BorderRadius.circular(FormaRadius.small),
       ),
       alignment: Alignment.center,
       child: Text(
         appName.isNotEmpty ? appName[0].toUpperCase() : '',
-        style: typo.title18.copyWith(color: Colors.white),
+        style: typo.titleLg.copyWith(color: Colors.white),
       ),
     );
   }

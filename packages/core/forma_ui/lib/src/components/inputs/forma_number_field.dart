@@ -158,13 +158,15 @@ class _FormaNumberFieldState extends State<FormaNumberField> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final shape = context.formaShape;
-    final compact = !shape.expandButtons;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final compact = forma.density.mode == FormaDensityMode.compact;
+    final inputHeight = forma.density.inputHeight;
+    final inputRadius = forma.shape.input;
     final hasError = widget.errorText != null;
-    final textStyle = (compact ? typo.body14 : typo.body16).copyWith(
-      color: widget.enabled ? ext.textPrimary : ext.textHint,
+    final textStyle = (compact ? typo.bodyMd : typo.bodyLg).copyWith(
+      color: widget.enabled ? colors.text.primary : colors.text.tertiary,
     );
 
     final allowNegative = (widget.min ?? 0) < 0;
@@ -177,35 +179,39 @@ class _FormaNumberFieldState extends State<FormaNumberField> {
       keyboardType: const TextInputType.numberWithOptions(decimal: true),
       inputFormatters: [FilteringTextInputFormatter.allow(RegExp(pattern))],
       style: textStyle,
-      cursorColor: ext.primaryColor,
+      cursorColor: colors.brand.base,
       onChanged: _onTextChanged,
       decoration: InputDecoration(
         isDense: true,
         filled: true,
-        fillColor: widget.enabled ? ext.cardBackground : ext.appBackground,
+        fillColor: widget.enabled ? colors.surface.base : colors.bg.canvas,
         hintText: widget.hint,
-        hintStyle: textStyle.copyWith(color: ext.textHint),
+        hintStyle: textStyle.copyWith(color: colors.text.tertiary),
         prefixText: widget.prefixText,
-        prefixStyle: textStyle.copyWith(color: ext.textMuted),
+        prefixStyle: textStyle.copyWith(color: colors.text.secondary),
         suffixText: widget.suffixText,
-        suffixStyle: textStyle.copyWith(color: ext.textMuted),
-        suffixIcon: widget.step != null ? _buildStepper(ext) : null,
+        suffixStyle: textStyle.copyWith(color: colors.text.secondary),
+        suffixIcon: widget.step != null ? _buildStepper(colors) : null,
         suffixIconConstraints: const BoxConstraints(minWidth: 32, minHeight: 0),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: FormaSpacing.md,
           vertical: 10,
         ),
-        constraints: BoxConstraints(minHeight: shape.inputHeight),
-        border: _border(ext.border, 1, shape.inputRadius),
-        enabledBorder: _border(ext.border, 1, shape.inputRadius),
-        focusedBorder: _border(ext.primaryColor, 1.5, shape.inputRadius),
-        disabledBorder: _border(ext.border, 1, shape.inputRadius),
-        errorBorder: _border(ext.errorColor, 1.5, shape.inputRadius),
-        focusedErrorBorder: _border(ext.errorColor, 1.5, shape.inputRadius),
+        constraints: BoxConstraints(minHeight: inputHeight),
+        border: _border(colors.border.base, 1, inputRadius),
+        enabledBorder: _border(colors.border.base, 1, inputRadius),
+        focusedBorder: _border(colors.brand.base, 1.5, inputRadius),
+        disabledBorder: _border(colors.border.base, 1, inputRadius),
+        errorBorder: _border(colors.feedback.danger.solid, 1.5, inputRadius),
+        focusedErrorBorder: _border(
+          colors.feedback.danger.solid,
+          1.5,
+          inputRadius,
+        ),
         errorText: hasError ? widget.errorText : null,
-        errorStyle: typo.caption12.copyWith(color: ext.errorColor),
+        errorStyle: typo.caption.copyWith(color: colors.feedback.danger.solid),
         helperText: hasError ? null : widget.helperText,
-        helperStyle: typo.caption12.copyWith(color: ext.textMuted),
+        helperStyle: typo.caption.copyWith(color: colors.text.secondary),
       ),
     );
 
@@ -218,12 +224,12 @@ class _FormaNumberFieldState extends State<FormaNumberField> {
         if (compact)
           Text(
             widget.label!,
-            style: typo.caption12Med.copyWith(color: ext.textPrimary),
+            style: typo.captionStrong.copyWith(color: colors.text.primary),
           )
         else
           Text(
             widget.label!.toUpperCase(),
-            style: typo.overline10.copyWith(color: ext.textMuted),
+            style: typo.overline.copyWith(color: colors.text.secondary),
           ),
         SizedBox(height: compact ? 6 : FormaSpacing.xs),
         field,
@@ -231,7 +237,7 @@ class _FormaNumberFieldState extends State<FormaNumberField> {
     );
   }
 
-  Widget _buildStepper(FormaThemeExtension ext) {
+  Widget _buildStepper(FormaColors colors) {
     final step = widget.step!;
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -240,12 +246,12 @@ class _FormaNumberFieldState extends State<FormaNumberField> {
         _StepButton(
           icon: Icons.keyboard_arrow_up,
           onTap: widget.enabled ? () => _bump(step) : null,
-          color: ext.textMuted,
+          color: colors.text.secondary,
         ),
         _StepButton(
           icon: Icons.keyboard_arrow_down,
           onTap: widget.enabled ? () => _bump(-step) : null,
-          color: ext.textMuted,
+          color: colors.text.secondary,
         ),
       ],
     );

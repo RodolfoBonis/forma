@@ -31,8 +31,8 @@ class FormaSelectOption<T> {
 
 /// A compact, desktop-styled select (dropdown) field.
 ///
-/// Looks like a [FormaThemeExtension]-driven text field with a chevron. Tapping
-/// it opens an anchored overlay listing the [options], with a checkmark on the
+/// Looks like a `FormaColors`-driven text field with a chevron. Tapping it
+/// opens an anchored overlay listing the [options], with a checkmark on the
 /// selected one, hover + keyboard highlighting (↑/↓/Enter/Esc), an optional
 /// search box (when [searchable]) and an optional clear button (when
 /// [clearable] and a value is set). [errorText] renders below in the error
@@ -182,10 +182,10 @@ class _FormaSelectState<T> extends State<FormaSelect<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final shape = context.formaShape;
-    final compact = !shape.expandButtons;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final compact = forma.density.mode == FormaDensityMode.compact;
     final hasError = widget.errorText != null;
 
     final selected = widget.options
@@ -214,8 +214,10 @@ class _FormaSelectState<T> extends State<FormaSelect<T>> {
                 child: Text(
                   selected?.label ?? widget.hint,
                   overflow: TextOverflow.ellipsis,
-                  style: (compact ? typo.body14 : typo.body16).copyWith(
-                    color: selected == null ? ext.textHint : ext.textPrimary,
+                  style: (compact ? typo.bodyMd : typo.bodyLg).copyWith(
+                    color: selected == null
+                        ? colors.text.tertiary
+                        : colors.text.primary,
                   ),
                 ),
               ),
@@ -235,7 +237,7 @@ class _FormaSelectState<T> extends State<FormaSelect<T>> {
                 child: Icon(
                   Icons.keyboard_arrow_down,
                   size: 18,
-                  color: ext.textMuted,
+                  color: colors.text.secondary,
                 ),
               ),
             ],
@@ -259,9 +261,9 @@ class _FormaSelectState<T> extends State<FormaSelect<T>> {
   }
 
   Widget _buildOverlay(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final shape = context.formaShape;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
     final options = _filtered;
 
     return Stack(
@@ -285,11 +287,11 @@ class _FormaSelectState<T> extends State<FormaSelect<T>> {
                 focusNode: _overlayFocus,
                 onKeyEvent: _handleKey,
                 child: Material(
-                  color: ext.resolvedSurfaceElevated,
+                  color: colors.surface.raised,
                   elevation: 8,
                   shadowColor: Colors.black.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.all(
-                    Radius.circular(shape.dialogRadius),
+                    Radius.circular(forma.shape.dialog),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Column(
@@ -318,8 +320,8 @@ class _FormaSelectState<T> extends State<FormaSelect<T>> {
                                 ),
                                 child: Text(
                                   'Nenhum resultado',
-                                  style: typo.caption12.copyWith(
-                                    color: ext.textMuted,
+                                  style: typo.caption.copyWith(
+                                    color: colors.text.secondary,
                                   ),
                                 ),
                               )
@@ -388,21 +390,21 @@ class _TriggerBoxState extends State<_TriggerBox> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final shape = context.formaShape;
+    final forma = context.forma;
+    final colors = forma.colors;
 
     Color borderColor;
     double borderWidth = 1;
     if (widget.hasError) {
-      borderColor = ext.errorColor;
+      borderColor = colors.feedback.danger.solid;
       borderWidth = 1.5;
     } else if (widget.open) {
-      borderColor = ext.primaryColor;
+      borderColor = colors.brand.base;
       borderWidth = 1.5;
     } else if (_hovered && widget.enabled) {
-      borderColor = ext.borderStrong;
+      borderColor = colors.border.strong;
     } else {
-      borderColor = ext.border;
+      borderColor = colors.border.base;
     }
 
     return MouseRegion(
@@ -416,11 +418,11 @@ class _TriggerBoxState extends State<_TriggerBox> {
         onTap: widget.enabled ? widget.onTap : null,
         child: AnimatedContainer(
           duration: FormaDurations.fade,
-          height: shape.inputHeight,
+          height: forma.density.inputHeight,
           padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.md),
           decoration: BoxDecoration(
-            color: widget.enabled ? ext.cardBackground : ext.appBackground,
-            borderRadius: BorderRadius.all(Radius.circular(shape.inputRadius)),
+            color: widget.enabled ? colors.surface.base : colors.bg.canvas,
+            borderRadius: BorderRadius.all(Radius.circular(forma.shape.input)),
             border: Border.all(color: borderColor, width: borderWidth),
           ),
           child: widget.child,
@@ -454,13 +456,14 @@ class _OptionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
-    final bg = highlighted && enabled ? ext.primarySurface : Colors.transparent;
+    final bg = highlighted && enabled ? colors.brand.soft : Colors.transparent;
     final labelColor = !enabled
-        ? ext.textHint
-        : (selected ? ext.primaryColor : ext.textPrimary);
+        ? colors.text.tertiary
+        : (selected ? colors.brand.base : colors.text.primary);
 
     return MouseRegion(
       cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
@@ -490,19 +493,21 @@ class _OptionTile extends StatelessWidget {
                     Text(
                       label,
                       overflow: TextOverflow.ellipsis,
-                      style: typo.body14.copyWith(color: labelColor),
+                      style: typo.bodyMd.copyWith(color: labelColor),
                     ),
                     if (subtitle != null)
                       Text(
                         subtitle!,
                         overflow: TextOverflow.ellipsis,
-                        style: typo.caption12.copyWith(color: ext.textMuted),
+                        style: typo.caption.copyWith(
+                          color: colors.text.secondary,
+                        ),
                       ),
                   ],
                 ),
               ),
               if (selected)
-                Icon(Icons.check, size: 16, color: ext.primaryColor),
+                Icon(Icons.check, size: 16, color: colors.brand.base),
             ],
           ),
         ),
@@ -525,8 +530,9 @@ class _OverlaySearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     return Padding(
       padding: const EdgeInsets.all(FormaSpacing.sm),
@@ -535,31 +541,35 @@ class _OverlaySearchField extends StatelessWidget {
         autofocus: true,
         onChanged: onChanged,
         onSubmitted: (_) => onSubmitted(),
-        style: typo.body14.copyWith(color: ext.textPrimary),
-        cursorColor: ext.primaryColor,
+        style: typo.bodyMd.copyWith(color: colors.text.primary),
+        cursorColor: colors.brand.base,
         decoration: InputDecoration(
           isDense: true,
-          prefixIcon: Icon(Icons.search, size: 16, color: ext.textMuted),
+          prefixIcon: Icon(
+            Icons.search,
+            size: 16,
+            color: colors.text.secondary,
+          ),
           prefixIconConstraints: const BoxConstraints(
             minWidth: 32,
             minHeight: 0,
           ),
           hintText: 'Buscar…',
-          hintStyle: typo.body14.copyWith(color: ext.textHint),
+          hintStyle: typo.bodyMd.copyWith(color: colors.text.tertiary),
           contentPadding: const EdgeInsets.symmetric(vertical: FormaSpacing.sm),
           filled: true,
-          fillColor: ext.appBackground,
+          fillColor: colors.bg.canvas,
           border: OutlineInputBorder(
             borderRadius: const BorderRadius.all(Radius.circular(8)),
-            borderSide: BorderSide(color: ext.border),
+            borderSide: BorderSide(color: colors.border.base),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: const BorderRadius.all(Radius.circular(8)),
-            borderSide: BorderSide(color: ext.border),
+            borderSide: BorderSide(color: colors.border.base),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: const BorderRadius.all(Radius.circular(8)),
-            borderSide: BorderSide(color: ext.primaryColor, width: 1.5),
+            borderSide: BorderSide(color: colors.brand.base, width: 1.5),
           ),
         ),
       ),
@@ -583,9 +593,10 @@ class _LabeledField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final compact = !context.formaShape.expandButtons;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final compact = forma.density.mode == FormaDensityMode.compact;
 
     return SizedBox(
       width: width,
@@ -597,12 +608,12 @@ class _LabeledField extends StatelessWidget {
             if (compact)
               Text(
                 label!,
-                style: typo.caption12Med.copyWith(color: ext.textPrimary),
+                style: typo.captionStrong.copyWith(color: colors.text.primary),
               )
             else
               Text(
                 label!.toUpperCase(),
-                style: typo.overline10.copyWith(color: ext.textMuted),
+                style: typo.overline.copyWith(color: colors.text.secondary),
               ),
             SizedBox(height: compact ? 6 : FormaSpacing.xs),
           ],
@@ -612,7 +623,9 @@ class _LabeledField extends StatelessWidget {
               padding: const EdgeInsets.only(top: FormaSpacing.xs),
               child: Text(
                 errorText!,
-                style: typo.caption12.copyWith(color: ext.errorColor),
+                style: typo.caption.copyWith(
+                  color: colors.feedback.danger.solid,
+                ),
               ),
             ),
         ],
@@ -631,7 +644,7 @@ class _IconTap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
     return Semantics(
       button: true,
       label: tooltip,
@@ -640,7 +653,7 @@ class _IconTap extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
-          child: Icon(icon, size: 16, color: ext.textMuted),
+          child: Icon(icon, size: 16, color: colors.text.secondary),
         ),
       ),
     );

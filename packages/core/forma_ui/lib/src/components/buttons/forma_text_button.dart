@@ -66,10 +66,10 @@ class FormaTextButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
     final isDisabled = onPressed == null;
-    final color = isDisabled ? ext.textHint : _resolveColor(ext);
+    final color = isDisabled ? colors.text.tertiary : _resolveColor(colors);
 
     return Semantics(
       button: true,
@@ -88,15 +88,18 @@ class FormaTextButton extends StatelessWidget {
               ),
             ),
           ),
-          child: Text(label, style: typo.title15.copyWith(color: color)),
+          child: Text(
+            label,
+            style: forma.typography.titleSm.copyWith(color: color),
+          ),
         ),
       ),
     );
   }
 
-  Color _resolveColor(FormaThemeExtension ext) => switch (variant) {
-    FormaTextButtonVariant.primary => ext.primaryColor,
-    FormaTextButtonVariant.danger => ext.errorColor,
-    FormaTextButtonVariant.neutral => ext.textMuted,
+  Color _resolveColor(FormaColors colors) => switch (variant) {
+    FormaTextButtonVariant.primary => colors.brand.base,
+    FormaTextButtonVariant.danger => colors.feedback.danger.solid,
+    FormaTextButtonVariant.neutral => colors.text.secondary,
   };
 }

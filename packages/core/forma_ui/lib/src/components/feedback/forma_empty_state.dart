@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// A centered empty / zero-data placeholder.
 ///
-/// Renders an [icon] inside a soft [FormaThemeExtension.primarySurface] circle,
-/// a [title], an optional muted [message] and an optional [action] (typically a
+/// Renders an [icon] inside a soft brand-tinted (`colors.brand.soft`) circle, a
+/// [title], an optional muted [message] and an optional [action] (typically a
 /// `FormaButton`). Constrained to a comfortable reading width and centered in
 /// its parent. Use [compact] for dense contexts (smaller circle and gaps).
 class FormaEmptyState extends StatelessWidget {
@@ -35,8 +35,9 @@ class FormaEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     final circleSize = compact ? 56.0 : 72.0;
     final iconSize = compact ? 26.0 : 32.0;
@@ -53,23 +54,23 @@ class FormaEmptyState extends StatelessWidget {
                 width: circleSize,
                 height: circleSize,
                 decoration: BoxDecoration(
-                  color: ext.primarySurface,
+                  color: colors.brand.soft,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: iconSize, color: ext.primaryColor),
+                child: Icon(icon, size: iconSize, color: colors.brand.base),
               ),
               SizedBox(height: compact ? FormaSpacing.md : FormaSpacing.base),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: typo.title16.copyWith(color: ext.textPrimary),
+                style: typo.titleMd.copyWith(color: colors.text.primary),
               ),
               if (message != null) ...[
                 const SizedBox(height: FormaSpacing.sm),
                 Text(
                   message!,
                   textAlign: TextAlign.center,
-                  style: typo.body14.copyWith(color: ext.textMuted),
+                  style: typo.bodyMd.copyWith(color: colors.text.secondary),
                 ),
               ],
               if (action != null) ...[

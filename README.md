@@ -36,7 +36,8 @@ forma_foundation ← forma_icons ← forma_ui ← forma_theme_<brand> ← forma_
   engine (`FormaThemeData.toThemeData`), and the contracts: `FormaColors` (grouped v4
   semantic colours, `context.forma.colors`) and `FormaTypeScale` (a role-named v4
   type scale, `context.forma.typography`), plus the legacy `FormaThemeExtension` /
-  `FormaTypographyExtension` kept until components migrate. Each brand bundles its
+  `FormaTypographyExtension` kept only as scaffolding the engine registers
+  (components no longer read them; removed in a later slice). Each brand bundles its
   own fonts — nothing is fetched at runtime.
 - **forma_icons** — type-safe semantic icon keys (`FormaIconKey`) backed by
   Material defaults, with a registry (`FormaIconScope`) so a brand can override
@@ -45,8 +46,9 @@ forma_foundation ← forma_icons ← forma_ui ← forma_theme_<brand> ← forma_
   navigation, feedback, overlays). Re-exports `forma_foundation`.
 - **forma_core** — a thin compatibility facade that re-exports `forma_foundation`
   and `forma_ui`. Prefer depending on the specific layers directly.
-- **Theme packages** supply a brand's colors and fonts by filling
-  `FormaThemeExtension`. Creating a new theme is a single command.
+- **Theme packages** supply a brand's colors and fonts through the v4
+  contracts (authored as DTCG tokens, generated into `FormaColors` /
+  `FormaTypeScale` / …). Creating a new theme is a single command.
 
 App-specific (domain) components do **not** live in Forma — each app owns its
 domain widgets and composes them on top of `forma_ui`.
@@ -296,13 +298,13 @@ Put code in the right layer (see [Architecture](#architecture)):
 |----------------|---------|
 | a token, theme-engine change, or color/typography contract | `forma_foundation` |
 | a semantic icon key or SVG-registry feature | `forma_icons` |
-| a **brand-agnostic** component (reads only `FormaThemeExtension` / `context.formaTypography`) | `forma_ui` |
+| a **brand-agnostic** component (reads only `context.forma`) | `forma_ui` |
 | brand colors / fonts for a variant | `forma_theme_<brand>` |
 | an **app-specific** (domain) widget or brand color | the **app's** repo (see `handoff/`), not Forma |
 
 When adding a `forma_ui` component, follow the existing pattern (single file per
-component, enum variants + named constructors, colors from `FormaThemeExtension`,
-text from `context.formaTypography`), add a story under
+component, enum variants + named constructors, colours and text from
+`context.forma`), add a story under
 `apps/forma_gallery/lib/stories/…` and register it in
 `apps/forma_gallery/lib/gallery_catalog.dart`, and add a widget test. New themes:
 `melos run new:theme -- --name=<brand>`, then register it in
@@ -314,7 +316,7 @@ theme-driven:
 ```bash
 melos run ci                                   # format + analyze + test
 grep -rn "Color(0x" packages/core/forma_ui/lib      # only justified neutrals
-grep -rn "fontSize:" packages/core/forma_ui/lib            # prefer context.forma.typography / context.formaTypography; known exceptions until phase 3: forma_avatar.dart, forma_badge.dart (size-driven initials/badge text)
+grep -rn "fontSize:" packages/core/forma_ui/lib            # prefer context.forma.typography; badge/avatar sizes come from context.forma.components
 melos run gallery:dev                          # eyeball the component/theme
 ```
 

@@ -37,9 +37,9 @@ class _FormaShimmerState extends State<FormaShimmer>
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final baseColor = ext.border;
-    final highlightColor = ext.cardBackground;
+    final colors = context.forma.colors;
+    final baseColor = colors.border.base;
+    final highlightColor = colors.surface.base;
 
     return AnimatedBuilder(
       animation: _controller,

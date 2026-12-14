@@ -37,7 +37,10 @@ void main() {
         ),
       );
       final label = tester.widget<Text>(find.text('Concluída'));
-      expect(label.style?.color, testExtension.successColor);
+      expect(
+        label.style?.color,
+        FormaTestTheme.v4Colors.feedback.success.solid,
+      );
     });
   });
 }

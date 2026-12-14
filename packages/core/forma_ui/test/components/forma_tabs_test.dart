@@ -59,7 +59,7 @@ void main() {
       );
 
       final selected = tester.widget<Text>(find.text('Fechados'));
-      expect(selected.style?.color, testExtension.primaryColor);
+      expect(selected.style?.color, FormaTestTheme.v4Colors.brand.base);
     });
   });
 }

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 /// A tappable settings list row: leading icon, title, optional subtitle,
 /// and a trailing widget (a chevron by default).
 ///
-/// Colors are drawn from [FormaThemeExtension].
+/// Colors are drawn from the theme's `FormaColors` contract.
 class FormaSettingsRow extends StatelessWidget {
   /// Creates a [FormaSettingsRow].
   const new({
@@ -33,9 +33,9 @@ class FormaSettingsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
     return Material(
       color: Colors.transparent,
       child: InkWell(
@@ -47,7 +47,7 @@ class FormaSettingsRow extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Icon(icon, size: 20, color: ext.textMuted),
+              Icon(icon, size: 20, color: colors.text.secondary),
               const SizedBox(width: FormaSpacing.base),
               Expanded(
                 child: Column(
@@ -56,13 +56,15 @@ class FormaSettingsRow extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: typo.title15.copyWith(color: ext.textPrimary),
+                      style: typo.titleSm.copyWith(color: colors.text.primary),
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: typo.caption12.copyWith(color: ext.textMuted),
+                        style: typo.caption.copyWith(
+                          color: colors.text.secondary,
+                        ),
                       ),
                     ],
                   ],
@@ -70,7 +72,11 @@ class FormaSettingsRow extends StatelessWidget {
               ),
               const SizedBox(width: FormaSpacing.sm),
               trailing ??
-                  Icon(Icons.chevron_right, size: 20, color: ext.textHint),
+                  Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: colors.text.tertiary,
+                  ),
             ],
           ),
         ),

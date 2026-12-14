@@ -236,7 +236,7 @@ class _FormaKanbanBoardState<T extends Object>
   }
 
   Widget _buildColumn(BuildContext context, FormaKanbanColumn<T> column) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
 
     return DragTarget<_KanbanDrag<T>>(
       onWillAcceptWithDetails: (_) => _allowsDrop(column),
@@ -249,8 +249,8 @@ class _FormaKanbanBoardState<T extends Object>
             _draggingItem != null && column.id != _fromColumnId && !isTarget;
 
         var content = column.collapsed
-            ? _buildCollapsed(context, column, ext, highlight: isTarget)
-            : _buildExpanded(context, column, ext, highlight: isTarget);
+            ? _buildCollapsed(context, column, colors, highlight: isTarget)
+            : _buildExpanded(context, column, colors, highlight: isTarget);
 
         if (isDisallowed) {
           content = Opacity(opacity: 0.45, child: content);
@@ -263,19 +263,19 @@ class _FormaKanbanBoardState<T extends Object>
   Widget _buildExpanded(
     BuildContext context,
     FormaKanbanColumn<T> column,
-    FormaThemeExtension ext, {
+    FormaColors colors, {
     required bool highlight,
   }) {
     final decoration = BoxDecoration(
-      color: ext.appBackground,
+      color: colors.bg.canvas,
       borderRadius: const BorderRadius.all(Radius.circular(12)),
-      border: highlight ? null : Border.all(color: ext.border),
+      border: highlight ? null : Border.all(color: colors.border.base),
     );
 
     final body = widget.loading
-        ? _buildSkeletonList(ext)
+        ? _buildSkeletonList(colors)
         : column.items.isEmpty
-        ? _buildEmpty(context, column, ext)
+        ? _buildEmpty(context, column, colors)
         : _buildCardList(context, column);
 
     final inner = Container(
@@ -284,7 +284,7 @@ class _FormaKanbanBoardState<T extends Object>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(context, column, ext),
+          _buildHeader(context, column, colors),
           Expanded(child: body),
         ],
       ),
@@ -293,19 +293,19 @@ class _FormaKanbanBoardState<T extends Object>
     if (!highlight) return inner;
     return CustomPaint(
       foregroundPainter: _DashedBorderPainter(
-        color: ext.primaryColor,
+        color: colors.brand.base,
         radius: 12,
       ),
       child: Container(
         width: widget.columnWidth,
         decoration: BoxDecoration(
-          color: ext.primarySurface.withValues(alpha: 0.4),
+          color: colors.brand.soft.withValues(alpha: 0.4),
           borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _buildHeader(context, column, ext),
+            _buildHeader(context, column, colors),
             Expanded(child: body),
           ],
         ),
@@ -316,9 +316,9 @@ class _FormaKanbanBoardState<T extends Object>
   Widget _buildHeader(
     BuildContext context,
     FormaKanbanColumn<T> column,
-    FormaThemeExtension ext,
+    FormaColors colors,
   ) {
-    final typo = context.formaTypography;
+    final typo = context.forma.typography;
     final count = column.totalCount ?? column.items.length;
 
     return Padding(
@@ -345,20 +345,20 @@ class _FormaKanbanBoardState<T extends Object>
             child: Text(
               column.title,
               overflow: TextOverflow.ellipsis,
-              style: typo.body13Bold.copyWith(color: ext.textPrimary),
+              style: typo.bodySmStrong.copyWith(color: colors.text.primary),
             ),
           ),
           const SizedBox(width: FormaSpacing.sm),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: ext.cardBackground,
+              color: colors.surface.base,
               borderRadius: const BorderRadius.all(Radius.circular(999)),
-              border: Border.all(color: ext.border),
+              border: Border.all(color: colors.border.base),
             ),
             child: Text(
               '$count',
-              style: typo.caption12Med.copyWith(color: ext.textMuted),
+              style: typo.captionStrong.copyWith(color: colors.text.secondary),
             ),
           ),
           const Spacer(),
@@ -418,7 +418,7 @@ class _FormaKanbanBoardState<T extends Object>
   }
 
   Widget _buildCard(BuildContext context, FormaKanbanColumn<T> column, T item) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
     final card = widget.cardBuilder(context, item);
     final cardWidth = widget.columnWidth - (FormaSpacing.sm * 2);
 
@@ -459,7 +459,7 @@ class _FormaKanbanBoardState<T extends Object>
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: const BorderRadius.all(Radius.circular(10)),
-                border: Border.all(color: ext.border),
+                border: Border.all(color: colors.border.base),
               ),
               child: card,
             ),
@@ -469,7 +469,7 @@ class _FormaKanbanBoardState<T extends Object>
     );
   }
 
-  Widget _buildSkeletonList(FormaThemeExtension ext) {
+  Widget _buildSkeletonList(FormaColors colors) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         FormaSpacing.sm,
@@ -497,20 +497,20 @@ class _FormaKanbanBoardState<T extends Object>
   Widget _buildEmpty(
     BuildContext context,
     FormaKanbanColumn<T> column,
-    FormaThemeExtension ext,
+    FormaColors colors,
   ) {
-    final typo = context.formaTypography;
+    final typo = context.forma.typography;
     return Padding(
       padding: const EdgeInsets.all(FormaSpacing.sm),
       child: CustomPaint(
-        painter: _DashedBorderPainter(color: ext.border, radius: 10),
+        painter: _DashedBorderPainter(color: colors.border.base, radius: 10),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(FormaSpacing.base),
             child: Text(
               column.emptyText,
               textAlign: TextAlign.center,
-              style: typo.caption12.copyWith(color: ext.textMuted),
+              style: typo.caption.copyWith(color: colors.text.secondary),
             ),
           ),
         ),
@@ -521,20 +521,22 @@ class _FormaKanbanBoardState<T extends Object>
   Widget _buildCollapsed(
     BuildContext context,
     FormaKanbanColumn<T> column,
-    FormaThemeExtension ext, {
+    FormaColors colors, {
     required bool highlight,
   }) {
-    final typo = context.formaTypography;
+    final typo = context.forma.typography;
     final count = column.totalCount ?? column.items.length;
 
     return Container(
       width: widget.collapsedWidth,
       decoration: BoxDecoration(
         color: highlight
-            ? ext.primarySurface.withValues(alpha: 0.4)
-            : ext.appBackground,
+            ? colors.brand.soft.withValues(alpha: 0.4)
+            : colors.bg.canvas,
         borderRadius: const BorderRadius.all(Radius.circular(12)),
-        border: Border.all(color: highlight ? ext.primaryColor : ext.border),
+        border: Border.all(
+          color: highlight ? colors.brand.base : colors.border.base,
+        ),
       ),
       child: Column(
         children: [
@@ -566,12 +568,16 @@ class _FormaKanbanBoardState<T extends Object>
                     Text(
                       column.title,
                       overflow: TextOverflow.ellipsis,
-                      style: typo.body13Bold.copyWith(color: ext.textPrimary),
+                      style: typo.bodySmStrong.copyWith(
+                        color: colors.text.primary,
+                      ),
                     ),
                     const SizedBox(width: FormaSpacing.sm),
                     Text(
                       '$count',
-                      style: typo.caption12Med.copyWith(color: ext.textMuted),
+                      style: typo.captionStrong.copyWith(
+                        color: colors.text.secondary,
+                      ),
                     ),
                   ],
                 ),
@@ -633,7 +639,7 @@ class _IconTap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
     return Semantics(
       button: true,
       label: tooltip,
@@ -644,7 +650,7 @@ class _IconTap extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(2),
-            child: Icon(icon, size: 18, color: ext.textMuted),
+            child: Icon(icon, size: 18, color: colors.text.secondary),
           ),
         ),
       ),

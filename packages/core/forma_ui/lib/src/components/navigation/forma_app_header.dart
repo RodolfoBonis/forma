@@ -52,16 +52,19 @@ class FormaAppHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
     final topPadding = MediaQuery.of(context).padding.top;
 
     return Container(
       height: _kHeaderHeight + topPadding,
       padding: EdgeInsets.only(top: topPadding),
       decoration: BoxDecoration(
-        color: ext.cardBackground,
-        border: Border(bottom: BorderSide(color: ext.border, width: 0.5)),
+        color: colors.surface.base,
+        border: Border(
+          bottom: BorderSide(color: colors.border.base, width: 0.5),
+        ),
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -74,7 +77,10 @@ class FormaAppHeader extends StatelessWidget implements PreferredSizeWidget {
                 label: 'Back',
                 button: true,
                 child: IconButton(
-                  icon: Icon(Icons.arrow_back_ios_new, color: ext.textPrimary),
+                  icon: Icon(
+                    Icons.arrow_back_ios_new,
+                    color: colors.text.primary,
+                  ),
                   onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                 ),
               ),
@@ -87,7 +93,7 @@ class FormaAppHeader extends StatelessWidget implements PreferredSizeWidget {
             Center(
               child: Text(
                 title!,
-                style: typo.title18.copyWith(color: ext.textPrimary),
+                style: typo.titleLg.copyWith(color: colors.text.primary),
               ),
             ),
 

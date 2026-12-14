@@ -228,7 +228,12 @@ void main() {
         ),
       );
       expect(caught, isA<FlutterError>());
-      expect(caught.toString(), contains('No FormaThemeData found'));
+      final message = caught.toString();
+      expect(message, contains('No FormaThemeData found'));
+      // The message must tell the developer how to fix it: wrap the app in a
+      // Forma brand theme.
+      expect(message, contains('Forma brand theme'));
+      expect(message, contains('MaterialApp(theme:'));
     });
   });
 }

@@ -22,9 +22,9 @@ class FormaTimePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
     final displayText = value != null ? value!.format(context) : '--:--';
 
     final field = Semantics(
@@ -39,7 +39,7 @@ class FormaTimePicker extends StatelessWidget {
             borderRadius: const BorderRadius.all(
               Radius.circular(FormaRadius.input),
             ),
-            border: Border.all(color: ext.border, width: 0.5),
+            border: Border.all(color: colors.border.base, width: 0.5),
           ),
           alignment: Alignment.centerLeft,
           child: Row(
@@ -47,12 +47,14 @@ class FormaTimePicker extends StatelessWidget {
               Expanded(
                 child: Text(
                   displayText,
-                  style: typo.body16.copyWith(
-                    color: value != null ? ext.textPrimary : ext.textHint,
+                  style: typo.bodyLg.copyWith(
+                    color: value != null
+                        ? colors.text.primary
+                        : colors.text.tertiary,
                   ),
                 ),
               ),
-              Icon(Icons.access_time, color: ext.textMuted, size: 20),
+              Icon(Icons.access_time, color: colors.text.secondary, size: 20),
             ],
           ),
         ),
@@ -67,7 +69,7 @@ class FormaTimePicker extends StatelessWidget {
       children: [
         Text(
           label!.toUpperCase(),
-          style: typo.overline10.copyWith(color: ext.textMuted),
+          style: typo.overline.copyWith(color: colors.text.secondary),
         ),
         const SizedBox(height: FormaSpacing.xs),
         field,
