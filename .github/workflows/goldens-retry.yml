@@ -1,0 +1,55 @@
+name: Retry goldens on runner shortage
+
+# The golden job in CI runs on a GitHub-hosted macOS arm64 runner. When that
+# pool is short of capacity, GitHub cancels the job before it starts ("The job
+# was not acquired by Runner of type hosted even after multiple attempts").
+# The CI run then concludes `failure` and the golden comparison never happened.
+#
+# This workflow re-runs the golden job, and only that job, when it never
+# started: the job is `cancelled` with no steps executed. A CI run cancelled by
+# the `concurrency` group because a newer commit was pushed concludes
+# `cancelled` and is left alone. It retries at most twice per run.
+#
+# GitHub only triggers `workflow_run` from the copy of this file on the
+# default branch (`main`), so it takes effect after the next release.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  actions: write
+
+jobs:
+  retry:
+    name: Re-run the golden job if it never got a runner
+    if: >-
+      github.event.workflow_run.conclusion != 'cancelled' &&
+      github.event.workflow_run.run_attempt < 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the golden job and re-run it if it never started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          job=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs" \
+            --jq '.jobs[] | select(.name == "Golden baseline (coarse)")')
+          if [ -z "$job" ]; then
+            echo "No golden job in run $RUN_ID attempt $ATTEMPT; nothing to do."
+            exit 0
+          fi
+          job_id=$(jq -r '.id' <<<"$job")
+          conclusion=$(jq -r '.conclusion' <<<"$job")
+          steps=$(jq '.steps | length' <<<"$job")
+          if [ "$conclusion" = "cancelled" ] && [ "$steps" -eq 0 ]; then
+            echo "::warning::Golden job in run $RUN_ID never got a macOS runner (attempt $ATTEMPT); re-running it."
+            gh run rerun --repo "$REPO" --job "$job_id"
+          else
+            echo "Golden job ran (conclusion=$conclusion, steps=$steps); nothing to do."
+          fi
