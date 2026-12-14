@@ -49,6 +49,11 @@ enum TokenType {
   /// A `duration` token (ms).
   duration,
 
+  /// A `fontWeight` token: an OpenType weight as a number in 1..1000 (DTCG
+  /// 2025.10 §8.3). Used by the component-token tier so a component reads a
+  /// weight from the theme instead of hard-coding one.
+  fontWeight,
+
   /// A `fontFamily` token (a single family name string).
   fontFamily,
 
@@ -73,6 +78,8 @@ enum TokenType {
         return TokenType.dimension;
       case 'duration':
         return TokenType.duration;
+      case 'fontWeight':
+        return TokenType.fontWeight;
       case 'fontFamily':
         return TokenType.fontFamily;
       case 'typography':
@@ -91,6 +98,7 @@ enum TokenType {
     TokenType.color => 'color',
     TokenType.dimension => 'dimension',
     TokenType.duration => 'duration',
+    TokenType.fontWeight => 'fontWeight',
     TokenType.fontFamily => 'fontFamily',
     TokenType.typography => 'typography',
     TokenType.shadow => 'shadow',
@@ -362,6 +370,37 @@ class CubicBezierValue extends TokenValue {
 
   @override
   int get hashCode => Object.hash(x1, y1, x2, y2);
+}
+
+/// A `fontWeight` token value: an OpenType weight as an integer in 1..1000.
+///
+/// The DTCG `fontWeight` type (2025.10 §8.3) allows any number in 1..1000.
+/// Forma authors integers; the component-token emitter maps a value to a
+/// Flutter `FontWeight` constant, so a value that is not one of the nine
+/// canonical weights (100..900, multiple of 100) is rejected there rather than
+/// here (see `pipeline.dart`).
+class FontWeightValue extends TokenValue {
+  /// Creates a [FontWeightValue].
+  const new(this.weight);
+
+  /// The OpenType weight (1..1000).
+  final int weight;
+
+  @override
+  TokenType get type => TokenType.fontWeight;
+
+  @override
+  Object toJson() => weight;
+
+  @override
+  bool operator ==(Object other) =>
+      other is FontWeightValue && other.weight == weight;
+
+  @override
+  int get hashCode => weight.hashCode;
+
+  @override
+  String toString() => '$weight';
 }
 
 /// A `fontFamily` token value: a single typeface family name.

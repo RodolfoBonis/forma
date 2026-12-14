@@ -93,6 +93,8 @@ abstract final class FormaTestTheme {
           // carries the generated shared core defaults.
           elevation: FormaEffectsDefaults.elevation,
           motion: FormaEffectsDefaults.motion,
+          // Component tokens likewise carry the generated shared core defaults.
+          components: FormaComponentDefaults.components,
         ),
         FormaTypographyExtension.fromFont('Inter'),
         ?shape,

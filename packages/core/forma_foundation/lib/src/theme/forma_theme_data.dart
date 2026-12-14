@@ -1,4 +1,5 @@
 import 'package:forma_foundation/src/theme/forma_colors.g.dart';
+import 'package:forma_foundation/src/theme/forma_components.g.dart';
 import 'package:forma_foundation/src/theme/forma_effects.g.dart';
 import 'package:forma_foundation/src/theme/forma_shape.g.dart';
 import 'package:forma_foundation/src/theme/forma_type_scale.g.dart';
@@ -9,8 +10,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Today it holds the semantic [colors] ([FormaColors]), the [typography]
 /// ([FormaTypeScale]), the [shape] ([FormaShape]), the [density]
-/// ([FormaDensity]), the [elevation] ([FormaElevation]) and the [motion]
-/// ([FormaMotion]). The rest join in later phases.
+/// ([FormaDensity]), the [elevation] ([FormaElevation]), the [motion]
+/// ([FormaMotion]) and the component tokens [components] ([FormaComponents]).
+/// The rest join in later phases.
 ///
 /// It is constructed by `FormaTheme.build`, by brand themes and by
 /// [FormaColors.fromLegacy]; apps are not meant to instantiate it directly.
@@ -39,6 +41,7 @@ class FormaThemeData extends ThemeExtension<FormaThemeData> {
     required this.density,
     required this.elevation,
     required this.motion,
+    required this.components,
   });
 
   /// The semantic colour contract for this theme.
@@ -59,6 +62,9 @@ class FormaThemeData extends ThemeExtension<FormaThemeData> {
   /// The motion (durations and easing curves) contract for this theme.
   final FormaMotion motion;
 
+  /// The component tokens for this theme.
+  final FormaComponents components;
+
   @override
   FormaThemeData copyWith({
     FormaColors? colors,
@@ -67,6 +73,7 @@ class FormaThemeData extends ThemeExtension<FormaThemeData> {
     FormaDensity? density,
     FormaElevation? elevation,
     FormaMotion? motion,
+    FormaComponents? components,
   }) {
     return FormaThemeData(
       colors: colors ?? this.colors,
@@ -75,6 +82,7 @@ class FormaThemeData extends ThemeExtension<FormaThemeData> {
       density: density ?? this.density,
       elevation: elevation ?? this.elevation,
       motion: motion ?? this.motion,
+      components: components ?? this.components,
     );
   }
 
@@ -91,6 +99,7 @@ class FormaThemeData extends ThemeExtension<FormaThemeData> {
       density: FormaDensity.lerp(density, other.density, t),
       elevation: FormaElevation.lerp(elevation, other.elevation, t),
       motion: FormaMotion.lerp(motion, other.motion, t),
+      components: FormaComponents.lerp(components, other.components, t),
     );
   }
 
@@ -103,12 +112,20 @@ class FormaThemeData extends ThemeExtension<FormaThemeData> {
         other.shape == shape &&
         other.density == density &&
         other.elevation == elevation &&
-        other.motion == motion;
+        other.motion == motion &&
+        other.components == components;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(colors, typography, shape, density, elevation, motion);
+  int get hashCode => Object.hash(
+    colors,
+    typography,
+    shape,
+    density,
+    elevation,
+    motion,
+    components,
+  );
 }
 
 /// Reads the [FormaThemeData] registered on the active theme.

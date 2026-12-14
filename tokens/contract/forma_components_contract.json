@@ -1,0 +1,58 @@
+{
+  "$description": "The Forma v4 component-token contract: the components the generator emits, each with its aggregate field, its token class and its typed slots. A component stops hard-coding a design decision and reads it from the theme; the core default (tokens/core/components.json) is what the widget hard-codes today, and a brand overrides only the slots that differ (tokens/brands/<brand>/components.json). The generator turns this into the FormaComponents aggregate, one token class per component, and the FormaComponentDefaults core-defaults holder in forma_foundation, plus a <Prefix>Components holder per brand. Adding a component or a slot is a JSON change only.",
+  "root": {
+    "target": "lib/src/theme/forma_components",
+    "defaultsTarget": "lib/src/theme/forma_component_defaults",
+    "defaultsClass": "FormaComponentDefaults",
+    "class": "FormaComponents",
+    "description": "The Forma v4 component-token contract.\n\nPer-component design decisions a component reads from the theme instead of hard-coding (the first slots are text weights and sizes). Read it from the active theme via `context.forma.components` (e.g. `context.forma.components.badge.labelWeight`). Immutable; combine with [copyWith] and interpolate with [FormaComponents.lerp]."
+  },
+  "components": [
+    {
+      "field": "badge",
+      "class": "FormaBadgeTokens",
+      "description": "Component tokens for the status badge (`FormaBadge`).",
+      "slots": [
+        {
+          "name": "labelSize",
+          "type": "dimension",
+          "description": "The badge label font size, in logical pixels."
+        },
+        {
+          "name": "labelWeight",
+          "type": "fontWeight",
+          "description": "The badge label font weight. Phase 3 must apply this as a `fontWeight`, never as a pinned `wght` `FontVariation`: under a brand whose fonts pin the wght axis (Gestalar) the badge sets no family, so the rendered weight comes from the ambient `DefaultTextStyle`. The Gestalar token (400) is the value in the default text context, not a universal truth — in a non-default ambient (e.g. one using `labelLarge`) the rendered axis differs — so pinning the axis would change pixels in those contexts."
+        }
+      ]
+    },
+    {
+      "field": "avatar",
+      "class": "FormaAvatarTokens",
+      "description": "Component tokens for the avatar (`FormaAvatar`).",
+      "slots": [
+        {
+          "name": "initialsWeight",
+          "type": "fontWeight",
+          "description": "The font weight of the avatar's initial character. Phase 3 must apply this as a `fontWeight`, never as a pinned `wght` `FontVariation`: under a brand whose fonts pin the wght axis (Gestalar) the avatar sets no family, so the rendered weight comes from the ambient `DefaultTextStyle`. The Gestalar token (400) is the value in the default text context, not a universal truth — in a non-default ambient (e.g. one using `labelLarge`) the rendered axis differs — so pinning the axis would change pixels in those contexts."
+        }
+      ]
+    },
+    {
+      "field": "modeToggle",
+      "class": "FormaModeToggleTokens",
+      "description": "Component tokens for the two-option segmented toggle (`FormaModeToggle`).",
+      "slots": [
+        {
+          "name": "labelWeight",
+          "type": "fontWeight",
+          "description": "The font weight of an unselected option's label."
+        },
+        {
+          "name": "selectedLabelWeight",
+          "type": "fontWeight",
+          "description": "The font weight of the selected option's label."
+        }
+      ]
+    }
+  ]
+}

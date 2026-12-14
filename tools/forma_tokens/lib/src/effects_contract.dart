@@ -19,6 +19,15 @@ const _reservedEffectsNames = <String>{'copyWith', 'lerp'};
 /// that name would emit two members and not compile.
 const _reservedHolderStatics = <String>{'elevation', 'motion'};
 
+/// Identifiers the generated `lerp` factory and `==`/`hashCode` bodies use as
+/// locals, parameters or `dart:core` calls; a slot of that name would shadow
+/// them and fail to compile (or silently mis-compile). `identical` is the
+/// `dart:core` call in `==`; `a`, `b` and `t` are the `lerp` parameters;
+/// `other` is the `==` parameter (the unqualified `other.x == x` pattern, kept
+/// lint-clean under `unnecessary_this`, would compare the field to the whole
+/// object when the slot is `other`).
+const _reservedLocals = <String>{'identical', 'a', 'b', 't', 'other'};
+
 /// One slot on a generated effects class: the member name and its dartdoc.
 class EffectsSlot {
   /// Creates an [EffectsSlot].
@@ -103,6 +112,7 @@ class EffectsContract {
 
     final allSlots = <EffectsSlot>[...levels, ...durations, ...easing];
     _rejectReserved(allSlots, file: file);
+    _rejectLocals(allSlots, file: file);
     _rejectHolderStatics(allSlots, file: file);
     // Every slot is exposed as a sibling static on each generated holder, so a
     // name used by two slots anywhere — even one in elevation and one in motion
@@ -201,6 +211,18 @@ class EffectsContract {
         throw TokenError(
           'effects slot "${slot.name}" collides with a member every generated '
           'FormaElevation/FormaMotion declares (copyWith, lerp); rename the slot',
+          file: file,
+        );
+      }
+    }
+  }
+
+  static void _rejectLocals(List<EffectsSlot> slots, {required String file}) {
+    for (final slot in slots) {
+      if (_reservedLocals.contains(slot.name)) {
+        throw TokenError(
+          'effects slot "${slot.name}" collides with a local the generated '
+          'lerp/== bodies use (${_reservedLocals.join(', ')}); rename the slot',
           file: file,
         );
       }

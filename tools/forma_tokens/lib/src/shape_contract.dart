@@ -43,6 +43,16 @@ const _reservedShapeNames = <String>{
   'toLegacy',
   'lerp',
   'visualDensity',
+  // Locals/parameters the generated `lerp` factory and `==`/`hashCode` bodies
+  // use: `identical` is the `dart:core` call in `==`; `a`, `b` and `t` are the
+  // `lerp` parameters; `other` is the `==` parameter (the unqualified
+  // `other.x == x` pattern, kept lint-clean under `unnecessary_this`, would
+  // compare the field to the whole object when the slot is `other`).
+  'identical',
+  'a',
+  'b',
+  't',
+  'other',
 };
 
 /// One shape/density slot: a `double` field on `FormaShape` or `FormaDensity`,
@@ -462,8 +472,9 @@ class ShapeContract {
       if (_reservedShapeNames.contains(name)) {
         throw TokenError(
           'shape slot "$name" collides with a member every generated '
-          'FormaShape/FormaDensity declares (copyWith, lerp, fromLegacy, '
-          'toLegacy, visualDensity); rename the slot',
+          'FormaShape/FormaDensity declares, or a local its lerp/== bodies use '
+          '(copyWith, lerp, fromLegacy, toLegacy, visualDensity, identical, a, '
+          'b, t, other); rename the slot',
           file: file,
         );
       }

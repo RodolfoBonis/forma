@@ -43,5 +43,10 @@
     "class": "PfEffects",
     "target": "lib/theme/pf_effects",
     "classModifier": "abstract final class"
+  },
+  "components": {
+    "class": "PfComponents",
+    "target": "lib/theme/pf_components",
+    "classModifier": "abstract final class"
   }
 }

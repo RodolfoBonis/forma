@@ -1,4 +1,6 @@
 import 'package:forma_foundation/src/theme/forma_colors.g.dart';
+import 'package:forma_foundation/src/theme/forma_component_defaults.g.dart';
+import 'package:forma_foundation/src/theme/forma_components.g.dart';
 import 'package:forma_foundation/src/theme/forma_effects.g.dart';
 import 'package:forma_foundation/src/theme/forma_effects_defaults.g.dart';
 import 'package:forma_foundation/src/theme/forma_shape.g.dart';
@@ -59,6 +61,13 @@ class FormaTheme {
   /// contract, so when either is omitted it falls back to the generated shared
   /// default ([FormaEffectsDefaults.elevation] / [FormaEffectsDefaults.motion]),
   /// so `context.forma.elevation`/`.motion` always resolve.
+  ///
+  /// Pass [formaComponents] (the v4 [FormaComponents]), e.g. from a brand's
+  /// generated `<Prefix>Components` holder, to register the component tokens on
+  /// the [FormaThemeData]. There is no legacy component-token contract, so when
+  /// it is omitted it falls back to the generated shared default
+  /// ([FormaComponentDefaults.components]), so `context.forma.components`
+  /// always resolves.
   static ThemeData build({
     required FormaThemeExtension extension,
     required Color seedColor,
@@ -71,6 +80,7 @@ class FormaTheme {
     FormaColors? colors,
     FormaElevation? formaElevation,
     FormaMotion? formaMotion,
+    FormaComponents? formaComponents,
   }) {
     // A hard check in every build mode: an assert would vanish in release,
     // where neither argument would crash on the `fontFamily!` null-check and
@@ -165,6 +175,7 @@ class FormaTheme {
           density: v4Density,
           elevation: formaElevation ?? FormaEffectsDefaults.elevation,
           motion: formaMotion ?? FormaEffectsDefaults.motion,
+          components: formaComponents ?? FormaComponentDefaults.components,
         ),
       ],
     );

@@ -68,8 +68,8 @@ dart run tools/forma_tokens/bin/forma_tokens.dart hex '#1A6B4A'
 Forma implements a deliberate subset of DTCG `2025.10`. These are supported:
 `$value`, `$type` (on a token or inherited from a group), `$description`,
 `$extensions`, `$deprecated`, and `"{group.token}"` aliases. Colour, dimension
-(px), duration (ms/s), the `shadow` composite and `cubicBezier` are the
-supported `$type`s.
+(px), duration (ms/s), `fontWeight` (a number 1..1000), the `shadow` composite
+and `cubicBezier` are the supported `$type`s.
 
 The following spec features are **not** implemented and are rejected with an
 explicit error rather than silently ignored (change the JSON to avoid them):
@@ -129,6 +129,7 @@ tokens/
     manifest.json
     spacing.json  radius.json  durations.json
     elevation.json  motion.json  # shared elevation & motion defaults
+    components.json              # shared component-token defaults
   brands/<brand>/                # one folder per brand
     manifest.json                # Dart class names, target paths, modes
     primitives.json              # the brand colour palette
@@ -136,6 +137,7 @@ tokens/
     typography.json              # the brand's font families + 18 type roles
     shape.json                   # the brand's corner radii + control density
     effects.json                 # OPTIONAL elevation/motion overrides
+    components.json              # OPTIONAL component-token overrides
   tokens.resolved.json           # GENERATED: every token fully resolved + alias chain
 ```
 
@@ -167,6 +169,9 @@ or two tokens that would collide on one member name, fail the build.
 - **A shared elevation/motion default, or a brand override** → edit
   `core/elevation.json` / `core/motion.json`, or `brands/<brand>/effects.json`
   (see [Elevation & motion](#elevation--motion) below).
+- **A component-token default, or a brand override** → edit
+  `core/components.json`, or `brands/<brand>/components.json` (see
+  [Component tokens](#component-tokens) below).
 - **A brand semantic mapping** → add/point a token in
   `brands/<brand>/modes/<mode>.json`. A mode is authored once in the v4 groups
   (`bg`, `surface`, `text`, `border`, `icon`, `brand`, `secondary`, `accent`,
@@ -513,6 +518,98 @@ that aliases another effects slot emits the resolved literal.
 Edit (or add) that brand's `effects.json`, or the shared `core/elevation.json`
 /`core/motion.json`, then run `melos run tokens:build`; review the diff and the
 catalog goldens.
+
+## Component tokens
+
+Component tokens are the third tier: a design decision a `forma_ui` component
+would otherwise hard-code, moved into the theme. Defined once, like colours,
+and generated into a `FormaComponents` aggregate carried by `FormaThemeData`:
+
+- `FormaComponents` (in `forma_foundation`) — one field per component, each a
+  small token class (`FormaBadgeTokens`, `FormaAvatarTokens`,
+  `FormaModeToggleTokens`). Read it from a widget with
+  `context.forma.components` (e.g. `context.forma.components.badge.labelWeight`).
+
+There is **no** legacy extension for component tokens, so — like elevation and
+motion — there is no `fromLegacy`/`toLegacy` bridge: there are shared **core
+defaults** and a per-brand **override**.
+
+### The contract
+
+`contract/forma_components_contract.json` names the aggregate class, the
+`FormaComponentDefaults` core-defaults holder and output paths, and the
+components — each with its aggregate `field`, its token `class` and its `slots`
+(a `name`, a `type` and a `description`, the description emitted as the field's
+dartdoc). Adding a component or a slot is a contract-plus-`core/components.json`
+change only; the emitter and pipeline are driven entirely by the contract and
+the slot-type table (`componentSlotKinds` in
+`tools/forma_tokens/lib/src/components_contract.dart`).
+
+**Slot types.** A slot `type` is one of four, each described once in the
+`componentSlotKinds` table (its Dart type, the literal it emits, how two values
+interpolate in `lerp`, and the imports it needs):
+
+| `type` | Dart type | authored `$value` |
+|--------|-----------|-------------------|
+| `fontWeight` | `FontWeight` | a DTCG number; at emit it must be one of the nine canonical weights 100..900 |
+| `dimension` | `double` | a px dimension (finite, non-negative) |
+| `color` | `Color` | a DTCG colour value |
+| `duration` | `Duration` | a DTCG duration (ms/s) |
+
+A `type` outside that table is a `TokenError` at parse time — the contract, the
+pipeline and the emitter all read the table, so an unsupported type can never
+silently become a `FontWeight`. **Adding a slot type** is one new entry in
+`componentSlotKinds` (the four fields above); its value parser and literal
+emitter already exist in the tool for every DTCG type, and the
+contract/pipeline/emitter switches pick it up automatically. The real contract
+uses only `fontWeight` and `dimension`; `color`/`duration` are exercised by a
+fixture pipeline test.
+
+**A pinned `wght` axis vs. a `fontWeight` token (the Gestalar trap).** For
+badge and avatar, which set no font family, the rendered weight comes from the
+ambient `DefaultTextStyle`. Under a brand whose fonts pin the `wght` variation
+axis (Gestalar — see [`com.forma.weightAxis`](#typography)), that ambient axis
+beats any `fontWeight` the component sets. So the Gestalar token value (badge
+and avatar at 400) is the weight in the DEFAULT text context, not a universal
+truth: inside a non-default ambient (e.g. one using `labelLarge`) the rendered
+axis differs. Phase 3 must therefore apply a component-weight token as a plain
+`fontWeight`, never as a pinned `wght` `FontVariation`, or pixels change in
+those non-default contexts. (The mode toggle sets explicit theme styles, so its
+token is context-independent.)
+
+### The shared core defaults
+
+`core/components.json` authors the value every brand inherits unless it
+overrides it — each the value the matching component hard-codes today, so a
+later migration onto `context.forma.components` is behaviour-identical for a
+brand that does not override the slot. It mirrors the contract's structure: one
+group per component field, one token per slot, each carrying its `$type` and
+`$value`.
+
+### A brand's override
+
+`brands/<brand>/components.json` is **optional** and declared in the brand
+manifest (`components.source`), exactly like `effects.json`. A brand with no
+file inherits the core defaults for every slot; a brand with one authors only
+the slots that differ and omits the rest. Today only Gestalar has one: its two
+font families pin the `wght` variation axis, so a `fontWeight` a component sets
+on top of a theme style is ignored, and the file records the weight Gestalar
+actually renders (badge and avatar labels at 400, the selected mode-toggle
+label at 500). A slot may alias a token (resolved to a reference, with the
+owning class's import derived from the token's owner file); a brand may alias
+only its own and core tokens, never another brand's. The tool rejects an
+unknown component or slot (validated on the full path), a slot with no
+`$value`, the wrong `$type`, a fontWeight outside 1..1000 or non-integer (and,
+at emit, a non-canonical weight), a non-finite or negative dimension, a
+declared source that does not exist, a `components.json` present while the
+manifest declares none, and any `com.forma.*` extension — each a `TokenError`
+naming the file and token.
+
+### How to change a brand's component tokens
+
+Edit (or add) that brand's `components.json`, or the shared
+`core/components.json`, then run `melos run tokens:build`; review the diff and
+the catalog goldens.
 
 ## Commands
 

@@ -99,6 +99,15 @@ A component that two or more brands need is generalised and moved to
   `context.forma.motion` (e.g. `context.forma.motion.base`,
   `context.forma.motion.standard`); existing components still use `FormaDurations`
   and hard-coded shadows/curves until they migrate.
+- A per-component design decision a component would otherwise hard-code — a
+  text weight or size the typography and shape contracts do not express, for
+  instance — comes from the component-token contract, read via
+  `context.forma.components` (e.g.
+  `context.forma.components.badge.labelWeight`). Add the slot to
+  `tokens/contract/forma_components_contract.json` and its core default (what
+  the widget hard-codes today) to `tokens/core/components.json`; a brand
+  overrides only what differs. Existing components still hard-code these and
+  migrate in phase 3.
 - Spacing uses `FormaSpacing`.
 - Icons use `FormaIcon(FormaIconKey.x)`, not `Icons.*`, so a brand can swap
   them.
@@ -260,11 +269,47 @@ from it:
   `GestalarElevation` and the `GestalarThemeExtension` motion defaults now come
   from the generated `GestalarEffects`. Components are not migrated yet; they
   still use `FormaDurations` and hard-coded shadows.
+- **Landed (phase 2c-3):** the component-token tier. A component stops
+  hard-coding a design decision and reads it from the theme. The contract
+  `tokens/contract/forma_components_contract.json` names each component, its
+  token class and its typed slots; `tokens/core/components.json` authors the
+  core default (what the widget hard-codes today) and an optional
+  `tokens/brands/<brand>/components.json` overrides per slot (declared in the
+  brand manifest like `effects`; only Gestalar has one). Two DTCG slot types are
+  supported: `fontWeight` (a number 1..1000, emitted as a Flutter `FontWeight`)
+  and `dimension`. The pipeline generates the `FormaComponents` aggregate, one
+  class per component (`FormaBadgeTokens`, `FormaAvatarTokens`,
+  `FormaModeToggleTokens`) and the `FormaComponentDefaults` holder in
+  `forma_foundation`, plus a `<Prefix>Components` holder per brand;
+  `FormaThemeData` now carries `components`, read with
+  `context.forma.components` (e.g. `context.forma.components.badge.labelWeight`).
+  `FormaTheme.build` takes an optional `formaComponents` and falls back to
+  `FormaComponentDefaults`. The first three components' tokens are authored
+  because Gestalar's font families pin the `wght` axis, so a `fontWeight` a
+  component sets on top of a theme style is ignored: each token's core default
+  is what the component hard-codes and its Gestalar value is what Gestalar
+  renders today (badge/avatar at 400, the selected mode-toggle label at 500).
+  For badge and avatar (which set no font family) that 400 is the weight in the
+  DEFAULT text context, not a universal truth: the rendered `wght` comes from
+  the ambient `DefaultTextStyle` (400 under a Scaffold body, but e.g. 500 inside
+  a `labelLarge` context), so phase 3 must apply these tokens as a plain
+  `fontWeight`, never as a pinned `wght` `FontVariation`, or pixels change in
+  those contexts. (The mode toggle sets explicit theme styles, so its token is
+  context-independent.) A slot `type` is one of `fontWeight`, `dimension`,
+  `color` or `duration` — each described once in the `componentSlotKinds` table
+  that the contract, pipeline and emitter all read, so an unsupported type is a
+  `TokenError`, never a silent `FontWeight`. No component reads the tokens yet;
+  that is phase 3, so nothing changed visually. Adding a component, a slot or a
+  slot type is a JSON (or one-table) change only; the pipeline and CLI tests run
+  against frozen fixture contracts, and a single end-to-end test covers the real
+  `tokens/` tree, so a real contract change never breaks the fixtures.
 - **Still to come:** migrating components off `FormaThemeExtension` onto
-  `context.forma.colors`, then retiring the legacy holder and `urgencySurface`
-  (v5); the component tier. The `FormaColors`, `FormaTypeScale`, `FormaShape`,
-  `FormaDensity`, `FormaElevation` and `FormaMotion` contracts and the per-brand
-  holders are generated, but `FormaThemeData` is hand-written, and the
+  `context.forma.colors`, and off their hard-coded values onto
+  `context.forma.components` (the component-token mechanism has landed, but no
+  component reads it yet), then retiring the legacy holder and `urgencySurface`
+  (v5). The `FormaColors`, `FormaTypeScale`, `FormaShape`, `FormaDensity`,
+  `FormaElevation`, `FormaMotion` and `FormaComponents` contracts and the
+  per-brand holders are generated, but `FormaThemeData` is hand-written, and the
   Gestalar-only styles (`numericXl`,
   `numericL`, `callout`) still need to move into the pipeline (and join
   `FormaThemeData`).
@@ -277,7 +322,8 @@ from it:
 
 New code should prefer the v4 contracts: `context.forma.colors`,
 `context.forma.typography`, `context.forma.shape`, `context.forma.density`,
-`context.forma.elevation` and `context.forma.motion`.
+`context.forma.elevation`, `context.forma.motion` and
+`context.forma.components`.
 The legacy `FormaThemeExtension`/`FormaTypographyExtension`/`FormaShapeExtension`
 (the latter read via `context.formaShape`) stay only until components migrate —
 they are temporary scaffolding, **removed** in phase 3 (not deprecated).

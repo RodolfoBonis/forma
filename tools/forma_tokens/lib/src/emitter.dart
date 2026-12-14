@@ -6,12 +6,14 @@ library;
 
 import 'package:dart_style/dart_style.dart';
 import 'package:forma_tokens/src/color_contract.dart';
+import 'package:forma_tokens/src/components_contract.dart';
 import 'package:forma_tokens/src/effects_contract.dart';
 import 'package:forma_tokens/src/manifest.dart';
 import 'package:forma_tokens/src/model.dart';
 import 'package:forma_tokens/src/names.dart';
 import 'package:forma_tokens/src/shape_contract.dart';
 import 'package:forma_tokens/src/typography_contract.dart';
+import 'package:forma_tokens/src/values.dart';
 
 /// Resolves an alias target path to its Dart reference (`ClassName.member`).
 class DartRefs {
@@ -664,9 +666,11 @@ String _dartType(TokenType type) => switch (type) {
   TokenType.dimension => 'double',
   TokenType.duration => 'Duration',
 
-  // fontFamily/typography/shadow/cubicBezier tokens are not emitted as plain
-  // token-class members; they drive the FormaTypeScale / FormaElevation /
-  // FormaMotion contracts and per-brand holders instead.
+  // fontWeight/fontFamily/typography/shadow/cubicBezier tokens are not emitted
+  // as plain token-class members; they drive the FormaTypeScale /
+  // FormaElevation / FormaMotion / FormaComponents contracts and per-brand
+  // holders instead.
+  TokenType.fontWeight ||
   TokenType.fontFamily ||
   TokenType.typography ||
   TokenType.shadow ||
@@ -689,6 +693,7 @@ String _literal(
     ColorValue() => colorLiteral(value),
     DimensionValue() => numLiteral(value.value),
     DurationValue() => 'Duration(milliseconds: ${value.milliseconds})',
+    FontWeightValue() ||
     FontFamilyValue() ||
     TypographyValue() ||
     ShadowValue() ||
@@ -731,19 +736,6 @@ String _aliasReference(
     rootPath: spec.root,
     override: _dartNameOverride(targetToken),
   );
-}
-
-/// The `Color(0x........)` literal for [value].
-String colorLiteral(ColorValue value) {
-  final hex = value.argb.toRadixString(16).padLeft(8, '0').toUpperCase();
-  return 'Color(0x$hex)';
-}
-
-/// Emits a [num] as a Dart double literal without a needless `.0`.
-String numLiteral(num value) {
-  if (value is int) return value.toString();
-  if (value == value.truncateToDouble()) return value.toInt().toString();
-  return value.toString();
 }
 
 /// A single typography role's generated `TextStyle`, ready to emit, with the
@@ -1685,6 +1677,239 @@ String emitEffectsHolder(
   }
   for (final s in contract.easing) {
     ln('    ${s.name}: ${easingExpr(s.name)},');
+  }
+  ln('  );');
+  ln('}');
+
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+/// Emits `forma_components.g.dart`: the aggregate [ComponentsContract.
+/// aggregateClass] plus one token class per component. Each is an immutable
+/// `final class` with a const constructor of required named parameters,
+/// `copyWith`, a `lerp` factory and `==`/`hashCode`. The contract drives every
+/// class, field and type, so a new component or slot is a JSON change only.
+String emitComponentsContract(
+  ComponentsContract contract, {
+  required String sourcePath,
+}) {
+  String note(String cls) =>
+      'Constructed by brand packages and the generated '
+      '${contract.defaultsClass}. Adding a component or a slot is a '
+      'minor-version change that requires every direct constructor call to '
+      'pass it, so prefer starting from a brand holder (or the component '
+      'tokens from a theme) and using [copyWith] over calling the constructor '
+      'directly.';
+
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln();
+  // Imports come from the component-slot-type table (the Dart type and its
+  // interpolation), plus `@immutable`'s source; see
+  // [ComponentsContract.contractImports].
+  contract.contractImports.forEach(buffer.writeln);
+  buffer.writeln();
+
+  for (final c in contract.components) {
+    _emitComponentClass(buffer, c, note: note(c.className));
+    buffer.writeln();
+  }
+  _emitAggregateClass(buffer, contract, note: note(contract.aggregateClass));
+
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+String _componentSlotType(ComponentSlot s) => s.kind.dartType;
+
+String _componentSlotLerp(ComponentSlot s) => s.kind.lerp(s.name);
+
+void _emitComponentClass(
+  StringBuffer buffer,
+  ComponentDef c, {
+  required String note,
+}) {
+  final cls = c.className;
+  final slots = c.slots;
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(buffer, '${c.description}\n\n$note', indent: '');
+  ln('@immutable');
+  ln('final class $cls {');
+
+  ln('  /// Creates a [$cls].');
+  ln('  const new({');
+  for (final s in slots) {
+    ln('    required this.${s.name},');
+  }
+  ln('  });');
+  ln();
+
+  ln('  /// Linearly interpolates between [a] and [b] by [t].');
+  ln('  factory lerp($cls a, $cls b, double t) {');
+  ln('    return $cls(');
+  for (final s in slots) {
+    ln('      ${s.name}: ${_componentSlotLerp(s)},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  for (final s in slots) {
+    _writeDoc(buffer, s.description, indent: '  ');
+    ln('  final ${_componentSlotType(s)} ${s.name};');
+    ln();
+  }
+
+  ln('  /// Returns a copy with the given slots replaced.');
+  ln('  $cls copyWith({');
+  for (final s in slots) {
+    ln('    ${_componentSlotType(s)}? ${s.name},');
+  }
+  ln('  }) {');
+  ln('    return $cls(');
+  for (final s in slots) {
+    ln('      ${s.name}: ${s.name} ?? this.${s.name},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  ln('  @override');
+  ln('  bool operator ==(Object other) {');
+  ln('    if (identical(this, other)) return true;');
+  ln('    return other is $cls');
+  for (final s in slots) {
+    final last = s == slots.last;
+    ln('        && other.${s.name} == ${s.name}${last ? ';' : ''}');
+  }
+  ln('  }');
+  ln();
+
+  ln('  @override');
+  ln('  int get hashCode =>');
+  ln(
+    '      Object.hashAll(<Object?>[${slots.map((s) => s.name).join(', ')}]);',
+  );
+  ln('}');
+}
+
+void _emitAggregateClass(
+  StringBuffer buffer,
+  ComponentsContract c, {
+  required String note,
+}) {
+  final cls = c.aggregateClass;
+  final comps = c.components;
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(buffer, '${c.aggregateDescription}\n\n$note', indent: '');
+  ln('@immutable');
+  ln('final class $cls {');
+
+  ln('  /// Creates a [$cls].');
+  ln('  const new({');
+  for (final comp in comps) {
+    ln('    required this.${comp.field},');
+  }
+  ln('  });');
+  ln();
+
+  ln('  /// Linearly interpolates between [a] and [b] by [t].');
+  ln('  factory lerp($cls a, $cls b, double t) {');
+  ln('    return $cls(');
+  for (final comp in comps) {
+    ln(
+      '      ${comp.field}: '
+      '${comp.className}.lerp(a.${comp.field}, b.${comp.field}, t),',
+    );
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  for (final comp in comps) {
+    _writeDoc(buffer, comp.description, indent: '  ');
+    ln('  final ${comp.className} ${comp.field};');
+    ln();
+  }
+
+  ln('  /// Returns a copy with the given components replaced.');
+  ln('  $cls copyWith({');
+  for (final comp in comps) {
+    ln('    ${comp.className}? ${comp.field},');
+  }
+  ln('  }) {');
+  ln('    return $cls(');
+  for (final comp in comps) {
+    ln('      ${comp.field}: ${comp.field} ?? this.${comp.field},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  ln('  @override');
+  ln('  bool operator ==(Object other) {');
+  ln('    if (identical(this, other)) return true;');
+  ln('    return other is $cls');
+  for (final comp in comps) {
+    final last = comp == comps.last;
+    ln('        && other.${comp.field} == ${comp.field}${last ? ';' : ''}');
+  }
+  ln('  }');
+  ln();
+
+  ln('  @override');
+  final compFields = comps.map((comp) => comp.field).join(', ');
+  ln('  int get hashCode =>');
+  ln('      Object.hashAll(<Object?>[$compFields]);');
+  ln('}');
+}
+
+/// Emits a holder of the composed [ComponentsContract.aggregateClass] constant.
+///
+/// Used for both the foundation core-defaults holder
+/// ([ComponentsContract.defaultsClass]) and each per-brand holder.
+/// [needsMaterialImport] controls whether `material_ui` is imported for a
+/// literal that names a Flutter type (a `FontWeight` or a `Color`), and
+/// [foundationImports] carries the import of the contract classes (plus any
+/// import an aliased slot value needs).
+String emitComponentsHolder(
+  ComponentsContract contract, {
+  required String className,
+  required String classModifier,
+  required String sourcePath,
+  required String classDescription,
+  required List<String> foundationImports,
+  required bool needsMaterialImport,
+  required Map<String, Map<String, String>> exprByComponentSlot,
+}) {
+  final imports = <String>{
+    ...foundationImports,
+    if (needsMaterialImport) 'package:material_ui/material_ui.dart',
+  }.toList()..sort();
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln();
+  for (final import in imports) {
+    buffer.writeln("import '$import';");
+  }
+  buffer.writeln();
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(buffer, classDescription, indent: '');
+  ln('$classModifier $className {');
+  ln('  /// The $className component tokens.');
+  ln(
+    '  static const ${contract.aggregateClass} components = '
+    '${contract.aggregateClass}(',
+  );
+  for (final comp in contract.components) {
+    final bySlot = exprByComponentSlot[comp.field]!;
+    ln('    ${comp.field}: ${comp.className}(');
+    for (final s in comp.slots) {
+      ln('      ${s.name}: ${bySlot[s.name]},');
+    }
+    ln('    ),');
   }
   ln('  );');
   ln('}');

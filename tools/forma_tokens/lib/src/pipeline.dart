@@ -14,6 +14,7 @@ import 'dart:io';
 import 'package:forma_tokens/src/alias_resolver.dart';
 
 import 'package:forma_tokens/src/color_contract.dart';
+import 'package:forma_tokens/src/components_contract.dart';
 import 'package:forma_tokens/src/contract.dart';
 import 'package:forma_tokens/src/effects_contract.dart';
 import 'package:forma_tokens/src/emitter.dart';
@@ -875,6 +876,174 @@ class TokenPipeline {
       _addEffectsResolved(
         resolved,
         prefix: 'effects.${brand.brand}',
+        slots: slots,
+      );
+    }
+
+    // 5d. Component tokens: the FormaComponents aggregate + per-component token
+    // classes, the FormaComponentDefaults core-defaults holder, and one holder
+    // per brand. A brand with no components.json inherits the core defaults for
+    // every slot; a brand with one may override any slot.
+    final componentsContractFile = p.join(
+      _tokensDir,
+      'contract',
+      'forma_components_contract.json',
+    );
+    final componentsContract = ComponentsContract.fromJson(
+      _readJsonObject(componentsContractFile),
+      file: _rel(componentsContractFile),
+    );
+
+    final coreComponents = <String, ParsedToken>{};
+    const coreComponentsSource = 'tokens/core/components.json';
+    final coreComponentsFile = p.join(_tokensDir, 'core', 'components.json');
+    _mergeComponentsDoc(
+      coreComponentsFile,
+      rootPath: 'components',
+      into: coreComponents,
+      contract: componentsContract,
+    );
+    final coreComponentsResolveMap = <String, ParsedToken>{
+      ...global,
+      ...coreComponents,
+    };
+    final coreComponentSlots = _resolveComponents(
+      componentsContract,
+      tokens: coreComponents,
+      resolveMap: coreComponentsResolveMap,
+      refs: refs,
+      file: coreComponentsSource,
+      fallback: null,
+      // The core document is not a brand; '' is a sentinel absent from
+      // [brandRoots], so a core slot aliasing any brand token is rejected.
+      brandRoot: '',
+      brandRoots: brandRoots,
+      brandName: '<core>',
+    );
+
+    files
+      ..add(
+        GeneratedFile(
+          _joinRel(core.packageDir, '${componentsContract.rootTarget}.g.dart'),
+          emitComponentsContract(
+            componentsContract,
+            sourcePath: _rel(componentsContractFile),
+          ),
+        ),
+      )
+      ..add(
+        GeneratedFile(
+          _joinRel(
+            core.packageDir,
+            '${componentsContract.defaultsTarget}.g.dart',
+          ),
+          emitComponentsHolder(
+            componentsContract,
+            className: componentsContract.defaultsClass,
+            classModifier: 'abstract final class',
+            sourcePath: coreComponentsSource,
+            classDescription:
+                'The generated Forma v4 component-token defaults.\n\nThe '
+                'shared core values every brand inherits unless it overrides '
+                'them, and the fallback FormaTheme.build uses when a theme '
+                'supplies no component tokens. Authored under '
+                'tokens/core/components.json.',
+            foundationImports: <String>{
+              'package:${core.packageName}/src/theme/forma_components.g.dart',
+              ..._componentAliasImports(coreComponentSlots),
+            }.toList(),
+            needsMaterialImport: _componentsNeedMaterialUi(coreComponentSlots),
+            exprByComponentSlot: _componentExprs(coreComponentSlots),
+          ),
+        ),
+      );
+    _addComponentsResolved(
+      resolved,
+      prefix: 'components.core',
+      slots: coreComponentSlots,
+    );
+
+    for (final brand in brands) {
+      final brandComponents = <String, ParsedToken>{};
+      final source = brand.components.source;
+      var brandFile = coreComponentsSource;
+      if (source != null) {
+        // A declared source must exist; a missing one must fail, not silently
+        // fall back to the core defaults.
+        final path = p.join(_tokensDir, 'brands', brand.brand, source);
+        if (!File(path).existsSync()) {
+          throw TokenError(
+            'brand "${brand.brand}" declares a components source "$source" '
+            'that does not exist',
+            file: _rel(path),
+          );
+        }
+        brandFile = _rel(path);
+        _mergeComponentsDoc(
+          path,
+          rootPath: '${brand.primitives.root}Components',
+          into: brandComponents,
+          contract: componentsContract,
+        );
+      } else {
+        // The reverse: a components.json left in the brand directory while the
+        // manifest declares no source would be silently ignored, so the brand
+        // would get core defaults though it looks authored. Fail instead.
+        final stray = p.join(
+          _tokensDir,
+          'brands',
+          brand.brand,
+          'components.json',
+        );
+        if (File(stray).existsSync()) {
+          throw TokenError(
+            'brand "${brand.brand}" has a components.json but its manifest '
+            'declares no components "source"; add the source or remove the '
+            'file',
+            file: _rel(stray),
+          );
+        }
+      }
+      final brandResolveMap = <String, ParsedToken>{
+        ...global,
+        ...brandComponents,
+      };
+      final slots = _resolveComponents(
+        componentsContract,
+        tokens: brandComponents,
+        resolveMap: brandResolveMap,
+        refs: refs,
+        file: brandFile,
+        fallback: coreComponentSlots,
+        brandRoot: brand.primitives.root,
+        brandRoots: brandRoots,
+        brandName: brand.brand,
+      );
+      files.add(
+        GeneratedFile(
+          _joinRel(brand.packageDir, '${brand.components.target}.g.dart'),
+          emitComponentsHolder(
+            componentsContract,
+            className: brand.components.className,
+            classModifier: brand.components.classModifier,
+            sourcePath: brandFile,
+            classDescription:
+                'Generated v4 component tokens '
+                '(${componentsContract.aggregateClass}) for the '
+                '${brand.brand} brand.\n\nRead them via '
+                '`context.forma.components`.',
+            foundationImports: <String>{
+              'package:${core.packageName}/${core.packageName}.dart',
+              ..._componentAliasImports(slots),
+            }.toList(),
+            needsMaterialImport: _componentsNeedMaterialUi(slots),
+            exprByComponentSlot: _componentExprs(slots),
+          ),
+        ),
+      );
+      _addComponentsResolved(
+        resolved,
+        prefix: 'components.${brand.brand}',
         slots: slots,
       );
     }
@@ -2332,6 +2501,277 @@ class TokenPipeline {
       };
     });
   }
+
+  /// Parses a core/brand components document with the shared token walker (so
+  /// `$type` inheritance applies and each slot's value is parsed), validates
+  /// its group/slot structure against [contract], rejects any `com.forma.*`
+  /// extension (components files read none), and merges it into [into] mounted
+  /// under [rootPath].
+  void _mergeComponentsDoc(
+    String file, {
+    required String rootPath,
+    required Map<String, ParsedToken> into,
+    required ComponentsContract contract,
+  }) {
+    final rel = _rel(file);
+    final json = _readJsonObject(file);
+    // Validate the full component/slot structure before the generic walker
+    // runs: the walker keys tokens by their leaf segment, so a misspelt
+    // component or a slot authored with no $value would otherwise be silently
+    // dropped and the slot would inherit the core default rather than failing.
+    _validateComponentsStructure(json, file: rel, contract: contract);
+    _rejectFormaExtensions(json, file: rel, path: '');
+    final parsed = parseTokenDocument(json, rootPath: rootPath, file: rel);
+    for (final entry in parsed.entries) {
+      into[entry.key] = entry.value;
+    }
+  }
+
+  /// Validates a components document's component groups and their slots against
+  /// [contract] on the full path, rejecting an unknown component, an unknown
+  /// slot, a component that is itself a token, and a known slot that carries no
+  /// `$value` (which the generic walker would treat as an empty group and drop,
+  /// silently inheriting the core default).
+  void _validateComponentsStructure(
+    Map<String, Object?> json, {
+    required String file,
+    required ComponentsContract contract,
+  }) {
+    final byField = <String, ComponentDef>{
+      for (final c in contract.components) c.field: c,
+    };
+    for (final entry in json.entries) {
+      final key = entry.key;
+      if (key.startsWith(r'$')) {
+        // Only document metadata is allowed at the root; a stray `$value` (or
+        // `$type`, `$deprecated`, …) would otherwise be silently ignored, so a
+        // top-level token authored by mistake would vanish rather than fail.
+        if (key != r'$description' && key != r'$extensions') {
+          throw TokenError(
+            'unexpected top-level key "$key" in a components document (only '
+            r'$description and $extensions are allowed at the root)',
+            file: file,
+            path: key,
+          );
+        }
+        continue;
+      }
+      final comp = byField[key];
+      if (comp == null) {
+        throw TokenError(
+          'unknown component "$key" (expected one of '
+          '${contract.fieldNames.join(', ')})',
+          file: file,
+          path: key,
+        );
+      }
+      final group = _asComponentsObject(entry.value, path: key, file: file);
+      if (group.containsKey(r'$value')) {
+        throw TokenError(
+          'component "$key" must be a group of slots, not a token',
+          file: file,
+          path: key,
+        );
+      }
+      final slotNames = comp.slotNames.toSet();
+      for (final slotEntry in group.entries) {
+        final slotKey = slotEntry.key;
+        if (slotKey.startsWith(r'$')) continue;
+        if (!slotNames.contains(slotKey)) {
+          throw TokenError(
+            'unknown component slot "$slotKey" in "$key" (expected one of '
+            '${comp.slotNames.join(', ')})',
+            file: file,
+            path: '$key.$slotKey',
+          );
+        }
+        final slotVal = slotEntry.value;
+        if (slotVal is! Map<String, Object?>) {
+          throw TokenError(
+            'component slot "$key.$slotKey" must be a token object with a '
+            r'$value',
+            file: file,
+            path: '$key.$slotKey',
+          );
+        }
+        if (!slotVal.containsKey(r'$value')) {
+          throw TokenError(
+            'component slot "$key.$slotKey" must carry a \$value (an empty '
+            'object or one with only metadata would silently inherit the core '
+            'default)',
+            file: file,
+            path: '$key.$slotKey',
+          );
+        }
+      }
+    }
+  }
+
+  Map<String, Object?> _asComponentsObject(
+    Object? value, {
+    required String path,
+    required String file,
+  }) {
+    if (value is! Map<String, Object?>) {
+      throw TokenError(
+        'component group "$path" must be an object',
+        file: file,
+        path: path,
+      );
+    }
+    return value;
+  }
+
+  /// Resolves every component's every slot from an authored components
+  /// document, keyed by component field then slot name.
+  ///
+  /// A slot the document does not author falls back to [fallback] (the core
+  /// defaults) when given, or is a [TokenError] when there is no fallback (the
+  /// core document itself must be complete). A slot's authored `$type` must
+  /// match its contract type; a dimension must be finite and non-negative; a
+  /// fontWeight literal must be a Flutter `FontWeight` constant. A slot that
+  /// aliases a token emits a reference to the generated class that owns it (and
+  /// pulls that class's import); every other value emits a literal.
+  Map<String, Map<String, _ComponentSlotValue>> _resolveComponents(
+    ComponentsContract contract, {
+    required Map<String, ParsedToken> tokens,
+    required Map<String, ParsedToken> resolveMap,
+    required DartRefs refs,
+    required String file,
+    required Map<String, Map<String, _ComponentSlotValue>>? fallback,
+    required String brandRoot,
+    required Set<String> brandRoots,
+    required String brandName,
+  }) {
+    // Index authored tokens by [component field][slot name] — the two trailing
+    // path segments under the mount root (structure already validated).
+    final byComponent = <String, Map<String, ParsedToken>>{};
+    for (final entry in tokens.entries) {
+      final segments = entry.key.split('.');
+      final field = segments[segments.length - 2];
+      final slot = segments.last;
+      (byComponent[field] ??= <String, ParsedToken>{})[slot] = entry.value;
+    }
+
+    final out = <String, Map<String, _ComponentSlotValue>>{};
+    for (final comp in contract.components) {
+      final resolvedSlots = <String, _ComponentSlotValue>{};
+      for (final slot in comp.slots) {
+        final path = '${comp.field}.${slot.name}';
+        final token = byComponent[comp.field]?[slot.name];
+        if (token == null) {
+          final fb = fallback?[comp.field]?[slot.name];
+          if (fb == null) {
+            throw TokenError(
+              'components is missing slot "$path"',
+              file: file,
+              path: path,
+            );
+          }
+          resolvedSlots[slot.name] = fb;
+          continue;
+        }
+        if (token.type != slot.type) {
+          throw TokenError(
+            'component slot "$path" has \$type "${token.type.wire}", but it '
+            'must be a ${slot.type.wire}',
+            file: file,
+            path: path,
+          );
+        }
+        if (token.isAlias) {
+          _assertSameBrand(
+            token.alias!.target,
+            brandRoot: brandRoot,
+            brandRoots: brandRoots,
+            brandName: brandName,
+            file: file,
+            slotPath: path,
+          );
+        }
+        final resolved = resolveToken(token.path, resolveMap);
+        final value = resolved.value;
+        final chain = resolved.aliasChain.map((t) => '{$t}').toList();
+        final ref = token.isAlias ? refs.tryRefFor(token.alias!.target) : null;
+        // The slot's type is one of componentSlotKinds (the contract rejects
+        // any other), so the table's literal emitter validates the resolved
+        // value and renders it. An aliased slot emits a reference to the
+        // generated class that owns the target (pulling that class's import)
+        // instead of the literal; the literal still runs, so an aliased value
+        // out of range for the type is rejected too.
+        final literal = slot.kind.literal(value, file: file, path: path);
+        final String expr;
+        final String? aliasImport;
+        if (ref != null) {
+          expr = ref;
+          aliasImport = refs.importFor(token.alias!.target);
+        } else {
+          expr = literal;
+          aliasImport = null;
+        }
+        resolvedSlots[slot.name] = _ComponentSlotValue(
+          expr: expr,
+          value: value,
+          chain: chain,
+          aliasImport: aliasImport,
+        );
+      }
+      out[comp.field] = resolvedSlots;
+    }
+    return out;
+  }
+
+  /// The component field -> slot name -> Dart expression map the holder emitter
+  /// needs.
+  Map<String, Map<String, String>> _componentExprs(
+    Map<String, Map<String, _ComponentSlotValue>> slots,
+  ) => <String, Map<String, String>>{
+    for (final field in slots.keys)
+      field: <String, String>{
+        for (final entry in slots[field]!.entries) entry.key: entry.value.expr,
+      },
+  };
+
+  /// Whether any resolved slot emits a literal that names a Flutter type (a
+  /// `FontWeight.wNNN` or a `Color(0x...)`), so the holder must import
+  /// `material_ui`. A `Duration(...)` or a numeric literal needs no import, and
+  /// an aliased slot pulls its own import via [_componentAliasImports].
+  bool _componentsNeedMaterialUi(
+    Map<String, Map<String, _ComponentSlotValue>> slots,
+  ) => slots.values.any(
+    (m) => m.values.any(
+      (v) => v.expr.startsWith('FontWeight.') || v.expr.startsWith('Color('),
+    ),
+  );
+
+  /// Every `package:` import an aliased slot value references, derived from the
+  /// generated class that owns the alias target (never from a class name in the
+  /// emitted expression).
+  Set<String> _componentAliasImports(
+    Map<String, Map<String, _ComponentSlotValue>> slots,
+  ) => <String>{
+    for (final m in slots.values)
+      for (final v in m.values)
+        if (v.aliasImport != null) v.aliasImport!,
+  };
+
+  /// Writes the resolved component [slots] into the resolved-tokens accumulator
+  /// under `<prefix>.<component>.<slot>`.
+  void _addComponentsResolved(
+    Map<String, Object?> resolved, {
+    required String prefix,
+    required Map<String, Map<String, _ComponentSlotValue>> slots,
+  }) {
+    slots.forEach((field, slotMap) {
+      slotMap.forEach((name, v) {
+        resolved['$prefix.$field.$name'] = <String, Object?>{
+          'type': v.value.type.wire,
+          'value': v.value.toJson(),
+          'aliasChain': v.chain,
+        };
+      });
+    });
+  }
 }
 
 /// Which top-level groups an effects document is expected to contain, so its
@@ -2357,6 +2797,31 @@ class _EffectsSlotValue {
 
   /// The `package:` import the [expr] needs, when it is a reference to a
   /// generated class (an aliased-to-primitive duration); `null` otherwise.
+  final String? aliasImport;
+
+  /// The resolved token value (for `tokens.resolved.json`).
+  final TokenValue value;
+
+  /// The alias chain for `tokens.resolved.json`.
+  final List<String> chain;
+}
+
+/// One resolved component-token slot: its Dart expression, resolved value and
+/// alias chain (and the import a reference needs, when it is an alias).
+class _ComponentSlotValue {
+  const new({
+    required this.expr,
+    required this.value,
+    required this.chain,
+    this.aliasImport,
+  });
+
+  /// The Dart expression (a `FontWeight.wNNN` or numeric literal, or a
+  /// reference to a generated class for an aliased slot).
+  final String expr;
+
+  /// The `package:` import the [expr] needs, when it is a reference to a
+  /// generated class (an aliased slot); `null` otherwise.
   final String? aliasImport;
 
   /// The resolved token value (for `tokens.resolved.json`).
