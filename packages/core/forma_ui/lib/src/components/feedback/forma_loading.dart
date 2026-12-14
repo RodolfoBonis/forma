@@ -19,8 +19,7 @@ class FormaLoading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final indicatorColor = color ?? ext.primaryColor;
+    final indicatorColor = color ?? context.forma.colors.brand.base;
 
     return Center(
       child: SizedBox(

@@ -9,7 +9,7 @@ import 'package:forma_theme_plantao_facil/tokens/pf_colors.dart';
 /// plantao_facil brand.
 ///
 /// Generated from the v4 mode values through the contract legacy mapping. Kept
-/// until components migrate to `context.forma.colors`.
+/// as scaffolding the engine registers; components read `context.forma.colors`.
 abstract final class PfLegacyColors {
   /// Semantic Forma colours for the Plantão Fácil light theme.
   static const FormaThemeExtension light = FormaThemeExtension(

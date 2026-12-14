@@ -86,7 +86,7 @@ final class FormaShape {
   final double dialog;
 
   /// Projects this shape and [density] back onto the legacy
-  /// [FormaShapeExtension], for themes and components that still read it.
+  /// [FormaShapeExtension], for themes and the engine scaffolding that read it.
   FormaShapeExtension toLegacy(FormaDensity density) {
     return FormaShapeExtension(
       buttonRadius: button,

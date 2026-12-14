@@ -33,8 +33,8 @@ class FormaMenuItem {
   /// Optional leading icon.
   final IconData? icon;
 
-  /// Whether the item uses the destructive ([FormaThemeExtension.errorColor])
-  /// treatment.
+  /// Whether the item uses the destructive treatment (the theme's
+  /// `feedback.danger.solid`).
   final bool destructive;
 
   /// Whether the item can be selected.
@@ -53,7 +53,7 @@ class FormaMenuItem {
 ///
 /// Built on Material's [MenuAnchor] for free keyboard traversal and dismissal.
 /// Items render at a compact 34px row height, with an optional icon, a shortcut
-/// hint, and a destructive style in [FormaThemeExtension.errorColor].
+/// hint, and a destructive style in the theme's `feedback.danger.solid`.
 class FormaMenuButton extends StatelessWidget {
   /// Creates a [FormaMenuButton].
   const new({
@@ -78,13 +78,11 @@ class FormaMenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
 
     return MenuAnchor(
       style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll<Color>(
-          ext.resolvedSurfaceElevated,
-        ),
+        backgroundColor: WidgetStatePropertyAll<Color>(colors.surface.raised),
         surfaceTintColor: const WidgetStatePropertyAll<Color>(
           Colors.transparent,
         ),
@@ -96,7 +94,7 @@ class FormaMenuButton extends StatelessWidget {
             borderRadius: const BorderRadius.all(
               Radius.circular(FormaRadius.small),
             ),
-            side: BorderSide(color: ext.border),
+            side: BorderSide(color: colors.border.base),
           ),
         ),
       ),
@@ -105,7 +103,11 @@ class FormaMenuButton extends StatelessWidget {
           if (item.isDivider)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: FormaSpacing.xs),
-              child: Divider(height: 1, thickness: 1, color: ext.border),
+              child: Divider(
+                height: 1,
+                thickness: 1,
+                color: colors.border.base,
+              ),
             )
           else
             _MenuRow(item: item),
@@ -130,7 +132,7 @@ class FormaMenuButton extends StatelessWidget {
             cursor: SystemMouseCursors.click,
             child: IconButton(
               icon: Icon(icon, size: 20),
-              color: ext.textMuted,
+              color: colors.text.secondary,
               tooltip: tooltip,
               visualDensity: VisualDensity.compact,
               onPressed: toggle,
@@ -149,13 +151,13 @@ class _MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
     final foreground = !item.enabled
-        ? ext.textHint
+        ? colors.text.tertiary
         : item.destructive
-        ? ext.errorColor
-        : ext.textPrimary;
+        ? colors.feedback.danger.solid
+        : colors.text.primary;
 
     return MenuItemButton(
       onPressed: item.enabled ? item.onTap : null,
@@ -166,9 +168,8 @@ class _MenuRow extends StatelessWidget {
           EdgeInsets.symmetric(horizontal: FormaSpacing.md),
         ),
         overlayColor: WidgetStatePropertyAll<Color>(
-          (item.destructive ? ext.errorColor : ext.primaryColor).withValues(
-            alpha: 0.08,
-          ),
+          (item.destructive ? colors.feedback.danger.solid : colors.brand.base)
+              .withValues(alpha: 0.08),
         ),
       ),
       // No Expanded/Spacer here: MenuAnchor wraps items in an IntrinsicWidth,
@@ -181,7 +182,10 @@ class _MenuRow extends StatelessWidget {
             Icon(item.icon, size: 18, color: foreground),
             const SizedBox(width: FormaSpacing.md),
           ],
-          Text(item.label, style: typo.body14.copyWith(color: foreground)),
+          Text(
+            item.label,
+            style: forma.typography.bodyMd.copyWith(color: foreground),
+          ),
           if (item.shortcut != null) ...[
             const SizedBox(width: FormaSpacing.xl),
             FormaKbd(item.shortcut!),

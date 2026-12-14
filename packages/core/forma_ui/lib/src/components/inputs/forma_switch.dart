@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// A themed on/off switch.
 ///
-/// The track uses [FormaThemeExtension.primaryColor] when on and a muted
-/// surface when off; the thumb slides between the two states.
+/// The track uses the theme's brand colour when on and a muted surface when
+/// off; the thumb slides between the two states.
 class FormaSwitch extends StatelessWidget {
   /// Creates a [FormaSwitch].
   const new({
@@ -31,9 +31,9 @@ class FormaSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
     final enabled = onChanged != null;
-    final trackColor = value ? ext.primaryColor : ext.borderStrong;
+    final trackColor = value ? colors.brand.base : colors.border.strong;
 
     return Semantics(
       toggled: value,
@@ -61,7 +61,7 @@ class FormaSwitch extends StatelessWidget {
                 width: _thumbSize,
                 height: _thumbSize,
                 decoration: BoxDecoration(
-                  color: value ? ext.resolvedOnPrimary : ext.textMuted,
+                  color: value ? colors.text.onBrand : colors.text.secondary,
                   shape: BoxShape.circle,
                 ),
               ),

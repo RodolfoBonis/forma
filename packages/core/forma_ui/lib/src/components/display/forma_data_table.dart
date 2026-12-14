@@ -120,32 +120,32 @@ class FormaDataTable<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final shape = context.formaShape;
-    final radius = Radius.circular(shape.cardRadius);
+    final forma = context.forma;
+    final colors = forma.colors;
+    final radius = Radius.circular(forma.shape.card);
 
     final body = loading
-        ? _buildSkeleton(context, ext)
+        ? _buildSkeleton(context, colors)
         : rows.isEmpty
-        ? _buildEmpty(context, ext)
-        : _buildRows(context, ext);
+        ? _buildEmpty(context, colors)
+        : _buildRows(context, colors);
 
     return Container(
       decoration: BoxDecoration(
-        color: ext.cardBackground,
+        color: colors.surface.base,
         borderRadius: BorderRadius.all(radius),
-        border: Border.all(color: ext.border),
+        border: Border.all(color: colors.border.base),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
-        children: [_buildHeader(context, ext), body],
+        children: [_buildHeader(context, colors), body],
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context, FormaThemeExtension ext) {
-    final typo = context.formaTypography;
+  Widget _buildHeader(BuildContext context, FormaColors colors) {
+    final typo = context.forma.typography;
 
     final cells = <Widget>[];
     for (final col in columns) {
@@ -157,7 +157,7 @@ class FormaDataTable<T> extends StatelessWidget {
             child: Text(
               col.label,
               overflow: TextOverflow.ellipsis,
-              style: typo.caption12Med.copyWith(color: ext.textMuted),
+              style: typo.captionStrong.copyWith(color: colors.text.secondary),
             ),
           ),
           if (col.sortable) ...[
@@ -167,7 +167,7 @@ class FormaDataTable<T> extends StatelessWidget {
                   ? (sortAscending ? Icons.arrow_upward : Icons.arrow_downward)
                   : Icons.unfold_more,
               size: 14,
-              color: isSorted ? ext.textPrimary : ext.textHint,
+              color: isSorted ? colors.text.primary : colors.text.tertiary,
             ),
           ],
         ],
@@ -194,14 +194,14 @@ class FormaDataTable<T> extends StatelessWidget {
       height: 44,
       padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.md),
       decoration: BoxDecoration(
-        color: ext.appBackground,
-        border: Border(bottom: BorderSide(color: ext.border)),
+        color: colors.bg.canvas,
+        border: Border(bottom: BorderSide(color: colors.border.base)),
       ),
       child: Row(children: cells),
     );
   }
 
-  Widget _buildRows(BuildContext context, FormaThemeExtension ext) {
+  Widget _buildRows(BuildContext context, FormaColors colors) {
     Widget rowAt(int index) {
       final row = rows[index];
       final cells = <Widget>[
@@ -244,7 +244,7 @@ class FormaDataTable<T> extends StatelessWidget {
     );
   }
 
-  Widget _buildSkeleton(BuildContext context, FormaThemeExtension ext) {
+  Widget _buildSkeleton(BuildContext context, FormaColors colors) {
     Widget skeletonRow(int index) {
       final cells = <Widget>[
         for (final col in columns)
@@ -278,15 +278,15 @@ class FormaDataTable<T> extends StatelessWidget {
         : Expanded(child: SingleChildScrollView(child: content));
   }
 
-  Widget _buildEmpty(BuildContext context, FormaThemeExtension ext) {
-    final typo = context.formaTypography;
+  Widget _buildEmpty(BuildContext context, FormaColors colors) {
+    final typo = context.forma.typography;
     final content =
         empty ??
         Padding(
           padding: const EdgeInsets.all(FormaSpacing.xxl),
           child: Text(
             'Nenhum registro',
-            style: typo.body14.copyWith(color: ext.textMuted),
+            style: typo.bodyMd.copyWith(color: colors.text.secondary),
           ),
         );
     final centered = Center(child: content);
@@ -331,7 +331,8 @@ class _DataRowState extends State<_DataRow> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final forma = context.forma;
+    final colors = forma.colors;
     final interactive = widget.onTap != null;
 
     final content = Container(
@@ -339,16 +340,16 @@ class _DataRowState extends State<_DataRow> {
       padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.md),
       decoration: BoxDecoration(
         color: _hovered && interactive
-            ? ext.primaryColor.withValues(alpha: 0.06)
+            ? colors.brand.base.withValues(alpha: 0.06)
             : Colors.transparent,
         border: Border(
           bottom: widget.showBottomBorder
-              ? BorderSide(color: ext.border)
+              ? BorderSide(color: colors.border.base)
               : BorderSide.none,
         ),
       ),
       child: DefaultTextStyle.merge(
-        style: context.formaTypography.body14.copyWith(color: ext.textPrimary),
+        style: forma.typography.bodyMd.copyWith(color: colors.text.primary),
         child: widget.child,
       ),
     );
@@ -356,7 +357,7 @@ class _DataRowState extends State<_DataRow> {
     final focusRing = Container(
       foregroundDecoration: _focused
           ? BoxDecoration(
-              border: Border.all(color: ext.primaryColor, width: 1.5),
+              border: Border.all(color: colors.brand.base, width: 1.5),
             )
           : null,
       child: content,

@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Semantic visual variant for [FormaBadge].
 ///
-/// Variants map to [FormaThemeExtension] semantic color pairs so a badge
-/// follows the active theme. Apps map their domain statuses (e.g. "confirmada",
-/// "ao vivo") onto these generic variants.
+/// Variants map to `FormaColors` semantic colour pairs so a badge follows the
+/// active theme. Apps map their domain statuses (e.g. "confirmada", "ao vivo")
+/// onto these generic variants.
 enum FormaBadgeVariant {
   /// Green — success / confirmed status.
   success,
@@ -29,7 +29,7 @@ enum FormaBadgeVariant {
 /// A small status pill showing a colored label.
 ///
 /// Each [FormaBadgeVariant] maps to a distinct background/text color pair
-/// drawn from [FormaThemeExtension] semantic colors.
+/// drawn from the theme's `FormaColors` semantic colours.
 class FormaBadge extends StatelessWidget {
   /// Creates a [FormaBadge].
   const new({required this.label, required this.variant, super.key});
@@ -43,12 +43,12 @@ class FormaBadge extends StatelessWidget {
   static const double _height = 26;
   static const double _horizontalPadding = 10;
   static const double _borderRadius = 13;
-  static const double _fontSize = 11;
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final colors = _resolveColors(ext);
+    final forma = context.forma;
+    final colors = _resolveColors(forma.colors);
+    final badge = forma.components.badge;
 
     return Semantics(
       label: label,
@@ -67,8 +67,12 @@ class FormaBadge extends StatelessWidget {
             label,
             style: TextStyle(
               color: colors.foreground,
-              fontSize: _fontSize,
-              fontWeight: FontWeight.w600,
+              // Applied as a plain fontWeight, never a pinned `wght`
+              // FontVariation: under Gestalar (whose fonts pin the axis) a
+              // requested weight >= w600 still synthesises bold, so the token
+              // carries the weight the widget renders, not the ambient axis.
+              fontSize: badge.labelSize,
+              fontWeight: badge.labelWeight,
             ),
           ),
         ),
@@ -76,31 +80,31 @@ class FormaBadge extends StatelessWidget {
     );
   }
 
-  _BadgeColors _resolveColors(FormaThemeExtension ext) {
+  _BadgeColors _resolveColors(FormaColors colors) {
     return switch (variant) {
       FormaBadgeVariant.success => _BadgeColors(
-        background: ext.successSurface,
-        foreground: ext.successText,
+        background: colors.feedback.success.soft,
+        foreground: colors.feedback.success.onSoft,
       ),
       FormaBadgeVariant.warning => _BadgeColors(
-        background: ext.warningSurface,
-        foreground: ext.warningText,
+        background: colors.feedback.warning.soft,
+        foreground: colors.feedback.warning.onSoft,
       ),
       FormaBadgeVariant.error => _BadgeColors(
-        background: ext.errorSurface,
-        foreground: ext.errorText,
+        background: colors.feedback.danger.soft,
+        foreground: colors.feedback.danger.onSoft,
       ),
       FormaBadgeVariant.info => _BadgeColors(
-        background: ext.infoSurface,
-        foreground: ext.infoText,
+        background: colors.feedback.info.soft,
+        foreground: colors.feedback.info.onSoft,
       ),
       FormaBadgeVariant.neutral => _BadgeColors(
-        background: ext.cardBackground,
-        foreground: ext.textMuted,
+        background: colors.surface.base,
+        foreground: colors.text.secondary,
       ),
       FormaBadgeVariant.primary => _BadgeColors(
-        background: ext.primarySurface,
-        foreground: ext.primaryColor,
+        background: colors.brand.soft,
+        foreground: colors.brand.base,
       ),
     };
   }

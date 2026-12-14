@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 /// A compact desktop top bar / application header.
 ///
 /// Implements [PreferredSizeWidget] so it can be used as a `Scaffold.appBar`.
-/// Renders an optional [leading] widget, a [title] (styled with
-/// [FormaTypographyExtension.title16]) or a custom [center] widget, and a
-/// trailing row of [actions]. Painted on [FormaThemeExtension.cardBackground]
-/// with a 1px bottom [FormaThemeExtension.border].
+/// Renders an optional [leading] widget, a [title] (styled with the theme's
+/// `titleMd` typography) or a custom [center] widget, and a trailing row of
+/// [actions]. Painted on the theme's `surface.base` with a 1px bottom
+/// `border.base`.
 class FormaTopBar extends StatelessWidget implements PreferredSizeWidget {
   /// Creates a [FormaTopBar].
   const new({
@@ -22,7 +22,7 @@ class FormaTopBar extends StatelessWidget implements PreferredSizeWidget {
   /// Leading widget (e.g. a logo, menu toggle or back button).
   final Widget? leading;
 
-  /// Title text rendered with [FormaTypographyExtension.title16]. Ignored when
+  /// Title text rendered with the theme's `titleMd` typography. Ignored when
   /// [center] is provided.
   final String? title;
 
@@ -41,8 +41,9 @@ class FormaTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     return Semantics(
       header: true,
@@ -50,8 +51,8 @@ class FormaTopBar extends StatelessWidget implements PreferredSizeWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          color: ext.cardBackground,
-          border: Border(bottom: BorderSide(color: ext.border)),
+          color: colors.surface.base,
+          border: Border(bottom: BorderSide(color: colors.border.base)),
         ),
         padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.base),
         child: Row(
@@ -66,7 +67,9 @@ class FormaTopBar extends StatelessWidget implements PreferredSizeWidget {
                   (title != null
                       ? Text(
                           title!,
-                          style: typo.title16.copyWith(color: ext.textPrimary),
+                          style: typo.titleMd.copyWith(
+                            color: colors.text.primary,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         )
                       : const SizedBox.shrink()),

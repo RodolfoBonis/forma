@@ -45,22 +45,23 @@ class FormaBottomNav extends StatelessWidget {
   /// Navigation items to display.
   final List<FormaNavItem> items;
 
-  /// Tint for the active item's dot, icon, and label. Defaults to
-  /// [FormaThemeExtension.primaryColor] — override per role (e.g. brass for
-  /// a Dom role, wine for a Sub role).
+  /// Tint for the active item's dot, icon, and label. Defaults to the theme's
+  /// brand colour — override per role (e.g. brass for a Dom role, wine for a
+  /// Sub role).
   final Color? activeColor;
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final activeTint = activeColor ?? ext.primaryColor;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final activeTint = activeColor ?? colors.brand.base;
 
     return Container(
       height: 74,
       decoration: BoxDecoration(
-        color: ext.cardBackground,
-        border: Border(top: BorderSide(color: ext.border, width: 0.5)),
+        color: colors.surface.base,
+        border: Border(top: BorderSide(color: colors.border.base, width: 0.5)),
       ),
       child: Row(
         children: List.generate(items.length, (index) {
@@ -93,15 +94,18 @@ class FormaBottomNav extends StatelessWidget {
                     else
                       Icon(
                         item.icon,
-                        color: isActive ? activeTint : ext.textMuted,
+                        color: isActive ? activeTint : colors.text.secondary,
                         size: 24,
                       ),
                     const SizedBox(height: 4),
                     Text(
                       item.label,
-                      style: (isActive ? typo.nav10Bold : typo.nav10).copyWith(
-                        color: isActive ? activeTint : ext.textMuted,
-                      ),
+                      style: (isActive ? typo.navLabelStrong : typo.navLabel)
+                          .copyWith(
+                            color: isActive
+                                ? activeTint
+                                : colors.text.secondary,
+                          ),
                     ),
                   ],
                 ),

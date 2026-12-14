@@ -59,7 +59,7 @@
     },
     "components.gestalar.avatar.initialsWeight": {
       "type": "fontWeight",
-      "value": 400,
+      "value": 700,
       "aliasChain": []
     },
     "components.gestalar.badge.labelSize": {
@@ -72,7 +72,7 @@
     },
     "components.gestalar.badge.labelWeight": {
       "type": "fontWeight",
-      "value": 400,
+      "value": 600,
       "aliasChain": []
     },
     "components.gestalar.modeToggle.labelWeight": {
@@ -82,7 +82,7 @@
     },
     "components.gestalar.modeToggle.selectedLabelWeight": {
       "type": "fontWeight",
-      "value": 500,
+      "value": 700,
       "aliasChain": []
     },
     "components.plantao_facil.avatar.initialsWeight": {

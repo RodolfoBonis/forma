@@ -10,7 +10,7 @@ import 'package:forma_theme_gestalar/tokens/gestalar_colors.dart';
 /// brand.
 ///
 /// Generated from the v4 mode values through the contract legacy mapping. Kept
-/// until components migrate to `context.forma.colors`.
+/// as scaffolding the engine registers; components read `context.forma.colors`.
 abstract final class GestalarLegacyColors {
   /// Semantic Forma colours for the Gestalar light theme.
   static final FormaThemeExtension light = FormaThemeExtension(

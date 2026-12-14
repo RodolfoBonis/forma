@@ -42,9 +42,13 @@ class FormaAlertBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final colors = _resolveColors(ext);
+    final forma = context.forma;
+    // The `urgency` variant reads `urgencySurface`, a domain-specific legacy
+    // slot with no v4 equivalent (marked `legacyOnly` in the contract). Every
+    // other colour comes from the v4 `FormaColors`; this one slot keeps the
+    // legacy extension until it is retired in v5.
+    final legacy = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = _resolveColors(forma.colors, legacy);
 
     return Semantics(
       label: message,
@@ -62,7 +66,7 @@ class FormaAlertBanner extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: typo.body14.copyWith(color: colors.text),
+                style: forma.typography.bodyMd.copyWith(color: colors.text),
               ),
             ),
           ],
@@ -71,32 +75,32 @@ class FormaAlertBanner extends StatelessWidget {
     );
   }
 
-  _AlertColors _resolveColors(FormaThemeExtension ext) {
+  _AlertColors _resolveColors(FormaColors colors, FormaThemeExtension legacy) {
     return switch (variant) {
       FormaAlertVariant.success => _AlertColors(
-        background: ext.successSurface,
-        border: ext.successColor.withValues(alpha: 0.5),
-        text: ext.successText,
+        background: colors.feedback.success.soft,
+        border: colors.feedback.success.solid.withValues(alpha: 0.5),
+        text: colors.feedback.success.onSoft,
       ),
       FormaAlertVariant.warning => _AlertColors(
-        background: ext.warningSurface,
-        border: ext.warningColor.withValues(alpha: 0.5),
-        text: ext.warningText,
+        background: colors.feedback.warning.soft,
+        border: colors.feedback.warning.solid.withValues(alpha: 0.5),
+        text: colors.feedback.warning.onSoft,
       ),
       FormaAlertVariant.error => _AlertColors(
-        background: ext.errorSurface,
-        border: ext.errorColor.withValues(alpha: 0.5),
-        text: ext.errorText,
+        background: colors.feedback.danger.soft,
+        border: colors.feedback.danger.solid.withValues(alpha: 0.5),
+        text: colors.feedback.danger.onSoft,
       ),
       FormaAlertVariant.info => _AlertColors(
-        background: ext.infoSurface,
-        border: ext.infoText.withValues(alpha: 0.3),
-        text: ext.infoText,
+        background: colors.feedback.info.soft,
+        border: colors.feedback.info.onSoft.withValues(alpha: 0.3),
+        text: colors.feedback.info.onSoft,
       ),
       FormaAlertVariant.urgency => _AlertColors(
-        background: ext.urgencySurface,
-        border: ext.warningColor.withValues(alpha: 0.5),
-        text: ext.warningText,
+        background: legacy.urgencySurface,
+        border: colors.feedback.warning.solid.withValues(alpha: 0.5),
+        text: colors.feedback.warning.onSoft,
       ),
     };
   }

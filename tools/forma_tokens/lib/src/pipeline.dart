@@ -519,8 +519,9 @@ class TokenPipeline {
               classDescription:
                   'Generated legacy semantic colours (FormaThemeExtension) for '
                   'the ${brand.brand} brand.\n\nGenerated from the v4 mode '
-                  'values through the contract legacy mapping. Kept until '
-                  'components migrate to `context.forma.colors`.',
+                  'values through the contract legacy mapping. Kept as '
+                  'scaffolding the engine registers; components read '
+                  '`context.forma.colors`.',
               members: legacyMembers,
               needsColorImport: legacyNeedsColor,
             ),

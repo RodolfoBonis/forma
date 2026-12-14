@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 /// A toggleable filter chip with an optional leading icon.
 ///
 /// When [selected], the chip uses a subtle primary-tinted surface with a
-/// primary border; otherwise it is outlined and muted. Colors come from
-/// [FormaThemeExtension].
+/// primary border; otherwise it is outlined and muted. Colours come from the
+/// theme's `FormaColors`.
 class FormaSelectChip extends StatelessWidget {
   /// Creates a [FormaSelectChip].
   const new({
@@ -32,15 +32,13 @@ class FormaSelectChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final forma = context.forma;
+    final colors = forma.colors;
 
-    final typo = context.formaTypography;
-    final background = selected
-        ? ext.resolvedPrimarySubtle
-        : Colors.transparent;
-    final borderColor = selected ? ext.primaryColor : ext.border;
-    final foreground = selected ? ext.textPrimary : ext.textMuted;
-    final iconColor = selected ? ext.primaryColor : ext.textMuted;
+    final background = selected ? colors.brand.subtle : Colors.transparent;
+    final borderColor = selected ? colors.brand.base : colors.border.base;
+    final foreground = selected ? colors.text.primary : colors.text.secondary;
+    final iconColor = selected ? colors.brand.base : colors.text.secondary;
 
     return Semantics(
       button: true,
@@ -72,7 +70,9 @@ class FormaSelectChip extends StatelessWidget {
                 ],
                 Text(
                   label,
-                  style: typo.body14Medium.copyWith(color: foreground),
+                  style: forma.typography.bodyMdStrong.copyWith(
+                    color: foreground,
+                  ),
                 ),
               ],
             ),

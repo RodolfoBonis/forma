@@ -29,7 +29,7 @@ class FormaSideSheet {
       barrierColor: _kScrim,
       transitionDuration: FormaDurations.fade,
       pageBuilder: (context, _, _) {
-        final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+        final colors = context.forma.colors;
         return Align(
           alignment: Alignment.centerRight,
           child: CallbackShortcuts(
@@ -45,10 +45,12 @@ class FormaSideSheet {
                   width: width,
                   height: double.infinity,
                   child: Material(
-                    color: ext.cardBackground,
+                    color: colors.surface.base,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        border: Border(left: BorderSide(color: ext.border)),
+                        border: Border(
+                          left: BorderSide(color: colors.border.base),
+                        ),
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x33000000),
@@ -86,10 +88,10 @@ class FormaSideSheet {
 /// A sticky-header / scrolling-body layout for content inside a
 /// [FormaSideSheet].
 ///
-/// The header shows the [title] ([FormaTypographyExtension.title18]), an
-/// optional muted [subtitle], trailing [headerActions] and a close button. The
-/// [body] scrolls; an optional [footer] sticks to the bottom. Both header and
-/// footer are separated by a 1px [FormaThemeExtension.border].
+/// The header shows the [title] (the theme's `titleLg` typography), an optional
+/// muted [subtitle], trailing [headerActions] and a close button. The [body]
+/// scrolls; an optional [footer] sticks to the bottom. Both header and footer
+/// are separated by a 1px `border.base`.
 class FormaSideSheetScaffold extends StatelessWidget {
   /// Creates a [FormaSideSheetScaffold].
   const new({
@@ -118,15 +120,16 @@ class FormaSideSheetScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: ext.border)),
+            border: Border(bottom: BorderSide(color: colors.border.base)),
           ),
           padding: const EdgeInsets.fromLTRB(
             FormaSpacing.xl,
@@ -143,13 +146,15 @@ class FormaSideSheetScaffold extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: typo.title18.copyWith(color: ext.textPrimary),
+                      style: typo.titleLg.copyWith(color: colors.text.primary),
                     ),
                     if (subtitle != null) ...[
                       const SizedBox(height: FormaSpacing.xs),
                       Text(
                         subtitle!,
-                        style: typo.body14.copyWith(color: ext.textMuted),
+                        style: typo.bodyMd.copyWith(
+                          color: colors.text.secondary,
+                        ),
                       ),
                     ],
                   ],
@@ -167,7 +172,7 @@ class FormaSideSheetScaffold extends StatelessWidget {
                   cursor: SystemMouseCursors.click,
                   child: IconButton(
                     icon: const Icon(Icons.close, size: 20),
-                    color: ext.textMuted,
+                    color: colors.text.secondary,
                     visualDensity: VisualDensity.compact,
                     onPressed: () => Navigator.of(context).maybePop(),
                   ),
@@ -185,7 +190,7 @@ class FormaSideSheetScaffold extends StatelessWidget {
         if (footer != null)
           Container(
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: ext.border)),
+              border: Border(top: BorderSide(color: colors.border.base)),
             ),
             padding: const EdgeInsets.all(FormaSpacing.base),
             child: footer,

@@ -947,7 +947,7 @@ String emitTypeScaleContract(
   ln(
     '  /// Projects this scale back onto the legacy [FormaTypographyExtension]',
   );
-  ln('  /// slots, for themes and components that still read the legacy');
+  ln('  /// slots, for themes and the engine scaffolding that still read the');
   ln('  /// extension.');
   ln('  FormaTypographyExtension toLegacy() {');
   ln('    return FormaTypographyExtension(');
@@ -1121,7 +1121,7 @@ void _emitShapeClass(
   // toLegacy (combines with density, since the legacy extension spans both).
   ln('  /// Projects this shape and [density] back onto the legacy');
   ln(
-    '  /// [FormaShapeExtension], for themes and components that still read it.',
+    '  /// [FormaShapeExtension], for themes and the engine scaffolding that read it.',
   );
   ln('  FormaShapeExtension toLegacy(${c.densityClass} density) {');
   ln('    return FormaShapeExtension(');

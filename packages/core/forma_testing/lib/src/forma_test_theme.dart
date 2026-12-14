@@ -10,10 +10,15 @@ import 'package:material_ui/material_ui.dart';
 abstract final class FormaTestTheme {
   const new _();
 
-  /// The canonical fake [FormaThemeExtension] (a dark, plum-tinted palette).
+  /// The canonical fake legacy [FormaThemeExtension] (a dark, plum-tinted
+  /// palette), still registered as scaffolding and read only for
+  /// `urgencySurface` (its one slot with no v4 equivalent).
   ///
   /// The exact values are arbitrary but fixed: tests assert against rendered
-  /// output, so stability matters more than realism.
+  /// output, so stability matters more than realism. Every legacy slot carries
+  /// a distinct colour; the v4 [v4Colors] likewise makes every slot distinct
+  /// (so a wrong-slot read is caught by a test), including the v4-only slots
+  /// that `FormaColors.fromLegacy` would otherwise duplicate.
   static const FormaThemeExtension colors = FormaThemeExtension(
     appBackground: Color(0xFF0E0B0F),
     cardBackground: Color(0xFF17131A),
@@ -43,19 +48,49 @@ abstract final class FormaTestTheme {
     infoText: Color(0xFFA8C2F7),
     primaryHover: Color(0xFFB12C50),
     primaryPress: Color(0xFF7E1A36),
-    primarySubtle: Color(0xFF2A121A),
+    // Distinct from [primarySurface] (brand.soft) so a test that reads
+    // `context.forma.colors.brand.subtle` fails if it accidentally reads
+    // `brand.soft`; the two coincide via `resolvedPrimarySubtle` only when a
+    // brand omits the optional slot.
+    primarySubtle: Color(0xFF3A1626),
     onPrimary: Color(0xFFFFFFFF),
     surfaceElevated: Color(0xFF221B28),
   );
 
-  /// The canonical fake v4 [FormaColors].
+  /// The canonical fake v4 [FormaColors], with **every slot distinct**.
   ///
-  /// Derived from [colors] through [FormaColors.fromLegacy] — the same legacy
-  /// -> v4 mapping the generator and the theme engine use — so a test that
-  /// reads `context.forma.colors.<group>.<token>` sees the same colours the
-  /// legacy [FormaThemeExtension] exposes. `final`, not `const`, because
-  /// `fromLegacy` composes the holder at runtime.
-  static final FormaColors v4Colors = FormaColors.fromLegacy(colors);
+  /// Starts from [FormaColors.fromLegacy] (so the slots a component actually
+  /// reads carry the same values the legacy [colors] exposes — the legacy→v4
+  /// mapping the generator uses), then overrides the ten v4-only slots that
+  /// `fromLegacy` fills from a *fallback* (and would therefore duplicate
+  /// another slot) with their own values. The result: no two v4 colour slots
+  /// share a value, so a component that reads the wrong slot fails a test.
+  /// Guarded by `forma_test_theme_test.dart`. `final`, not `const`, because
+  /// `fromLegacy` + `copyWith` compose it at runtime.
+  static final FormaColors v4Colors = _distinctColors(
+    FormaColors.fromLegacy(colors),
+  );
+
+  static FormaColors _distinctColors(FormaColors base) => base.copyWith(
+    bg: base.bg.copyWith(subtle: const Color(0xFF131017)),
+    surface: base.surface.copyWith(sunken: const Color(0xFF090709)),
+    text: base.text.copyWith(
+      disabled: const Color(0xFF685E6B),
+      brand: const Color(0xFFBE4A68),
+    ),
+    border: base.border.copyWith(
+      subtle: const Color(0xFF221C28),
+      focus: const Color(0xFFCE5C80),
+    ),
+    icon: const FormaIconColors(
+      base: Color(0xFFEDE7EE),
+      muted: Color(0xFF8E8495),
+      onBrand: Color(0xFFF6F1F8),
+    ),
+    feedback: base.feedback.copyWith(
+      info: base.feedback.info.copyWith(solid: const Color(0xFF5B84D0)),
+    ),
+  );
 
   /// The canonical fake v4 [FormaTypeScale].
   ///
@@ -79,8 +114,14 @@ abstract final class FormaTestTheme {
   static ThemeData data({FormaShapeExtension? shape}) {
     // The v4 shape/density mirror whichever legacy FormaShapeExtension the
     // theme registers (mobile when none), so `context.forma.shape`/`.density`
-    // stay consistent with `context.formaShape`.
+    // stay consistent with `context.formaShape` — except that the fake v4
+    // density nudges `inputHeight` 2px off `buttonHeight` (the legacy
+    // mobile/desktop presets make them equal), so a test that reads
+    // `context.forma.density.inputHeight` fails if it accidentally reads
+    // `buttonHeight`. Components read only the v4 density, so this stays
+    // internal to the fake theme.
     final shapeExt = shape ?? FormaShapeExtension.mobile;
+    final density = FormaDensity.fromLegacy(shapeExt);
     return ThemeData(
       extensions: <ThemeExtension<dynamic>>[
         colors,
@@ -88,7 +129,7 @@ abstract final class FormaTestTheme {
           colors: v4Colors,
           typography: v4Typography,
           shape: FormaShape.fromLegacy(shapeExt),
-          density: FormaDensity.fromLegacy(shapeExt),
+          density: density.copyWith(inputHeight: density.inputHeight - 2),
           // Elevation and motion have no legacy contract, so the fake theme
           // carries the generated shared core defaults.
           elevation: FormaEffectsDefaults.elevation,

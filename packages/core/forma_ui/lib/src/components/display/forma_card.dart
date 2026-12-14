@@ -68,24 +68,23 @@ class FormaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final shape = context.formaShape;
+    final forma = context.forma;
 
     return switch (variant) {
-      FormaCardVariant.basic => _buildBasic(ext, shape),
+      FormaCardVariant.basic => _buildBasic(forma),
       FormaCardVariant.heroDark => _buildHeroDark(),
-      FormaCardVariant.swap => _buildSwap(ext),
-      FormaCardVariant.shift => _buildShift(ext),
+      FormaCardVariant.swap => _buildSwap(forma.colors),
+      FormaCardVariant.shift => _buildShift(forma.colors),
     };
   }
 
-  Widget _buildBasic(FormaThemeExtension ext, FormaShapeExtension shape) {
+  Widget _buildBasic(FormaThemeData forma) {
     // The basic card historically used FormaRadius.cardLg (20). Mobile themes
     // keep that exact radius; denser (desktop) themes tighten it via
-    // FormaShapeExtension.cardRadius.
-    final radius = shape.cardRadius == FormaShapeExtension.mobile.cardRadius
+    // the theme's card radius.
+    final radius = forma.shape.card == FormaRadius.card
         ? FormaRadius.cardLg
-        : shape.cardRadius;
+        : forma.shape.card;
 
     return Container(
       width: width,
@@ -97,9 +96,9 @@ class FormaCard extends StatelessWidget {
             vertical: FormaSpacing.lg,
           ),
       decoration: BoxDecoration(
-        color: backgroundColor ?? ext.cardBackground,
+        color: backgroundColor ?? forma.colors.surface.base,
         borderRadius: BorderRadius.all(Radius.circular(radius)),
-        border: Border.all(color: ext.border, width: 0.5),
+        border: Border.all(color: forma.colors.border.base, width: 0.5),
       ),
       child: child,
     );
@@ -125,17 +124,17 @@ class FormaCard extends StatelessWidget {
     );
   }
 
-  Widget _buildSwap(FormaThemeExtension ext) {
+  Widget _buildSwap(FormaColors colors) {
     return Container(
       width: width,
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: backgroundColor ?? ext.cardBackground,
+        color: backgroundColor ?? colors.surface.base,
         borderRadius: const BorderRadius.all(
           Radius.circular(FormaRadius.button),
         ),
-        border: Border.all(color: ext.border, width: 0.5),
+        border: Border.all(color: colors.border.base, width: 0.5),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -159,10 +158,10 @@ class FormaCard extends StatelessWidget {
     );
   }
 
-  Widget _buildShift(FormaThemeExtension ext) {
+  Widget _buildShift(FormaColors colors) {
     final borderColor = selected
-        ? (selectedColor ?? ext.primaryColor)
-        : ext.border;
+        ? (selectedColor ?? colors.brand.base)
+        : colors.border.base;
     final borderWidth = selected ? 2.0 : 0.5;
 
     return Container(
@@ -175,7 +174,7 @@ class FormaCard extends StatelessWidget {
             vertical: FormaSpacing.lg,
           ),
       decoration: BoxDecoration(
-        color: backgroundColor ?? ext.cardBackground,
+        color: backgroundColor ?? colors.surface.base,
         borderRadius: const BorderRadius.all(Radius.circular(FormaRadius.card)),
         border: Border.all(color: borderColor, width: borderWidth),
       ),

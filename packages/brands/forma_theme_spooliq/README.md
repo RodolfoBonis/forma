@@ -3,7 +3,7 @@
 SpoolIQ brand theme for the [Forma Design System](https://github.com/RodolfoBonis/forma).
 
 Light and dark themes (coral primary with teal accent) tuned for desktop: they fill
-`FormaThemeExtension`, set the compact `FormaShapeExtension.desktop` density and use **Inter**,
+the compact desktop density and use **Inter**,
 which is bundled with the package (`fonts/Inter.ttf`, SIL OFL) and resolved offline — nothing is
 fetched at runtime. Depends only on `forma_foundation`.
 

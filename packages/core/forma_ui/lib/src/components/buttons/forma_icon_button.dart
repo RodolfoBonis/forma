@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// A simple icon button with proper touch target sizing.
 ///
-/// Uses [FormaThemeExtension.textMuted] as the default icon color.
+/// Uses the theme's `text.secondary` as the default icon color.
 class FormaIconButton extends StatelessWidget {
   /// Creates a [FormaIconButton].
   const new({
@@ -20,7 +20,7 @@ class FormaIconButton extends StatelessWidget {
   /// Tap callback.
   final VoidCallback? onPressed;
 
-  /// Override color for the icon. Defaults to [FormaThemeExtension.textMuted].
+  /// Override color for the icon. Defaults to the theme's `text.secondary`.
   final Color? color;
 
   /// Icon size in logical pixels.
@@ -28,11 +28,11 @@ class FormaIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final effectiveColor = color ?? ext.textMuted;
+    final forma = context.forma;
+    final effectiveColor = color ?? forma.colors.text.secondary;
     // Hit-target size follows the theme's density: 48px on mobile (unchanged),
-    // tighter on compact/desktop themes via FormaShapeExtension.minTouchTarget.
-    final minTouchTarget = context.formaShape.minTouchTarget;
+    // tighter on compact/desktop themes via FormaDensity.minTouchTarget.
+    final minTouchTarget = forma.density.minTouchTarget;
 
     return Semantics(
       button: true,

@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 /// A compact metric tile: a colored icon, a large value, and a label.
 ///
 /// Used for dashboard stats (streaks, completed counts, pending items).
-/// The surface and text colors come from [FormaThemeExtension]; [color]
+/// The surface and text colours come from the theme's `FormaColors`; [color]
 /// tints the icon and defaults to the primary brand color.
 class FormaStatTile extends StatelessWidget {
   /// Creates a [FormaStatTile].
@@ -26,7 +26,7 @@ class FormaStatTile extends StatelessWidget {
   /// Leading icon.
   final IconData icon;
 
-  /// Icon tint. Defaults to [FormaThemeExtension.primaryColor].
+  /// Icon tint. Defaults to the primary brand colour.
   final Color? color;
 
   /// Fixed width. When null, the tile sizes to its parent.
@@ -34,17 +34,18 @@ class FormaStatTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final iconColor = color ?? ext.primaryColor;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final iconColor = color ?? colors.brand.base;
 
     return Container(
       width: width,
       padding: const EdgeInsets.all(FormaSpacing.base),
       decoration: BoxDecoration(
-        color: ext.cardBackground,
+        color: colors.surface.base,
         borderRadius: const BorderRadius.all(Radius.circular(FormaRadius.card)),
-        border: Border.all(color: ext.border, width: 0.5),
+        border: Border.all(color: colors.border.base, width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -54,11 +55,17 @@ class FormaStatTile extends StatelessWidget {
             children: [
               Icon(icon, size: 18, color: iconColor),
               const SizedBox(width: FormaSpacing.sm),
-              Text(value, style: typo.title18.copyWith(color: ext.textPrimary)),
+              Text(
+                value,
+                style: typo.titleLg.copyWith(color: colors.text.primary),
+              ),
             ],
           ),
           const SizedBox(height: FormaSpacing.xs),
-          Text(label, style: typo.caption12.copyWith(color: ext.textMuted)),
+          Text(
+            label,
+            style: typo.caption.copyWith(color: colors.text.secondary),
+          ),
         ],
       ),
     );

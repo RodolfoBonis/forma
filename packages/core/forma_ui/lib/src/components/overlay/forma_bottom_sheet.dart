@@ -56,9 +56,9 @@ class FormaBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
     return DraggableScrollableSheet(
       initialChildSize: minChildSize,
       minChildSize: minChildSize,
@@ -67,7 +67,7 @@ class FormaBottomSheet extends StatelessWidget {
       builder: (context, scrollController) {
         return Container(
           decoration: BoxDecoration(
-            color: ext.cardBackground,
+            color: colors.surface.base,
             borderRadius: const BorderRadius.vertical(
               top: Radius.circular(FormaRadius.sheet),
             ),
@@ -83,7 +83,7 @@ class FormaBottomSheet extends StatelessWidget {
                     width: 64,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: ext.border,
+                      color: colors.border.base,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -95,7 +95,7 @@ class FormaBottomSheet extends StatelessWidget {
                   padding: const EdgeInsets.only(top: 18),
                   child: Text(
                     title!,
-                    style: typo.title18.copyWith(color: ext.textPrimary),
+                    style: typo.titleLg.copyWith(color: colors.text.primary),
                   ),
                 ),
               // Content

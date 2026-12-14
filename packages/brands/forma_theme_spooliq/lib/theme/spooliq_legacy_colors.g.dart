@@ -10,7 +10,7 @@ import 'package:forma_theme_spooliq/tokens/spooliq_colors.dart';
 /// brand.
 ///
 /// Generated from the v4 mode values through the contract legacy mapping. Kept
-/// until components migrate to `context.forma.colors`.
+/// as scaffolding the engine registers; components read `context.forma.colors`.
 abstract final class SpooliqLegacyColors {
   /// Semantic Forma colours for the SpoolIQ light theme.
   static const FormaThemeExtension light = FormaThemeExtension(

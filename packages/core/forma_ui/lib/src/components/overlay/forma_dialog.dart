@@ -9,9 +9,9 @@ const Color _kScrim = Color(0x73000000);
 /// A centered modal dialog with a header, body and footer actions.
 ///
 /// Use [FormaDialog.show] to present it with a scale + fade transition and a
-/// 45% black scrim. The header shows an optional [icon], the [title]
-/// ([FormaTypographyExtension.title18]), an optional muted [description] and a
-/// close button. [actions] are right-aligned in the footer with an 8px gap.
+/// 45% black scrim. The header shows an optional [icon], the [title] (the
+/// theme's `titleLg` typography), an optional muted [description] and a close
+/// button. [actions] are right-aligned in the footer with an 8px gap.
 /// `Esc` dismisses the dialog (handled by the barrier / a [CallbackShortcuts]).
 class FormaDialog extends StatelessWidget {
   /// Creates a [FormaDialog]. Prefer [FormaDialog.show] to present it.
@@ -97,9 +97,9 @@ class FormaDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final shape = context.formaShape;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     final body = Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -109,7 +109,7 @@ class FormaDialog extends StatelessWidget {
         FormaSpacing.xl,
       ),
       child: DefaultTextStyle.merge(
-        style: typo.body14.copyWith(color: ext.textMuted),
+        style: typo.bodyMd.copyWith(color: colors.text.secondary),
         child: child,
       ),
     );
@@ -125,17 +125,17 @@ class FormaDialog extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: width),
             child: Material(
-              color: ext.resolvedSurfaceElevated,
+              color: colors.surface.raised,
               borderRadius: BorderRadius.all(
-                Radius.circular(shape.dialogRadius),
+                Radius.circular(forma.shape.dialog),
               ),
               clipBehavior: Clip.antiAlias,
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.all(
-                    Radius.circular(shape.dialogRadius),
+                    Radius.circular(forma.shape.dialog),
                   ),
-                  border: Border.all(color: ext.border),
+                  border: Border.all(color: colors.border.base),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x33000000),
@@ -183,8 +183,9 @@ class _DialogHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -198,7 +199,7 @@ class _DialogHeader extends StatelessWidget {
         children: [
           if (icon != null) ...[
             IconTheme.merge(
-              data: IconThemeData(color: ext.primaryColor, size: 22),
+              data: IconThemeData(color: colors.brand.base, size: 22),
               child: icon!,
             ),
             const SizedBox(width: FormaSpacing.md),
@@ -209,13 +210,13 @@ class _DialogHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: typo.title18.copyWith(color: ext.textPrimary),
+                  style: typo.titleLg.copyWith(color: colors.text.primary),
                 ),
                 if (description != null) ...[
                   const SizedBox(height: FormaSpacing.xs),
                   Text(
                     description!,
-                    style: typo.body14.copyWith(color: ext.textMuted),
+                    style: typo.bodyMd.copyWith(color: colors.text.secondary),
                   ),
                 ],
               ],
@@ -229,7 +230,7 @@ class _DialogHeader extends StatelessWidget {
               cursor: SystemMouseCursors.click,
               child: IconButton(
                 icon: const Icon(Icons.close, size: 20),
-                color: ext.textMuted,
+                color: colors.text.secondary,
                 visualDensity: VisualDensity.compact,
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
@@ -285,14 +286,18 @@ class FormaConfirmDialog {
     String cancelLabel = 'Cancelar',
     bool destructive = false,
   }) async {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
 
     final result = await FormaDialog.show<bool>(
       context,
       title: title,
       width: 420,
-      child: Text(message, style: typo.body14.copyWith(color: ext.textMuted)),
+      child: Text(
+        message,
+        style: forma.typography.bodyMd.copyWith(
+          color: forma.colors.text.secondary,
+        ),
+      ),
       actions: [
         Builder(
           builder: (ctx) => FormaButton.secondary(

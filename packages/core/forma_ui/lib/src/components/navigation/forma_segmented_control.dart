@@ -16,7 +16,7 @@ class FormaSegment {
 /// A pill-shaped segmented control for switching between 2–3 options.
 ///
 /// The active segment is highlighted with an elevated surface; inactive
-/// segments use muted text. Colors are drawn from [FormaThemeExtension].
+/// segments use muted text. Colours are drawn from the theme's `FormaColors`.
 class FormaSegmentedControl extends StatelessWidget {
   /// Creates a [FormaSegmentedControl].
   const new({
@@ -40,36 +40,33 @@ class FormaSegmentedControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     return Container(
       height: _height,
       padding: const EdgeInsets.all(_innerPadding),
       decoration: BoxDecoration(
-        color: ext.cardBackground,
+        color: colors.surface.base,
         borderRadius: const BorderRadius.all(
           Radius.circular(FormaRadius.large),
         ),
-        border: Border.all(color: ext.border, width: 0.5),
+        border: Border.all(color: colors.border.base, width: 0.5),
       ),
       child: Row(
         children: [
           for (var i = 0; i < segments.length; i++)
-            Expanded(child: _buildSegment(ext, typo, i)),
+            Expanded(child: _buildSegment(colors, typo, i)),
         ],
       ),
     );
   }
 
-  Widget _buildSegment(
-    FormaThemeExtension ext,
-    FormaTypographyExtension typo,
-    int index,
-  ) {
+  Widget _buildSegment(FormaColors colors, FormaTypeScale typo, int index) {
     final segment = segments[index];
     final isActive = index == selectedIndex;
-    final foreground = isActive ? ext.textPrimary : ext.textMuted;
+    final foreground = isActive ? colors.text.primary : colors.text.secondary;
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -78,11 +75,13 @@ class FormaSegmentedControl extends StatelessWidget {
         duration: FormaDurations.fade,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isActive ? ext.resolvedSurfaceElevated : Colors.transparent,
+          color: isActive ? colors.surface.raised : Colors.transparent,
           borderRadius: const BorderRadius.all(
             Radius.circular(FormaRadius.small),
           ),
-          border: isActive ? Border.all(color: ext.border, width: 0.5) : null,
+          border: isActive
+              ? Border.all(color: colors.border.base, width: 0.5)
+              : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -95,7 +94,7 @@ class FormaSegmentedControl extends StatelessWidget {
               child: Text(
                 segment.label,
                 overflow: TextOverflow.ellipsis,
-                style: (isActive ? typo.body14Medium : typo.body14).copyWith(
+                style: (isActive ? typo.bodyMdStrong : typo.bodyMd).copyWith(
                   color: foreground,
                 ),
               ),

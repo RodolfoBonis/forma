@@ -19,7 +19,7 @@ dependencies:
 import 'package:forma_core/forma_core.dart';
 ```
 
-All components read their colors from `FormaThemeExtension`, so you must apply a theme that provides it (e.g. `forma_theme_plantao_facil`).
+All components read their design tokens from `context.forma`, so you must apply a Forma brand theme (which registers a `FormaThemeData`, e.g. `forma_theme_plantao_facil`).
 
 ## Components
 
@@ -269,8 +269,8 @@ brand package — nothing is fetched at runtime.
 | `navLabel`, `navLabelStrong` | 10px | Regular/SemiBold |
 
 (Sizes shown for the Inter brands; each brand owns its own scale.) The legacy
-`FormaTypographyExtension` (read via `context.formaTypography`) stays as
-temporary scaffolding until components migrate off it.
+`FormaTypographyExtension` is no longer read by components; it stays as
+scaffolding the engine registers, removed in a later slice.
 
 ### Durations (`FormaDurations`)
 

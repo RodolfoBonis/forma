@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// A compact, desktop-styled checkbox with an optional label and description.
 ///
-/// Renders a custom 16px rounded box that animates to [FormaThemeExtension]'s
-/// `primaryColor` with a white check when [value] is true. The whole row
-/// (box + text) is clickable, focusable and keyboard-operable (Space / Enter),
-/// shows a hover highlight, a visible focus ring and a click cursor.
+/// Renders a custom 16px rounded box that animates to the theme's brand colour
+/// with a white check when [value] is true. The whole row (box + text) is
+/// clickable, focusable and keyboard-operable (Space / Enter), shows a hover
+/// highlight, a visible focus ring and a click cursor.
 ///
 /// Pass `null` to [onChanged] to render the control disabled.
 class FormaCheckbox extends StatefulWidget {
@@ -56,16 +56,17 @@ class _FormaCheckboxState extends State<FormaCheckbox> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     final checked = widget.value;
     final boxColor = checked
-        ? (_enabled ? ext.primaryColor : ext.textHint)
-        : ext.cardBackground;
+        ? (_enabled ? colors.brand.base : colors.text.tertiary)
+        : colors.surface.base;
     final borderColor = checked
-        ? (_enabled ? ext.primaryColor : ext.textHint)
-        : (_hovered && _enabled ? ext.primaryColor : ext.borderStrong);
+        ? (_enabled ? colors.brand.base : colors.text.tertiary)
+        : (_hovered && _enabled ? colors.brand.base : colors.border.strong);
 
     final box = AnimatedContainer(
       duration: FormaDurations.fade,
@@ -90,8 +91,8 @@ class _FormaCheckboxState extends State<FormaCheckbox> {
       if (widget.label != null)
         Text(
           widget.label!,
-          style: typo.body14.copyWith(
-            color: _enabled ? ext.textPrimary : ext.textHint,
+          style: typo.bodyMd.copyWith(
+            color: _enabled ? colors.text.primary : colors.text.tertiary,
           ),
         ),
       if (widget.description != null)
@@ -99,7 +100,7 @@ class _FormaCheckboxState extends State<FormaCheckbox> {
           padding: const EdgeInsets.only(top: 2),
           child: Text(
             widget.description!,
-            style: typo.caption12.copyWith(color: ext.textMuted),
+            style: typo.caption.copyWith(color: colors.text.secondary),
           ),
         ),
     ];
@@ -156,7 +157,7 @@ class _FormaCheckboxState extends State<FormaCheckbox> {
                 Radius.circular(FormaRadius.subtle),
               ),
               border: Border.all(
-                color: _focused ? ext.primaryColor : Colors.transparent,
+                color: _focused ? colors.brand.base : Colors.transparent,
                 width: 1.5,
               ),
             ),

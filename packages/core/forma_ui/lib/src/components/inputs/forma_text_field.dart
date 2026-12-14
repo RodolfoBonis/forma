@@ -103,58 +103,60 @@ class FormaTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final shape = context.formaShape;
-    final compact = !shape.expandButtons;
-    final textStyle = compact ? typo.body14 : typo.body16;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final compact = forma.density.mode == FormaDensityMode.compact;
+    final inputHeight = forma.density.inputHeight;
+    final inputRadius = forma.shape.input;
+    final textStyle = compact ? typo.bodyMd : typo.bodyLg;
 
     final decoration = InputDecoration(
       hintText: hint,
-      hintStyle: textStyle.copyWith(color: ext.textHint),
+      hintStyle: textStyle.copyWith(color: colors.text.tertiary),
       prefixIcon: prefix,
       suffixIcon: suffix,
       enabled: enabled,
       isDense: compact,
       filled: compact,
-      fillColor: ext.cardBackground,
+      fillColor: colors.surface.base,
       contentPadding: EdgeInsets.symmetric(
         horizontal: compact ? FormaSpacing.md : FormaSpacing.base,
         vertical: compact ? 10 : FormaSpacing.md,
       ),
-      constraints: BoxConstraints(minHeight: shape.inputHeight),
-      border: _buildBorder(ext.border, compact ? 1 : 0.5, shape.inputRadius),
+      constraints: BoxConstraints(minHeight: inputHeight),
+      border: _buildBorder(colors.border.base, compact ? 1 : 0.5, inputRadius),
       enabledBorder: _buildBorder(
-        ext.border,
+        colors.border.base,
         compact ? 1 : 0.5,
-        shape.inputRadius,
+        inputRadius,
       ),
       focusedBorder: _buildBorder(
-        ext.primaryColor,
+        colors.brand.base,
         compact ? 1.5 : 2,
-        shape.inputRadius,
+        inputRadius,
       ),
       errorBorder: _buildBorder(
-        ext.errorColor,
+        colors.feedback.danger.solid,
         compact ? 1.5 : 2,
-        shape.inputRadius,
+        inputRadius,
       ),
       focusedErrorBorder: _buildBorder(
-        ext.errorColor,
+        colors.feedback.danger.solid,
         compact ? 1.5 : 2,
-        shape.inputRadius,
+        inputRadius,
       ),
-      disabledBorder: _buildBorder(ext.border, 0.5, shape.inputRadius),
-      errorStyle: typo.caption12.copyWith(color: ext.errorColor),
+      disabledBorder: _buildBorder(colors.border.base, 0.5, inputRadius),
+      errorStyle: typo.caption.copyWith(color: colors.feedback.danger.solid),
       helperText: helperText,
-      helperStyle: typo.caption12.copyWith(color: ext.textMuted),
+      helperStyle: typo.caption.copyWith(color: colors.text.secondary),
     );
 
     final field = TextFormField(
       controller: controller,
       validator: validator,
       decoration: decoration,
-      style: textStyle.copyWith(color: ext.textPrimary),
+      style: textStyle.copyWith(color: colors.text.primary),
       keyboardType: keyboardType,
       obscureText: obscureText,
       maxLines: maxLines,
@@ -170,7 +172,7 @@ class FormaTextField extends StatelessWidget {
       textInputAction: textInputAction,
       autofillHints: autofillHints,
       minLines: minLines,
-      cursorColor: ext.primaryColor,
+      cursorColor: colors.brand.base,
     );
 
     if (label == null) return field;
@@ -182,12 +184,12 @@ class FormaTextField extends StatelessWidget {
         if (compact)
           Text(
             label!,
-            style: typo.caption12Med.copyWith(color: ext.textPrimary),
+            style: typo.captionStrong.copyWith(color: colors.text.primary),
           )
         else
           Text(
             label!.toUpperCase(),
-            style: typo.overline10.copyWith(color: ext.textMuted),
+            style: typo.overline.copyWith(color: colors.text.secondary),
           ),
         SizedBox(height: compact ? 6 : FormaSpacing.xs),
         field,

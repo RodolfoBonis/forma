@@ -1,3 +1,4 @@
+import 'package:forma_foundation/forma_foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Size presets for [FormaAvatar].
@@ -156,7 +157,9 @@ class _InitialFallback extends StatelessWidget {
         style: TextStyle(
           color: Colors.white,
           fontSize: fontSize,
-          fontWeight: FontWeight.w700,
+          // Applied as a plain fontWeight (see FormaAvatarTokens): never a
+          // pinned `wght` FontVariation.
+          fontWeight: context.forma.components.avatar.initialsWeight,
         ),
       ),
     );

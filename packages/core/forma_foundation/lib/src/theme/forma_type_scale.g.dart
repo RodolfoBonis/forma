@@ -192,7 +192,7 @@ final class FormaTypeScale {
   }
 
   /// Projects this scale back onto the legacy [FormaTypographyExtension]
-  /// slots, for themes and components that still read the legacy
+  /// slots, for themes and the engine scaffolding that still read the
   /// extension.
   FormaTypographyExtension toLegacy() {
     return FormaTypographyExtension(

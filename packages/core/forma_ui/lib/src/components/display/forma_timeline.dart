@@ -29,25 +29,26 @@ class FormaTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     return Container(
       padding: const EdgeInsets.all(FormaSpacing.md),
       decoration: BoxDecoration(
-        color: ext.cardBackground,
+        color: colors.surface.base,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ext.border, width: 0.5),
+        border: Border.all(color: colors.border.base, width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(title, style: typo.title16.copyWith(color: ext.textPrimary)),
+          Text(title, style: typo.titleMd.copyWith(color: colors.text.primary)),
           const SizedBox(height: FormaSpacing.md),
           for (int i = 0; i < steps.length; i++) ...[
             if (i > 0) const SizedBox(height: FormaSpacing.sm),
-            _buildStep(steps[i], ext, typo),
+            _buildStep(steps[i], colors, typo),
           ],
         ],
       ),
@@ -56,8 +57,8 @@ class FormaTimeline extends StatelessWidget {
 
   Widget _buildStep(
     FormaTimelineStep step,
-    FormaThemeExtension ext,
-    FormaTypographyExtension typo,
+    FormaColors colors,
+    FormaTypeScale typo,
   ) {
     return Row(
       children: [
@@ -65,7 +66,7 @@ class FormaTimeline extends StatelessWidget {
           width: 8,
           height: 8,
           decoration: BoxDecoration(
-            color: ext.primaryColor,
+            color: colors.brand.base,
             shape: BoxShape.circle,
           ),
         ),
@@ -73,12 +74,12 @@ class FormaTimeline extends StatelessWidget {
         Expanded(
           child: Text(
             step.label,
-            style: typo.body14.copyWith(color: ext.textPrimary),
+            style: typo.bodyMd.copyWith(color: colors.text.primary),
           ),
         ),
         Text(
           step.timing,
-          style: typo.caption12.copyWith(color: ext.textMuted),
+          style: typo.caption.copyWith(color: colors.text.secondary),
           textAlign: TextAlign.right,
         ),
       ],

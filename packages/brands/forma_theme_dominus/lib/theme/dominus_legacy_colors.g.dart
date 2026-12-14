@@ -9,7 +9,7 @@ import 'package:forma_theme_dominus/tokens/dominus_colors.dart';
 /// brand.
 ///
 /// Generated from the v4 mode values through the contract legacy mapping. Kept
-/// until components migrate to `context.forma.colors`.
+/// as scaffolding the engine registers; components read `context.forma.colors`.
 abstract final class DominusLegacyColors {
   /// Semantic Forma colours for the Dominus dark theme (dark-only).
   static const FormaThemeExtension dark = FormaThemeExtension(

@@ -27,14 +27,15 @@ class FormaModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final tokens = forma.components.modeToggle;
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: ext.appBackground,
-        border: Border.all(color: ext.border),
+        color: colors.bg.canvas,
+        border: Border.all(color: colors.border.base),
         borderRadius: BorderRadius.circular(FormaRadius.large),
       ),
       child: Row(
@@ -52,17 +53,22 @@ class FormaModeToggle extends StatelessWidget {
                   height: 40,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: isSelected ? ext.primaryColor : Colors.transparent,
+                    color: isSelected ? colors.brand.base : Colors.transparent,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     options[index],
-                    style: (isSelected ? typo.body14Medium : typo.body14)
+                    style: (isSelected ? typo.bodyMdStrong : typo.bodyMd)
                         .copyWith(
-                          color: isSelected ? Colors.white : ext.textMuted,
+                          color: isSelected
+                              ? Colors.white
+                              : colors.text.secondary,
+                          // Applied as a plain fontWeight (see
+                          // FormaModeToggleTokens): never a pinned `wght`
+                          // FontVariation.
                           fontWeight: isSelected
-                              ? FontWeight.w700
-                              : FontWeight.w400,
+                              ? tokens.selectedLabelWeight
+                              : tokens.labelWeight,
                         ),
                   ),
                 ),

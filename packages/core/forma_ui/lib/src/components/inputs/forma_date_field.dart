@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// A compact, desktop-styled date field.
 ///
-/// Renders a read-only field (matching [FormaThemeExtension]-driven text-field
+/// Renders a read-only field (matching the `FormaColors`-driven text-field
 /// styling) that opens the platform [showDatePicker] when tapped. The selected
 /// date is formatted as `dd/MM/yyyy`. A calendar icon is shown as the trailing
 /// affordance; when [clearable] is true and a [value] is set, a clear "x"
@@ -73,14 +73,14 @@ class FormaDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
-    final shape = context.formaShape;
-    final compact = !shape.expandButtons;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
+    final compact = forma.density.mode == FormaDensityMode.compact;
     final hasError = errorText != null;
     final hasValue = value != null;
 
-    final textStyle = compact ? typo.body14 : typo.body16;
+    final textStyle = compact ? typo.bodyMd : typo.bodyLg;
 
     final field = _FieldBox(
       enabled: enabled,
@@ -93,10 +93,10 @@ class FormaDateField extends StatelessWidget {
               hasValue ? formatDate(value!) : hint,
               style: textStyle.copyWith(
                 color: !enabled
-                    ? ext.textHint
+                    ? colors.text.tertiary
                     : hasValue
-                    ? ext.textPrimary
-                    : ext.textHint,
+                    ? colors.text.primary
+                    : colors.text.tertiary,
               ),
               overflow: TextOverflow.ellipsis,
             ),
@@ -108,7 +108,11 @@ class FormaDateField extends StatelessWidget {
               onTap: () => onChanged(null),
             )
           else
-            Icon(Icons.calendar_today_outlined, size: 16, color: ext.textMuted),
+            Icon(
+              Icons.calendar_today_outlined,
+              size: 16,
+              color: colors.text.secondary,
+            ),
         ],
       ),
     );
@@ -121,12 +125,12 @@ class FormaDateField extends StatelessWidget {
           if (compact)
             Text(
               label!,
-              style: typo.caption12Med.copyWith(color: ext.textPrimary),
+              style: typo.captionStrong.copyWith(color: colors.text.primary),
             )
           else
             Text(
               label!.toUpperCase(),
-              style: typo.overline10.copyWith(color: ext.textMuted),
+              style: typo.overline.copyWith(color: colors.text.secondary),
             ),
           SizedBox(height: compact ? 6 : FormaSpacing.xs),
         ],
@@ -142,7 +146,7 @@ class FormaDateField extends StatelessWidget {
             padding: const EdgeInsets.only(top: FormaSpacing.xs),
             child: Text(
               errorText!,
-              style: typo.caption12.copyWith(color: ext.errorColor),
+              style: typo.caption.copyWith(color: colors.feedback.danger.solid),
             ),
           ),
       ],
@@ -174,21 +178,21 @@ class _FieldBoxState extends State<_FieldBox> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final shape = context.formaShape;
+    final forma = context.forma;
+    final colors = forma.colors;
 
     Color borderColor;
     double borderWidth = 1;
     if (widget.hasError) {
-      borderColor = ext.errorColor;
+      borderColor = colors.feedback.danger.solid;
       borderWidth = 1.5;
     } else if (_focused) {
-      borderColor = ext.primaryColor;
+      borderColor = colors.brand.base;
       borderWidth = 1.5;
     } else if (_hovered && widget.enabled) {
-      borderColor = ext.borderStrong;
+      borderColor = colors.border.strong;
     } else {
-      borderColor = ext.border;
+      borderColor = colors.border.base;
     }
 
     return FocusableActionDetector(
@@ -211,11 +215,11 @@ class _FieldBoxState extends State<_FieldBox> {
         onTap: widget.onTap,
         child: AnimatedContainer(
           duration: FormaDurations.fade,
-          height: shape.inputHeight,
+          height: forma.density.inputHeight,
           padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.md),
           decoration: BoxDecoration(
-            color: widget.enabled ? ext.cardBackground : ext.appBackground,
-            borderRadius: BorderRadius.all(Radius.circular(shape.inputRadius)),
+            color: widget.enabled ? colors.surface.base : colors.bg.canvas,
+            borderRadius: BorderRadius.all(Radius.circular(forma.shape.input)),
             border: Border.all(color: borderColor, width: borderWidth),
           ),
           child: widget.child,
@@ -235,7 +239,7 @@ class _IconAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
     return Semantics(
       button: true,
       label: tooltip,
@@ -246,7 +250,7 @@ class _IconAction extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.only(left: FormaSpacing.xs),
-            child: Icon(icon, size: 16, color: ext.textMuted),
+            child: Icon(icon, size: 16, color: colors.text.secondary),
           ),
         ),
       ),

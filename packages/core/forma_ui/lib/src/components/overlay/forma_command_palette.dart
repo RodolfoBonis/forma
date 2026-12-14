@@ -242,8 +242,8 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final shape = context.formaShape;
+    final forma = context.forma;
+    final colors = forma.colors;
     final size = MediaQuery.sizeOf(context);
 
     return Padding(
@@ -263,17 +263,17 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
             canRequestFocus: false,
             onKeyEvent: _onKey,
             child: Material(
-              color: ext.resolvedSurfaceElevated,
+              color: colors.surface.raised,
               borderRadius: BorderRadius.all(
-                Radius.circular(shape.dialogRadius),
+                Radius.circular(forma.shape.dialog),
               ),
               clipBehavior: Clip.antiAlias,
               child: Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.all(
-                    Radius.circular(shape.dialogRadius),
+                    Radius.circular(forma.shape.dialog),
                   ),
-                  border: Border.all(color: ext.border),
+                  border: Border.all(color: colors.border.base),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x33000000),
@@ -285,9 +285,9 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _buildSearchField(ext),
-                    Divider(height: 1, thickness: 1, color: ext.border),
-                    Flexible(child: _buildResults(ext)),
+                    _buildSearchField(colors),
+                    Divider(height: 1, thickness: 1, color: colors.border.base),
+                    Flexible(child: _buildResults(colors)),
                   ],
                 ),
               ),
@@ -298,12 +298,12 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
     );
   }
 
-  Widget _buildSearchField(FormaThemeExtension ext) {
+  Widget _buildSearchField(FormaColors colors) {
     return Padding(
       padding: const EdgeInsets.all(FormaSpacing.md),
       child: Row(
         children: [
-          Icon(Icons.search, size: 20, color: ext.textMuted),
+          Icon(Icons.search, size: 20, color: colors.text.secondary),
           const SizedBox(width: FormaSpacing.md),
           Expanded(
             child: FormaTextField(
@@ -324,7 +324,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
               height: 16,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                valueColor: AlwaysStoppedAnimation<Color>(ext.primaryColor),
+                valueColor: AlwaysStoppedAnimation<Color>(colors.brand.base),
               ),
             ),
           ],
@@ -335,7 +335,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
     );
   }
 
-  Widget _buildResults(FormaThemeExtension ext) {
+  Widget _buildResults(FormaColors colors) {
     final flat = _flat;
     if (flat.isEmpty && !_loading) {
       return _EmptyResults();
@@ -391,8 +391,8 @@ class _GroupHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -403,7 +403,7 @@ class _GroupHeader extends StatelessWidget {
       ),
       child: Text(
         title.toUpperCase(),
-        style: typo.overline10.copyWith(color: ext.textHint),
+        style: forma.typography.overline.copyWith(color: colors.text.tertiary),
       ),
     );
   }
@@ -425,8 +425,9 @@ class _CommandRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
+    final typo = forma.typography;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.sm),
@@ -445,7 +446,7 @@ class _CommandRow extends StatelessWidget {
                 vertical: 10,
               ),
               decoration: BoxDecoration(
-                color: highlighted ? ext.primarySurface : Colors.transparent,
+                color: highlighted ? colors.brand.soft : Colors.transparent,
                 borderRadius: const BorderRadius.all(
                   Radius.circular(FormaRadius.input),
                 ),
@@ -456,7 +457,9 @@ class _CommandRow extends StatelessWidget {
                     Icon(
                       item.icon,
                       size: 18,
-                      color: highlighted ? ext.primaryColor : ext.textMuted,
+                      color: highlighted
+                          ? colors.brand.base
+                          : colors.text.secondary,
                     ),
                     const SizedBox(width: FormaSpacing.md),
                   ],
@@ -467,15 +470,17 @@ class _CommandRow extends StatelessWidget {
                       children: [
                         Text(
                           item.label,
-                          style: typo.body14Medium.copyWith(
-                            color: ext.textPrimary,
+                          style: typo.bodyMdStrong.copyWith(
+                            color: colors.text.primary,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
                         if (item.subtitle != null)
                           Text(
                             item.subtitle!,
-                            style: typo.body13.copyWith(color: ext.textMuted),
+                            style: typo.bodySm.copyWith(
+                              color: colors.text.secondary,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                       ],
@@ -498,15 +503,15 @@ class _CommandRow extends StatelessWidget {
 class _EmptyResults extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
-    final typo = context.formaTypography;
+    final forma = context.forma;
+    final colors = forma.colors;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: FormaSpacing.xxl),
       child: Center(
         child: Text(
           'Nenhum resultado',
-          style: typo.body14.copyWith(color: ext.textMuted),
+          style: forma.typography.bodyMd.copyWith(color: colors.text.secondary),
         ),
       ),
     );
