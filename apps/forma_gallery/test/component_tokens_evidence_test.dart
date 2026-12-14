@@ -397,22 +397,29 @@ void main() {
       expect(g.modeToggle.labelWeight, d.modeToggle.labelWeight);
     });
 
-    test('FormaTheme.build registers the defaults by default, else the given '
-        'value', () {
+    test('the engine registers the FormaThemeData component tokens it is '
+        'given, default or overridden', () {
       final ext = PlantaoFacilTheme.light.extension<FormaThemeExtension>()!;
-      final defaulted = FormaTheme.build(
-        extension: ext,
+      final base = FormaThemeData(
+        colors: FormaColors.fromLegacy(ext),
+        typography: FormaTypeScale.fromLegacy(
+          FormaTypographyExtension.fromFont('Inter'),
+        ),
+        shape: FormaShape.fromLegacy(FormaShapeExtension.mobile),
+        density: FormaDensity.fromLegacy(FormaShapeExtension.mobile),
+        elevation: FormaEffectsDefaults.elevation,
+        motion: FormaEffectsDefaults.motion,
+        components: FormaComponentDefaults.components,
+      );
+      final defaulted = base.toThemeData(
+        legacyColors: ext,
         seedColor: const Color(0xFF123456),
-        fontFamily: 'Inter',
       );
       expect(_components(defaulted), FormaComponentDefaults.components);
 
-      final overridden = FormaTheme.build(
-        extension: ext,
-        seedColor: const Color(0xFF123456),
-        fontFamily: 'Inter',
-        formaComponents: GestalarComponents.components,
-      );
+      final overridden = base
+          .copyWith(components: GestalarComponents.components)
+          .toThemeData(legacyColors: ext, seedColor: const Color(0xFF123456));
       expect(_components(overridden), GestalarComponents.components);
     });
   });

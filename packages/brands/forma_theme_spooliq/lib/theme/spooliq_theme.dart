@@ -15,11 +15,18 @@ import 'package:material_ui/material_ui.dart';
 /// controls, tight radii — the Forma desktop preset). Apply with
 /// `MaterialApp(theme: SpooliqTheme.light, darkTheme: SpooliqTheme.dark)`.
 ///
+/// Assembles a [FormaThemeData] from the generated holders and runs it through
+/// the shared theme engine (`FormaThemeData.toThemeData`) with a
+/// [FormaMaterialSpec] that turns on SpoolIQ's Material-level customisation: a
+/// mapped [ColorScheme] (accent as secondary), the surface overlays, no
+/// splash, a 4px checkbox, an elevation-12 dialog, the floating snackbar, the
+/// progress indicator, the scrollbar, the per-brightness tooltip and the
+/// popup-menu / menu surfaces.
+///
 /// The legacy colour contract comes from the generated [SpooliqLegacyColors];
 /// the v4 [FormaColors] contract (read via `context.forma.colors`) comes from
 /// [SpooliqSemanticColors]. Shape & density come from the generated
-/// [SpooliqShape] (read via `context.forma.shape` / `context.forma.density`),
-/// and the legacy [FormaShapeExtension] is `SpooliqShape.shape.toLegacy`.
+/// [SpooliqShape] (read via `context.forma.shape` / `context.forma.density`).
 /// Source of truth for all: `tokens/`.
 abstract final class SpooliqTheme {
   /// Semantic colors for the light variant (legacy contract).
@@ -37,126 +44,47 @@ abstract final class SpooliqTheme {
       _build(darkColors, SpooliqSemanticColors.dark, Brightness.dark);
 
   static ThemeData _build(
-    FormaThemeExtension c,
+    FormaThemeExtension legacy,
     FormaColors colors,
     Brightness brightness,
   ) {
-    final shape = SpooliqShape.shape.toLegacy(SpooliqShape.density);
-    final base = FormaTheme.build(
-      extension: c,
+    final isLight = brightness == Brightness.light;
+    return FormaThemeData(
       colors: colors,
       typography: SpooliqTypeScale.scale,
+      shape: SpooliqShape.shape,
+      density: SpooliqShape.density,
+      elevation: SpooliqEffects.elevation,
+      motion: SpooliqEffects.motion,
+      components: SpooliqComponents.components,
+    ).toThemeData(
+      legacyColors: legacy,
       seedColor: SpooliqColors.primary500,
       brightness: brightness,
-      formaShape: SpooliqShape.shape,
-      formaDensity: SpooliqShape.density,
-      formaElevation: SpooliqEffects.elevation,
-      formaMotion: SpooliqEffects.motion,
-      formaComponents: SpooliqComponents.components,
-    );
-    final scheme = base.colorScheme.copyWith(
-      primary: c.primaryColor,
-      onPrimary: c.onPrimary,
-      secondary: c.accentColor,
-      error: c.errorColor,
-      surface: c.cardBackground,
-      onSurface: c.textPrimary,
-      outline: c.borderStrong,
-      outlineVariant: c.border,
-      surfaceContainerLowest: c.cardBackground,
-      surfaceContainerLow: c.cardBackground,
-      surfaceContainer: c.surfaceElevated,
-      surfaceContainerHigh: c.surfaceElevated,
-      surfaceContainerHighest: c.appBackground,
-    );
-    final radius = BorderRadius.circular(shape.dialogRadius);
-
-    return base.copyWith(
-      colorScheme: scheme,
-      canvasColor: c.appBackground,
-      dividerColor: c.border,
-      splashFactory: NoSplash.splashFactory,
-      hoverColor: c.textPrimary.withValues(alpha: 0.04),
-      focusColor: c.primaryColor.withValues(alpha: 0.12),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: c.primaryColor,
-        selectionColor: c.primaryColor.withValues(alpha: 0.25),
-        selectionHandleColor: c.primaryColor,
-      ),
-      dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
-      scrollbarTheme: ScrollbarThemeData(
-        thickness: const WidgetStatePropertyAll<double>(8),
-        radius: const Radius.circular(8),
-        thumbColor: WidgetStatePropertyAll<Color>(
-          c.textMuted.withValues(alpha: 0.35),
+      spec: FormaMaterialSpec(
+        colorScheme: const FormaColorSchemeSpec(
+          secondarySource: FormaSchemeSecondarySource.accentColor,
         ),
-      ),
-      tooltipTheme: TooltipThemeData(
-        waitDuration: const Duration(milliseconds: 400),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        // Built from the generated scale so the tooltip renders in the
-        // bundled Inter (a bare `fontFamily: 'Inter'` resolves to the platform
-        // fallback, since the font registers as `packages/forma_theme_spooliq/
-        // Inter`). `caption` is 12/regular, matching the previous size and
-        // weight; only the colour changes per brightness.
-        textStyle: SpooliqTypeScale.scale.caption.copyWith(
-          color: brightness == Brightness.light
+        surfaceOverlays: true,
+        focusAlpha: 0.12,
+        removeSplash: true,
+        checkboxRadius: 4,
+        dialog: const FormaDialogSpec(elevation: 12),
+        snackBar: true,
+        progressIndicator: true,
+        scrollbar: const FormaScrollbarSpec(),
+        // The tooltip surface/label colours come from SpoolIQ's raw palette and
+        // flip per brightness; everything else (caption text style, radius,
+        // padding, wait) is the engine default.
+        tooltip: FormaTooltipSpec(
+          background: isLight
+              ? SpooliqColors.neutral900
+              : SpooliqColors.neutral100,
+          foreground: isLight
               ? SpooliqColors.neutral0
               : SpooliqColors.neutral900,
         ),
-        decoration: BoxDecoration(
-          color: brightness == Brightness.light
-              ? SpooliqColors.neutral900
-              : SpooliqColors.neutral100,
-          borderRadius: BorderRadius.circular(6),
-        ),
-      ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: c.cardBackground,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: radius),
-        elevation: 12,
-      ),
-      popupMenuTheme: PopupMenuThemeData(
-        color: c.surfaceElevated,
-        surfaceTintColor: Colors.transparent,
-        elevation: 8,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-          side: BorderSide(color: c.border),
-        ),
-      ),
-      menuTheme: MenuThemeData(
-        style: MenuStyle(
-          backgroundColor: WidgetStatePropertyAll<Color?>(c.surfaceElevated),
-          surfaceTintColor: const WidgetStatePropertyAll<Color>(
-            Colors.transparent,
-          ),
-          shape: WidgetStatePropertyAll<OutlinedBorder>(
-            RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-              side: BorderSide(color: c.border),
-            ),
-          ),
-        ),
-      ),
-      checkboxTheme: CheckboxThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        side: BorderSide(color: c.borderStrong, width: 1.5),
-        fillColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? c.primaryColor
-              : Colors.transparent,
-        ),
-      ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: c.primaryColor,
-        linearTrackColor: c.primarySurface,
-      ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: c.surfaceElevated,
-        shape: RoundedRectangleBorder(borderRadius: radius),
+        menuSurface: const FormaMenuSurfaceSpec(),
       ),
     );
   }

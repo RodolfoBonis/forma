@@ -28,4 +28,25 @@ void main() {
       expect(forma.motion, FormaEffectsDefaults.motion);
     });
   });
+
+  group('PlantaoFacilTheme.light is seed-only (no Material customisation)', () {
+    test('component sub-themes stay at the Material defaults', () {
+      final ref = ThemeData(useMaterial3: true);
+      final theme = PlantaoFacilTheme.light;
+      expect(theme.splashFactory, ref.splashFactory);
+      expect(theme.dialogTheme, const DialogThemeData());
+      expect(theme.checkboxTheme, const CheckboxThemeData());
+    });
+
+    test('the colour scheme is the plain seeded scheme (not brand-mapped)', () {
+      final seeded = ColorScheme.fromSeed(seedColor: PfColors.primary700);
+      expect(PlantaoFacilTheme.light.colorScheme.primary, seeded.primary);
+    });
+
+    test('merges the TextTheme over Material typography', () {
+      final body = PlantaoFacilTheme.light.textTheme.bodyMedium!;
+      expect(body.decoration, TextDecoration.none);
+      expect(body.decorationColor, isNotNull);
+    });
+  });
 }

@@ -51,7 +51,7 @@ abstract final class FormaTestTheme {
   /// The canonical fake v4 [FormaColors].
   ///
   /// Derived from [colors] through [FormaColors.fromLegacy] — the same legacy
-  /// -> v4 mapping the generator and `FormaTheme.build` use — so a test that
+  /// -> v4 mapping the generator and the theme engine use — so a test that
   /// reads `context.forma.colors.<group>.<token>` sees the same colours the
   /// legacy [FormaThemeExtension] exposes. `final`, not `const`, because
   /// `fromLegacy` composes the holder at runtime.

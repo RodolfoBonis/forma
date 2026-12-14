@@ -1,5 +1,5 @@
 {
-  "$description": "Shared Forma motion defaults.\n\nThe brand-agnostic transition durations and easing curves every brand inherits unless it overrides them, and the fallback FormaTheme.build uses when a theme supplies no motion. Durations alias the FormaDurations primitives where the role is that primitive; the easing curves match the Flutter Curves control points so a later component migration can be pixel-identical.",
+  "$description": "Shared Forma motion defaults.\n\nThe brand-agnostic transition durations and easing curves every brand inherits unless it overrides them, and the fallback the theme engine uses when a theme supplies no motion. Durations alias the FormaDurations primitives where the role is that primitive; the easing curves match the Flutter Curves control points so a later component migration can be pixel-identical.",
   "durations": {
     "$type": "duration",
     "instant": {

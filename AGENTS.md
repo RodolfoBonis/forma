@@ -209,12 +209,13 @@ from it:
   mapping in the contract file. The pipeline generates the `FormaColors`
   contract classes and each brand's `<Prefix>SemanticColors` holder; the
   `FormaThemeData` that carries the `FormaColors` is hand-written (not
-  generated). Read it with `context.forma.colors`. `FormaTheme.build` always
-  registers a `FormaThemeData` — the one you pass as `colors:`, or, when you do
-  not, one derived from the legacy `extension` via `FormaColors.fromLegacy` — so
-  `context.forma` works for every Forma theme. Components still read the legacy
-  `FormaThemeExtension`; they migrate to `context.forma.colors` in the next
-  phase.
+  generated). Read it with `context.forma.colors`. A brand constructs a
+  `FormaThemeData` with its `colors:` and runs it through the theme engine (see
+  phase 2d), which registers it, so `context.forma` works for every Forma theme.
+  (`FormaColors.fromLegacy` still derives one from a legacy `FormaThemeExtension`
+  for a theme with no authored v4 colours, e.g. the `_template`.) Components
+  still read the legacy `FormaThemeExtension`; they migrate to
+  `context.forma.colors` in the next phase.
 - **Landed (phase 2b):** typography named by role. Each brand authors its 18
   roles once in `tokens/brands/<brand>/typography.json` (DTCG `typography`
   composite tokens, with font families as `fontFamily` primitives); the
@@ -264,8 +265,8 @@ from it:
   the DTCG `shadow` and `cubicBezier` types; shadow colours preserve their
   authored alpha exactly (a fractional opacity emits `Color.fromRGBO`, a
   byte-exact one `Color(0x…)`). Each brand gets a generated `<Prefix>Effects`
-  holder; `FormaTheme.build` takes optional `formaElevation`/`formaMotion` and
-  falls back to `FormaEffectsDefaults` when omitted. Gestalar's
+  holder whose `elevation`/`motion` a brand passes into its `FormaThemeData`,
+  falling back to `FormaEffectsDefaults` when a brand authors none. Gestalar's
   `GestalarElevation` and the `GestalarThemeExtension` motion defaults now come
   from the generated `GestalarEffects`. Components are not migrated yet; they
   still use `FormaDurations` and hard-coded shadows.
@@ -283,8 +284,9 @@ from it:
   `forma_foundation`, plus a `<Prefix>Components` holder per brand;
   `FormaThemeData` now carries `components`, read with
   `context.forma.components` (e.g. `context.forma.components.badge.labelWeight`).
-  `FormaTheme.build` takes an optional `formaComponents` and falls back to
-  `FormaComponentDefaults`. The first three components' tokens are authored
+  a brand passes its `<Prefix>Components.components` into its `FormaThemeData`,
+  falling back to `FormaComponentDefaults` when it authors none. The first three
+  components' tokens are authored
   because Gestalar's font families pin the `wght` axis, so a `fontWeight` a
   component sets on top of a theme style is ignored: each token's core default
   is what the component hard-codes and its Gestalar value is what Gestalar
@@ -303,6 +305,47 @@ from it:
   slot type is a JSON (or one-table) change only; the pipeline and CLI tests run
   against frozen fixture contracts, and a single end-to-end test covers the real
   `tokens/` tree, so a real contract change never breaks the fixtures.
+- **Landed (phase 2d):** one theme engine. The mapping from Forma tokens to a
+  Material `ThemeData` lived in three places (`FormaTheme.build`, plus bespoke
+  `copyWith`s in the SpoolIQ and Gestalar theme files, Gestalar re-implementing
+  the base mapping); it now lives once as `FormaThemeData.toThemeData` in
+  `forma_foundation`, the single place that builds a brand's Material
+  `ThemeData`. `FormaTheme.build` (and the `fontFamily:` single-family and legacy
+  `shape:` inputs) is deleted. A brand theme is thin: it assembles a
+  `FormaThemeData` from its generated holders and calls the engine, passing the
+  generated legacy `<Prefix>LegacyColors` (`FormaThemeExtension`) as a clearly
+  named scaffolding parameter — the engine keeps registering the legacy
+  colour/typography/shape extensions (typography and shape derived from the v4
+  contracts via `toLegacy`) in one place for phase 3 to delete. A brand that
+  also registers brand-only extensions (Gestalar) passes them as
+  `brandExtensions`; the engine adds them through `copyWith(extensions:)`, which
+  accepts a plain `List<ThemeExtension<dynamic>>` of mixed types, whereas the
+  `ThemeData` constructor's `extensions` literal does not. The Material-level
+  differences between brands are an explicit, typed `FormaMaterialSpec` (which
+  surfaces map onto the `ColorScheme` and the secondary source, whether the Forma
+  `TextTheme` is merged over Material typography or applied raw, checkbox radius,
+  dialog + optional elevation, splash factory, surface overlays, focus-colour
+  opacity, and the scrollbar/tooltip/menu/popup/snackbar/bottom-sheet/progress
+  sub-themes), never `if (brand)` and never a per-brand `copyWith`. Plantão Fácil,
+  Dominus and the `_template` keep `FormaMaterialSpec.seedOnly` (a seeded
+  `ColorScheme` + the extensions, every component theme at its Material default).
+  Giving those two the full SpoolIQ/Gestalar mapping leaves the goldens
+  byte-identical — the catalog reads the Forma extensions, not the `ColorScheme`,
+  and captures no dialogs or interaction states — but is still a real,
+  golden-invisible behaviour change, so they stay seed-only. SpoolIQ and Gestalar
+  carry explicit specs (SpoolIQ: mapped scheme with accent as secondary, no
+  splash, 4px checkbox, elevation-12 dialog, scrollbar, per-brightness tooltip,
+  menu/popup surfaces; Gestalar: mapped scheme, 6px checkbox, bottom sheet, focus
+  from its `border.focus` token, default splash, no tooltip/scrollbar/menu, and
+  `mergeTextTheme: false` so its `TextTheme` stays raw — on 3.x Gestalar set its
+  `TextTheme` twice, the second time via `copyWith`, which stored the styles
+  unmerged; the merged constructor path every other brand uses would otherwise
+  add Material's `decoration`/`decorationColor` and change underline colours).
+  The
+  engine reads the v4 `shape.dialog` and `colors.border.focus` (proven equal to
+  the legacy values they replace) and the legacy `FormaThemeExtension` for the
+  remaining Material colours (byte-identical to what each brand rendered today).
+  The refactor left every golden byte-identical.
 - **Still to come:** migrating components off `FormaThemeExtension` onto
   `context.forma.colors`, and off their hard-coded values onto
   `context.forma.components` (the component-token mechanism has landed, but no
@@ -313,8 +356,6 @@ from it:
   Gestalar-only styles (`numericXl`,
   `numericL`, `callout`) still need to move into the pipeline (and join
   `FormaThemeData`).
-- One theme object and one engine that maps it to Material, so brands stop
-  re-implementing `ColorScheme` and component themes.
 - Density as its own concept, instead of inferring "compact" from
   `expandButtons`.
 - Each brand becomes a brand kit (`forma_brand_<brand>`): theme, brand-only

@@ -66,17 +66,26 @@ void main() {
       expect(shape.inputRadius, FormaShapeExtension.desktop.inputRadius);
     });
 
-    test('FormaTheme.build registers the shape and density', () {
-      final theme = FormaTheme.build(
-        extension: _extension,
-        fontFamily: 'Inter',
-        seedColor: const Color(0xFFFF6B6B),
-        shape: FormaShapeExtension.desktop,
-      );
-      expect(
-        theme.extension<FormaShapeExtension>(),
-        FormaShapeExtension.desktop,
-      );
+    test('the engine registers the derived shape and drives visualDensity', () {
+      const desktop = FormaShapeExtension.desktop;
+      final theme =
+          FormaThemeData(
+            colors: FormaColors.fromLegacy(_extension),
+            typography: FormaTypeScale.fromLegacy(
+              FormaTypographyExtension.fromFont('Inter'),
+            ),
+            shape: FormaShape.fromLegacy(desktop),
+            density: FormaDensity.fromLegacy(desktop),
+            elevation: FormaEffectsDefaults.elevation,
+            motion: FormaEffectsDefaults.motion,
+            components: FormaComponentDefaults.components,
+          ).toThemeData(
+            legacyColors: _extension,
+            seedColor: const Color(0xFFFF6B6B),
+          );
+      final registered = theme.extension<FormaShapeExtension>()!;
+      expect(registered.buttonRadius, desktop.buttonRadius);
+      expect(registered.visualDensity, desktop.visualDensity);
       expect(theme.visualDensity, VisualDensity.compact);
     });
 

@@ -15,6 +15,11 @@ import 'package:material_ui/material_ui.dart';
 /// light variant. Apply with `MaterialApp(theme: DominusTheme.dark)` (or
 /// `darkTheme:` + `themeMode: ThemeMode.dark`).
 ///
+/// Assembles a [FormaThemeData] from the generated holders and runs it through
+/// the shared theme engine (`FormaThemeData.toThemeData`) with the seed-only
+/// spec: a seeded [ColorScheme] and the Forma extensions, no Material-level
+/// customisation.
+///
 /// The legacy colour contract comes from the generated [DominusLegacyColors];
 /// the v4 [FormaColors] contract (read via `context.forma.colors`) comes from
 /// [DominusSemanticColors]. Shape & density come from the generated
@@ -22,16 +27,18 @@ import 'package:material_ui/material_ui.dart';
 /// Source of truth for all: `tokens/`.
 class DominusTheme {
   /// Dominus dark theme.
-  static ThemeData get dark => FormaTheme.build(
-    brightness: Brightness.dark,
-    extension: DominusLegacyColors.dark,
-    colors: DominusSemanticColors.dark,
-    typography: DominusTypeScale.scale,
-    formaShape: DominusShape.shape,
-    formaDensity: DominusShape.density,
-    formaElevation: DominusEffects.elevation,
-    formaMotion: DominusEffects.motion,
-    formaComponents: DominusComponents.components,
-    seedColor: DominusColors.brandPrimary,
-  );
+  static ThemeData get dark =>
+      const FormaThemeData(
+        colors: DominusSemanticColors.dark,
+        typography: DominusTypeScale.scale,
+        shape: DominusShape.shape,
+        density: DominusShape.density,
+        elevation: DominusEffects.elevation,
+        motion: DominusEffects.motion,
+        components: DominusComponents.components,
+      ).toThemeData(
+        legacyColors: DominusLegacyColors.dark,
+        seedColor: DominusColors.brandPrimary,
+        brightness: Brightness.dark,
+      );
 }

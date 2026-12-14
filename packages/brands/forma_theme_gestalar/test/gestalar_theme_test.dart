@@ -41,6 +41,81 @@ int _argbFromHex(String hex) =>
     0xFF000000 | int.parse(hex.replaceFirst('#', ''), radix: 16);
 
 void main() {
+  group('Gestalar Material customisation (engine spec)', () {
+    final ref = ThemeData(useMaterial3: true);
+    final cases = <(String, ThemeData, GestalarThemeExtension)>[
+      ('light', GestalarTheme.light, GestalarTheme.lightTokens),
+      ('dark', GestalarTheme.dark, GestalarTheme.darkTokens),
+    ];
+
+    for (final (name, theme, tokens) in cases) {
+      final c = theme.extension<FormaThemeExtension>()!;
+      final forma = theme.extension<FormaThemeData>()!;
+
+      test('$name maps the scheme (secondaryColor as secondary)', () {
+        final s = theme.colorScheme;
+        expect(s.primary, c.primaryColor);
+        expect(s.secondary, c.secondaryColor);
+        expect(s.surface, c.cardBackground);
+        expect(s.surfaceContainer, c.resolvedSurfaceElevated);
+      });
+
+      test('$name checkbox radius is 6 with the strong-border side', () {
+        final shape = theme.checkboxTheme.shape! as RoundedRectangleBorder;
+        expect(shape.borderRadius, BorderRadius.circular(6));
+        expect(theme.checkboxTheme.side?.color, c.borderStrong);
+        expect(theme.checkboxTheme.side?.width, 1.5);
+      });
+
+      test('$name focus colour comes from the brand focus border', () {
+        expect(theme.focusColor, tokens.borderFocus.withValues(alpha: 0.12));
+        // The v4 focus border carries the same colour.
+        expect(
+          theme.focusColor,
+          forma.colors.border.focus.withValues(alpha: 0.12),
+        );
+      });
+
+      test('$name paints the surface overlays', () {
+        expect(theme.canvasColor, c.appBackground);
+        expect(theme.dividerColor, c.border);
+        expect(theme.hoverColor, c.textPrimary.withValues(alpha: 0.04));
+        expect(theme.dividerTheme.color, c.border);
+        expect(theme.textSelectionTheme.cursorColor, c.primaryColor);
+      });
+
+      test('$name themes the bottom sheet, snackbar and progress', () {
+        expect(
+          theme.bottomSheetTheme.backgroundColor,
+          c.resolvedSurfaceElevated,
+        );
+        expect(theme.snackBarTheme.behavior, SnackBarBehavior.floating);
+        expect(theme.snackBarTheme.backgroundColor, c.resolvedSurfaceElevated);
+        expect(theme.progressIndicatorTheme.color, c.primaryColor);
+      });
+
+      test('$name dialog is themed at the default elevation', () {
+        expect(theme.dialogTheme.backgroundColor, c.cardBackground);
+        expect(theme.dialogTheme.elevation, isNull);
+      });
+
+      test('$name keeps the default splash and sets no '
+          'tooltip/scrollbar/menu/popup theme', () {
+        expect(theme.splashFactory, ref.splashFactory);
+        expect(theme.tooltipTheme, const TooltipThemeData());
+        expect(theme.scrollbarTheme, const ScrollbarThemeData());
+        expect(theme.popupMenuTheme, const PopupMenuThemeData());
+        expect(theme.menuTheme, const MenuThemeData());
+      });
+
+      test('$name keeps its TextTheme raw (unmerged)', () {
+        final body = theme.textTheme.bodyMedium!;
+        expect(body.decoration, isNull);
+        expect(body.decorationColor, isNull);
+      });
+    }
+  });
+
   final themes = <(String, ThemeData, Brightness)>[
     ('light', GestalarTheme.light, Brightness.light),
     ('dark', GestalarTheme.dark, Brightness.dark),
@@ -52,7 +127,11 @@ void main() {
         expect(theme.brightness, brightness);
         expect(theme.extension<FormaThemeExtension>(), isNotNull);
         expect(theme.extension<FormaTypographyExtension>(), isNotNull);
-        expect(theme.extension<FormaShapeExtension>(), GestalarTheme.shape);
+        final shape = theme.extension<FormaShapeExtension>()!;
+        expect(shape.chipRadius, GestalarTheme.shape.chipRadius);
+        expect(shape.buttonRadius, GestalarTheme.shape.buttonRadius);
+        expect(shape.minTouchTarget, GestalarTheme.shape.minTouchTarget);
+        expect(shape.visualDensity, GestalarTheme.shape.visualDensity);
         expect(theme.extension<GestalarThemeExtension>(), isNotNull);
       });
 

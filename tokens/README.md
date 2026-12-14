@@ -462,7 +462,7 @@ core-defaults holder in `forma_foundation`.
 ### The shared core defaults
 
 `core/elevation.json` and `core/motion.json` author the values every brand
-inherits unless it overrides them, and the fallback `FormaTheme.build` uses when
+inherits unless it overrides them, and the fallback the theme engine uses when
 a theme passes no elevation/motion. `core/elevation.json` is a `shadow` group
 (`level1`/`level2`/`level3`); `core/motion.json` has a `duration` group
 (`instant`/`fast`/`base`/`slow`, aliasing the `FormaDurations` primitives where

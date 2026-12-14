@@ -212,7 +212,8 @@ extension BuildContextFormaTypography on BuildContext {
   /// The resolved Forma typography scale for the current theme.
   ///
   /// Throws if no [FormaTypographyExtension] is registered — every theme built
-  /// with `FormaTheme.build` registers one automatically.
+  /// with the theme engine (`FormaThemeData.toThemeData`) registers one
+  /// automatically.
   FormaTypographyExtension get formaTypography =>
       Theme.of(this).extension<FormaTypographyExtension>()!;
 }
