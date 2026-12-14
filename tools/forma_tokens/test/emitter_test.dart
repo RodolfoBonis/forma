@@ -321,4 +321,51 @@ void main() {
       expect(slotIndex, greaterThan(commentIndex));
     });
   });
+
+  group('emitTypeScaleHolder packageScoped', () {
+    const contract = TypographyContract(
+      rootClass: 'FormaTypeScale',
+      rootTarget: 'lib/src/theme/forma_type_scale',
+      rootDescription: 'The v4 type scale.',
+      roles: <TypeRole>[
+        TypeRole(name: 'bodyMd', legacy: 'body14', description: 'Body text.'),
+      ],
+    );
+
+    String emit({required bool packageScoped}) => emitTypeScaleHolder(
+      contract,
+      className: 'DemoTypeScale',
+      classModifier: 'abstract final class',
+      sourcePath: 'tokens/brands/demo/typography.json',
+      foundationImport: 'package:forma_foundation/forma_foundation.dart',
+      classDescription: 'Demo scale.',
+      styles: <TypeStyleValue>[
+        TypeStyleValue(
+          role: 'bodyMd',
+          family: 'DM Sans',
+          package: 'forma_theme_demo',
+          fontSize: 14,
+          fontWeight: 400,
+          weightAxis: false,
+          packageScoped: packageScoped,
+        ),
+      ],
+    );
+
+    test('off: emits the resolved family with no package: argument', () {
+      final out = emit(packageScoped: false);
+      expect(out, contains("fontFamily: 'packages/forma_theme_demo/DM Sans'"));
+      expect(out, isNot(contains("package: 'forma_theme_demo'")));
+    });
+
+    test('on: emits a bare family with a separate package: argument', () {
+      final out = emit(packageScoped: true);
+      expect(out, contains("fontFamily: 'DM Sans'"));
+      expect(out, contains("package: 'forma_theme_demo'"));
+      expect(
+        out,
+        isNot(contains("fontFamily: 'packages/forma_theme_demo/DM Sans'")),
+      );
+    });
+  });
 }

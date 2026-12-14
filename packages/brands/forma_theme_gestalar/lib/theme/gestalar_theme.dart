@@ -2,6 +2,7 @@ import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_legacy_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_semantic_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_theme_extension.dart';
+import 'package:forma_theme_gestalar/theme/gestalar_type_scale.g.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_colors.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_metrics.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_typography.dart';
@@ -123,16 +124,21 @@ abstract final class GestalarTheme {
     Brightness brightness,
   ) {
     final typography = GestalarTypography.build();
-    final forma = FormaThemeData(colors: colors);
-    // We deliberately do NOT call `FormaTheme.build` here: it resolves its
-    // `fontFamily` through `FormaTypographyExtension.fromFont`, which calls
-    // `google_fonts` at runtime (a network fetch for the family by name).
-    // Gestalar bundles its fonts in the package, so the built theme must make
-    // no google_fonts call at all — in the app or in tests. We therefore
-    // assemble the base `ThemeData` directly: the same seeding
-    // `FormaTheme.build` does (Material 3, seeded `ColorScheme`, density,
-    // scaffold background), but with the bundled dual-font typography and no
-    // google_fonts dependency.
+    final forma = FormaThemeData(
+      colors: colors,
+      typography: GestalarTypeScale.scale,
+    );
+    // We deliberately do NOT call `FormaTheme.build` here. Gestalar needs
+    // more than the base engine produces: a heavily customised `ColorScheme`
+    // and a long list of component themes (dialogs, sheets, snackbars,
+    // checkboxes, progress indicators, selection colours) tuned to the warm
+    // palette. The single shared engine that would absorb this is a later v4
+    // phase. Until then we assemble the base `ThemeData` directly — the same
+    // seeding `FormaTheme.build` does (Material 3, seeded `ColorScheme`,
+    // density, scaffold background), with the bundled dual-font scale — then
+    // layer the Gestalar component themes on top. (The fonts are bundled, so
+    // no font is ever fetched at runtime, by this path or by
+    // `FormaTheme.build`.)
     final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,

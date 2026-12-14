@@ -135,7 +135,8 @@ FormaPersonChip(
 | `errorColor` | `error` |
 | `urgencySurface` | `urgencySurface` |
 
-Font family: **Inter**
+Font family: **Inter** — bundled with this package (`fonts/Inter.ttf`, SIL OFL) and
+resolved offline through the generated `PfTypeScale`; nothing is fetched at runtime.
 Seed color: `primary700` (`#1A6B4A`)
 
 ## License

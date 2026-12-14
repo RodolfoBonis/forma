@@ -19,6 +19,8 @@ void main(List<String> args) {
       .join();
   final dir = 'packages/brands/forma_theme_$slug';
   const templateDir = 'packages/brands/_template';
+  // An existing brand that bundles Inter; its font + licence seed the new one.
+  const fontSourceDir = 'packages/brands/forma_theme_plantao_facil/fonts';
 
   if (!Directory(templateDir).existsSync()) {
     stderr.writeln('Template directory not found: $templateDir');
@@ -31,18 +33,25 @@ void main(List<String> args) {
   }
 
   _copyTemplate(templateDir, dir, slug, pascal);
+  _copyFonts(fontSourceDir, '$dir/fonts');
   stdout
     ..writeln('Variante "$pascal" criada em $dir')
     ..writeln('   Proximos passos:')
     ..writeln('   1. Edite $dir/lib/tokens/${slug}_colors.dart')
     ..writeln('   2. Edite $dir/lib/theme/${slug}_theme.dart')
-    ..writeln('   3. Adicione $dir em `workspace:` no pubspec.yaml da raiz')
     ..writeln(
-      '   4. Registre o tema em apps/forma_gallery/lib/gallery_themes.dart',
+      '   3. A nova variante renderiza em Inter (fonte empacotada em '
+      '$dir/fonts/). Troque pela sua tipografia quando tiver (atualize '
+      'pubspec.yaml e, ao migrar para o pipeline de tokens, adicione '
+      'tokens/brands/$slug/typography.json).',
     )
-    ..writeln('   5. Rode: melos bootstrap')
+    ..writeln('   4. Adicione $dir em `workspace:` no pubspec.yaml da raiz')
     ..writeln(
-      '   6. Gere os goldens do tema novo: melos run test:golden:update',
+      '   5. Registre o tema em apps/forma_gallery/lib/gallery_themes.dart',
+    )
+    ..writeln('   6. Rode: melos bootstrap')
+    ..writeln(
+      '   7. Gere os goldens do tema novo: melos run test:golden:update',
     );
 }
 
@@ -72,5 +81,20 @@ void _copyTemplate(String src, String dst, String slug, String pascal) {
           .replaceAll('TemplatePascal', pascal);
       File(newPath).writeAsStringSync(content);
     }
+  }
+}
+
+/// Copies the bundled Inter font and its OFL licence from an existing brand
+/// package into the new one, so a scaffolded brand renders offline out of the
+/// box (a brand must not depend on another brand, so each ships its own copy).
+void _copyFonts(String srcDir, String dstDir) {
+  final out = Directory(dstDir)..createSync(recursive: true);
+  for (final name in const <String>['Inter.ttf', 'Inter-OFL.txt']) {
+    final source = File('$srcDir/$name');
+    if (!source.existsSync()) {
+      stderr.writeln('Font source not found: ${source.path}');
+      exit(1);
+    }
+    source.copySync('${out.path}/$name');
   }
 }

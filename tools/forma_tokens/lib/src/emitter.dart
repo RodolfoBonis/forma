@@ -9,6 +9,7 @@ import 'package:forma_tokens/src/color_contract.dart';
 import 'package:forma_tokens/src/manifest.dart';
 import 'package:forma_tokens/src/model.dart';
 import 'package:forma_tokens/src/names.dart';
+import 'package:forma_tokens/src/typography_contract.dart';
 
 /// Resolves an alias target path to its Dart reference (`ClassName.member`).
 class DartRefs {
@@ -635,6 +636,11 @@ String _dartType(TokenType type) => switch (type) {
   TokenType.color => 'Color',
   TokenType.dimension => 'double',
   TokenType.duration => 'Duration',
+  // fontFamily/typography tokens are not emitted as plain token-class members;
+  // they drive the FormaTypeScale contract and per-brand holders instead.
+  TokenType.fontFamily || TokenType.typography => throw TokenError(
+    'internal: ${type.wire} tokens are not emitted as a plain token class',
+  ),
 };
 
 String _literal(
@@ -651,6 +657,12 @@ String _literal(
     ColorValue() => colorLiteral(value),
     DimensionValue() => numLiteral(value.value),
     DurationValue() => 'Duration(milliseconds: ${value.milliseconds})',
+    FontFamilyValue() || TypographyValue() => throw TokenError(
+      'internal: ${value.type.wire} tokens are not emitted as a plain token '
+      'class member',
+      file: token.file,
+      path: token.path,
+    ),
   };
 }
 
@@ -697,4 +709,283 @@ String numLiteral(num value) {
   if (value is int) return value.toString();
   if (value == value.truncateToDouble()) return value.toInt().toString();
   return value.toString();
+}
+
+/// A single typography role's generated `TextStyle`, ready to emit, with the
+/// concrete family string, owning package and height expression resolved.
+class TypeStyleValue {
+  /// Creates a [TypeStyleValue].
+  const new({
+    required this.role,
+    required this.family,
+    required this.package,
+    required this.fontSize,
+    required this.fontWeight,
+    required this.weightAxis,
+    required this.packageScoped,
+    this.letterSpacing,
+    this.heightExpr,
+  });
+
+  /// The role name (the `FormaTypeScale` field).
+  final String role;
+
+  /// The concrete font family string (e.g. `Inter`, `DM Sans`).
+  final String family;
+
+  /// The owning package the font asset is bundled in.
+  final String package;
+
+  /// Font size in logical pixels.
+  final double fontSize;
+
+  /// OpenType weight (100..900, multiple of 100).
+  final int fontWeight;
+
+  /// Whether this family opts into a `wght` `FontVariation` alongside
+  /// `fontWeight` (see `com.forma.weightAxis`).
+  final bool weightAxis;
+
+  /// Whether this style is emitted with a separate `package:` argument
+  /// (`fontFamily: '<Family>', package: '<package>'`) rather than the
+  /// resolved `packages/<package>/<Family>` name (see
+  /// `com.forma.packageScoped`).
+  final bool packageScoped;
+
+  /// Optional tracking in logical pixels.
+  final double? letterSpacing;
+
+  /// Optional `TextStyle.height` expression (e.g. `44 / 40`, or a bare
+  /// multiple), already resolved by the pipeline; `null` for no height.
+  final String? heightExpr;
+}
+
+/// A single-quoted Dart string literal for [value].
+///
+/// Escapes the characters that would otherwise break the literal or inject an
+/// interpolation (`\`, `$`, `'`, and the common control characters), so an
+/// arbitrary family name (e.g. `O'Neil Sans`, `Inter$x`) always emits valid
+/// Dart rather than failing late as "generated Dart did not parse".
+String dartStringLiteral(String value) {
+  final escaped = value
+      .replaceAll(r'\', r'\\')
+      .replaceAll(r'$', r'\$')
+      .replaceAll("'", r"\'")
+      .replaceAll('\n', r'\n')
+      .replaceAll('\r', r'\r')
+      .replaceAll('\t', r'\t');
+  return "'$escaped'";
+}
+
+/// Emits a `TextStyle(...)` literal for one typography role.
+///
+/// By default the family is emitted as the fully-resolved string
+/// `packages/<brand package>/<Family>` with **no** `package:` argument. That is
+/// exactly the string Flutter's `TextStyle` constructor computes from a
+/// `fontFamily` + `package` pair, so rendering is identical — but because the
+/// package is not stored separately, a later `copyWith(fontFamily:)` or a
+/// `TextStyle(fontFamily:)` merged on top replaces the family cleanly instead
+/// of being re-prefixed with the package. When the family opts into
+/// `com.forma.packageScoped`, the style is instead emitted as
+/// `fontFamily: '<Family>', package: '<brand package>'`, so a bare family named
+/// later on top of the style resolves inside the brand package. Emits a `wght`
+/// `FontVariation` next to `fontWeight` only when the family opts in via the
+/// `weightAxis` flag.
+String _textStyleLiteral(TypeStyleValue v) {
+  final buffer = StringBuffer('TextStyle(');
+  if (v.packageScoped) {
+    buffer
+      ..write('fontFamily: ${dartStringLiteral(v.family)}, ')
+      ..write('package: ${dartStringLiteral(v.package)}, ');
+  } else {
+    final resolvedFamily = 'packages/${v.package}/${v.family}';
+    buffer.write('fontFamily: ${dartStringLiteral(resolvedFamily)}, ');
+  }
+  buffer.write('fontSize: ${numLiteral(v.fontSize)}, ');
+  if (v.heightExpr != null) {
+    buffer.write('height: ${v.heightExpr}, ');
+  }
+  buffer.write('fontWeight: FontWeight.w${v.fontWeight}, ');
+  if (v.weightAxis) {
+    buffer.write(
+      "fontVariations: <FontVariation>[FontVariation('wght', "
+      '${v.fontWeight})], ',
+    );
+  }
+  if (v.letterSpacing != null) {
+    buffer.write('letterSpacing: ${numLiteral(v.letterSpacing!)}, ');
+  }
+  buffer.write(')');
+  return buffer.toString();
+}
+
+/// Emits `forma_type_scale.g.dart`: the `FormaTypeScale` contract class. An
+/// immutable `final class` with a const constructor of required named
+/// `TextStyle` parameters, `copyWith`, a `lerp` factory (per-role
+/// `TextStyle.lerp`), `==`/`hashCode`, a `fromLegacy` factory and a
+/// `toLegacy` method bridging the legacy `FormaTypographyExtension`.
+String emitTypeScaleContract(
+  TypographyContract contract, {
+  required String sourcePath,
+  required String foundationPackage,
+}) {
+  final cls = contract.rootClass;
+  final roles = contract.roles;
+  final note =
+      'Constructed by brand packages and by [$cls.fromLegacy]. Adding a role '
+      'is a minor-version change that requires every direct constructor call '
+      'to pass it, so prefer starting from a brand scale and using [copyWith] '
+      'over calling the constructor directly.';
+
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln()
+    ..writeln("import 'package:flutter/foundation.dart';")
+    ..writeln("import 'package:flutter/painting.dart';")
+    ..writeln(
+      "import 'package:$foundationPackage/src/theme/forma_typography_extension.dart';",
+    )
+    ..writeln();
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(
+    buffer,
+    '${contract.rootDescription ?? 'The Forma v4 type scale.'}'
+    '\n\n$note',
+    indent: '',
+  );
+  ln('@immutable');
+  ln('final class $cls {');
+
+  // Constructor.
+  ln('  /// Creates a [$cls].');
+  ln('  const new({');
+  for (final r in roles) {
+    ln('    required this.${r.name},');
+  }
+  ln('  });');
+  ln();
+
+  // fromLegacy factory.
+  ln('  /// Creates a [$cls] from a legacy [FormaTypographyExtension].');
+  ln('  ///');
+  ln(
+    '  /// Maps each role to the legacy slot the contract pairs it with, so a',
+  );
+  ln('  /// theme built from the legacy extension alone still exposes the v4');
+  ln('  /// scale via `context.forma.typography`.');
+  ln('  factory fromLegacy(FormaTypographyExtension legacy) {');
+  ln('    return $cls(');
+  for (final r in roles) {
+    ln('      ${r.name}: legacy.${r.legacy},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // lerp factory.
+  ln('  /// Linearly interpolates between [a] and [b] by [t].');
+  ln('  factory lerp($cls a, $cls b, double t) {');
+  ln('    return $cls(');
+  for (final r in roles) {
+    ln('      ${r.name}: TextStyle.lerp(a.${r.name}, b.${r.name}, t)!,');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // Fields.
+  for (final r in roles) {
+    _writeDoc(buffer, r.description, indent: '  ');
+    ln('  final TextStyle ${r.name};');
+    ln();
+  }
+
+  // copyWith.
+  ln('  /// Returns a copy with the given roles replaced.');
+  ln('  $cls copyWith({');
+  for (final r in roles) {
+    ln('    TextStyle? ${r.name},');
+  }
+  ln('  }) {');
+  ln('    return $cls(');
+  for (final r in roles) {
+    ln('      ${r.name}: ${r.name} ?? this.${r.name},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // toLegacy.
+  ln(
+    '  /// Projects this scale back onto the legacy [FormaTypographyExtension]',
+  );
+  ln('  /// slots, for themes and components that still read the legacy');
+  ln('  /// extension.');
+  ln('  FormaTypographyExtension toLegacy() {');
+  ln('    return FormaTypographyExtension(');
+  for (final r in roles) {
+    ln('      ${r.legacy}: ${r.name},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+
+  // ==.
+  ln('  @override');
+  ln('  bool operator ==(Object other) {');
+  ln('    if (identical(this, other)) return true;');
+  ln('    return other is $cls');
+  for (final r in roles) {
+    final last = r == roles.last;
+    ln('        && other.${r.name} == ${r.name}${last ? ';' : ''}');
+  }
+  ln('  }');
+  ln();
+
+  // hashCode.
+  final roleNames = roles.map((r) => r.name).join(', ');
+  ln('  @override');
+  ln('  int get hashCode =>');
+  ln('      Object.hashAll(<Object?>[$roleNames]);');
+  ln('}');
+
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+/// Emits a per-brand `FormaTypeScale` holder (e.g. `PfTypeScale`) carrying the
+/// brand's single `scale`. Each role's `TextStyle` resolves from the brand's
+/// bundled fonts via `package:`.
+String emitTypeScaleHolder(
+  TypographyContract contract, {
+  required String className,
+  required String classModifier,
+  required String sourcePath,
+  required String foundationImport,
+  required String classDescription,
+  required List<TypeStyleValue> styles,
+}) {
+  final byRole = <String, TypeStyleValue>{for (final s in styles) s.role: s};
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln()
+    ..writeln("import 'package:flutter/painting.dart';")
+    ..writeln("import '$foundationImport';")
+    ..writeln();
+  _writeDoc(buffer, classDescription, indent: '');
+  buffer
+    ..writeln('$classModifier $className {')
+    ..writeln('  /// The $className type scale.')
+    ..writeln(
+      '  static const ${contract.rootClass} scale = '
+      '${contract.rootClass}(',
+    );
+  for (final role in contract.roles) {
+    final v = byRole[role.name]!;
+    buffer.writeln('    ${role.name}: ${_textStyleLiteral(v)},');
+  }
+  buffer
+    ..writeln('  );')
+    ..writeln('}');
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
 }

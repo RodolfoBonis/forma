@@ -82,16 +82,16 @@ FormaBottomSheet.show(
                         children: [
                           Text(
                             'Detalhe do plantao selecionado',
-                            style: FormaTypography.body14.copyWith(
+                            style: context.forma.typography.bodyMd.copyWith(
                               color: Colors.grey[600],
                             ),
                           ),
                           const SizedBox(height: 16),
                           const Divider(),
                           const SizedBox(height: 12),
-                          _infoRow('Data', '8 de abril'),
+                          _infoRow(context, 'Data', '8 de abril'),
                           const SizedBox(height: 8),
-                          _infoRow('Horario', '08:00 - 20:00'),
+                          _infoRow(context, 'Horario', '08:00 - 20:00'),
                           const SizedBox(height: 24),
                           SizedBox(
                             width: double.infinity,
@@ -114,12 +114,13 @@ FormaBottomSheet.show(
   );
 }
 
-Widget _infoRow(String label, String value) {
+Widget _infoRow(BuildContext context, String label, String value) {
+  final style = context.forma.typography.bodyMd;
   return Row(
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Text(label, style: FormaTypography.body14),
-      Text(value, style: FormaTypography.body14),
+      Text(label, style: style),
+      Text(value, style: style),
     ],
   );
 }

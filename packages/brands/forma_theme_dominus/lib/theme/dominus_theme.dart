@@ -1,6 +1,7 @@
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_dominus/theme/dominus_legacy_colors.g.dart';
 import 'package:forma_theme_dominus/theme/dominus_semantic_colors.g.dart';
+import 'package:forma_theme_dominus/theme/dominus_type_scale.g.dart';
 import 'package:forma_theme_dominus/tokens/dominus_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,7 +20,7 @@ class DominusTheme {
     brightness: Brightness.dark,
     extension: DominusLegacyColors.dark,
     colors: DominusSemanticColors.dark,
-    fontFamily: 'Inter',
+    typography: DominusTypeScale.scale,
     seedColor: DominusColors.brandPrimary,
   );
 }

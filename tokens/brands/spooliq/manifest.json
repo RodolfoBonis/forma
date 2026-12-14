@@ -19,8 +19,22 @@
       "classModifier": "abstract final class"
     },
     "modes": [
-      { "name": "light", "member": "light", "source": "modes/light.json" },
-      { "name": "dark", "member": "dark", "source": "modes/dark.json" }
+      {
+        "name": "light",
+        "member": "light",
+        "source": "modes/light.json"
+      },
+      {
+        "name": "dark",
+        "member": "dark",
+        "source": "modes/dark.json"
+      }
     ]
+  },
+  "typography": {
+    "class": "SpooliqTypeScale",
+    "target": "lib/theme/spooliq_type_scale",
+    "source": "typography.json",
+    "classModifier": "abstract final class"
   }
 }

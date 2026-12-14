@@ -2,20 +2,18 @@ import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Typography story — displays the full FormaTypography scale.
+/// Typography story — displays the active brand's v4 [FormaTypeScale].
 GalleryComponent typographyComponent() {
   return GalleryComponent(
     'Typography',
     docs: const ComponentDocs(
       description:
-          'The FormaTypography type scale built on the Inter typeface, from '
-          'displayHero down to nav10. Reference styles directly from '
-          'forma_core '
-          '(e.g. FormaTypography.h1, FormaTypography.body14) when styling '
-          'text.',
+          'The Forma v4 type scale, named by role (displayHero → navLabel) '
+          'rather than by pixel size, read from the active theme via '
+          '`context.forma.typography`. Each brand bundles its own fonts.',
       codeSnippet: '''
-Text('Título', style: FormaTypography.h2);
-Text('Corpo', style: FormaTypography.body14);''',
+Text('Título', style: context.forma.typography.headingLg);
+Text('Corpo', style: context.forma.typography.bodyMd);''',
     ),
     useCases: [UseCase('Type Scale', (context, k) => const _TypographyScale())],
   );
@@ -26,25 +24,26 @@ class _TypographyScale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.forma.typography;
     final samples = <(String, TextStyle)>[
-      ('displayHero (52px)', FormaTypography.displayHero),
-      ('h1 (34px)', FormaTypography.h1),
-      ('h2 (26px)', FormaTypography.h2),
-      ('h3 (22px)', FormaTypography.h3),
-      ('h4 (20px)', FormaTypography.h4),
-      ('title18', FormaTypography.title18),
-      ('title16', FormaTypography.title16),
-      ('title15', FormaTypography.title15),
-      ('body16', FormaTypography.body16),
-      ('body14', FormaTypography.body14),
-      ('body14Medium', FormaTypography.body14Medium),
-      ('body13', FormaTypography.body13),
-      ('body13Bold', FormaTypography.body13Bold),
-      ('caption12', FormaTypography.caption12),
-      ('caption12Med', FormaTypography.caption12Med),
-      ('overline10', FormaTypography.overline10),
-      ('nav10', FormaTypography.nav10),
-      ('nav10Bold', FormaTypography.nav10Bold),
+      ('display', t.display),
+      ('headingXl', t.headingXl),
+      ('headingLg', t.headingLg),
+      ('headingMd', t.headingMd),
+      ('headingSm', t.headingSm),
+      ('titleLg', t.titleLg),
+      ('titleMd', t.titleMd),
+      ('titleSm', t.titleSm),
+      ('bodyLg', t.bodyLg),
+      ('bodyMd', t.bodyMd),
+      ('bodyMdStrong', t.bodyMdStrong),
+      ('bodySm', t.bodySm),
+      ('bodySmStrong', t.bodySmStrong),
+      ('caption', t.caption),
+      ('captionStrong', t.captionStrong),
+      ('overline', t.overline),
+      ('navLabel', t.navLabel),
+      ('navLabelStrong', t.navLabelStrong),
     ];
 
     return SingleChildScrollView(

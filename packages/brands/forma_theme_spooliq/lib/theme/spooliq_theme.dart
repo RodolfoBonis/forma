@@ -1,6 +1,7 @@
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_spooliq/theme/spooliq_legacy_colors.g.dart';
 import 'package:forma_theme_spooliq/theme/spooliq_semantic_colors.g.dart';
+import 'package:forma_theme_spooliq/theme/spooliq_type_scale.g.dart';
 import 'package:forma_theme_spooliq/tokens/spooliq_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,7 +38,7 @@ abstract final class SpooliqTheme {
     final base = FormaTheme.build(
       extension: c,
       colors: colors,
-      fontFamily: 'Inter',
+      typography: SpooliqTypeScale.scale,
       seedColor: SpooliqColors.primary500,
       brightness: brightness,
       shape: shape,
@@ -82,9 +83,12 @@ abstract final class SpooliqTheme {
       tooltipTheme: TooltipThemeData(
         waitDuration: const Duration(milliseconds: 400),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-        textStyle: TextStyle(
-          fontFamily: 'Inter',
-          fontSize: 12,
+        // Built from the generated scale so the tooltip renders in the
+        // bundled Inter (a bare `fontFamily: 'Inter'` resolves to the platform
+        // fallback, since the font registers as `packages/forma_theme_spooliq/
+        // Inter`). `caption` is 12/regular, matching the previous size and
+        // weight; only the colour changes per brightness.
+        textStyle: SpooliqTypeScale.scale.caption.copyWith(
           color: brightness == Brightness.light
               ? SpooliqColors.neutral0
               : SpooliqColors.neutral900,

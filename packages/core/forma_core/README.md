@@ -248,18 +248,29 @@ FormaStepIndicator(currentStep: 2, totalSteps: 4)
 | `sheet` | 28px | Bottom sheets |
 | `appIcon` | 54px | App icons |
 
-### Typography (`FormaTypography`)
+### Typography (`context.forma.typography`)
 
-| Style | Size | Weight |
-|-------|------|--------|
-| `displayHero` | 52px | Bold |
-| `h1` – `h4` | 34–20px | Bold |
-| `title18`, `title16`, `title15` | 18–15px | Bold |
-| `body16`, `body14`, `body13` | 16–13px | Regular |
-| `body14Medium`, `body13Bold` | 14–13px | Medium/Bold |
-| `caption12`, `caption12Med` | 12px | Regular/Medium |
-| `overline10` | 10px | Medium |
-| `nav10`, `nav10Bold` | 10px | Regular/Bold |
+Typography is a role-named v4 type scale (`FormaTypeScale`), read from a widget
+via `context.forma.typography` (e.g. `context.forma.typography.bodyMd`). Each
+brand defines its 18 roles once in `tokens/brands/<brand>/typography.json`, and
+the pipeline generates the brand's scale. A theme carries it when built with
+`FormaTheme.build(typography:)` (or a brand theme). The fonts are bundled by the
+brand package — nothing is fetched at runtime.
+
+| Role | Size | Weight |
+|------|------|--------|
+| `display` | 52px | Bold |
+| `headingXl` – `headingSm` | 34–20px | Bold |
+| `titleLg`, `titleMd`, `titleSm` | 18–15px | Bold/SemiBold |
+| `bodyLg`, `bodyMd`, `bodySm` | 16–13px | Regular |
+| `bodyMdStrong`, `bodySmStrong` | 14–13px | Medium/SemiBold |
+| `caption`, `captionStrong` | 12px | Regular/Medium |
+| `overline` | 10px | Medium |
+| `navLabel`, `navLabelStrong` | 10px | Regular/SemiBold |
+
+(Sizes shown for the Inter brands; each brand owns its own scale.) The legacy
+`FormaTypographyExtension` (read via `context.formaTypography`) stays as
+temporary scaffolding until components migrate off it.
 
 ### Durations (`FormaDurations`)
 

@@ -19,7 +19,17 @@
       "classModifier": "abstract final class"
     },
     "modes": [
-      { "name": "light", "member": "light", "source": "modes/light.json" }
+      {
+        "name": "light",
+        "member": "light",
+        "source": "modes/light.json"
+      }
     ]
+  },
+  "typography": {
+    "class": "PfTypeScale",
+    "target": "lib/theme/pf_type_scale",
+    "source": "typography.json",
+    "classModifier": "abstract final class"
   }
 }

@@ -23,7 +23,6 @@ dev_dependencies:
     sdk: flutter
   # Shared test harness: canonical fake theme, loadAppFonts, golden helpers.
   forma_testing: ^0.1.0
-  google_fonts: ^6.2.1
 
 flutter:
   uses-material-design: true

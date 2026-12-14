@@ -11,12 +11,12 @@ export 'src/theme/forma_shape_extension.dart';
 export 'src/theme/forma_theme.dart';
 export 'src/theme/forma_theme_data.dart';
 export 'src/theme/forma_theme_extension.dart';
+export 'src/theme/forma_type_scale.g.dart';
 export 'src/theme/forma_typography_extension.dart';
 // Tokens
 export 'src/tokens/forma_durations.dart';
 export 'src/tokens/forma_radius.dart';
 export 'src/tokens/forma_spacing.dart';
-export 'src/tokens/forma_typography.dart';
 // Utils
 export 'src/utils/forma_accessibility.dart';
 export 'src/utils/forma_screen.dart';

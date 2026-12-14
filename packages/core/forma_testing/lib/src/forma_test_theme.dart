@@ -57,19 +57,30 @@ abstract final class FormaTestTheme {
   /// `fromLegacy` composes the holder at runtime.
   static final FormaColors v4Colors = FormaColors.fromLegacy(colors);
 
-  /// Builds a [ThemeData] carrying [colors], a [FormaThemeData] (the fake
-  /// [v4Colors]), an Inter-based [FormaTypographyExtension], and—when [shape]
-  /// is supplied—a [FormaShapeExtension] (pass [FormaShapeExtension.desktop]
-  /// for the compact, pointer-first form).
+  /// The canonical fake v4 [FormaTypeScale].
   ///
-  /// `FormaTypographyExtension.fromFont('Inter')` returns a plain fallback type
-  /// scale when Google Fonts runtime fetching is disabled (the state tests run
-  /// in), so no network fetch happens.
+  /// Derived from the Inter-based legacy fake typography
+  /// ([FormaTypographyExtension.fromFont]) through [FormaTypeScale.fromLegacy],
+  /// so `context.forma.typography` is consistent with the legacy
+  /// [FormaTypographyExtension] the test theme registers. `final`, not `const`,
+  /// because `fromLegacy` composes it at runtime.
+  static final FormaTypeScale v4Typography = FormaTypeScale.fromLegacy(
+    FormaTypographyExtension.fromFont('Inter'),
+  );
+
+  /// Builds a [ThemeData] carrying [colors], a [FormaThemeData] (the fake
+  /// [v4Colors] and [v4Typography]), an Inter-based
+  /// [FormaTypographyExtension], and—when [shape] is supplied—a
+  /// [FormaShapeExtension] (pass [FormaShapeExtension.desktop] for the compact,
+  /// pointer-first form).
+  ///
+  /// `FormaTypographyExtension.fromFont('Inter')` returns plain `Inter`
+  /// [TextStyle]s; it performs no network fetch.
   static ThemeData data({FormaShapeExtension? shape}) {
     return ThemeData(
       extensions: <ThemeExtension<dynamic>>[
         colors,
-        FormaThemeData(colors: v4Colors),
+        FormaThemeData(colors: v4Colors, typography: v4Typography),
         FormaTypographyExtension.fromFont('Inter'),
         ?shape,
       ],

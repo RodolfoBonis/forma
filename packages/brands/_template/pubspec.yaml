@@ -20,3 +20,11 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # A scaffolded brand renders in a bundled font (no runtime fetch). The
+  # new:theme script copies fonts/Inter.ttf + its OFL licence from an existing
+  # brand package into the new one. Replace Inter with your brand's typeface
+  # (and add a typography.json to the token pipeline) when you have it.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: fonts/Inter.ttf

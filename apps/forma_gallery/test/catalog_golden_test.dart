@@ -1,9 +1,12 @@
 @Tags(<String>['golden'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forma_core/forma_core.dart';
 import 'package:forma_gallery/forma_gallery.dart';
 import 'package:forma_gallery/gallery_catalog.dart';
 import 'package:forma_gallery/gallery_themes.dart';
@@ -24,17 +27,7 @@ const Size _desktopSurface = Size(1280, 900);
 /// `<component name>` → `<use case name>` → reason. Nothing is dropped
 /// silently: each still registers a test that reports itself skipped (with the
 /// reason) via [markTestSkipped].
-const Map<String, Map<String, String>> _skips = <String, Map<String, String>>{
-  'Typography': <String, String>{
-    'Type Scale':
-        'Renders the legacy static FormaTypography, which is hard-wired to '
-        'GoogleFonts.inter and — unlike FormaTypographyExtension.fromFont — '
-        'has '
-        'no offline fallback, so it throws when google_fonts runtime fetching '
-        'is disabled in tests. Capturing it would require bundling Inter or a '
-        'library change (out of scope for the phase-0 safety net).',
-  },
-};
+const Map<String, Map<String, String>> _skips = <String, Map<String, String>>{};
 
 /// Pixel-golden baseline for every catalog use case, under every theme.
 ///
@@ -43,13 +36,11 @@ const Map<String, Map<String, String>> _skips = <String, Map<String, String>>{
 /// gallery's own [UseCaseHost] + [KnobsController]) and compares against a
 /// golden at `test/goldens/<theme>/<folder-path>/<component>__<use-case>.png`.
 ///
-/// Fonts: [loadAppFonts] registers the families declared in the gallery's test
-/// asset bundle, so Gestalar renders with its real bundled Fraunces + DM Sans.
-/// The Inter-based themes (Plantão Fácil, Dominus, SpoolIQ) resolve Inter
-/// through google_fonts, which is disabled in tests (see flutter_test_config)
-/// and falls back to a plain `fontFamily: 'Inter'` style, so Inter is
-/// registered under that family from `test/fonts/Inter.ttf` (a test-only copy,
-/// not shipped with the app).
+/// Fonts: [loadAppFonts] registers every family declared in the gallery's test
+/// asset bundle (its `FontManifest.json`). That now includes each brand's
+/// bundled Inter (`packages/forma_theme_*/Inter`) alongside Gestalar's Fraunces
+/// + DM Sans, so every theme renders with its real, package-bundled fonts and
+/// nothing is fetched or loaded from a test-only copy.
 void main() {
   setUpAll(() async {
     // Exact unless the run sets FORMA_GOLDEN_TOLERANCE_PERCENT (CI does: its
@@ -57,7 +48,6 @@ void main() {
     // generated the goldens).
     useFormaGoldenComparator();
     await loadAppFonts();
-    await loadFontFiles('Inter', <String>[_interFont]);
   });
 
   for (final theme in galleryThemes) {
@@ -84,10 +74,69 @@ void main() {
       reason: 'Delete these golden files: no story produces them any more.',
     );
   });
+
+  // A golden must never be recorded in a fallback font. Every font family a
+  // theme's v4 type scale (`context.forma.typography`) uses must be present in
+  // the loaded font manifest; `loadAppFonts` registers exactly the families in
+  // the gallery's `FontManifest.json`, so a family missing here would render in
+  // the platform fallback and bake the wrong glyphs into a golden.
+  testWidgets('every theme typography family is in the font manifest', (
+    tester,
+  ) async {
+    // Reading an asset is real I/O, so it must run outside the widget tester's
+    // fake-async zone (a bare await here never completes and the test times
+    // out). `loadAppFonts` above registers the families this manifest lists.
+    final manifestRaw = (await tester.runAsync(
+      () => rootBundle.loadString('FontManifest.json'),
+    ))!;
+    final families = <String>{
+      for (final entry in json.decode(manifestRaw) as List<dynamic>)
+        (entry as Map<String, dynamic>)['family'] as String,
+    };
+
+    for (final theme in galleryThemes) {
+      final scale = theme.data.extension<FormaThemeData>()?.typography;
+      expect(
+        scale,
+        isNotNull,
+        reason: '${theme.name} registers no FormaThemeData',
+      );
+      for (final style in _scaleStyles(scale!)) {
+        final family = style.fontFamily;
+        if (family == null) continue;
+        expect(
+          families,
+          contains(family),
+          reason:
+              '${theme.name}: typography family "$family" is not in the loaded '
+              'font manifest, so a golden would record it in a fallback font',
+        );
+      }
+    }
+  });
 }
 
-/// Test-only copy of the Inter variable font (SIL OFL, see Inter-OFL.txt).
-const String _interFont = 'test/fonts/Inter.ttf';
+/// The 18 `TextStyle`s of a [FormaTypeScale], for the font-manifest guard.
+List<TextStyle> _scaleStyles(FormaTypeScale s) => <TextStyle>[
+  s.display,
+  s.headingXl,
+  s.headingLg,
+  s.headingMd,
+  s.headingSm,
+  s.titleLg,
+  s.titleMd,
+  s.titleSm,
+  s.bodyLg,
+  s.bodyMd,
+  s.bodyMdStrong,
+  s.bodySm,
+  s.bodySmStrong,
+  s.caption,
+  s.captionStrong,
+  s.overline,
+  s.navLabel,
+  s.navLabelStrong,
+];
 
 /// Golden paths (relative to `test/`) that the registered stories produce.
 final Set<String> _expectedGoldens = <String>{};

@@ -232,6 +232,12 @@ const _brandManifest = '''
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" }
     ]
+  },
+  "typography": {
+    "class": "AcmeTypeScale",
+    "target": "lib/acme_type_scale",
+    "source": "typography.json",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -266,9 +272,60 @@ const _primitives = r'''
 
 Map<String, String> _fixture() => <String, String>{
   'tokens/contract/forma_contract.json': _realContract(),
+  'tokens/contract/forma_typography_contract.json': _realTypographyContract(),
   'tokens/core/manifest.json': _coreManifest,
   'tokens/core/scale.json': _scale,
   'tokens/brands/acme/manifest.json': _brandManifest,
   'tokens/brands/acme/primitives.json': _primitives,
   'tokens/brands/acme/modes/light.json': _modeJson(),
+  'tokens/brands/acme/typography.json': _typographyJson(),
+  // The brand package's pubspec + bundled font asset, so font validation (every
+  // declared family is bundled, with its asset on disk) passes.
+  'packages/brands/acme/pubspec.yaml':
+      'name: acme\n\nflutter:\n  fonts:\n    - family: Inter\n'
+      '      fonts:\n        - asset: fonts/Inter.ttf\n',
+  'packages/brands/acme/fonts/Inter.ttf': 'TTF-STUB',
 };
+
+/// The real v4 typography contract, read from the repo so the fixture never
+/// drifts from the shipped contract.
+String _realTypographyContract() => File(
+  p.join(
+    Directory.current.path,
+    '..',
+    '..',
+    'tokens',
+    'contract',
+    'forma_typography_contract.json',
+  ),
+).readAsStringSync();
+
+/// Builds an acme typography.json filling every contract role with an Inter
+/// style (family aliased to a declared fontFamily token).
+String _typographyJson() {
+  final contract = TypographyContract.fromJson(
+    jsonDecode(_realTypographyContract()) as Map<String, Object?>,
+    file: 'typography-contract',
+  );
+  final roles = <String, Object?>{r'$type': 'typography'};
+  for (final role in contract.roles) {
+    roles[role.name] = <String, Object?>{
+      r'$value': <String, Object?>{
+        'fontFamily': '{families.inter}',
+        'fontSize': <String, Object?>{'value': 16, 'unit': 'px'},
+        'fontWeight': 400,
+      },
+    };
+  }
+  final doc = <String, Object?>{
+    'families': <String, Object?>{
+      r'$type': 'fontFamily',
+      'inter': <String, Object?>{
+        r'$value': 'Inter',
+        r'$extensions': <String, Object?>{'com.forma.weightAxis': true},
+      },
+    },
+    'roles': roles,
+  };
+  return const JsonEncoder.withIndent('  ').convert(doc);
+}

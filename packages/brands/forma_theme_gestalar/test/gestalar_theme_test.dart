@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_gestalar/forma_theme_gestalar.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_legacy_colors.g.dart';
+import 'package:forma_theme_gestalar/theme/gestalar_type_scale.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// WCAG 2.x contrast ratio between two opaque colours, using Flutter's own
@@ -290,6 +291,44 @@ void main() {
       expect(t.title15.fontWeight, FontWeight.w600);
       expect(GestalarTypography.callout.fontSize, t.title15.fontSize);
     });
+
+    testWidgets('a bare family set on top of a theme style resolves inside '
+        'the brand package (copyWith and merge)', (tester) async {
+      // Gestalar's families opt into `com.forma.packageScoped`, so every style
+      // keeps its `package:` and a bare family named on top of it — through
+      // `copyWith(fontFamily:)` or a `DefaultTextStyle.merge` under the theme —
+      // is re-prefixed with the brand package, exactly as Gestalar rendered in
+      // 3.x. The trap this documents: `monospace` (or an app's own font) does
+      // not resolve, it becomes `packages/forma_theme_gestalar/<family>`.
+      // Holds for both the generated scale and the hand-written extra styles.
+      expect(
+        GestalarTypeScale.scale.bodyMd
+            .copyWith(fontFamily: 'monospace')
+            .fontFamily,
+        _pkgFamily('monospace'),
+      );
+      expect(
+        GestalarTypography.numericXl
+            .copyWith(fontFamily: 'monospace')
+            .fontFamily,
+        _pkgFamily('monospace'),
+      );
+
+      late TextStyle merged;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: GestalarTheme.light,
+          home: Builder(
+            builder: (context) {
+              final base = context.forma.typography.bodyMd;
+              merged = base.merge(const TextStyle(fontFamily: 'monospace'));
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(merged.fontFamily, _pkgFamily('monospace'));
+    });
   });
 
   group('WCAG AA contrast (text on surface)', () {
@@ -484,25 +523,9 @@ void main() {
     });
   });
 
-  group('No runtime font fetch', () {
-    test('building both themes performs no google_fonts fetch', () {
-      // `flutter_test_config.dart` leaves GoogleFonts runtime fetching at its
-      // production default (enabled) on purpose: if any typography slot
-      // resolved a family through google_fonts, building the theme would
-      // attempt a network fetch and throw here. A clean build proves the
-      // bundled fonts are the only source.
-      expect(() {
-        final light = GestalarTheme.light;
-        final dark = GestalarTheme.dark;
-        // Realise the registered typography + the Material TextTheme slots.
-        light.extension<FormaTypographyExtension>();
-        dark.extension<FormaTypographyExtension>();
-        expect(light.textTheme.bodyLarge, isNotNull);
-        expect(dark.textTheme.displayLarge, isNotNull);
-      }, returnsNormally);
-    });
-
-    test('every typography slot resolves to a bundled package family', () {
+  group('Bundled, package-resolved typography', () {
+    test('every typography slot resolves to a bundled package family (no '
+        'network family)', () {
       for (final theme in <ThemeData>[
         GestalarTheme.light,
         GestalarTheme.dark,
@@ -534,7 +557,33 @@ void main() {
             startsWith('packages/forma_theme_gestalar/'),
             reason: 'a slot resolved outside the bundled package fonts',
           );
+          // Each style pins its weight on the variable-font axis, so the
+          // correct weight renders without a network-fetched static face.
+          expect(style.fontVariations, isNotEmpty);
         }
+      }
+    });
+
+    testWidgets('context.forma.typography is the generated scale', (
+      tester,
+    ) async {
+      for (final theme in <ThemeData>[
+        GestalarTheme.light,
+        GestalarTheme.dark,
+      ]) {
+        late FormaTypeScale read;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Builder(
+              builder: (context) {
+                read = context.forma.typography;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        );
+        expect(read, GestalarTypeScale.scale);
       }
     });
   });
