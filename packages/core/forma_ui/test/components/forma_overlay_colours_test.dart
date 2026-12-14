@@ -8,7 +8,7 @@ import '../test_theme.dart';
 /// highlighted/selected option, the empty state, and a destructive menu item.
 /// Goldens capture every overlay closed, so none of this is covered there.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   Material raisedSurface(WidgetTester tester) => tester.widget<Material>(
     find.byWidgetPredicate(

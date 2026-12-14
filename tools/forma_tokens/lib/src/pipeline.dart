@@ -88,10 +88,6 @@ class _Computed {
 
   /// The expression for a required (non-nullable) field.
   String get requiredExpr => isMix ? '$baseExpr!' : baseExpr;
-
-  /// The expression for the given legacy slot (nullable slots drop the `!`).
-  String exprForLegacySlot(String slot) =>
-      isMix && optionalLegacySlots.contains(slot) ? baseExpr : requiredExpr;
 }
 
 /// A file the pipeline expects on disk, with its canonical contents.
@@ -162,7 +158,7 @@ class TokenPipeline {
     final contrastResults = <ContrastResult>[];
     final overrides = <AppliedOverride>[];
 
-    // 1. Contract (v4 grouped colour contract + legacy mapping).
+    // 1. Contract (v4 grouped colour contract).
     final contractFile = p.join(_tokensDir, 'contract', 'forma_contract.json');
     final colorContract = ColorContract.fromJson(
       _readJsonObject(contractFile),
@@ -170,7 +166,7 @@ class TokenPipeline {
     );
     final contract = colorContract.toValidationContract();
 
-    // 1b. Typography contract (v4 FormaTypeScale roles + legacy mapping).
+    // 1b. Typography contract (v4 FormaTypeScale roles).
     final typoContractFile = p.join(
       _tokensDir,
       'contract',
@@ -181,7 +177,7 @@ class TokenPipeline {
       file: _rel(typoContractFile),
     );
 
-    // 1c. Shape & density contract (v4 FormaShape/FormaDensity + legacy map).
+    // 1c. Shape & density contract (v4 FormaShape/FormaDensity).
     final shapeContractFile = p.join(
       _tokensDir,
       'contract',
@@ -231,7 +227,6 @@ class TokenPipeline {
           emitColorContractClasses(
             colorContract,
             sourcePath: _rel(contractFile),
-            foundationPackage: core.packageName,
           ),
         ),
       )
@@ -242,7 +237,6 @@ class TokenPipeline {
           emitTypeScaleContract(
             typoContract,
             sourcePath: _rel(typoContractFile),
-            foundationPackage: core.packageName,
           ),
         ),
       )
@@ -251,11 +245,7 @@ class TokenPipeline {
       ..add(
         GeneratedFile(
           _joinRel(core.packageDir, '${shapeContract.rootTarget}.g.dart'),
-          emitShapeContract(
-            shapeContract,
-            sourcePath: _rel(shapeContractFile),
-            foundationPackage: core.packageName,
-          ),
+          emitShapeContract(shapeContract, sourcePath: _rel(shapeContractFile)),
         ),
       );
 
@@ -304,13 +294,20 @@ class TokenPipeline {
       };
     }
 
-    // 4. Brand semantics (per mode): author v4, generate v4 + legacy holders.
+    // 4. Brand semantics (per mode): author v4, generate the v4 holders.
+    //
+    // While here, capture each brand mode's resolved v4 colour expressions and
+    // values, keyed brand -> mode member -> v4 path. The component tier (5d)
+    // reuses them: a component colour slot whose value aliases a v4 semantic
+    // path (e.g. the core `alertBanner.urgencySurface` default `feedback.danger
+    // .soft`) resolves, per brand mode, to that mode's semantic colour.
+    final brandSemanticExprs = <String, Map<String, Map<String, String>>>{};
+    final brandSemanticColors =
+        <String, Map<String, Map<String, ColorValue>>>{};
     for (final brand in brands) {
       final dir = p.join(_tokensDir, 'brands', brand.brand);
       final v4Members = <ColorsMember>[];
-      final legacyMembers = <SemanticMember>[];
       var v4NeedsColor = false;
-      var legacyNeedsColor = false;
 
       for (final mode in brand.semantics.modes) {
         final modeFile = p.join(dir, mode.source);
@@ -442,41 +439,14 @@ class TokenPipeline {
             descByPath: descByPath,
           ),
         );
-
-        // Legacy holder member (through the legacy mapping). Const-ness is
-        // computed only from the slots this holder emits, so a mix on a
-        // v4-only token (one no legacy slot maps to) does not force the legacy
-        // holder off `static const`.
-        final legacySlots = <SemanticSlotValue>[];
-        var legacyIsConst = true;
-        for (final legacySlot in colorContract.legacyOrder) {
-          final String path;
-          if (colorContract.legacyMap.containsKey(legacySlot)) {
-            path = colorContract.legacyMap[legacySlot]!;
-          } else {
-            // Legacy-only slot (e.g. urgencySurface): authored under its own
-            // name in the mode file.
-            path = legacySlot;
-          }
-          final c = computed[path]!;
-          if (c.needsColor) legacyNeedsColor = true;
-          if (c.isMix) legacyIsConst = false;
-          legacySlots.add(
-            SemanticSlotValue(
-              slot: legacySlot,
-              expr: c.exprForLegacySlot(legacySlot),
-              description: c.description,
-            ),
-          );
-        }
-        legacyMembers.add(
-          SemanticMember(
-            member: mode.member,
-            description: doc.description,
-            slots: legacySlots,
-            isConst: legacyIsConst,
-          ),
-        );
+        brandSemanticExprs.putIfAbsent(
+          brand.brand,
+          () => <String, Map<String, String>>{},
+        )[mode.member] = exprByPath;
+        brandSemanticColors.putIfAbsent(
+          brand.brand,
+          () => <String, Map<String, ColorValue>>{},
+        )[mode.member] = resolvedColors;
       }
 
       // Emit the v4 FormaColors holder.
@@ -499,35 +469,6 @@ class TokenPipeline {
           ),
         ),
       );
-
-      // Emit the legacy FormaThemeExtension holder (via the mapping).
-      final legacy = brand.semantics.legacy;
-      if (legacy != null) {
-        final legacyTarget = '${legacy.target}.g.dart';
-        files.add(
-          GeneratedFile(
-            _joinRel(brand.packageDir, legacyTarget),
-            emitSemanticHolder(
-              SemanticSpec(
-                className: legacy.className,
-                target: legacy.target,
-                classModifier: legacy.classModifier,
-                modes: brand.semantics.modes,
-              ),
-              sourcePath: 'tokens/brands/${brand.brand}/modes/*.json',
-              primitivesImport: brand.primitivesImport,
-              classDescription:
-                  'Generated legacy semantic colours (FormaThemeExtension) for '
-                  'the ${brand.brand} brand.\n\nGenerated from the v4 mode '
-                  'values through the contract legacy mapping. Kept as '
-                  'scaffolding the engine registers; components read '
-                  '`context.forma.colors`.',
-              members: legacyMembers,
-              needsColorImport: legacyNeedsColor,
-            ),
-          ),
-        );
-      }
     }
 
     // 5. Brand typography: one FormaTypeScale holder per brand.
@@ -885,6 +826,13 @@ class TokenPipeline {
     // classes, the FormaComponentDefaults core-defaults holder, and one holder
     // per brand. A brand with no components.json inherits the core defaults for
     // every slot; a brand with one may override any slot.
+    //
+    // A colour slot is per mode: its core default aliases a v4 semantic slot
+    // (e.g. `alertBanner.urgencySurface` -> `feedback.danger.soft`), so the
+    // core defaults holder derives from a `FormaColors` (a `resolve(colors)`
+    // method), and each brand holder exposes a `FormaComponents` per mode (like
+    // `<Prefix>SemanticColors.light`/`.dark`), resolving every colour slot
+    // against that mode's semantic colours. Non-colour slots stay mode-neutral.
     final componentsContractFile = p.join(
       _tokensDir,
       'contract',
@@ -895,31 +843,24 @@ class TokenPipeline {
       file: _rel(componentsContractFile),
     );
 
-    final coreComponents = <String, ParsedToken>{};
     const coreComponentsSource = 'tokens/core/components.json';
     final coreComponentsFile = p.join(_tokensDir, 'core', 'components.json');
-    _mergeComponentsDoc(
+    final coreAuthoring = _parseComponentsAuthoring(
       coreComponentsFile,
-      rootPath: 'components',
-      into: coreComponents,
       contract: componentsContract,
+      // The core document has no modes, so a per-mode colour-slot form there is
+      // a TokenError.
+      modeMembers: const <String>[],
+      isCore: true,
     );
-    final coreComponentsResolveMap = <String, ParsedToken>{
-      ...global,
-      ...coreComponents,
-    };
-    final coreComponentSlots = _resolveComponents(
+    final coreComponentSlots = _resolveCoreComponents(
       componentsContract,
-      tokens: coreComponents,
-      resolveMap: coreComponentsResolveMap,
+      authoring: coreAuthoring,
+      global: global,
       refs: refs,
-      file: coreComponentsSource,
-      fallback: null,
-      // The core document is not a brand; '' is a sentinel absent from
-      // [brandRoots], so a core slot aliasing any brand token is rejected.
-      brandRoot: '',
+      v4Paths: colorContract.v4Paths.toSet(),
       brandRoots: brandRoots,
-      brandName: '<core>',
+      file: coreComponentsSource,
     );
 
     files
@@ -938,36 +879,33 @@ class TokenPipeline {
             core.packageDir,
             '${componentsContract.defaultsTarget}.g.dart',
           ),
-          emitComponentsHolder(
+          emitComponentsDefaults(
             componentsContract,
-            className: componentsContract.defaultsClass,
-            classModifier: 'abstract final class',
             sourcePath: coreComponentsSource,
             classDescription:
                 'The generated Forma v4 component-token defaults.\n\nThe '
                 'shared core values every brand inherits unless it overrides '
-                'them, and the fallback the theme engine uses when a theme '
-                'supplies no component tokens. Authored under '
-                'tokens/core/components.json.',
-            foundationImports: <String>{
-              'package:${core.packageName}/src/theme/forma_components.g.dart',
-              ..._componentAliasImports(coreComponentSlots),
-            }.toList(),
-            needsMaterialImport: _componentsNeedMaterialUi(coreComponentSlots),
-            exprByComponentSlot: _componentExprs(coreComponentSlots),
+                'them. A colour slot default may alias a v4 semantic colour, '
+                'so the defaults are produced by [resolve] from a '
+                '`FormaColors`. Authored under tokens/core/components.json.',
+            imports: _coreComponentImports(
+              coreComponentSlots,
+              foundationImport:
+                  'package:${core.packageName}/${core.packageName}.dart',
+            ),
+            exprByComponentSlot: _coreComponentExprs(coreComponentSlots),
           ),
         ),
       );
-    _addComponentsResolved(
-      resolved,
-      prefix: 'components.core',
-      slots: coreComponentSlots,
-    );
+    _addCoreComponentsResolved(resolved, slots: coreComponentSlots);
 
     for (final brand in brands) {
-      final brandComponents = <String, ParsedToken>{};
       final source = brand.components.source;
+      final modeMembers = <String>[
+        for (final m in brand.semantics.modes) m.member,
+      ];
       var brandFile = coreComponentsSource;
+      var brandAuthoring = const <String, Map<String, _SlotAuthoring>>{};
       if (source != null) {
         // A declared source must exist; a missing one must fail, not silently
         // fall back to the core defaults.
@@ -980,11 +918,11 @@ class TokenPipeline {
           );
         }
         brandFile = _rel(path);
-        _mergeComponentsDoc(
+        brandAuthoring = _parseComponentsAuthoring(
           path,
-          rootPath: '${brand.primitives.root}Components',
-          into: brandComponents,
           contract: componentsContract,
+          modeMembers: modeMembers,
+          isCore: false,
         );
       } else {
         // The reverse: a components.json left in the brand directory while the
@@ -1005,17 +943,19 @@ class TokenPipeline {
           );
         }
       }
-      final brandResolveMap = <String, ParsedToken>{
-        ...global,
-        ...brandComponents,
-      };
-      final slots = _resolveComponents(
+      final perMode = _resolveBrandComponents(
         componentsContract,
-        tokens: brandComponents,
-        resolveMap: brandResolveMap,
+        authoring: brandAuthoring,
+        coreSlots: coreComponentSlots,
+        modeMembers: modeMembers,
+        semanticExprByMode: brandSemanticExprs[brand.brand] ?? const {},
+        semanticColorsByMode: brandSemanticColors[brand.brand] ?? const {},
+        global: global,
         refs: refs,
+        v4Paths: colorContract.v4Paths.toSet(),
+        primitivesClass: brand.primitives.className,
+        primitivesImport: brand.primitivesImport,
         file: brandFile,
-        fallback: coreComponentSlots,
         brandRoot: brand.primitives.root,
         brandRoots: brandRoots,
         brandName: brand.brand,
@@ -1023,7 +963,7 @@ class TokenPipeline {
       files.add(
         GeneratedFile(
           _joinRel(brand.packageDir, '${brand.components.target}.g.dart'),
-          emitComponentsHolder(
+          emitComponentsBrandHolder(
             componentsContract,
             className: brand.components.className,
             classModifier: brand.components.classModifier,
@@ -1031,21 +971,23 @@ class TokenPipeline {
             classDescription:
                 'Generated v4 component tokens '
                 '(${componentsContract.aggregateClass}) for the '
-                '${brand.brand} brand.\n\nRead them via '
+                '${brand.brand} brand, one per mode.\n\nRead them via '
                 '`context.forma.components`.',
-            foundationImports: <String>{
-              'package:${core.packageName}/${core.packageName}.dart',
-              ..._componentAliasImports(slots),
-            }.toList(),
-            needsMaterialImport: _componentsNeedMaterialUi(slots),
-            exprByComponentSlot: _componentExprs(slots),
+            imports: _brandComponentImports(
+              perMode,
+              foundationImport:
+                  'package:${core.packageName}/${core.packageName}.dart',
+            ),
+            modeMembers: modeMembers,
+            exprByModeComponentSlot: _brandComponentExprs(perMode),
+            constByMember: _brandComponentConst(perMode),
           ),
         ),
       );
-      _addComponentsResolved(
+      _addBrandComponentsResolved(
         resolved,
-        prefix: 'components.${brand.brand}',
-        slots: slots,
+        brand: brand.brand,
+        perMode: perMode,
       );
     }
 
@@ -1078,9 +1020,8 @@ class TokenPipeline {
     );
   }
 
-  /// Parses a v4 mode file into a flat `v4 path -> token` map (plus any
-  /// legacy-only top-level slots), the doc-level `$extensions` (contrast
-  /// waivers) and `$description`.
+  /// Parses a v4 mode file into a flat `v4 path -> token` map, the doc-level
+  /// `$extensions` (contrast waivers) and `$description`.
   _V4Mode _parseV4Mode(Map<String, Object?> json, {required String file}) {
     _validateModeExtensions(json, file: file, isRoot: true);
     // Reuse the nested token walker: it mounts tokens under a sentinel root,
@@ -2503,55 +2444,39 @@ class TokenPipeline {
     });
   }
 
-  /// Parses a core/brand components document with the shared token walker (so
-  /// `$type` inheritance applies and each slot's value is parsed), validates
-  /// its group/slot structure against [contract], rejects any `com.forma.*`
-  /// extension (components files read none), and merges it into [into] mounted
-  /// under [rootPath].
-  void _mergeComponentsDoc(
+  /// Parses a core/brand components document into
+  /// `field -> slot ->` [_SlotAuthoring] (a single token, or — for a colour
+  /// slot in a brand document — a per-mode map). Validates the component and
+  /// slot names against [contract], that only a colour slot may be authored per
+  /// mode (and never in the core document, which has no modes), that each
+  /// per-mode member is one of [modeMembers], and that every authored leaf
+  /// carries a `$value` (a leaf the generic walker would otherwise drop,
+  /// silently inheriting the core default).
+  Map<String, Map<String, _SlotAuthoring>> _parseComponentsAuthoring(
     String file, {
-    required String rootPath,
-    required Map<String, ParsedToken> into,
     required ComponentsContract contract,
+    required List<String> modeMembers,
+    required bool isCore,
   }) {
     final rel = _rel(file);
     final json = _readJsonObject(file);
-    // Validate the full component/slot structure before the generic walker
-    // runs: the walker keys tokens by their leaf segment, so a misspelt
-    // component or a slot authored with no $value would otherwise be silently
-    // dropped and the slot would inherit the core default rather than failing.
-    _validateComponentsStructure(json, file: rel, contract: contract);
     _rejectFormaExtensions(json, file: rel, path: '');
-    final parsed = parseTokenDocument(json, rootPath: rootPath, file: rel);
-    for (final entry in parsed.entries) {
-      into[entry.key] = entry.value;
-    }
-  }
-
-  /// Validates a components document's component groups and their slots against
-  /// [contract] on the full path, rejecting an unknown component, an unknown
-  /// slot, a component that is itself a token, and a known slot that carries no
-  /// `$value` (which the generic walker would treat as an empty group and drop,
-  /// silently inheriting the core default).
-  void _validateComponentsStructure(
-    Map<String, Object?> json, {
-    required String file,
-    required ComponentsContract contract,
-  }) {
     final byField = <String, ComponentDef>{
       for (final c in contract.components) c.field: c,
     };
+    final slotOf = <String, Map<String, ComponentSlot>>{
+      for (final c in contract.components)
+        c.field: {for (final s in c.slots) s.name: s},
+    };
+
     for (final entry in json.entries) {
       final key = entry.key;
       if (key.startsWith(r'$')) {
-        // Only document metadata is allowed at the root; a stray `$value` (or
-        // `$type`, `$deprecated`, …) would otherwise be silently ignored, so a
-        // top-level token authored by mistake would vanish rather than fail.
         if (key != r'$description' && key != r'$extensions') {
           throw TokenError(
             'unexpected top-level key "$key" in a components document (only '
             r'$description and $extensions are allowed at the root)',
-            file: file,
+            file: rel,
             path: key,
           );
         }
@@ -2562,50 +2487,120 @@ class TokenPipeline {
         throw TokenError(
           'unknown component "$key" (expected one of '
           '${contract.fieldNames.join(', ')})',
-          file: file,
+          file: rel,
           path: key,
         );
       }
-      final group = _asComponentsObject(entry.value, path: key, file: file);
+      final group = _asComponentsObject(entry.value, path: key, file: rel);
       if (group.containsKey(r'$value')) {
         throw TokenError(
           'component "$key" must be a group of slots, not a token',
-          file: file,
+          file: rel,
           path: key,
         );
       }
-      final slotNames = comp.slotNames.toSet();
       for (final slotEntry in group.entries) {
         final slotKey = slotEntry.key;
         if (slotKey.startsWith(r'$')) continue;
-        if (!slotNames.contains(slotKey)) {
+        final slot = slotOf[key]![slotKey];
+        if (slot == null) {
           throw TokenError(
             'unknown component slot "$slotKey" in "$key" (expected one of '
             '${comp.slotNames.join(', ')})',
-            file: file,
+            file: rel,
             path: '$key.$slotKey',
           );
         }
-        final slotVal = slotEntry.value;
-        if (slotVal is! Map<String, Object?>) {
+        final slotVal = _asComponentsObject(
+          slotEntry.value,
+          path: '$key.$slotKey',
+          file: rel,
+        );
+        if (slotVal.containsKey(r'$value')) continue;
+        // No $value: a per-mode colour map.
+        if (slot.type != TokenType.color) {
           throw TokenError(
-            'component slot "$key.$slotKey" must be a token object with a '
+            'component slot "$key.$slotKey" is a ${slot.type.wire}; only a '
+            'colour slot may be authored per mode, so it must carry a single '
             r'$value',
-            file: file,
+            file: rel,
             path: '$key.$slotKey',
           );
         }
-        if (!slotVal.containsKey(r'$value')) {
+        if (isCore) {
           throw TokenError(
-            'component slot "$key.$slotKey" must carry a \$value (an empty '
-            'object or one with only metadata would silently inherit the core '
-            'default)',
-            file: file,
+            'the core components document has no modes, so colour slot '
+            '"$key.$slotKey" must carry a single \$value, not a per-mode map',
+            file: rel,
             path: '$key.$slotKey',
           );
+        }
+        final modeKeys = slotVal.keys
+            .where((k) => !k.startsWith(r'$'))
+            .toList();
+        if (modeKeys.isEmpty) {
+          throw TokenError(
+            'component slot "$key.$slotKey" must carry a \$value or a '
+            'non-empty per-mode map',
+            file: rel,
+            path: '$key.$slotKey',
+          );
+        }
+        for (final mode in modeKeys) {
+          if (!modeMembers.contains(mode)) {
+            throw TokenError(
+              'component slot "$key.$slotKey" names mode "$mode", which is not '
+              'a mode of this brand (${modeMembers.join(', ')})',
+              file: rel,
+              path: '$key.$slotKey.$mode',
+            );
+          }
+          final modeVal = _asComponentsObject(
+            slotVal[mode],
+            path: '$key.$slotKey.$mode',
+            file: rel,
+          );
+          if (!modeVal.containsKey(r'$value')) {
+            throw TokenError(
+              'component slot "$key.$slotKey.$mode" must carry a \$value',
+              file: rel,
+              path: '$key.$slotKey.$mode',
+            );
+          }
         }
       }
     }
+
+    // Parse with the shared walker, then classify each leaf by its depth: a
+    // single value mounts at `c.field.slot`, a per-mode value at
+    // `c.field.slot.member`.
+    final parsed = parseTokenDocument(json, rootPath: 'c', file: rel);
+    final single = <String, Map<String, ParsedToken>>{};
+    final perMode = <String, Map<String, Map<String, ParsedToken>>>{};
+    parsed.forEach((path, token) {
+      final seg = path.split('.');
+      final field = seg[1];
+      final slot = seg[2];
+      if (seg.length == 3) {
+        (single[field] ??= <String, ParsedToken>{})[slot] = token;
+      } else {
+        ((perMode[field] ??= <String, Map<String, ParsedToken>>{})[slot] ??=
+                <String, ParsedToken>{})[seg[3]] =
+            token;
+      }
+    });
+    final out = <String, Map<String, _SlotAuthoring>>{};
+    for (final field in <String>{...single.keys, ...perMode.keys}) {
+      final slots = <String, _SlotAuthoring>{};
+      single[field]?.forEach((slot, tok) {
+        slots[slot] = _SlotAuthoring(single: tok);
+      });
+      perMode[field]?.forEach((slot, byMode) {
+        slots[slot] = _SlotAuthoring(byMode: byMode);
+      });
+      out[field] = slots;
+    }
+    return out;
   }
 
   Map<String, Object?> _asComponentsObject(
@@ -2623,153 +2618,414 @@ class TokenPipeline {
     return value;
   }
 
-  /// Resolves every component's every slot from an authored components
-  /// document, keyed by component field then slot name.
-  ///
-  /// A slot the document does not author falls back to [fallback] (the core
-  /// defaults) when given, or is a [TokenError] when there is no fallback (the
-  /// core document itself must be complete). A slot's authored `$type` must
-  /// match its contract type; a dimension must be finite and non-negative; a
-  /// fontWeight literal must be a Flutter `FontWeight` constant. A slot that
-  /// aliases a token emits a reference to the generated class that owns it (and
-  /// pulls that class's import); every other value emits a literal.
-  Map<String, Map<String, _ComponentSlotValue>> _resolveComponents(
-    ComponentsContract contract, {
-    required Map<String, ParsedToken> tokens,
-    required Map<String, ParsedToken> resolveMap,
+  /// The v4 semantic path a colour slot's [tok] aliases, or `null` when it is
+  /// not a colour slot, not an alias, or aliases a non-semantic (primitive)
+  /// target. A semantic alias resolves per brand mode, not to a fixed value.
+  String? _semanticAliasTarget(
+    ParsedToken tok, {
+    required ComponentSlot slot,
+    required Set<String> v4Paths,
+  }) {
+    if (slot.type != TokenType.color || !tok.isAlias) return null;
+    final target = tok.alias!.target;
+    return v4Paths.contains(target) ? target : null;
+  }
+
+  /// Resolves a single authored component token to a concrete Dart expression,
+  /// value and alias chain (and the import a reference needs). A colour slot
+  /// aliasing a v4 semantic path must be handled by the caller (via
+  /// [_semanticAliasTarget]) before this runs.
+  /// Rejects an authored token whose `$type` does not match the slot's contract
+  /// type. Checked before the semantic-alias branch, so a colour slot aliasing
+  /// a v4 semantic path cannot carry the wrong `$type`.
+  void _assertSlotType(
+    ParsedToken tok,
+    ComponentSlot slot, {
+    required String file,
+    required String path,
+  }) {
+    if (tok.type != slot.type) {
+      throw TokenError(
+        'component slot "$path" has \$type "${tok.type.wire}", but it must be '
+        'a ${slot.type.wire}',
+        file: file,
+        path: path,
+      );
+    }
+  }
+
+  _ConcreteSlot _resolveConcreteToken(
+    ComponentSlot slot,
+    ParsedToken tok, {
+    required Map<String, ParsedToken> global,
     required DartRefs refs,
     required String file,
-    required Map<String, Map<String, _ComponentSlotValue>>? fallback,
+    required String path,
     required String brandRoot,
     required Set<String> brandRoots,
     required String brandName,
   }) {
-    // Index authored tokens by [component field][slot name] — the two trailing
-    // path segments under the mount root (structure already validated).
-    final byComponent = <String, Map<String, ParsedToken>>{};
-    for (final entry in tokens.entries) {
-      final segments = entry.key.split('.');
-      final field = segments[segments.length - 2];
-      final slot = segments.last;
-      (byComponent[field] ??= <String, ParsedToken>{})[slot] = entry.value;
+    _assertSlotType(tok, slot, file: file, path: path);
+    if (tok.isAlias) {
+      final target = tok.alias!.target;
+      _assertSameBrand(
+        target,
+        brandRoot: brandRoot,
+        brandRoots: brandRoots,
+        brandName: brandName,
+        file: file,
+        slotPath: path,
+      );
+      final resolvable =
+          global.containsKey(target) || refs.tryRefFor(target) != null;
+      if (!resolvable) {
+        throw TokenError(
+          slot.type == TokenType.color
+              ? 'component colour slot "$path" aliases "{$target}", which is '
+                    'neither a brand primitive nor a v4 semantic colour'
+              : 'component slot "$path" aliases "{$target}", which does not '
+                    'exist',
+          file: file,
+          path: path,
+        );
+      }
     }
+    final map = <String, ParsedToken>{...global, tok.path: tok};
+    final resolved = resolveToken(tok.path, map);
+    final value = resolved.value;
+    final chain = resolved.aliasChain.map((t) => '{$t}').toList();
+    final ref = tok.isAlias ? refs.tryRefFor(tok.alias!.target) : null;
+    // The literal still runs (so an out-of-range aliased value is rejected);
+    // an aliased slot emits the reference instead.
+    final literal = slot.kind.literal(value, file: file, path: path);
+    return _ConcreteSlot(
+      expr: ref ?? literal,
+      value: value,
+      chain: chain,
+      aliasImport: ref != null ? refs.importFor(tok.alias!.target) : null,
+    );
+  }
 
-    final out = <String, Map<String, _ComponentSlotValue>>{};
+  /// Resolves the core defaults: every slot must be authored with a single
+  /// value (there is no fallback). A colour slot aliasing a v4 semantic path is
+  /// recorded as deferred (resolved later against a `FormaColors`).
+  Map<String, Map<String, _CoreComponentSlot>> _resolveCoreComponents(
+    ComponentsContract contract, {
+    required Map<String, Map<String, _SlotAuthoring>> authoring,
+    required Map<String, ParsedToken> global,
+    required DartRefs refs,
+    required Set<String> v4Paths,
+    required Set<String> brandRoots,
+    required String file,
+  }) {
+    final out = <String, Map<String, _CoreComponentSlot>>{};
     for (final comp in contract.components) {
-      final resolvedSlots = <String, _ComponentSlotValue>{};
+      final slots = <String, _CoreComponentSlot>{};
       for (final slot in comp.slots) {
         final path = '${comp.field}.${slot.name}';
-        final token = byComponent[comp.field]?[slot.name];
-        if (token == null) {
-          final fb = fallback?[comp.field]?[slot.name];
-          if (fb == null) {
-            throw TokenError(
-              'components is missing slot "$path"',
-              file: file,
-              path: path,
-            );
-          }
-          resolvedSlots[slot.name] = fb;
-          continue;
-        }
-        if (token.type != slot.type) {
+        final authored = authoring[comp.field]?[slot.name];
+        if (authored?.single == null) {
           throw TokenError(
-            'component slot "$path" has \$type "${token.type.wire}", but it '
-            'must be a ${slot.type.wire}',
+            'the core components document is missing slot "$path" (a single '
+            r'$value)',
             file: file,
             path: path,
           );
         }
-        if (token.isAlias) {
-          _assertSameBrand(
-            token.alias!.target,
-            brandRoot: brandRoot,
-            brandRoots: brandRoots,
-            brandName: brandName,
-            file: file,
-            slotPath: path,
+        final tok = authored!.single!;
+        _assertSlotType(tok, slot, file: file, path: path);
+        final semantic = _semanticAliasTarget(
+          tok,
+          slot: slot,
+          v4Paths: v4Paths,
+        );
+        if (semantic != null) {
+          slots[slot.name] = _CoreComponentSlot(
+            type: slot.type,
+            semanticPath: semantic,
           );
+          continue;
         }
-        final resolved = resolveToken(token.path, resolveMap);
-        final value = resolved.value;
-        final chain = resolved.aliasChain.map((t) => '{$t}').toList();
-        final ref = token.isAlias ? refs.tryRefFor(token.alias!.target) : null;
-        // The slot's type is one of componentSlotKinds (the contract rejects
-        // any other), so the table's literal emitter validates the resolved
-        // value and renders it. An aliased slot emits a reference to the
-        // generated class that owns the target (pulling that class's import)
-        // instead of the literal; the literal still runs, so an aliased value
-        // out of range for the type is rejected too.
-        final literal = slot.kind.literal(value, file: file, path: path);
-        final String expr;
-        final String? aliasImport;
-        if (ref != null) {
-          expr = ref;
-          aliasImport = refs.importFor(token.alias!.target);
-        } else {
-          expr = literal;
-          aliasImport = null;
-        }
-        resolvedSlots[slot.name] = _ComponentSlotValue(
-          expr: expr,
-          value: value,
-          chain: chain,
-          aliasImport: aliasImport,
+        final c = _resolveConcreteToken(
+          slot,
+          tok,
+          global: global,
+          refs: refs,
+          file: file,
+          path: path,
+          // The core document is not a brand; '' is absent from brandRoots, so
+          // a core slot aliasing any brand token is rejected.
+          brandRoot: '',
+          brandRoots: brandRoots,
+          brandName: '<core>',
+        );
+        slots[slot.name] = _CoreComponentSlot(
+          type: slot.type,
+          expr: c.expr,
+          value: c.value,
+          chain: c.chain,
+          aliasImport: c.aliasImport,
         );
       }
-      out[comp.field] = resolvedSlots;
+      out[comp.field] = slots;
     }
     return out;
   }
 
-  /// The component field -> slot name -> Dart expression map the holder emitter
-  /// needs.
-  Map<String, Map<String, String>> _componentExprs(
-    Map<String, Map<String, _ComponentSlotValue>> slots,
+  /// Resolves a brand's components for every mode: `member -> field -> slot ->`
+  /// a concrete value. A colour slot resolves per mode (from the brand override
+  /// or, inherited, the core default); when its value aliases a v4 semantic
+  /// path it takes that mode's semantic colour. Non-colour slots resolve once
+  /// and repeat across modes.
+  Map<String, Map<String, Map<String, _ConcreteSlot>>> _resolveBrandComponents(
+    ComponentsContract contract, {
+    required Map<String, Map<String, _SlotAuthoring>> authoring,
+    required Map<String, Map<String, _CoreComponentSlot>> coreSlots,
+    required List<String> modeMembers,
+    required Map<String, Map<String, String>> semanticExprByMode,
+    required Map<String, Map<String, ColorValue>> semanticColorsByMode,
+    required Map<String, ParsedToken> global,
+    required DartRefs refs,
+    required Set<String> v4Paths,
+    required String primitivesClass,
+    required String primitivesImport,
+    required String file,
+    required String brandRoot,
+    required Set<String> brandRoots,
+    required String brandName,
+  }) {
+    final out = <String, Map<String, Map<String, _ConcreteSlot>>>{};
+    for (final member in modeMembers) {
+      final byField = <String, Map<String, _ConcreteSlot>>{};
+      for (final comp in contract.components) {
+        final bySlot = <String, _ConcreteSlot>{};
+        for (final slot in comp.slots) {
+          final path = '${comp.field}.${slot.name}';
+          final authored = authoring[comp.field]?[slot.name];
+          final tok = authored == null
+              ? null
+              : (authored.byMode != null
+                    ? authored.byMode![member]
+                    : authored.single);
+          if (tok == null) {
+            // Inherit the core default.
+            final core = coreSlots[comp.field]![slot.name]!;
+            bySlot[slot.name] = core.semanticPath != null
+                ? _semanticConcrete(
+                    core.semanticPath!,
+                    member: member,
+                    semanticExprByMode: semanticExprByMode,
+                    semanticColorsByMode: semanticColorsByMode,
+                    primitivesClass: primitivesClass,
+                    primitivesImport: primitivesImport,
+                    brandName: brandName,
+                    file: file,
+                    slotPath: path,
+                  )
+                : _ConcreteSlot(
+                    expr: core.expr!,
+                    value: core.value!,
+                    chain: core.chain,
+                    aliasImport: core.aliasImport,
+                  );
+            continue;
+          }
+          _assertSlotType(tok, slot, file: file, path: path);
+          final semantic = _semanticAliasTarget(
+            tok,
+            slot: slot,
+            v4Paths: v4Paths,
+          );
+          bySlot[slot.name] = semantic != null
+              ? _semanticConcrete(
+                  semantic,
+                  member: member,
+                  semanticExprByMode: semanticExprByMode,
+                  semanticColorsByMode: semanticColorsByMode,
+                  primitivesClass: primitivesClass,
+                  primitivesImport: primitivesImport,
+                  brandName: brandName,
+                  file: file,
+                  slotPath: path,
+                )
+              : _resolveConcreteToken(
+                  slot,
+                  tok,
+                  global: global,
+                  refs: refs,
+                  file: file,
+                  path: path,
+                  brandRoot: brandRoot,
+                  brandRoots: brandRoots,
+                  brandName: brandName,
+                );
+        }
+        byField[comp.field] = bySlot;
+      }
+      out[member] = byField;
+    }
+    return out;
+  }
+
+  /// Resolves a v4 semantic [path] to the concrete colour brand [member] maps
+  /// it to (expression + value), captured while generating the colour holders.
+  _ConcreteSlot _semanticConcrete(
+    String path, {
+    required String member,
+    required Map<String, Map<String, String>> semanticExprByMode,
+    required Map<String, Map<String, ColorValue>> semanticColorsByMode,
+    required String primitivesClass,
+    required String primitivesImport,
+    required String brandName,
+    required String file,
+    required String slotPath,
+  }) {
+    final expr = semanticExprByMode[member]?[path];
+    final value = semanticColorsByMode[member]?[path];
+    if (expr == null || value == null) {
+      throw TokenError(
+        'component colour slot "$slotPath" resolves to the v4 semantic colour '
+        '"$path" for mode "$member", but brand "$brandName" does not define it',
+        file: file,
+        path: slotPath,
+      );
+    }
+    // The semantic expression references the brand primitives class (e.g.
+    // `${primitivesClass}.x`, or a Color.lerp of two) or is a raw Color
+    // literal; include the primitives import when the former.
+    return _ConcreteSlot(
+      expr: expr,
+      value: value,
+      chain: <String>['{$path}'],
+      aliasImport: expr.contains('$primitivesClass.') ? primitivesImport : null,
+    );
+  }
+
+  /// `field -> slot -> Dart expression` for the core defaults holder: a
+  /// semantic-deferred colour slot reads `colors.<path>`, every other slot its
+  /// resolved literal/reference.
+  Map<String, Map<String, String>> _coreComponentExprs(
+    Map<String, Map<String, _CoreComponentSlot>> slots,
   ) => <String, Map<String, String>>{
     for (final field in slots.keys)
       field: <String, String>{
-        for (final entry in slots[field]!.entries) entry.key: entry.value.expr,
+        for (final entry in slots[field]!.entries)
+          entry.key: entry.value.semanticPath != null
+              ? 'colors.${entry.value.semanticPath}'
+              : entry.value.expr!,
       },
   };
 
-  /// Whether any resolved slot emits a literal that names a Flutter type (a
-  /// `FontWeight.wNNN` or a `Color(0x...)`), so the holder must import
-  /// `material_ui`. A `Duration(...)` or a numeric literal needs no import, and
-  /// an aliased slot pulls its own import via [_componentAliasImports].
-  bool _componentsNeedMaterialUi(
-    Map<String, Map<String, _ComponentSlotValue>> slots,
-  ) => slots.values.any(
-    (m) => m.values.any(
-      (v) => v.expr.startsWith('FontWeight.') || v.expr.startsWith('Color('),
-    ),
-  );
+  /// The imports the core defaults holder needs: the foundation barrel, plus
+  /// `material_ui` for a Flutter-typed literal, plus any aliased slot's import.
+  List<String> _coreComponentImports(
+    Map<String, Map<String, _CoreComponentSlot>> slots, {
+    required String foundationImport,
+  }) {
+    final out = <String>{foundationImport};
+    for (final m in slots.values) {
+      for (final v in m.values) {
+        if (v.aliasImport != null) out.add(v.aliasImport!);
+        final e = v.expr;
+        if (e != null && _exprNeedsMaterial(e)) {
+          out.add('package:material_ui/material_ui.dart');
+        }
+      }
+    }
+    return out.toList()..sort();
+  }
 
-  /// Every `package:` import an aliased slot value references, derived from the
-  /// generated class that owns the alias target (never from a class name in the
-  /// emitted expression).
-  Set<String> _componentAliasImports(
-    Map<String, Map<String, _ComponentSlotValue>> slots,
-  ) => <String>{
-    for (final m in slots.values)
-      for (final v in m.values)
-        if (v.aliasImport != null) v.aliasImport!,
+  /// `member -> field -> slot -> Dart expression` for a brand holder.
+  Map<String, Map<String, Map<String, String>>> _brandComponentExprs(
+    Map<String, Map<String, Map<String, _ConcreteSlot>>> perMode,
+  ) => <String, Map<String, Map<String, String>>>{
+    for (final member in perMode.keys)
+      member: <String, Map<String, String>>{
+        for (final field in perMode[member]!.keys)
+          field: <String, String>{
+            for (final entry in perMode[member]![field]!.entries)
+              entry.key: entry.value.expr,
+          },
+      },
   };
 
-  /// Writes the resolved component [slots] into the resolved-tokens accumulator
-  /// under `<prefix>.<component>.<slot>`.
-  void _addComponentsResolved(
+  /// Whether each brand-holder member can be `static const`: it cannot when any
+  /// slot expression is a runtime `Color.lerp` (a semantic colour mix).
+  Map<String, bool> _brandComponentConst(
+    Map<String, Map<String, Map<String, _ConcreteSlot>>> perMode,
+  ) => <String, bool>{
+    for (final member in perMode.keys)
+      member: !perMode[member]!.values.any(
+        (byField) => byField.values.any((v) => v.expr.contains('Color.lerp(')),
+      ),
+  };
+
+  /// The imports a brand holder needs across every mode.
+  List<String> _brandComponentImports(
+    Map<String, Map<String, Map<String, _ConcreteSlot>>> perMode, {
+    required String foundationImport,
+  }) {
+    final out = <String>{foundationImport};
+    for (final byField in perMode.values) {
+      for (final bySlot in byField.values) {
+        for (final v in bySlot.values) {
+          if (v.aliasImport != null) out.add(v.aliasImport!);
+          if (_exprNeedsMaterial(v.expr)) {
+            out.add('package:material_ui/material_ui.dart');
+          }
+        }
+      }
+    }
+    return out.toList()..sort();
+  }
+
+  bool _exprNeedsMaterial(String expr) =>
+      expr.startsWith('FontWeight.') ||
+      expr.startsWith('Color(') ||
+      expr.contains('Color.lerp(');
+
+  /// Writes the resolved core component slots into [resolved]. A
+  /// semantic-deferred colour slot has no fixed value, so it records the
+  /// semantic path it defers to instead.
+  void _addCoreComponentsResolved(
     Map<String, Object?> resolved, {
-    required String prefix,
-    required Map<String, Map<String, _ComponentSlotValue>> slots,
+    required Map<String, Map<String, _CoreComponentSlot>> slots,
   }) {
     slots.forEach((field, slotMap) {
       slotMap.forEach((name, v) {
-        resolved['$prefix.$field.$name'] = <String, Object?>{
-          'type': v.value.type.wire,
-          'value': v.value.toJson(),
-          'aliasChain': v.chain,
-        };
+        final key = 'components.core.$field.$name';
+        resolved[key] = v.semanticPath != null
+            ? <String, Object?>{
+                'type': v.type.wire,
+                'semantic': v.semanticPath,
+                'aliasChain': <String>['{${v.semanticPath}}'],
+              }
+            : <String, Object?>{
+                'type': v.type.wire,
+                'value': v.value!.toJson(),
+                'aliasChain': v.chain,
+              };
+      });
+    });
+  }
+
+  /// Writes the resolved per-mode brand component slots into [resolved], under
+  /// `components.<brand>.<member>.<field>.<slot>`.
+  void _addBrandComponentsResolved(
+    Map<String, Object?> resolved, {
+    required String brand,
+    required Map<String, Map<String, Map<String, _ConcreteSlot>>> perMode,
+  }) {
+    perMode.forEach((member, byField) {
+      byField.forEach((field, slotMap) {
+        slotMap.forEach((name, v) {
+          resolved['components.$brand.$member.$field.$name'] =
+              <String, Object?>{
+                'type': v.value.type.wire,
+                'value': v.value.toJson(),
+                'aliasChain': v.chain,
+              };
+        });
       });
     });
   }
@@ -2807,9 +3063,55 @@ class _EffectsSlotValue {
   final List<String> chain;
 }
 
-/// One resolved component-token slot: its Dart expression, resolved value and
-/// alias chain (and the import a reference needs, when it is an alias).
-class _ComponentSlotValue {
+/// How one component slot is authored in a components document: a single token
+/// (the value for every mode), or — only for a colour slot in a brand document
+/// — a per-mode map of tokens.
+class _SlotAuthoring {
+  const new({this.single, this.byMode});
+
+  /// The single authored token, when the slot carries one `$value`.
+  final ParsedToken? single;
+
+  /// The per-mode authored tokens (mode member -> token), when the colour slot
+  /// is authored per mode.
+  final Map<String, ParsedToken>? byMode;
+}
+
+/// One resolved core-defaults component slot: either a concrete value
+/// ([expr]/[value]) or, for a colour slot whose default aliases a v4 semantic
+/// colour, the deferred [semanticPath] the core defaults' `resolve(colors)`
+/// reads from a `FormaColors`.
+class _CoreComponentSlot {
+  const new({
+    required this.type,
+    this.expr,
+    this.semanticPath,
+    this.value,
+    this.chain = const <String>[],
+    this.aliasImport,
+  });
+
+  /// The slot's token type.
+  final TokenType type;
+
+  /// The concrete Dart expression, for a non-deferred slot.
+  final String? expr;
+
+  /// The v4 semantic path a colour default defers to, or `null`.
+  final String? semanticPath;
+
+  /// The resolved value, for a non-deferred slot (for `tokens.resolved.json`).
+  final TokenValue? value;
+
+  /// The alias chain for `tokens.resolved.json`.
+  final List<String> chain;
+
+  /// The `package:` import a non-deferred aliased [expr] needs; `null` else.
+  final String? aliasImport;
+}
+
+/// One fully-resolved component slot for a specific brand mode.
+class _ConcreteSlot {
   const new({
     required this.expr,
     required this.value,
@@ -2817,12 +3119,11 @@ class _ComponentSlotValue {
     this.aliasImport,
   });
 
-  /// The Dart expression (a `FontWeight.wNNN` or numeric literal, or a
-  /// reference to a generated class for an aliased slot).
+  /// The Dart expression (a literal, or a reference to a generated class).
   final String expr;
 
-  /// The `package:` import the [expr] needs, when it is a reference to a
-  /// generated class (an aliased slot); `null` otherwise.
+  /// The `package:` import the [expr] needs, when it references a generated
+  /// class; `null` otherwise.
   final String? aliasImport;
 
   /// The resolved token value (for `tokens.resolved.json`).
@@ -2840,7 +3141,7 @@ class _V4Mode {
     required this.description,
   });
 
-  /// v4 token path -> parsed token (plus any legacy-only top-level slot).
+  /// v4 token path -> parsed token.
   final Map<String, ParsedToken> tokens;
 
   /// Document-level `$extensions` (contrast waivers).

@@ -6,7 +6,7 @@ import '../test_theme.dart';
 import 'desktop_test_helpers.dart';
 
 void main() {
-  group('FormaIconButton respects FormaShapeExtension', () {
+  group('FormaIconButton respects the density contract', () {
     testWidgets('keeps the 48px touch target on mobile', (tester) async {
       await tester.pumpWidget(
         wrapForTest(
@@ -32,7 +32,7 @@ void main() {
     });
   });
 
-  group('FormaCard basic respects FormaShapeExtension', () {
+  group('FormaCard basic respects the shape contract', () {
     BorderRadius radiusOf(WidgetTester tester) {
       final container = tester.widget<Container>(
         find.descendant(

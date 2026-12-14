@@ -9,7 +9,7 @@ import '../test_theme.dart';
 /// label and the ghost variant's `brand.softBorder` side — slots a wrong
 /// mapping could swap without the goldens noticing a state they do not drive.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   ButtonStyle styleOf(WidgetTester tester) =>
       tester.widget<ElevatedButton>(find.byType(ElevatedButton)).style!;

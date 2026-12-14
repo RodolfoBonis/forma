@@ -8,7 +8,7 @@ import '../test_theme.dart';
 /// Goldens capture only the default (unchecked, enabled) state, so the checked
 /// fill, the disabled tint and the resting border slot are only guarded here.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   BoxDecoration boxDecoration(WidgetTester tester) {
     final box = tester.widget<AnimatedContainer>(

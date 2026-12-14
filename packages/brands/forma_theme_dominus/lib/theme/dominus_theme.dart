@@ -2,7 +2,6 @@ import 'package:forma_foundation/forma_foundation.dart';
 
 import 'package:forma_theme_dominus/theme/dominus_components.g.dart';
 import 'package:forma_theme_dominus/theme/dominus_effects.g.dart';
-import 'package:forma_theme_dominus/theme/dominus_legacy_colors.g.dart';
 import 'package:forma_theme_dominus/theme/dominus_semantic_colors.g.dart';
 import 'package:forma_theme_dominus/theme/dominus_shape.g.dart';
 import 'package:forma_theme_dominus/theme/dominus_type_scale.g.dart';
@@ -20,8 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// spec: a seeded [ColorScheme] and the Forma extensions, no Material-level
 /// customisation.
 ///
-/// The legacy colour contract comes from the generated [DominusLegacyColors];
-/// the v4 [FormaColors] contract (read via `context.forma.colors`) comes from
+/// The v4 [FormaColors] contract (read via `context.forma.colors`) comes from
 /// [DominusSemanticColors]. Shape & density come from the generated
 /// [DominusShape] (read via `context.forma.shape` / `context.forma.density`).
 /// Source of truth for all: `tokens/`.
@@ -35,9 +33,8 @@ class DominusTheme {
         density: DominusShape.density,
         elevation: DominusEffects.elevation,
         motion: DominusEffects.motion,
-        components: DominusComponents.components,
+        components: DominusComponents.dark,
       ).toThemeData(
-        legacyColors: DominusLegacyColors.dark,
         seedColor: DominusColors.brandPrimary,
         brightness: Brightness.dark,
       );

@@ -7,7 +7,7 @@ import '../test_theme.dart';
 /// Pins the selected-item and badge colour maps of [FormaSidebar], none of
 /// which the default-state goldens exercise for every variant.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   Color iconColor(WidgetTester tester, IconData icon) =>
       tester.widget<Icon>(find.byIcon(icon)).color!;

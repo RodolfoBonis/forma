@@ -1,0 +1,9 @@
+{
+  "$description": "Gestalar component-token overrides. The alert banner's urgency surface is authored per mode (a warm peach in light, a deep terracotta in dark) rather than the core danger soft default.",
+  "alertBanner": {
+    "urgencySurface": {
+      "light": { "$type": "color", "$value": "{gestalar.peach.100}" },
+      "dark": { "$type": "color", "$value": "{gestalar.terracotta.900}" }
+    }
+  }
+}

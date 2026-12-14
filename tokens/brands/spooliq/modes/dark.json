@@ -323,18 +323,6 @@
       }
     }
   },
-  "urgencySurface": {
-    "$value": {
-      "colorSpace": "srgb",
-      "components": [
-        0.1803921568627451,
-        0.08235294117647059,
-        0.09019607843137255
-      ],
-      "hex": "#2E1517"
-    },
-    "$description": "Legacy-only slot: urgency surface for high-priority items. Not part of the v4 contract; removed in v5."
-  },
   "$extensions": {
     "com.forma.contrast-waivers": [
       {

@@ -9,7 +9,7 @@ import '../test_theme.dart';
 /// The goldens render nothing focused, so these `brand.base` reads are only
 /// guarded here.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   setUp(() {
     FocusManager.instance.highlightStrategy =

@@ -6,12 +6,12 @@ import '../test_theme.dart';
 
 /// Pins the selected / unselected colour reads of [FormaSelectChip], which the
 /// goldens (default knobs, no interaction) do not exercise. The selected chip
-/// is the one and only consumer of `context.forma.colors.brand.subtle`
-/// (legacy `resolvedPrimarySubtle`), so a wrong slot here would otherwise go
+/// is the one and only consumer of `context.forma.colors.brand.subtle`, so a
+/// wrong slot here would otherwise go
 /// unnoticed — the fake theme gives `brand.subtle` a value distinct from
 /// `brand.soft`.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   BoxDecoration chipDecoration(WidgetTester tester) {
     final container = tester.widget<Container>(

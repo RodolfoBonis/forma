@@ -28,7 +28,8 @@ class FormaIcon extends StatelessWidget {
   /// Rendered size in logical pixels (square).
   final double size;
 
-  /// Icon color. Defaults to the theme's `textPrimary`, then `IconTheme`.
+  /// Icon color. Defaults to the theme's `colors.text.primary`, then the
+  /// ambient `IconTheme`.
   final Color? color;
 
   @override
@@ -36,7 +37,7 @@ class FormaIcon extends StatelessWidget {
     final data = _data ?? FormaIconScope.of(context).resolve(key0!);
     final resolvedColor =
         color ??
-        Theme.of(context).extension<FormaThemeExtension>()?.textPrimary ??
+        Theme.of(context).extension<FormaThemeData>()?.colors.text.primary ??
         IconTheme.of(context).color ??
         const Color(0xFF000000);
 

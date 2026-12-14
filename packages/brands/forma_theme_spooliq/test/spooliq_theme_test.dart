@@ -5,35 +5,55 @@ import 'package:forma_theme_spooliq/theme/spooliq_effects.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  group('alertBanner.urgencySurface (per-mode component token)', () {
+    test('inherits the core default — per-mode feedback.danger.soft', () {
+      final light = SpooliqTheme.light.extension<FormaThemeData>()!;
+      final dark = SpooliqTheme.dark.extension<FormaThemeData>()!;
+      expect(
+        light.components.alertBanner.urgencySurface,
+        light.colors.feedback.danger.soft,
+      );
+      expect(
+        dark.components.alertBanner.urgencySurface,
+        dark.colors.feedback.danger.soft,
+      );
+      expect(
+        light.components.alertBanner.urgencySurface,
+        const Color(0xFFF8D7DA),
+      );
+      expect(
+        dark.components.alertBanner.urgencySurface,
+        const Color(0xFF2E1517),
+      );
+    });
+  });
+
   group('SpooliqTheme', () {
     for (final (name, theme, brightness) in [
       ('light', SpooliqTheme.light, Brightness.light),
       ('dark', SpooliqTheme.dark, Brightness.dark),
     ]) {
-      test('$name registers Forma extensions with desktop shape', () {
+      test('$name registers the Forma extensions with the desktop shape', () {
         expect(theme.brightness, brightness);
-        expect(theme.extension<FormaThemeExtension>(), isNotNull);
-        expect(theme.extension<FormaTypographyExtension>(), isNotNull);
-        // The legacy FormaShapeExtension is generated from SpooliqShape via
-        // toLegacy; it must match the desktop preset field-for-field.
-        final shape = theme.extension<FormaShapeExtension>()!;
-        const desktop = FormaShapeExtension.desktop;
-        expect(shape.buttonRadius, desktop.buttonRadius);
-        expect(shape.inputRadius, desktop.inputRadius);
-        expect(shape.cardRadius, desktop.cardRadius);
-        expect(shape.chipRadius, desktop.chipRadius);
-        expect(shape.dialogRadius, desktop.dialogRadius);
-        expect(shape.buttonHeight, desktop.buttonHeight);
-        expect(shape.buttonHeightSmall, desktop.buttonHeightSmall);
-        expect(shape.inputHeight, desktop.inputHeight);
-        expect(shape.minTouchTarget, desktop.minTouchTarget);
-        expect(shape.expandButtons, desktop.expandButtons);
-        expect(shape.visualDensity, desktop.visualDensity);
+        final forma = theme.extension<FormaThemeData>()!;
+        // The v4 shape/density is the compact, pointer-first desktop form.
+        expect(forma.shape.button, 8);
+        expect(forma.shape.input, 8);
+        expect(forma.shape.card, 12);
+        expect(forma.shape.chip, 999);
+        expect(forma.shape.dialog, 14);
+        expect(forma.density.mode, FormaDensityMode.compact);
+        expect(forma.density.buttonHeight, 38);
+        expect(forma.density.buttonHeightSm, 32);
+        expect(forma.density.inputHeight, 38);
+        expect(forma.density.minTouchTarget, 32);
+        expect(forma.density.fullWidthButtons, isFalse);
+        expect(forma.density.visualDensity, VisualDensity.compact);
       });
 
       test('$name uses the coral brand as primary', () {
         expect(
-          theme.extension<FormaThemeExtension>()!.primaryColor,
+          theme.extension<FormaThemeData>()!.colors.brand.base,
           SpooliqColors.primary500,
         );
         expect(theme.colorScheme.primary, SpooliqColors.primary500);
@@ -67,7 +87,6 @@ void main() {
     ];
 
     for (final (name, theme, tipBg, tipFg) in cases) {
-      final c = theme.extension<FormaThemeExtension>()!;
       final forma = theme.extension<FormaThemeData>()!;
 
       test('$name uses NoSplash', () {
@@ -76,21 +95,24 @@ void main() {
 
       test('$name maps the scheme (accent as secondary)', () {
         final s = theme.colorScheme;
-        expect(s.primary, c.primaryColor);
-        expect(s.secondary, c.accentColor);
-        expect(s.surface, c.cardBackground);
-        expect(s.surfaceContainer, c.resolvedSurfaceElevated);
+        expect(s.primary, forma.colors.brand.base);
+        expect(s.secondary, forma.colors.accent.base);
+        expect(s.surface, forma.colors.surface.base);
+        expect(s.surfaceContainer, forma.colors.surface.raised);
       });
 
       test('$name paints the surface overlays', () {
-        expect(theme.canvasColor, c.appBackground);
-        expect(theme.dividerColor, c.border);
-        expect(theme.hoverColor, c.textPrimary.withValues(alpha: 0.04));
-        expect(theme.dividerTheme.color, c.border);
-        expect(theme.textSelectionTheme.cursorColor, c.primaryColor);
+        expect(theme.canvasColor, forma.colors.bg.canvas);
+        expect(theme.dividerColor, forma.colors.border.base);
+        expect(
+          theme.hoverColor,
+          forma.colors.text.primary.withValues(alpha: 0.04),
+        );
+        expect(theme.dividerTheme.color, forma.colors.border.base);
+        expect(theme.textSelectionTheme.cursorColor, forma.colors.brand.base);
         expect(
           theme.textSelectionTheme.selectionColor,
-          c.primaryColor.withValues(alpha: 0.25),
+          forma.colors.brand.base.withValues(alpha: 0.25),
         );
       });
 
@@ -100,12 +122,15 @@ void main() {
           forma.colors.border.focus.withValues(alpha: 0.12),
         );
         // SpoolIQ's focus border is its primary.
-        expect(theme.focusColor, c.primaryColor.withValues(alpha: 0.12));
+        expect(
+          theme.focusColor,
+          SpooliqColors.primary500.withValues(alpha: 0.12),
+        );
       });
 
       test('$name dialog — elevation 12, card background', () {
         expect(theme.dialogTheme.elevation, 12);
-        expect(theme.dialogTheme.backgroundColor, c.cardBackground);
+        expect(theme.dialogTheme.backgroundColor, forma.colors.surface.base);
       });
 
       test('$name checkbox radius is 4', () {
@@ -116,23 +141,26 @@ void main() {
       test('$name scrollbar thumb from muted text', () {
         expect(
           theme.scrollbarTheme.thumbColor!.resolve(<WidgetState>{}),
-          c.textMuted.withValues(alpha: 0.35),
+          forma.colors.text.secondary.withValues(alpha: 0.35),
         );
       });
 
       test('$name popup-menu and menu surfaces', () {
-        expect(theme.popupMenuTheme.color, c.resolvedSurfaceElevated);
+        expect(theme.popupMenuTheme.color, forma.colors.surface.raised);
         expect(theme.popupMenuTheme.elevation, 8);
         expect(
           theme.menuTheme.style!.backgroundColor!.resolve(<WidgetState>{}),
-          c.resolvedSurfaceElevated,
+          forma.colors.surface.raised,
         );
       });
 
       test('$name snackbar and progress indicator', () {
         expect(theme.snackBarTheme.behavior, SnackBarBehavior.floating);
-        expect(theme.snackBarTheme.backgroundColor, c.resolvedSurfaceElevated);
-        expect(theme.progressIndicatorTheme.color, c.primaryColor);
+        expect(
+          theme.snackBarTheme.backgroundColor,
+          forma.colors.surface.raised,
+        );
+        expect(theme.progressIndicatorTheme.color, forma.colors.brand.base);
       });
 
       test('$name tooltip colours per brightness', () {

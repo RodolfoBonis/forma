@@ -5,6 +5,17 @@ import 'package:forma_theme_dominus/theme/dominus_effects.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  group('alertBanner.urgencySurface (per-mode component token)', () {
+    test('dark overrides to DominusColors.safewordSurface (#2E1413)', () {
+      final forma = DominusTheme.dark.extension<FormaThemeData>()!;
+      expect(
+        forma.components.alertBanner.urgencySurface,
+        DominusColors.safewordSurface,
+      );
+      expect(DominusColors.safewordSurface, const Color(0xFF2E1413));
+    });
+  });
+
   group('DominusTheme.dark', () {
     testWidgets('is a dark Material 3 theme', (tester) async {
       late ThemeData theme;
@@ -25,16 +36,16 @@ void main() {
       expect(theme.scaffoldBackgroundColor, DominusColors.bgCanvas);
     });
 
-    testWidgets('registers a FormaThemeExtension with Dominus colors', (
+    testWidgets('registers v4 FormaColors with Dominus colours', (
       tester,
     ) async {
-      late FormaThemeExtension ext;
+      late FormaColors colors;
       await tester.pumpWidget(
         MaterialApp(
           theme: DominusTheme.dark,
           home: Builder(
             builder: (context) {
-              ext = Theme.of(context).extension<FormaThemeExtension>()!;
+              colors = context.forma.colors;
               return const SizedBox();
             },
           ),
@@ -42,14 +53,14 @@ void main() {
       );
 
       // Base slots.
-      expect(ext.primaryColor, DominusColors.brandPrimary);
-      expect(ext.appBackground, DominusColors.bgCanvas);
-      expect(ext.cardBackground, DominusColors.bgSurface);
+      expect(colors.brand.base, DominusColors.brandPrimary);
+      expect(colors.bg.canvas, DominusColors.bgCanvas);
+      expect(colors.surface.base, DominusColors.bgSurface);
       // Extended brand-state slots.
-      expect(ext.primaryHover, DominusColors.brandPrimaryHover);
-      expect(ext.primaryPress, DominusColors.brandPrimaryPress);
-      expect(ext.onPrimary, DominusColors.textOnPrimary);
-      expect(ext.surfaceElevated, DominusColors.bgSurfaceElevated);
+      expect(colors.brand.hover, DominusColors.brandPrimaryHover);
+      expect(colors.brand.pressed, DominusColors.brandPrimaryPress);
+      expect(colors.text.onBrand, DominusColors.textOnPrimary);
+      expect(colors.surface.raised, DominusColors.bgSurfaceElevated);
     });
 
     testWidgets('exposes DominusEffects (the shared core defaults) via '

@@ -4,7 +4,6 @@
 
 import 'dart:ui' show lerpDouble;
 
-import 'package:forma_foundation/src/theme/forma_shape_extension.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How dense a theme's controls are.
@@ -24,15 +23,12 @@ enum FormaDensityMode {
 ///
 /// Corner radii named by role, not by pixel size. Read it from the active theme
 /// via `context.forma.shape` (e.g. `context.forma.shape.button`). Immutable;
-/// combine with [copyWith] and interpolate with [FormaShape.lerp]. Bridges the
-/// legacy `FormaShapeExtension` with [FormaShape.fromLegacy] (radii only) and
-/// [toLegacy] (which also takes a [FormaDensity], since the legacy extension
-/// spans both contracts).
+/// combine with [copyWith] and interpolate with [FormaShape.lerp].
 ///
-/// Constructed by brand packages and by [FormaShape.fromLegacy]. Adding a token
-/// or field is a minor-version change that requires every direct constructor
-/// call to pass it, so prefer starting from a brand holder and using [copyWith]
-/// over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaShape {
   /// Creates a [FormaShape].
@@ -43,21 +39,6 @@ final class FormaShape {
     required this.chip,
     required this.dialog,
   });
-
-  /// Creates a [FormaShape] from a legacy [FormaShapeExtension].
-  ///
-  /// Fills each radius from the legacy field the contract pairs it with,
-  /// so a theme built from the legacy extension alone still exposes the
-  /// v4 shape via `context.forma.shape`.
-  factory fromLegacy(FormaShapeExtension legacy) {
-    return FormaShape(
-      button: legacy.buttonRadius,
-      input: legacy.inputRadius,
-      card: legacy.cardRadius,
-      chip: legacy.chipRadius,
-      dialog: legacy.dialogRadius,
-    );
-  }
 
   /// Linearly interpolates between [a] and [b] by [t].
   factory lerp(FormaShape a, FormaShape b, double t) {
@@ -84,24 +65,6 @@ final class FormaShape {
 
   /// Corner radius for dialogs, popovers and sheets.
   final double dialog;
-
-  /// Projects this shape and [density] back onto the legacy
-  /// [FormaShapeExtension], for themes and the engine scaffolding that read it.
-  FormaShapeExtension toLegacy(FormaDensity density) {
-    return FormaShapeExtension(
-      buttonRadius: button,
-      inputRadius: input,
-      cardRadius: card,
-      chipRadius: chip,
-      dialogRadius: dialog,
-      buttonHeight: density.buttonHeight,
-      buttonHeightSmall: density.buttonHeightSm,
-      inputHeight: density.inputHeight,
-      minTouchTarget: density.minTouchTarget,
-      expandButtons: density.fullWidthButtons,
-      visualDensity: density.visualDensity,
-    );
-  }
 
   /// Returns a copy with the given radii replaced.
   FormaShape copyWith({
@@ -140,14 +103,12 @@ final class FormaShape {
 /// Control sizing and the touch/pointer density mode. Read it from the active
 /// theme via `context.forma.density` (e.g.
 /// `context.forma.density.buttonHeight`). Immutable; combine with [copyWith]
-/// and interpolate with [FormaDensity.lerp]. Bridges the legacy
-/// `FormaShapeExtension` with [FormaDensity.fromLegacy] and (together with a
-/// [FormaShape]) [FormaShape.toLegacy].
+/// and interpolate with [FormaDensity.lerp].
 ///
-/// Constructed by brand packages and by [FormaDensity.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaDensity {
   /// Creates a [FormaDensity].
@@ -159,27 +120,6 @@ final class FormaDensity {
     required this.minTouchTarget,
     required this.fullWidthButtons,
   });
-
-  /// Creates a [FormaDensity] from a legacy [FormaShapeExtension].
-  ///
-  /// Fills each slot from the legacy field the contract pairs it with,
-  /// so a theme built from the legacy extension alone still exposes the
-  /// v4 density via `context.forma.density`.
-  ///
-  /// The mapping of `visualDensity` to `mode` is lossy: any
-  /// `VisualDensity` the contract does not name maps to
-  /// [FormaDensityMode.comfortable], so a legacy extension whose
-  /// density is outside the contract's modes does not round-trip.
-  factory fromLegacy(FormaShapeExtension legacy) {
-    return FormaDensity(
-      mode: _modeFromLegacy(legacy.visualDensity),
-      buttonHeight: legacy.buttonHeight,
-      buttonHeightSm: legacy.buttonHeightSmall,
-      inputHeight: legacy.inputHeight,
-      minTouchTarget: legacy.minTouchTarget,
-      fullWidthButtons: legacy.expandButtons,
-    );
-  }
 
   /// Linearly interpolates between [a] and [b] by [t].
   factory lerp(FormaDensity a, FormaDensity b, double t) {
@@ -257,11 +197,4 @@ final class FormaDensity {
     minTouchTarget,
     fullWidthButtons,
   );
-
-  static FormaDensityMode _modeFromLegacy(VisualDensity density) {
-    if (density == VisualDensity.compact) {
-      return FormaDensityMode.compact;
-    }
-    return FormaDensityMode.comfortable;
-  }
 }

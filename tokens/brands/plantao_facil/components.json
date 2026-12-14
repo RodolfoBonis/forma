@@ -1,0 +1,9 @@
+{
+  "$description": "Plantão Fácil component-token overrides. Only the alert banner's urgency surface differs from the core default (which aliases feedback.danger.soft); Plantão Fácil keeps its warm sand urgency tint.",
+  "alertBanner": {
+    "urgencySurface": {
+      "$type": "color",
+      "$value": "{plantao_facil.urgencySurface}"
+    }
+  }
+}

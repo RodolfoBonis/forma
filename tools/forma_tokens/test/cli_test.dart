@@ -43,12 +43,6 @@ void main() {
           .existsSync(),
       isTrue,
     );
-    expect(
-      File(
-        p.join(root.path, 'packages/brands/acme/lib/acme_legacy_colors.g.dart'),
-      ).existsSync(),
-      isTrue,
-    );
   });
 
   test('check exits 0 right after a build', () {
@@ -166,7 +160,6 @@ String _modeJson() {
       },
     },
   };
-  flat['urgencySurface'] = <String, Object?>{r'$value': '{acme.white}'};
 
   final doc = <String, Object?>{r'$type': 'color'};
   for (final entry in flat.entries) {
@@ -226,11 +219,6 @@ const _brandManifest = '''
     "class": "AcmeSemanticColors",
     "target": "lib/acme_semantic_colors",
     "classModifier": "abstract final class",
-    "legacy": {
-      "class": "AcmeLegacyColors",
-      "target": "lib/acme_legacy_colors",
-      "classModifier": "abstract final class"
-    },
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" }
     ]
@@ -326,6 +314,10 @@ const _coreComponents = r'''
   "modeToggle": {
     "labelWeight": { "$type": "fontWeight", "$value": 400 },
     "selectedLabelWeight": { "$type": "fontWeight", "$value": 700 }
+  },
+  "alert": {
+    "surface": { "$type": "color", "$value": "{feedback.danger.soft}" },
+    "border": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" } }
   }
 }
 ''';

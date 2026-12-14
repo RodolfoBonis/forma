@@ -61,8 +61,8 @@ String _shapeJson([void Function(Map<String, Object?> json) mutate = _noop]) {
 void _noop(Map<String, Object?> json) {}
 
 /// Builds a complete v4 mode document that fills every contract token with an
-/// alias to an `acme` primitive, plus the legacy-only `urgencySurface` and a
-/// `brand.hover` mix. [leaves] overrides individual dotted paths.
+/// alias to an `acme` primitive, plus a `brand.hover` mix. [leaves] overrides
+/// individual dotted paths.
 String _modeJson({
   Map<String, Object?> leaves = const <String, Object?>{},
   Map<String, Object?>? extensions,
@@ -135,7 +135,6 @@ String _modeJson({
       },
     },
   };
-  flat['urgencySurface'] = <String, Object?>{r'$value': '{acme.white}'};
   flat.addAll(leaves);
 
   final doc = <String, Object?>{
@@ -294,6 +293,10 @@ const _coreComponents = r'''
   "modeToggle": {
     "labelWeight": { "$type": "fontWeight", "$value": 400 },
     "selectedLabelWeight": { "$type": "fontWeight", "$value": 700 }
+  },
+  "alert": {
+    "surface": { "$type": "color", "$value": "{feedback.danger.soft}" },
+    "border": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" } }
   }
 }
 ''';
@@ -333,11 +336,6 @@ const _brandManifest = '''
     "class": "AcmeSemanticColors",
     "target": "lib/acme_semantic_colors",
     "classModifier": "abstract final class",
-    "legacy": {
-      "class": "AcmeLegacyColors",
-      "target": "lib/acme_legacy_colors",
-      "classModifier": "abstract final class"
-    },
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" }
     ]
@@ -368,6 +366,12 @@ const _brandManifest = '''
   }
 }
 ''';
+
+String get _twoModeManifest => _brandManifest.replaceFirst(
+  '      { "name": "light", "member": "light", "source": "modes/light.json" }\n',
+  '      { "name": "light", "member": "light", "source": "modes/light.json" },\n'
+      '      { "name": "dark", "member": "dark", "source": "modes/dark.json" }\n',
+);
 
 const _primitives = r'''
 {
@@ -515,7 +519,7 @@ void main() {
   }
 
   group('a passing build', () {
-    test('emits the v4 + legacy holders, contract classes and is '
+    test('emits the v4 holders and contract classes, and is '
         'deterministic', () {
       final result = runFixture(_Fixture());
 
@@ -549,29 +553,14 @@ void main() {
         ),
       );
 
-      // The legacy FormaThemeExtension holder, via the mapping: the mix maps to
-      // the optional primaryHover (a Color?), so no `!`.
-      final legacy = contentOf(
-        result,
-        'packages/brands/acme/lib/acme_legacy_colors.g.dart',
-      );
+      // No legacy FormaThemeExtension holder is generated any more.
       expect(
-        legacy,
-        contains('FormaThemeExtension light = FormaThemeExtension('),
+        result.files.any((f) => f.path.contains('legacy_colors')),
+        isFalse,
       );
-      expect(legacy, contains('primaryColor: AcmeColors.brand500,'));
-      expect(
-        legacy,
-        contains(
-          'primaryHover: Color.lerp(AcmeColors.brand500, AcmeColors.brand700, '
-          '0.5),',
-        ),
-      );
-      expect(legacy, contains('urgencySurface: AcmeColors.white,'));
 
-      // The slot $description is emitted as a // comment in both holders.
+      // The slot $description is emitted as a // comment in the v4 holder.
       expect(v4, contains('// Midpoint hover.'));
-      expect(legacy, contains('// Midpoint hover.'));
 
       // The applied com.forma.dartName override is reported.
       expect(
@@ -579,8 +568,8 @@ void main() {
         contains('brandBlueLegacy'),
       );
 
-      // The v4 contract classes land in the foundation package: final classes,
-      // a lerp factory, and the fromLegacy factory (item 6 / item 5).
+      // The v4 contract classes land in the foundation package: final classes
+      // and a lerp factory, with no legacy `fromLegacy` bridge.
       final contract = contentOf(
         result,
         'packages/core/foundation/lib/src/theme/forma_colors.g.dart',
@@ -589,10 +578,8 @@ void main() {
       expect(contract, contains('final class FormaBgColors {'));
       expect(contract, contains('final class FormaFeedbackTone {'));
       expect(contract, contains('factory lerp(FormaColors a, FormaColors b,'));
-      expect(
-        contract,
-        contains('factory fromLegacy(FormaThemeExtension legacy)'),
-      );
+      expect(contract, isNot(contains('fromLegacy')));
+      expect(contract, isNot(contains('FormaThemeExtension')));
       // The retired static-method lint ignore is gone.
       expect(
         contract,
@@ -603,7 +590,6 @@ void main() {
       final resolved = contentOf(result, 'tokens/tokens.resolved.json');
       expect(resolved, contains('semantic.acme.light.bg.canvas'));
       expect(resolved, contains('semantic.acme.light.feedback.success.solid'));
-      expect(resolved, contains('semantic.acme.light.urgencySurface'));
       expect(resolved, contains('"hex": "#00000080"'));
       expect(resolved, contains('"alpha": 0.5019607843137255'));
       expect(resolved, contains('"mix"'));
@@ -625,11 +611,11 @@ void main() {
       );
       expect(contract, contains('final class FormaTypeScale {'));
       expect(contract, contains('factory lerp(FormaTypeScale a'));
-      expect(
-        contract,
-        contains('factory fromLegacy(FormaTypographyExtension legacy)'),
-      );
-      expect(contract, contains('FormaTypographyExtension toLegacy()'));
+      // The legacy bridge is gone in v4: no fromLegacy/toLegacy and no
+      // reference to the deleted FormaTypographyExtension.
+      expect(contract, isNot(contains('fromLegacy')));
+      expect(contract, isNot(contains('toLegacy')));
+      expect(contract, isNot(contains('FormaTypographyExtension')));
 
       final holder = contentOf(
         result,
@@ -1227,11 +1213,6 @@ void main() {
     "class": "OtherSemanticColors",
     "target": "lib/other_semantic_colors",
     "classModifier": "abstract final class",
-    "legacy": {
-      "class": "OtherLegacyColors",
-      "target": "lib/other_legacy_colors",
-      "classModifier": "abstract final class"
-    },
     "modes": [
       { "name": "light", "member": "light", "source": "modes/light.json" }
     ]
@@ -1415,35 +1396,26 @@ void main() {
         containsAll(<String>[
           'packages/brands/acme/lib/acme_colors.g.dart',
           'packages/brands/acme/lib/acme_semantic_colors.g.dart',
-          'packages/brands/acme/lib/acme_legacy_colors.g.dart',
         ]),
       );
     });
   });
 
-  group('item 1 — const-ness is per holder', () {
-    // A mode whose only mix is on a v4-only token (border.focus); every mapped
-    // legacy slot is a plain alias.
-    _Fixture v4OnlyMix() => _Fixture()
-      ..files[_modePath] = _modeJson(
-        leaves: <String, Object?>{
-          'brand.hover': <String, Object?>{r'$value': '{acme.brand.700}'},
-          'border.focus': _mix(),
-        },
-      );
-
-    test('a mix on a v4-only token keeps the legacy holder const', () {
-      final result = runFixture(v4OnlyMix());
-      final legacy = contentOf(
-        result,
-        'packages/brands/acme/lib/acme_legacy_colors.g.dart',
+  group('const-ness is per v4 holder / group / tone', () {
+    test('a mix on a v4-only token keeps the unmixed groups const', () {
+      final result = runFixture(
+        _Fixture()
+          ..files[_modePath] = _modeJson(
+            leaves: <String, Object?>{
+              'brand.hover': <String, Object?>{r'$value': '{acme.brand.700}'},
+              'border.focus': _mix(),
+            },
+          ),
       );
       final v4 = contentOf(
         result,
         'packages/brands/acme/lib/acme_semantic_colors.g.dart',
       );
-      // No legacy slot maps to border.focus, so the legacy holder stays const.
-      expect(legacy, contains('static const FormaThemeExtension light ='));
       // The v4 holder carries the mix, so it is final; the border group is
       // non-const (focus is a lerp) while bg stays const.
       expect(v4, contains('static final FormaColors light ='));
@@ -1452,18 +1424,13 @@ void main() {
       expect(v4, contains('bg: const FormaBgColors('));
     });
 
-    test('a mix on a mapped token makes both holders final', () {
-      // Baseline: brand.hover mixes and maps to the optional primaryHover.
+    test('a mix on a mapped token makes the v4 holder final', () {
+      // Baseline: brand.hover mixes.
       final result = runFixture(_Fixture());
-      final legacy = contentOf(
-        result,
-        'packages/brands/acme/lib/acme_legacy_colors.g.dart',
-      );
       final v4 = contentOf(
         result,
         'packages/brands/acme/lib/acme_semantic_colors.g.dart',
       );
-      expect(legacy, contains('static final FormaThemeExtension light ='));
       expect(v4, contains('static final FormaColors light ='));
       expect(v4, contains('brand: FormaBrandColors('));
     });
@@ -1482,20 +1449,12 @@ void main() {
         result,
         'packages/brands/acme/lib/acme_semantic_colors.g.dart',
       );
-      final legacy = contentOf(
-        result,
-        'packages/brands/acme/lib/acme_legacy_colors.g.dart',
-      );
       // The feedback group is non-const; the mix tone is a bare constructor…
       expect(v4, contains('feedback: FormaFeedbackColors('));
       expect(v4, contains('danger: FormaFeedbackTone('));
       expect(v4, contains('solid: Color.lerp('));
       // …but the sibling tones stay const.
       expect(v4, contains('success: const FormaFeedbackTone('));
-      // errorColor maps to feedback.danger.solid (a required slot), so the
-      // legacy holder is final with the `!` the required field needs.
-      expect(legacy, contains('static final FormaThemeExtension light ='));
-      expect(legacy, contains('errorColor: Color.lerp('));
     });
   });
 
@@ -1697,19 +1656,6 @@ void main() {
       );
     });
 
-    test('two legacy slots mapping to one v4 token are rejected', () {
-      final f = withContract(
-        _contractWith((j) {
-          (j['legacy']! as Map<String, Object?>)['cardBackground'] =
-              'bg.canvas';
-        }),
-      );
-      expect(
-        () => runFixture(f),
-        cThrows(allOf(contains('one-to-one'), contains('bg.canvas'))),
-      );
-    });
-
     test('a duplicate contrast pair id is rejected', () {
       final f = withContract(
         _contractWith((j) {
@@ -1722,34 +1668,6 @@ void main() {
         cThrows(contains('duplicate contrast pair id')),
       );
     });
-
-    test('a v4-only token without a legacyFallback is rejected', () {
-      final f = withContract(
-        _contractWith((j) {
-          (j['legacyFallbacks']! as Map<String, Object?>).remove('bg.subtle');
-        }),
-      );
-      expect(
-        () => runFixture(f),
-        cThrows(allOf(contains('bg.subtle'), contains('legacyFallback'))),
-      );
-    });
-
-    test(
-      'a legacyFallback that chains (points at a non-target) is rejected',
-      () {
-        final f = withContract(
-          _contractWith((j) {
-            (j['legacyFallbacks']! as Map<String, Object?>)['bg.subtle'] =
-                'surface.sunken';
-          }),
-        );
-        expect(
-          () => runFixture(f),
-          cThrows(allOf(contains('surface.sunken'), contains('no chains'))),
-        );
-      },
-    );
 
     test('a contrast-waiver extension nested in a group is rejected', () {
       final full = jsonDecode(_modeJson()) as Map<String, Object?>;
@@ -2599,7 +2517,228 @@ void main() {
       // The component tier reaches tokens.resolved.json.
       final resolved = contentOf(r, 'tokens/tokens.resolved.json');
       expect(resolved, contains('components.core.badge.labelWeight'));
-      expect(resolved, contains('components.acme.avatar.initialsWeight'));
+      expect(resolved, contains('components.acme.light.avatar.initialsWeight'));
+    });
+
+    test('a colour slot default aliases a v4 semantic colour and resolves '
+        'per mode', () {
+      final r = runFixture(_Fixture());
+      // The core defaults holder reads the semantic colour from the passed
+      // FormaColors at runtime (it cannot be a fixed constant).
+      final defaults = contentOf(
+        r,
+        'packages/core/foundation/lib/src/theme/forma_component_defaults.g.dart',
+      );
+      expect(
+        defaults,
+        contains('static FormaComponents resolve(FormaColors colors)'),
+      );
+      expect(defaults, contains('surface: colors.feedback.danger.soft'));
+      // The brand holder resolves it to that mode's concrete primitive
+      // (acme's feedback.danger.soft is {acme.white}).
+      final holder = contentOf(
+        r,
+        'packages/brands/acme/lib/acme_components.g.dart',
+      );
+      expect(holder, contains('static const FormaComponents light'));
+      expect(holder, contains('surface: AcmeColors.white'));
+    });
+
+    test('a brand overrides a colour slot with a single value', () {
+      final r = runFixture(
+        _Fixture()
+          ..files['tokens/brands/acme/components.json'] = _componentsJson((j) {
+            j['alert'] = <String, Object?>{
+              'surface': <String, Object?>{
+                r'$type': 'color',
+                r'$value': '{acme.black}',
+              },
+            };
+          }),
+      );
+      final holder = contentOf(
+        r,
+        'packages/brands/acme/lib/acme_components.g.dart',
+      );
+      expect(holder, contains('surface: AcmeColors.black'));
+    });
+
+    test('a brand overrides a colour slot per mode', () {
+      final r = runFixture(
+        _Fixture()
+          ..files['tokens/brands/acme/components.json'] = _componentsJson((j) {
+            j['alert'] = <String, Object?>{
+              'surface': <String, Object?>{
+                'light': <String, Object?>{
+                  r'$type': 'color',
+                  r'$value': '{acme.black}',
+                },
+              },
+            };
+          }),
+      );
+      final holder = contentOf(
+        r,
+        'packages/brands/acme/lib/acme_components.g.dart',
+      );
+      expect(holder, contains('surface: AcmeColors.black'));
+    });
+
+    test('a colour slot aliasing a mixed semantic colour: final member, const '
+        'sub-components, wrapped literal arg', () {
+      // acme's brand.hover is a Color.lerp mix, so aliasing it makes the
+      // member `static final`; the all-constant components must still be
+      // `const`, and the literal `border` arg wrapped `const`.
+      final r = runFixture(
+        _Fixture()
+          ..files['tokens/brands/acme/components.json'] = _componentsJson((j) {
+            j['alert'] = <String, Object?>{
+              'surface': <String, Object?>{
+                r'$type': 'color',
+                r'$value': '{brand.hover}',
+              },
+            };
+          }),
+      );
+      final holder = contentOf(
+        r,
+        'packages/brands/acme/lib/acme_components.g.dart',
+      );
+      expect(holder, contains('static final FormaComponents light'));
+      expect(holder, contains('const FormaBadgeTokens('));
+      expect(holder, contains('surface: Color.lerp('));
+      expect(holder, contains('border: const Color(0xFF000000)'));
+    });
+
+    test('a colour slot authored as a literal hex keeps the member const', () {
+      final r = runFixture(
+        _Fixture()
+          ..files['tokens/brands/acme/components.json'] = _componentsJson((j) {
+            j['alert'] = <String, Object?>{
+              'surface': <String, Object?>{
+                r'$type': 'color',
+                r'$value': <String, Object?>{
+                  'colorSpace': 'srgb',
+                  'components': <double>[1, 0, 0],
+                  'hex': '#FF0000',
+                },
+              },
+            };
+          }),
+      );
+      final holder = contentOf(
+        r,
+        'packages/brands/acme/lib/acme_components.g.dart',
+      );
+      expect(holder, contains('static const FormaComponents light'));
+      expect(holder, contains('surface: Color(0xFFFF0000)'));
+    });
+
+    test('a per-mode override resolves each mode (two-mode brand)', () {
+      final r = runFixture(
+        _Fixture()
+          ..files['tokens/brands/acme/manifest.json'] = _twoModeManifest
+          ..files['tokens/brands/acme/modes/dark.json'] = _modeJson(
+            description: 'Acme dark.',
+          )
+          ..files['tokens/brands/acme/components.json'] = _componentsJson((j) {
+            j['alert'] = <String, Object?>{
+              'surface': <String, Object?>{
+                'light': <String, Object?>{
+                  r'$type': 'color',
+                  r'$value': '{acme.white}',
+                },
+                'dark': <String, Object?>{
+                  r'$type': 'color',
+                  r'$value': '{acme.black}',
+                },
+              },
+            };
+          }),
+      );
+      final holder = contentOf(
+        r,
+        'packages/brands/acme/lib/acme_components.g.dart',
+      );
+      final light = holder.substring(
+        holder.indexOf('light ='),
+        holder.indexOf('dark ='),
+      );
+      final dark = holder.substring(holder.indexOf('dark ='));
+      expect(light, contains('surface: AcmeColors.white'));
+      expect(dark, contains('surface: AcmeColors.black'));
+    });
+
+    test('an inherited semantic default resolves per mode (two-mode)', () {
+      // acme's dark danger.soft is {acme.black} (light's is {acme.white}); the
+      // alert surface is not overridden, so it inherits the core default
+      // {feedback.danger.soft} and resolves to each mode's own colour.
+      final r = runFixture(
+        _Fixture()
+          ..files['tokens/brands/acme/manifest.json'] = _twoModeManifest
+          ..files['tokens/brands/acme/modes/dark.json'] = _modeJson(
+            description: 'Acme dark.',
+            leaves: <String, Object?>{
+              // Dark danger.soft differs from light (white) and keeps its
+              // onSoft readable, so the inherited alert surface differs by
+              // mode while contrast still passes.
+              'feedback.danger.soft': <String, Object?>{
+                r'$value': '{acme.black}',
+              },
+              'feedback.danger.onSoft': <String, Object?>{
+                r'$value': '{acme.white}',
+              },
+            },
+          ),
+      );
+      final holder = contentOf(
+        r,
+        'packages/brands/acme/lib/acme_components.g.dart',
+      );
+      final light = holder.substring(
+        holder.indexOf('light ='),
+        holder.indexOf('dark ='),
+      );
+      final dark = holder.substring(holder.indexOf('dark ='));
+      expect(light, contains('surface: AcmeColors.white'));
+      expect(dark, contains('surface: AcmeColors.black'));
+    });
+
+    test('per-mode authoring of a non-colour slot is rejected', () {
+      expectComponentsError(
+        (json) => json['badge'] = <String, Object?>{
+          'labelWeight': <String, Object?>{
+            'light': <String, Object?>{r'$type': 'fontWeight', r'$value': 400},
+          },
+        },
+        allOf(contains('only a colour slot'), contains('labelWeight')),
+      );
+    });
+
+    test('a colour slot aliasing an unknown semantic path is rejected', () {
+      expectComponentsError(
+        (json) => json['alert'] = <String, Object?>{
+          'surface': <String, Object?>{
+            r'$type': 'color',
+            r'$value': '{feedback.danger.ghost}',
+          },
+        },
+        contains('neither a brand primitive nor a v4 semantic colour'),
+      );
+    });
+
+    test('a per-mode map naming an unknown mode is rejected', () {
+      expectComponentsError(
+        (json) => json['alert'] = <String, Object?>{
+          'surface': <String, Object?>{
+            'dark': <String, Object?>{
+              r'$type': 'color',
+              r'$value': '{acme.black}',
+            },
+          },
+        },
+        allOf(contains('names mode'), contains('dark')),
+      );
     });
 
     test('rejects an unknown component', () {

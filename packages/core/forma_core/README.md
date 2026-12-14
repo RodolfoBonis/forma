@@ -268,9 +268,7 @@ brand package — nothing is fetched at runtime.
 | `overline` | 10px | Medium |
 | `navLabel`, `navLabelStrong` | 10px | Regular/SemiBold |
 
-(Sizes shown for the Inter brands; each brand owns its own scale.) The legacy
-`FormaTypographyExtension` is no longer read by components; it stays as
-scaffolding the engine registers, removed in a later slice.
+(Sizes shown for the Inter brands; each brand owns its own scale.)
 
 ### Durations (`FormaDurations`)
 
@@ -282,45 +280,19 @@ scaffolding the engine registers, removed in a later slice.
 
 ## Theming
 
-### FormaThemeExtension
+### Semantic colours (`FormaColors`)
 
-Components read colors from this extension. Theme packages fill in the 26 semantic color slots:
-
-```dart
-FormaThemeExtension(
-  appBackground: ...,
-  cardBackground: ...,
-  primaryColor: ...,
-  primarySurface: ...,
-  primaryBorder: ...,
-  secondaryColor: ...,
-  secondarySurface: ...,
-  accentColor: ...,
-  accentSurface: ...,
-  textPrimary: ...,
-  textMuted: ...,
-  textHint: ...,
-  border: ...,
-  borderStrong: ...,
-  successColor: ...,
-  successSurface: ...,
-  successText: ...,
-  warningColor: ...,
-  warningSurface: ...,
-  warningText: ...,
-  urgencySurface: ...,
-  errorColor: ...,
-  errorSurface: ...,
-  errorText: ...,
-  infoSurface: ...,
-  infoText: ...,
-)
-```
+Components read colours from `context.forma.colors`, the grouped v4 contract:
+`colors.bg`, `colors.surface`, `colors.text`, `colors.border`, `colors.icon`,
+`colors.brand`, `colors.secondary`, `colors.accent` and `colors.feedback` (each
+feedback tone a `solid`/`soft`/`onSoft` triple). A theme package fills every
+slot per mode; the generator turns the brand's `tokens/brands/<brand>/modes/`
+into a `<Prefix>SemanticColors` holder.
 
 ### The theme engine (`FormaThemeData.toThemeData`)
 
 A brand assembles the v4 contracts into a `FormaThemeData` and runs it through
-the engine, passing the generated legacy `FormaThemeExtension` as scaffolding:
+the engine:
 
 ```dart
 final theme = FormaThemeData(
@@ -331,10 +303,7 @@ final theme = FormaThemeData(
   elevation: myElevation,
   motion: myMotion,
   components: myComponents,
-).toThemeData(
-  legacyColors: myLegacyColors,
-  seedColor: myPrimaryColor,
-);
+).toThemeData(seedColor: myPrimaryColor);
 ```
 
 The engine is the single place that builds a Material `ThemeData` for a brand.

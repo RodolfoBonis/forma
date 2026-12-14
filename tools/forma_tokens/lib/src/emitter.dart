@@ -147,89 +147,6 @@ String emitReExport(String generatedBaseName, {required String sourcePath}) {
   return formatDart(buffer.toString(), file: sourcePath);
 }
 
-/// A single slot's value within a mode, ready to emit, with the optional
-/// reasoning comment to place above it.
-class SemanticSlotValue {
-  /// Creates a [SemanticSlotValue].
-  const new({required this.slot, required this.expr, this.description});
-
-  /// The contract slot name (the `FormaThemeExtension` field).
-  final String slot;
-
-  /// The Dart expression for this slot's value.
-  final String expr;
-
-  /// The slot's `$description`, emitted as `//` comments above the argument.
-  final String? description;
-}
-
-/// A single mode's slot → value mapping, ready to emit.
-class SemanticMember {
-  /// Creates a [SemanticMember].
-  const new({
-    required this.member,
-    required this.description,
-    required this.slots,
-    required this.isConst,
-  });
-
-  /// The Dart member name (e.g. `light`).
-  final String member;
-
-  /// Dartdoc for the member.
-  final String? description;
-
-  /// Ordered slot values.
-  final List<SemanticSlotValue> slots;
-
-  /// Whether the whole expression is a compile-time constant.
-  final bool isConst;
-}
-
-/// Emits the `.g.dart` holder of `FormaThemeExtension` constants for a brand
-/// (the legacy colour contract, generated through the legacy mapping).
-String emitSemanticHolder(
-  SemanticSpec spec, {
-  required String sourcePath,
-  required String primitivesImport,
-  required String classDescription,
-  required List<SemanticMember> members,
-  required bool needsColorImport,
-}) {
-  final buffer = StringBuffer()
-    ..writeln(_header(sourcePath))
-    ..writeln();
-  if (needsColorImport) {
-    buffer.writeln("import 'package:flutter/painting.dart';");
-  }
-  buffer
-    ..writeln("import 'package:forma_foundation/forma_foundation.dart';")
-    ..writeln("import '$primitivesImport';")
-    ..writeln();
-  _writeDoc(buffer, classDescription, indent: '');
-  buffer.writeln('${spec.classModifier} ${spec.className} {');
-  for (final m in members) {
-    _writeDoc(buffer, m.description, indent: '  ');
-    final keyword = m.isConst ? 'static const' : 'static final';
-    // No explicit `const` on the constructor: in a const initializer it is
-    // implied, and an explicit one trips `unnecessary_const`.
-    buffer.writeln(
-      '  $keyword FormaThemeExtension ${m.member} = FormaThemeExtension(',
-    );
-    // When the holder member is `static final` (a derived mix forced it off
-    // `const`), a plain `Color(0x…)` literal argument is no longer in a const
-    // context, so it needs an explicit `const` to satisfy
-    // `prefer_const_constructors`.
-    for (final slot in m.slots) {
-      _writeLineComment(buffer, slot.description, indent: '    ');
-      buffer.writeln('    ${slot.slot}: ${_leaf(slot.expr, m.isConst)},');
-    }
-    buffer.writeln('  );');
-  }
-  buffer.writeln('}');
-  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
-}
-
 /// A single mode's v4 colour values, keyed by dotted v4 token path.
 class ColorsMember {
   /// Creates a [ColorsMember].
@@ -382,21 +299,17 @@ class _ClassField {
 /// Emits `forma_colors.g.dart`: the `FormaColors` root plus one class per group
 /// (and the feedback tone class). Each is an immutable `final class` with a
 /// const constructor of required named parameters, `copyWith`, a `lerp`
-/// factory, and `==`/`hashCode`. The root also carries a `fromLegacy` factory.
+/// factory, and `==`/`hashCode`.
 String emitColorContractClasses(
   ColorContract contract, {
   required String sourcePath,
-  required String foundationPackage,
 }) {
-  final note = _constructorNote(contract.rootClass);
+  const note = _constructorNote;
   final buffer = StringBuffer()
     ..writeln(_header(sourcePath))
     ..writeln()
     ..writeln("import 'package:flutter/foundation.dart';")
     ..writeln("import 'package:flutter/painting.dart';")
-    ..writeln(
-      "import 'package:$foundationPackage/src/theme/forma_theme_extension.dart';",
-    )
     ..writeln();
 
   // The feedback tone class first (groups reference it).
@@ -446,13 +359,12 @@ String emitColorContractClasses(
     }
   }
 
-  // The root FormaColors, with the fromLegacy factory.
+  // The root FormaColors.
   _emitValueClass(
     buffer,
     className: contract.rootClass,
     description: contract.rootDescription ?? 'The Forma v4 colour contract.',
     note: note,
-    extraConstructor: _buildFromLegacyFactory(contract),
     fields: <_ClassField>[
       for (final group in contract.groups)
         _ClassField(
@@ -469,55 +381,11 @@ String emitColorContractClasses(
 
 /// The shared dartdoc note (appended to every generated contract class) that
 /// states the constructor-compatibility contract truthfully.
-String _constructorNote(String rootClass) =>
-    'Constructed by brand packages and by [$rootClass.fromLegacy]. Adding a '
-    'token or field is a minor-version change that requires every direct '
-    'constructor call to pass it, so prefer starting from a brand holder and '
-    'using [copyWith] over calling the constructor directly.';
-
-/// Builds the `FormaColors.fromLegacy(FormaThemeExtension legacy)` factory,
-/// filling each v4 token from the legacy slot the contract maps it to (or, for
-/// a v4-only token, from its `legacyFallback`), reading the `resolved*` getter
-/// for an optional slot.
-String _buildFromLegacyFactory(ColorContract contract) {
-  final buffer = StringBuffer();
-  void ln([String line = '']) => buffer.writeln(line);
-
-  ln(
-    '  /// Creates a [${contract.rootClass}] from a legacy '
-    '[FormaThemeExtension].',
-  );
-  ln('  ///');
-  ln('  /// Maps each v4 token to the legacy slot the contract pairs it with');
-  ln('  /// (reading the `resolved*` getter for an optional slot), and fills');
-  ln('  /// each v4-only token from its declared `legacyFallback`. Lets');
-  ln('  /// `context.forma` work for a theme built from the legacy contract');
-  ln('  /// alone.');
-  ln('  factory fromLegacy(FormaThemeExtension legacy) {');
-  ln('    return ${contract.rootClass}(');
-  for (final group in contract.groups) {
-    ln('      ${group.field}: ${group.className}(');
-    if (group.isFeedback) {
-      for (final token in group.tokens) {
-        ln('        ${token.name}: ${group.toneClass}(');
-        for (final tone in group.tones) {
-          final path = '${group.field}.${token.name}.${tone.name}';
-          ln('          ${tone.name}: ${contract.legacyExprFor(path)},');
-        }
-        ln('        ),');
-      }
-    } else {
-      for (final token in group.tokens) {
-        final path = '${group.field}.${token.name}';
-        ln('        ${token.name}: ${contract.legacyExprFor(path)},');
-      }
-    }
-    ln('      ),');
-  }
-  ln('    );');
-  ln('  }');
-  return buffer.toString();
-}
+const _constructorNote =
+    'Constructed by brand packages. Adding a token or field is a minor-version '
+    'change that requires every direct constructor call to pass it, so prefer '
+    'starting from a brand holder and using [copyWith] over calling the '
+    'constructor directly.';
 
 void _emitValueClass(
   StringBuffer buffer, {
@@ -849,17 +717,15 @@ String _textStyleLiteral(TypeStyleValue v) {
 /// Emits `forma_type_scale.g.dart`: the `FormaTypeScale` contract class. An
 /// immutable `final class` with a const constructor of required named
 /// `TextStyle` parameters, `copyWith`, a `lerp` factory (per-role
-/// `TextStyle.lerp`), `==`/`hashCode`, a `fromLegacy` factory and a
-/// `toLegacy` method bridging the legacy `FormaTypographyExtension`.
+/// `TextStyle.lerp`), and `==`/`hashCode`.
 String emitTypeScaleContract(
   TypographyContract contract, {
   required String sourcePath,
-  required String foundationPackage,
 }) {
   final cls = contract.rootClass;
   final roles = contract.roles;
-  final note =
-      'Constructed by brand packages and by [$cls.fromLegacy]. Adding a role '
+  const note =
+      'Constructed by brand packages. Adding a role '
       'is a minor-version change that requires every direct constructor call '
       'to pass it, so prefer starting from a brand scale and using [copyWith] '
       'over calling the constructor directly.';
@@ -869,9 +735,6 @@ String emitTypeScaleContract(
     ..writeln()
     ..writeln("import 'package:flutter/foundation.dart';")
     ..writeln("import 'package:flutter/painting.dart';")
-    ..writeln(
-      "import 'package:$foundationPackage/src/theme/forma_typography_extension.dart';",
-    )
     ..writeln();
   void ln([String line = '']) => buffer.writeln(line);
 
@@ -891,23 +754,6 @@ String emitTypeScaleContract(
     ln('    required this.${r.name},');
   }
   ln('  });');
-  ln();
-
-  // fromLegacy factory.
-  ln('  /// Creates a [$cls] from a legacy [FormaTypographyExtension].');
-  ln('  ///');
-  ln(
-    '  /// Maps each role to the legacy slot the contract pairs it with, so a',
-  );
-  ln('  /// theme built from the legacy extension alone still exposes the v4');
-  ln('  /// scale via `context.forma.typography`.');
-  ln('  factory fromLegacy(FormaTypographyExtension legacy) {');
-  ln('    return $cls(');
-  for (final r in roles) {
-    ln('      ${r.name}: legacy.${r.legacy},');
-  }
-  ln('    );');
-  ln('  }');
   ln();
 
   // lerp factory.
@@ -938,21 +784,6 @@ String emitTypeScaleContract(
   ln('    return $cls(');
   for (final r in roles) {
     ln('      ${r.name}: ${r.name} ?? this.${r.name},');
-  }
-  ln('    );');
-  ln('  }');
-  ln();
-
-  // toLegacy.
-  ln(
-    '  /// Projects this scale back onto the legacy [FormaTypographyExtension]',
-  );
-  ln('  /// slots, for themes and the engine scaffolding that still read the');
-  ln('  /// extension.');
-  ln('  FormaTypographyExtension toLegacy() {');
-  ln('    return FormaTypographyExtension(');
-  for (final r in roles) {
-    ln('      ${r.legacy}: ${r.name},');
   }
   ln('    );');
   ln('  }');
@@ -1020,22 +851,16 @@ String emitTypeScaleHolder(
 /// Emits `forma_shape.g.dart`: the `FormaShape` and `FormaDensity` contract
 /// classes plus the `FormaDensityMode` enum. Each class is an immutable
 /// `final class` with a const constructor of required named parameters,
-/// `copyWith`, a `lerp` factory, `==`/`hashCode`, and the `fromLegacy`/
-/// `toLegacy` bridges to the legacy `FormaShapeExtension`.
-String emitShapeContract(
-  ShapeContract contract, {
-  required String sourcePath,
-  required String foundationPackage,
-}) {
-  final shapeNote = _constructorNote(contract.shapeClass);
-  final densityNote = _constructorNote(contract.densityClass);
+/// `copyWith`, a `lerp` factory and `==`/`hashCode`.
+String emitShapeContract(ShapeContract contract, {required String sourcePath}) {
+  const shapeNote = _constructorNote;
+  const densityNote = _constructorNote;
 
   final buffer = StringBuffer()
     ..writeln(_header(sourcePath))
     ..writeln()
     ..writeln("import 'dart:ui' show lerpDouble;")
     ..writeln()
-    ..writeln("import '${contract.foundationImport}';")
     ..writeln("import 'package:material_ui/material_ui.dart';")
     ..writeln();
   void ln([String line = '']) => buffer.writeln(line);
@@ -1081,25 +906,6 @@ void _emitShapeClass(
   ln('  });');
   ln();
 
-  // fromLegacy.
-  ln('  /// Creates a [$cls] from a legacy [FormaShapeExtension].');
-  ln('  ///');
-  ln(
-    '  /// Fills each radius from the legacy field the contract pairs it with,',
-  );
-  ln(
-    '  /// so a theme built from the legacy extension alone still exposes the',
-  );
-  ln('  /// v4 shape via `context.forma.shape`.');
-  ln('  factory fromLegacy(FormaShapeExtension legacy) {');
-  ln('    return $cls(');
-  for (final s in radii) {
-    ln('      ${s.name}: legacy.${s.legacy},');
-  }
-  ln('    );');
-  ln('  }');
-  ln();
-
   // lerp.
   ln('  /// Linearly interpolates between [a] and [b] by [t].');
   ln('  factory lerp($cls a, $cls b, double t) {');
@@ -1117,25 +923,6 @@ void _emitShapeClass(
     ln('  final double ${s.name};');
     ln();
   }
-
-  // toLegacy (combines with density, since the legacy extension spans both).
-  ln('  /// Projects this shape and [density] back onto the legacy');
-  ln(
-    '  /// [FormaShapeExtension], for themes and the engine scaffolding that read it.',
-  );
-  ln('  FormaShapeExtension toLegacy(${c.densityClass} density) {');
-  ln('    return FormaShapeExtension(');
-  for (final s in radii) {
-    ln('      ${s.legacy}: ${s.name},');
-  }
-  for (final s in c.sizes) {
-    ln('      ${s.legacy}: density.${s.name},');
-  }
-  ln('      ${c.fullWidthLegacy}: density.${c.fullWidthName},');
-  ln('      ${c.modeLegacy}: density.visualDensity,');
-  ln('    );');
-  ln('  }');
-  ln();
 
   // copyWith.
   ln('  /// Returns a copy with the given radii replaced.');
@@ -1196,30 +983,6 @@ void _emitDensityClass(
   }
   ln('    required this.$flag,');
   ln('  });');
-  ln();
-
-  // fromLegacy.
-  ln('  /// Creates a [$cls] from a legacy [FormaShapeExtension].');
-  ln('  ///');
-  ln('  /// Fills each slot from the legacy field the contract pairs it with,');
-  ln(
-    '  /// so a theme built from the legacy extension alone still exposes the',
-  );
-  ln('  /// v4 density via `context.forma.density`.');
-  ln('  ///');
-  ln('  /// The mapping of `${c.modeLegacy}` to `$mode` is lossy: any');
-  ln('  /// `VisualDensity` the contract does not name maps to');
-  ln('  /// [${c.modeEnum}.${c.modeDefault}], so a legacy extension whose');
-  ln("  /// density is outside the contract's modes does not round-trip.");
-  ln('  factory fromLegacy(FormaShapeExtension legacy) {');
-  ln('    return $cls(');
-  ln('      $mode: _${mode}FromLegacy(legacy.${c.modeLegacy}),');
-  for (final s in sizes) {
-    ln('      ${s.name}: legacy.${s.legacy},');
-  }
-  ln('      $flag: legacy.${c.fullWidthLegacy},');
-  ln('    );');
-  ln('  }');
   ln();
 
   // lerp.
@@ -1295,18 +1058,6 @@ void _emitDensityClass(
   // hashCode.
   ln('  @override');
   ln('  int get hashCode => Object.hash(${allFields.join(', ')});');
-  ln();
-
-  // Private reverse mode mapping (VisualDensity -> mode), for fromLegacy.
-  ln('  static ${c.modeEnum} _${mode}FromLegacy(VisualDensity density) {');
-  for (final value in c.modeValues) {
-    if (value.name == c.modeDefault) continue;
-    ln('    if (density == VisualDensity.${value.visualDensity}) {');
-    ln('      return ${c.modeEnum}.${value.name};');
-    ln('    }');
-  }
-  ln('    return ${c.modeEnum}.${c.modeDefault};');
-  ln('  }');
   ln('}');
 }
 
@@ -1865,32 +1616,87 @@ void _emitAggregateClass(
   ln('}');
 }
 
-/// Emits a holder of the composed [ComponentsContract.aggregateClass] constant.
-///
-/// Used for both the foundation core-defaults holder
-/// ([ComponentsContract.defaultsClass]) and each per-brand holder.
-/// [needsMaterialImport] controls whether `material_ui` is imported for a
-/// literal that names a Flutter type (a `FontWeight` or a `Color`), and
-/// [foundationImports] carries the import of the contract classes (plus any
-/// import an aliased slot value needs).
-String emitComponentsHolder(
+/// Emits the core-defaults holder ([ComponentsContract.defaultsClass]) as a
+/// `resolve(FormaColors colors)` method rather than a plain const: a colour
+/// slot whose default aliases a v4 semantic colour reads it from `colors`
+/// (passed by the engine / each brand), so the result is not compile-time
+/// constant. [imports] carries the foundation barrel plus any import a literal
+/// or aliased value needs; [exprByComponentSlot] gives each slot's expression
+/// (`colors.<path>` for a semantic-deferred colour slot).
+String emitComponentsDefaults(
+  ComponentsContract contract, {
+  required String sourcePath,
+  required String classDescription,
+  required List<String> imports,
+  required Map<String, Map<String, String>> exprByComponentSlot,
+}) {
+  final sorted = imports.toSet().toList()..sort();
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln();
+  for (final import in sorted) {
+    buffer.writeln("import '$import';");
+  }
+  buffer.writeln();
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(buffer, classDescription, indent: '');
+  ln('abstract final class ${contract.defaultsClass} {');
+  _writeDoc(
+    buffer,
+    'The shared core component tokens, resolved against [colors].\n\nA colour '
+    'slot whose core default aliases a v4 semantic colour reads it from '
+    '[colors]; every other slot is a constant.',
+    indent: '  ',
+  );
+  ln('  static ${contract.aggregateClass} resolve(FormaColors colors) {');
+  ln('    return ${contract.aggregateClass}(');
+  for (final comp in contract.components) {
+    final bySlot = exprByComponentSlot[comp.field]!;
+    // A component whose every slot is a compile-time constant (no `colors.`
+    // read, no `Color.lerp`) is emitted `const` inside the non-const
+    // `resolve` body, so `prefer_const_constructors` stays satisfied.
+    final isConst = comp.slots.every((s) {
+      final e = bySlot[s.name]!;
+      return !e.contains('colors.') && !e.contains('Color.lerp(');
+    });
+    final prefix = isConst ? 'const ' : '';
+    ln('      ${comp.field}: $prefix${comp.className}(');
+    for (final s in comp.slots) {
+      ln('        ${s.name}: ${bySlot[s.name]},');
+    }
+    ln('      ),');
+  }
+  ln('    );');
+  ln('  }');
+  ln('}');
+
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+/// Emits a per-brand components holder: one `${ContractAggregate}` constant per
+/// brand mode (named like `<Prefix>SemanticColors.light`/`.dark`), since a
+/// colour slot resolves per mode. A member is `static const` unless a colour
+/// slot is a runtime `Color.lerp` (then `static final`). [imports] carries the
+/// foundation barrel plus any brand-primitive / `material_ui` import the
+/// expressions need.
+String emitComponentsBrandHolder(
   ComponentsContract contract, {
   required String className,
   required String classModifier,
   required String sourcePath,
   required String classDescription,
-  required List<String> foundationImports,
-  required bool needsMaterialImport,
-  required Map<String, Map<String, String>> exprByComponentSlot,
+  required List<String> imports,
+  required List<String> modeMembers,
+  required Map<String, Map<String, Map<String, String>>>
+  exprByModeComponentSlot,
+  required Map<String, bool> constByMember,
 }) {
-  final imports = <String>{
-    ...foundationImports,
-    if (needsMaterialImport) 'package:material_ui/material_ui.dart',
-  }.toList()..sort();
+  final sorted = imports.toSet().toList()..sort();
   final buffer = StringBuffer()
     ..writeln(_header(sourcePath))
     ..writeln();
-  for (final import in imports) {
+  for (final import in sorted) {
     buffer.writeln("import '$import';");
   }
   buffer.writeln();
@@ -1898,20 +1704,38 @@ String emitComponentsHolder(
 
   _writeDoc(buffer, classDescription, indent: '');
   ln('$classModifier $className {');
-  ln('  /// The $className component tokens.');
-  ln(
-    '  static const ${contract.aggregateClass} components = '
-    '${contract.aggregateClass}(',
-  );
-  for (final comp in contract.components) {
-    final bySlot = exprByComponentSlot[comp.field]!;
-    ln('    ${comp.field}: ${comp.className}(');
-    for (final s in comp.slots) {
-      ln('      ${s.name}: ${bySlot[s.name]},');
+  for (final member in modeMembers) {
+    final memberConst = constByMember[member] ?? true;
+    final keyword = memberConst ? 'static const' : 'static final';
+    final byField = exprByModeComponentSlot[member]!;
+    ln('  /// The $className component tokens for the $member mode.');
+    ln(
+      '  $keyword ${contract.aggregateClass} $member = '
+      '${contract.aggregateClass}(',
+    );
+    for (final comp in contract.components) {
+      final bySlot = byField[comp.field]!;
+      // When the member is `static final` (a colour slot is a runtime
+      // `Color.lerp` mix), a component whose every slot is a compile-time
+      // constant is emitted `const` so `prefer_const_constructors` stays
+      // satisfied; a component carrying the mix stays non-const and its
+      // constant leaf args are wrapped individually.
+      final compConst =
+          !memberConst &&
+          comp.slots.every((s) => !bySlot[s.name]!.contains('Color.lerp('));
+      final prefix = compConst ? 'const ' : '';
+      ln('    ${comp.field}: $prefix${comp.className}(');
+      for (final s in comp.slots) {
+        final expr = bySlot[s.name]!;
+        final leaf = (!memberConst && !compConst && expr.startsWith('Color(0x'))
+            ? 'const $expr'
+            : expr;
+        ln('      ${s.name}: $leaf,');
+      }
+      ln('    ),');
     }
-    ln('    ),');
+    ln('  );');
   }
-  ln('  );');
   ln('}');
 
   return formatDart(buffer.toString(), file: '$sourcePath (generated)');

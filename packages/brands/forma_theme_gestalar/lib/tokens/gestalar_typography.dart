@@ -1,5 +1,3 @@
-import 'package:forma_foundation/forma_foundation.dart';
-import 'package:forma_theme_gestalar/theme/gestalar_type_scale.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Gestalar type scale — two OFL typefaces bundled with this package:
@@ -22,12 +20,10 @@ import 'package:material_ui/material_ui.dart';
 /// Bold (700).
 ///
 /// The spec's px sizes, line-heights and tracking are generated from
-/// `tokens/brands/gestalar/typography.json` into [GestalarTypeScale]; [build]
-/// projects that scale onto the fixed [FormaTypographyExtension] slots.
-/// `letterSpacing` is in logical pixels (tracking-% × size) and `height` is
-/// the line-height multiple (line-height-px ÷ size). The extra getters below
-/// ([numericXl], [numericL], [callout]) are brand-only styles not yet in the
-/// token pipeline (they move to tokens in a later phase).
+/// `tokens/brands/gestalar/typography.json` into `GestalarTypeScale`, which the
+/// Gestalar theme reads through `context.forma.typography`. The extra getters
+/// below ([numericXl], [numericL], [callout]) are brand-only styles not yet in
+/// the token pipeline (they move to tokens in a later phase).
 abstract final class GestalarTypography {
   /// The package the bundled font assets live in (used for the font prefix).
   static const String fontPackage = 'forma_theme_gestalar';
@@ -37,14 +33,6 @@ abstract final class GestalarTypography {
 
   /// Sans family used for all UI and body styles.
   static const String bodyFamily = 'DM Sans';
-
-  /// Builds the Gestalar [FormaTypographyExtension] (dual-font).
-  ///
-  /// The scale is generated from `tokens/brands/gestalar/typography.json` into
-  /// [GestalarTypeScale]; this projects it back onto the legacy slots for the
-  /// `Material` [TextTheme] and components that still read the legacy
-  /// extension.
-  static FormaTypographyExtension build() => GestalarTypeScale.scale.toLegacy();
 
   /// Numeric XL — Fraunces SemiBold 64/68 (-2%). For hero counters
   /// (e.g. KickCounter). Not a Forma slot; read it directly from the theme
@@ -57,7 +45,7 @@ abstract final class GestalarTypography {
       _style(displayFamily, 40, 44, FontWeight.w600, -0.40);
 
   /// Callout — DM Sans Regular 15/22. Secondary body / callout copy. Not a
-  /// Forma slot (the `title15` slot carries the SemiBold 15/22 cut); read it
+  /// Forma slot (the `titleSm` role carries the SemiBold 15/22 cut); read it
   /// directly from the theme package where a regular-weight callout is needed.
   static TextStyle get callout => _style(bodyFamily, 15, 22, FontWeight.w400);
 

@@ -437,9 +437,8 @@ class EffectsSpec {
 
 /// The semantic section of a brand manifest.
 ///
-/// Describes the v4 `FormaColors` holder (this class's own fields) and — via
-/// [legacy] — the legacy `FormaThemeExtension` holder generated through the
-/// contract's legacy mapping, plus the modes both holders carry.
+/// Describes the v4 `FormaColors` holder (this class's own fields) and the
+/// modes it carries.
 class SemanticSpec {
   /// Creates a [SemanticSpec].
   const new({
@@ -447,7 +446,6 @@ class SemanticSpec {
     required this.target,
     required this.classModifier,
     required this.modes,
-    this.legacy,
   });
 
   /// Parses the `semantics` object.
@@ -471,24 +469,10 @@ class SemanticSpec {
         file: file,
       );
     }
-    final legacyRaw = json['legacy'];
-    final HolderSpec? legacy;
-    if (legacyRaw == null) {
-      legacy = null;
-    } else if (legacyRaw is Map<String, Object?>) {
-      legacy = HolderSpec.fromJson(legacyRaw, file: file);
-    } else {
-      throw TokenError(
-        'brand "semantics" "legacy" must be an object (the legacy holder '
-        'spec), not a ${legacyRaw.runtimeType}',
-        file: file,
-      );
-    }
     return SemanticSpec(
       className: className,
       target: target,
       classModifier: json['classModifier'] as String? ?? 'abstract final class',
-      legacy: legacy,
       modes: <SemanticMode>[
         for (final m in modesRaw)
           SemanticMode.fromJson(m! as Map<String, Object?>, file: file),
@@ -497,12 +481,11 @@ class SemanticSpec {
   }
 
   /// Keys the `semantics` object may carry; anything else is a typo and
-  /// rejected, so a misspelt `legacy` cannot silently drop the legacy holder.
+  /// rejected, so a misspelt key cannot silently change the generated holder.
   static const _allowedKeys = <String>{
     'class',
     'target',
     'classModifier',
-    'legacy',
     'modes',
   };
 
@@ -514,9 +497,6 @@ class SemanticSpec {
 
   /// Class declaration modifier.
   final String classModifier;
-
-  /// The legacy `FormaThemeExtension` holder, generated via the legacy mapping.
-  final HolderSpec? legacy;
 
   /// The modes this brand ships.
   final List<SemanticMode> modes;

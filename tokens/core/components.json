@@ -30,5 +30,12 @@
       "$description": "Bold (forma_mode_toggle.dart: selected copyWith fontWeight w700).",
       "$value": 700
     }
+  },
+  "alertBanner": {
+    "urgencySurface": {
+      "$type": "color",
+      "$description": "Urgency banner surface; defaults to the danger soft feedback surface (resolved per brand mode).",
+      "$value": "{feedback.danger.soft}"
+    }
   }
 }

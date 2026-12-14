@@ -8,7 +8,7 @@ import '../test_theme.dart';
 /// Pins the hover colours the goldens never capture (they render no pointer).
 /// Drives a real mouse hover over each target and reads the resulting colour.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   setUp(() {
     // `FocusableActionDetector` (checkbox, date field, data-table row) only

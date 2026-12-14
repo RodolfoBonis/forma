@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../test_theme.dart';
 
 /// Wraps [child] like [wrapForTest] but in the compact, pointer-first desktop
-/// density (via [FormaShapeExtension.desktop]).
+/// density.
 ///
 /// Delegates to [wrapWithTestTheme] so the theme carries the v4
-/// [FormaThemeData] (desktop shape + density) that migrated components read
-/// through `context.forma`, alongside the legacy extensions. [child] is placed
-/// flush at the top-left of the [Scaffold] body (not centred).
+/// [FormaThemeData] (desktop shape + density) that components read through
+/// `context.forma`. [child] is placed flush at the top-left of the [Scaffold]
+/// body (not centred).
 Widget wrapForDesktopTest(Widget child) =>
     wrapWithTestTheme(child, desktop: true, center: false);
 

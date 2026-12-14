@@ -1,5 +1,5 @@
 {
-  "$description": "Gestalar shape & density — touch-first mobile on the Gestalar radius scale (buttons 16, inputs 12, cards 16, pills 999, sheets/dialogs 24) with a 44pt minimum touch target per the spec. Radii are literal values: this brand has its own radius scale, so none is tied to a core radius primitive. The legacy FormaShapeExtension is generated from these values.",
+  "$description": "Gestalar shape & density — touch-first mobile on the Gestalar radius scale (buttons 16, inputs 12, cards 16, pills 999, sheets/dialogs 24) with a 44pt minimum touch target per the spec. Radii are literal values: this brand has its own radius scale, so none is tied to a core radius primitive.",
   "radii": {
     "$type": "dimension",
     "button": { "$value": { "value": 16, "unit": "px" } },

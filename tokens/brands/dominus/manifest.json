@@ -13,12 +13,7 @@
     "class": "DominusSemanticColors",
     "target": "lib/theme/dominus_semantic_colors",
     "classModifier": "abstract final class",
-    "legacy": {
-      "class": "DominusLegacyColors",
-      "target": "lib/theme/dominus_legacy_colors",
-      "classModifier": "abstract final class"
-    },
-    "modes": [
+"modes": [
       {
         "name": "dark",
         "member": "dark",
@@ -45,6 +40,7 @@
     "classModifier": "abstract final class"
   },
   "components": {
+    "source": "components.json",
     "class": "DominusComponents",
     "target": "lib/theme/dominus_components",
     "classModifier": "abstract final class"

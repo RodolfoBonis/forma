@@ -9,7 +9,7 @@ import '../test_theme.dart';
 /// but the goldens only render the resting field, so the focused (`brand.base`)
 /// and error (`feedback.danger.solid`) borders are only guarded here.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   InputDecoration decorationOf(WidgetTester tester) =>
       tester.widget<TextField>(find.byType(TextField)).decoration!;

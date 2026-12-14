@@ -7,7 +7,7 @@ import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_gestalar/forma_theme_gestalar.dart';
-import 'package:forma_theme_gestalar/theme/gestalar_legacy_colors.g.dart';
+import 'package:forma_theme_gestalar/theme/gestalar_semantic_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_type_scale.g.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,6 +41,27 @@ int _argbFromHex(String hex) =>
     0xFF000000 | int.parse(hex.replaceFirst('#', ''), radix: 16);
 
 void main() {
+  group('alertBanner.urgencySurface (per-mode component token)', () {
+    test('light = GestalarColors.peach100 (#FFEBDD), dark = terracotta900 '
+        '(#52281D)', () {
+      final light = GestalarTheme.light
+          .extension<FormaThemeData>()!
+          .components
+          .alertBanner
+          .urgencySurface;
+      final dark = GestalarTheme.dark
+          .extension<FormaThemeData>()!
+          .components
+          .alertBanner
+          .urgencySurface;
+      expect(light, GestalarColors.peach100);
+      expect(dark, GestalarColors.terracotta900);
+      expect(light, const Color(0xFFFFEBDD));
+      expect(dark, const Color(0xFF52281D));
+      expect(light, isNot(dark));
+    });
+  });
+
   group('Gestalar Material customisation (engine spec)', () {
     final ref = ThemeData(useMaterial3: true);
     final cases = <(String, ThemeData, GestalarThemeExtension)>[
@@ -49,21 +70,21 @@ void main() {
     ];
 
     for (final (name, theme, tokens) in cases) {
-      final c = theme.extension<FormaThemeExtension>()!;
       final forma = theme.extension<FormaThemeData>()!;
+      final colors = forma.colors;
 
       test('$name maps the scheme (secondaryColor as secondary)', () {
         final s = theme.colorScheme;
-        expect(s.primary, c.primaryColor);
-        expect(s.secondary, c.secondaryColor);
-        expect(s.surface, c.cardBackground);
-        expect(s.surfaceContainer, c.resolvedSurfaceElevated);
+        expect(s.primary, colors.brand.base);
+        expect(s.secondary, colors.secondary.base);
+        expect(s.surface, colors.surface.base);
+        expect(s.surfaceContainer, colors.surface.raised);
       });
 
       test('$name checkbox radius is 6 with the strong-border side', () {
         final shape = theme.checkboxTheme.shape! as RoundedRectangleBorder;
         expect(shape.borderRadius, BorderRadius.circular(6));
-        expect(theme.checkboxTheme.side?.color, c.borderStrong);
+        expect(theme.checkboxTheme.side?.color, colors.border.strong);
         expect(theme.checkboxTheme.side?.width, 1.5);
       });
 
@@ -77,25 +98,22 @@ void main() {
       });
 
       test('$name paints the surface overlays', () {
-        expect(theme.canvasColor, c.appBackground);
-        expect(theme.dividerColor, c.border);
-        expect(theme.hoverColor, c.textPrimary.withValues(alpha: 0.04));
-        expect(theme.dividerTheme.color, c.border);
-        expect(theme.textSelectionTheme.cursorColor, c.primaryColor);
+        expect(theme.canvasColor, colors.bg.canvas);
+        expect(theme.dividerColor, colors.border.base);
+        expect(theme.hoverColor, colors.text.primary.withValues(alpha: 0.04));
+        expect(theme.dividerTheme.color, colors.border.base);
+        expect(theme.textSelectionTheme.cursorColor, colors.brand.base);
       });
 
       test('$name themes the bottom sheet, snackbar and progress', () {
-        expect(
-          theme.bottomSheetTheme.backgroundColor,
-          c.resolvedSurfaceElevated,
-        );
+        expect(theme.bottomSheetTheme.backgroundColor, colors.surface.raised);
         expect(theme.snackBarTheme.behavior, SnackBarBehavior.floating);
-        expect(theme.snackBarTheme.backgroundColor, c.resolvedSurfaceElevated);
-        expect(theme.progressIndicatorTheme.color, c.primaryColor);
+        expect(theme.snackBarTheme.backgroundColor, colors.surface.raised);
+        expect(theme.progressIndicatorTheme.color, colors.brand.base);
       });
 
       test('$name dialog is themed at the default elevation', () {
-        expect(theme.dialogTheme.backgroundColor, c.cardBackground);
+        expect(theme.dialogTheme.backgroundColor, colors.surface.base);
         expect(theme.dialogTheme.elevation, isNull);
       });
 
@@ -125,58 +143,53 @@ void main() {
     for (final (name, theme, brightness) in themes) {
       test('$name registers all Forma + Gestalar extensions', () {
         expect(theme.brightness, brightness);
-        expect(theme.extension<FormaThemeExtension>(), isNotNull);
-        expect(theme.extension<FormaTypographyExtension>(), isNotNull);
-        final shape = theme.extension<FormaShapeExtension>()!;
-        expect(shape.chipRadius, GestalarTheme.shape.chipRadius);
-        expect(shape.buttonRadius, GestalarTheme.shape.buttonRadius);
-        expect(shape.minTouchTarget, GestalarTheme.shape.minTouchTarget);
-        expect(shape.visualDensity, GestalarTheme.shape.visualDensity);
+        final forma = theme.extension<FormaThemeData>()!;
+        expect(forma.shape.chip, 999);
+        expect(forma.shape.button, 16);
+        expect(forma.density.minTouchTarget, 44);
+        expect(forma.density.visualDensity, VisualDensity.standard);
         expect(theme.extension<GestalarThemeExtension>(), isNotNull);
       });
 
-      test('$name fills every FormaThemeExtension slot', () {
-        final c = theme.extension<FormaThemeExtension>()!;
-        expect(c.primaryHover, isNotNull);
-        expect(c.primaryPress, isNotNull);
-        expect(c.primarySubtle, isNotNull);
-        expect(c.onPrimary, isNotNull);
-        expect(c.surfaceElevated, isNotNull);
+      test('$name exposes distinct v4 brand interaction states', () {
+        final b = theme.extension<FormaThemeData>()!.colors.brand;
+        expect(b.hover, isNot(b.base));
+        expect(b.pressed, isNot(b.base));
       });
 
       test('$name uses the Gestalar shape (mobile, 44pt touch target)', () {
-        final s = theme.extension<FormaShapeExtension>()!;
-        expect(s.chipRadius, 999);
-        expect(s.buttonRadius, 16);
-        expect(s.minTouchTarget, 44);
-        expect(s.expandButtons, isTrue);
+        final forma = theme.extension<FormaThemeData>()!;
+        expect(forma.shape.chip, 999);
+        expect(forma.shape.button, 16);
+        expect(forma.density.minTouchTarget, 44);
+        expect(forma.density.fullWidthButtons, isTrue);
       });
     }
 
     test('light maps the terracotta brand and sage accent', () {
-      final c = GestalarTheme.light.extension<FormaThemeExtension>()!;
-      expect(c.primaryColor, GestalarColors.terracotta600);
-      expect(c.accentColor, GestalarColors.sage600);
-      expect(c.appBackground, GestalarColors.sand100);
-      expect(c.textPrimary, GestalarColors.ink900);
-      expect(GestalarTheme.light.colorScheme.primary, c.primaryColor);
+      final c = GestalarTheme.light.extension<FormaThemeData>()!.colors;
+      expect(c.brand.base, GestalarColors.terracotta600);
+      expect(c.accent.base, GestalarColors.sage600);
+      expect(c.bg.canvas, GestalarColors.sand100);
+      expect(c.text.primary, GestalarColors.ink900);
+      expect(GestalarTheme.light.colorScheme.primary, c.brand.base);
     });
 
     test('dark is a warm dark brown, not black', () {
-      final c = GestalarTheme.dark.extension<FormaThemeExtension>()!;
-      expect(c.appBackground, GestalarColors.ink950);
-      expect(c.cardBackground, GestalarColors.ink900);
-      expect(c.appBackground.r, greaterThan(c.appBackground.b));
-      expect(c.appBackground.computeLuminance(), greaterThan(0.0));
+      final c = GestalarTheme.dark.extension<FormaThemeData>()!.colors;
+      expect(c.bg.canvas, GestalarColors.ink950);
+      expect(c.surface.base, GestalarColors.ink900);
+      expect(c.bg.canvas.r, greaterThan(c.bg.canvas.b));
+      expect(c.bg.canvas.computeLuminance(), greaterThan(0.0));
     });
 
     test('brand press is brand/pressed; hover is the derived midpoint', () {
-      final light = GestalarTheme.light.extension<FormaThemeExtension>()!;
-      final dark = GestalarTheme.dark.extension<FormaThemeExtension>()!;
-      expect(light.primaryPress, GestalarColors.terracotta700);
-      expect(dark.primaryPress, GestalarColors.terracotta300);
+      final light = GestalarTheme.light.extension<FormaThemeData>()!.colors;
+      final dark = GestalarTheme.dark.extension<FormaThemeData>()!.colors;
+      expect(light.brand.pressed, GestalarColors.terracotta700);
+      expect(dark.brand.pressed, GestalarColors.terracotta300);
       expect(
-        light.primaryHover,
+        light.brand.hover,
         Color.lerp(
           GestalarColors.terracotta600,
           GestalarColors.terracotta700,
@@ -184,7 +197,7 @@ void main() {
         ),
       );
       expect(
-        dark.primaryHover,
+        dark.brand.hover,
         Color.lerp(
           GestalarColors.terracotta400,
           GestalarColors.terracotta300,
@@ -194,10 +207,10 @@ void main() {
     });
 
     test('warning text is darkened for small-text legibility', () {
-      final light = GestalarTheme.light.extension<FormaThemeExtension>()!;
-      final dark = GestalarTheme.dark.extension<FormaThemeExtension>()!;
-      expect(light.warningText, GestalarColors.honey900);
-      expect(dark.warningText, GestalarColors.honey300);
+      final light = GestalarTheme.light.extension<FormaThemeData>()!.colors;
+      final dark = GestalarTheme.dark.extension<FormaThemeData>()!.colors;
+      expect(light.feedback.warning.onSoft, GestalarColors.honey900);
+      expect(dark.feedback.warning.onSoft, GestalarColors.honey300);
     });
 
     test('Gestalar role / public / icon tokens map to the right ramps', () {
@@ -244,74 +257,72 @@ void main() {
     // pins the two together so the JSON can never drift from what ships: the
     // tool's lerp must reproduce Flutter's Color.lerp byte-for-byte (item 1).
     test('light', () {
-      final hover = GestalarLegacyColors.light.primaryHover;
-      expect(hover, isNotNull);
-      expect(hover!.toARGB32(), _argbFromHex(_hoverHex('light')));
+      final hover = GestalarSemanticColors.light.brand.hover;
+      expect(hover.toARGB32(), _argbFromHex(_hoverHex('light')));
     });
 
     test('dark', () {
-      final hover = GestalarLegacyColors.dark.primaryHover;
-      expect(hover, isNotNull);
-      expect(hover!.toARGB32(), _argbFromHex(_hoverHex('dark')));
+      final hover = GestalarSemanticColors.dark.brand.hover;
+      expect(hover.toARGB32(), _argbFromHex(_hoverHex('dark')));
     });
   });
 
   group('Typography', () {
-    final t = GestalarTheme.light.extension<FormaTypographyExtension>()!;
+    final t = GestalarTheme.light.extension<FormaThemeData>()!.typography;
 
     // (label, style, family, size, line-height-px, tracking-px, weight)
     final slots =
         <(String, TextStyle, String, double, double, double, FontWeight)>[
           (
             'displayHero',
-            t.displayHero,
+            t.display,
             'Fraunces',
             40,
             44,
             -0.40,
             FontWeight.w600,
           ),
-          ('h1', t.h1, 'Fraunces', 32, 38, -0.16, FontWeight.w600),
-          ('h2', t.h2, 'Fraunces', 26, 32, -0.13, FontWeight.w600),
-          ('h3', t.h3, 'Fraunces', 22, 28, 0, FontWeight.w600),
-          ('h4', t.h4, 'DM Sans', 17, 24, 0, FontWeight.w600),
-          ('title18', t.title18, 'DM Sans', 17, 24, 0, FontWeight.w600),
-          ('title16', t.title16, 'DM Sans', 16, 24, 0, FontWeight.w600),
-          ('title15', t.title15, 'DM Sans', 15, 22, 0, FontWeight.w600),
-          ('body16', t.body16, 'DM Sans', 16, 24, 0, FontWeight.w400),
-          ('body14', t.body14, 'DM Sans', 14, 20, 0, FontWeight.w400),
+          ('h1', t.headingXl, 'Fraunces', 32, 38, -0.16, FontWeight.w600),
+          ('h2', t.headingLg, 'Fraunces', 26, 32, -0.13, FontWeight.w600),
+          ('h3', t.headingMd, 'Fraunces', 22, 28, 0, FontWeight.w600),
+          ('h4', t.headingSm, 'DM Sans', 17, 24, 0, FontWeight.w600),
+          ('title18', t.titleLg, 'DM Sans', 17, 24, 0, FontWeight.w600),
+          ('title16', t.titleMd, 'DM Sans', 16, 24, 0, FontWeight.w600),
+          ('title15', t.titleSm, 'DM Sans', 15, 22, 0, FontWeight.w600),
+          ('body16', t.bodyLg, 'DM Sans', 16, 24, 0, FontWeight.w400),
+          ('body14', t.bodyMd, 'DM Sans', 14, 20, 0, FontWeight.w400),
           (
             'body14Medium',
-            t.body14Medium,
+            t.bodyMdStrong,
             'DM Sans',
             14,
             20,
             0,
             FontWeight.w500,
           ),
-          ('body13', t.body13, 'DM Sans', 13, 16, 0, FontWeight.w400),
-          ('body13Bold', t.body13Bold, 'DM Sans', 13, 16, 0, FontWeight.w600),
-          ('caption12', t.caption12, 'DM Sans', 12, 16, 0, FontWeight.w400),
+          ('body13', t.bodySm, 'DM Sans', 13, 16, 0, FontWeight.w400),
+          ('body13Bold', t.bodySmStrong, 'DM Sans', 13, 16, 0, FontWeight.w600),
+          ('caption12', t.caption, 'DM Sans', 12, 16, 0, FontWeight.w400),
           (
             'caption12Med',
-            t.caption12Med,
+            t.captionStrong,
             'DM Sans',
             12,
             16,
             0,
             FontWeight.w600,
           ),
+          ('overline10', t.overline, 'DM Sans', 11, 14, 0.88, FontWeight.w700),
+          ('nav10', t.navLabel, 'DM Sans', 11, 14, 0, FontWeight.w500),
           (
-            'overline10',
-            t.overline10,
+            'nav10Bold',
+            t.navLabelStrong,
             'DM Sans',
             11,
             14,
-            0.88,
-            FontWeight.w700,
+            0,
+            FontWeight.w600,
           ),
-          ('nav10', t.nav10, 'DM Sans', 11, 14, 0, FontWeight.w500),
-          ('nav10Bold', t.nav10Bold, 'DM Sans', 11, 14, 0, FontWeight.w600),
           // Extra getters outside the Forma slots.
           (
             'numericXl',
@@ -367,8 +378,8 @@ void main() {
 
     test('callout is the regular-weight 15/22 cut (title15 is SemiBold)', () {
       expect(GestalarTypography.callout.fontWeight, FontWeight.w400);
-      expect(t.title15.fontWeight, FontWeight.w600);
-      expect(GestalarTypography.callout.fontSize, t.title15.fontSize);
+      expect(t.titleSm.fontWeight, FontWeight.w600);
+      expect(GestalarTypography.callout.fontSize, t.titleSm.fontSize);
     });
 
     testWidgets('a bare family set on top of a theme style resolves inside '
@@ -426,22 +437,22 @@ void main() {
 
     for (final (name, theme, _) in themes) {
       test('$name every text-on-surface pair meets 4.5:1 (or its floor)', () {
-        final c = theme.extension<FormaThemeExtension>()!;
+        final colors = theme.extension<FormaThemeData>()!.colors;
         final g = theme.extension<GestalarThemeExtension>()!;
 
         final neutralSurfaces = <String, Color>{
-          'appBackground': c.appBackground,
-          'cardBackground': c.cardBackground,
-          'surfaceElevated': c.resolvedSurfaceElevated,
+          'appBackground': colors.bg.canvas,
+          'cardBackground': colors.surface.base,
+          'surfaceElevated': colors.surface.raised,
           'bgSubtle': g.bgSubtle,
           'surfaceSunken': g.surfaceSunken,
         };
 
         final pairs = <(String, Color, String, Color)>[];
         for (final text in <(String, Color)>[
-          ('textPrimary', c.textPrimary),
-          ('textMuted', c.textMuted),
-          ('textHint', c.textHint),
+          ('textPrimary', colors.text.primary),
+          ('textMuted', colors.text.secondary),
+          ('textHint', colors.text.tertiary),
         ]) {
           for (final s in neutralSurfaces.entries) {
             pairs.add((text.$1, text.$2, s.key, s.value));
@@ -451,27 +462,42 @@ void main() {
         pairs
           ..add((
             'onPrimary',
-            c.resolvedOnPrimary,
+            colors.text.onBrand,
             'primaryColor',
-            c.primaryColor,
+            colors.brand.base,
           ))
           ..add((
             'successText',
-            c.successText,
+            colors.feedback.success.onSoft,
             'successSurface',
-            c.successSurface,
+            colors.feedback.success.soft,
           ))
           ..add((
             'warningText',
-            c.warningText,
+            colors.feedback.warning.onSoft,
             'warningSurface',
-            c.warningSurface,
+            colors.feedback.warning.soft,
           ))
-          ..add(('errorText', c.errorText, 'errorSurface', c.errorSurface))
-          ..add(('infoText', c.infoText, 'infoSurface', c.infoSurface))
-          ..add(('textBrand', g.textBrand, 'primarySurface', c.primarySurface))
-          ..add(('textBrand', g.textBrand, 'cardBackground', c.cardBackground))
-          ..add(('textBrand', g.textBrand, 'appBackground', c.appBackground));
+          ..add((
+            'errorText',
+            colors.feedback.danger.onSoft,
+            'errorSurface',
+            colors.feedback.danger.soft,
+          ))
+          ..add((
+            'infoText',
+            colors.feedback.info.onSoft,
+            'infoSurface',
+            colors.feedback.info.soft,
+          ))
+          ..add(('textBrand', g.textBrand, 'primarySurface', colors.brand.soft))
+          ..add((
+            'textBrand',
+            g.textBrand,
+            'cardBackground',
+            colors.surface.base,
+          ))
+          ..add(('textBrand', g.textBrand, 'appBackground', colors.bg.canvas));
 
         for (final (fgName, fg, bgName, bg) in pairs) {
           final key = '$name $fgName on $bgName';
@@ -489,38 +515,6 @@ void main() {
 
     test('every declared exception is actually exercised', () {
       expect(seenExceptions, equals(exceptions.keys.toSet()));
-    });
-  });
-
-  group('FormaThemeExtension.lerp', () {
-    final a = GestalarTheme.light.extension<FormaThemeExtension>()!;
-    final b = a.copyWith(
-      primaryColor: const Color(0xFF010203),
-      textPrimary: const Color(0xFF040506),
-      onPrimary: const Color(0xFF070809),
-    );
-
-    test('lerp(null) returns the receiver unchanged', () {
-      expect(a.lerp(null, 0.5), same(a));
-    });
-
-    test('t=0 yields the receiver colours', () {
-      final mid = a.lerp(b, 0);
-      expect(mid.primaryColor, a.primaryColor);
-      expect(mid.textPrimary, a.textPrimary);
-    });
-
-    test('t=1 yields the other colours', () {
-      final mid = a.lerp(b, 1);
-      expect(mid.primaryColor, const Color(0xFF010203));
-      expect(mid.textPrimary, const Color(0xFF040506));
-      expect(mid.onPrimary, const Color(0xFF070809));
-    });
-
-    test('t=0.5 blends each colour', () {
-      final mid = a.lerp(b, 0.5);
-      expect(mid.primaryColor, Color.lerp(a.primaryColor, b.primaryColor, 0.5));
-      expect(mid.onPrimary, Color.lerp(a.onPrimary, b.onPrimary, 0.5));
     });
   });
 
@@ -609,26 +603,26 @@ void main() {
         GestalarTheme.light,
         GestalarTheme.dark,
       ]) {
-        final t = theme.extension<FormaTypographyExtension>()!;
+        final t = theme.extension<FormaThemeData>()!.typography;
         final styles = <TextStyle>[
-          t.displayHero,
-          t.h1,
-          t.h2,
-          t.h3,
-          t.h4,
-          t.title18,
-          t.title16,
-          t.title15,
-          t.body16,
-          t.body14,
-          t.body14Medium,
-          t.body13,
-          t.body13Bold,
-          t.caption12,
-          t.caption12Med,
-          t.overline10,
-          t.nav10,
-          t.nav10Bold,
+          t.display,
+          t.headingXl,
+          t.headingLg,
+          t.headingMd,
+          t.headingSm,
+          t.titleLg,
+          t.titleMd,
+          t.titleSm,
+          t.bodyLg,
+          t.bodyMd,
+          t.bodyMdStrong,
+          t.bodySm,
+          t.bodySmStrong,
+          t.caption,
+          t.captionStrong,
+          t.overline,
+          t.navLabel,
+          t.navLabelStrong,
         ];
         for (final style in styles) {
           expect(

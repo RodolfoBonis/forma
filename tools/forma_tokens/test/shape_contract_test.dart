@@ -47,7 +47,6 @@ void main() {
       expect(c.radiusNames, ['button', 'input', 'card', 'chip', 'dialog']);
       expect(c.densityClass, 'FormaDensity');
       expect(c.modeEnum, 'FormaDensityMode');
-      expect(c.modeDefault, 'comfortable');
       expect(c.modeValues.map((v) => v.name), ['comfortable', 'compact']);
       expect(c.sizeNames, [
         'buttonHeight',
@@ -56,28 +55,6 @@ void main() {
         'minTouchTarget',
       ]);
       expect(c.fullWidthName, 'fullWidthButtons');
-    });
-
-    test('rejects a mapping that is not total over the 11 legacy fields', () {
-      final json = _base();
-      _radii(json).removeLast(); // drops the dialog -> dialogRadius mapping
-      expect(() => parse(json), throwsTokenError(contains('not total')));
-    });
-
-    test('rejects a mapping that is not one-to-one', () {
-      final json = _base();
-      // Point `input` at the same legacy field as `button`.
-      (_radii(json)[1]! as Map<String, Object?>)['legacy'] = 'buttonRadius';
-      expect(() => parse(json), throwsTokenError(contains('one-to-one')));
-    });
-
-    test('rejects a slot mapping to an unknown legacy field', () {
-      final json = _base();
-      (_radii(json).first! as Map<String, Object?>)['legacy'] = 'nope';
-      expect(
-        () => parse(json),
-        throwsTokenError(contains('not a FormaShapeExtension field')),
-      );
     });
 
     test('rejects an unsupported VisualDensity constant', () {
@@ -90,16 +67,6 @@ void main() {
       );
     });
 
-    test('rejects two modes mapping to the same VisualDensity', () {
-      final json = _base();
-      (_modeValues(json)[1]! as Map<String, Object?>)['visualDensity'] =
-          'standard';
-      expect(
-        () => parse(json),
-        throwsTokenError(contains('distinct VisualDensity')),
-      );
-    });
-
     test('rejects a duplicate density mode value', () {
       final json = _base();
       (_modeValues(json)[1]! as Map<String, Object?>)['name'] = 'comfortable';
@@ -107,12 +74,6 @@ void main() {
         () => parse(json),
         throwsTokenError(contains('duplicate density mode value')),
       );
-    });
-
-    test('rejects a mode default that is not one of the values', () {
-      final json = _base();
-      _mode(json)['default'] = 'roomy';
-      expect(() => parse(json), throwsTokenError(contains('default')));
     });
 
     test('rejects a slot name that collides with a generated member', () {

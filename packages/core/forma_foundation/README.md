@@ -6,8 +6,8 @@ Provides the brand-agnostic base every Forma package builds on:
 
 - **Design tokens** — `FormaSpacing`, `FormaRadius`, `FormaDurations`.
 - **Theme engine** — `FormaThemeData.toThemeData` produces a Material 3
-  `ThemeData` from a `FormaThemeData` and the legacy scaffolding extensions. It
-  is the single place in the system that builds a brand's `ThemeData`; the
+  `ThemeData` from a `FormaThemeData`. It is the single place in the system
+  that builds a brand's `ThemeData`; the
   Material-level differences between brands are a typed `FormaMaterialSpec`, not
   per-brand code.
 - **Contracts** — `FormaColors` (grouped v4 semantic colours, read via
@@ -17,12 +17,10 @@ Provides the brand-agnostic base every Forma package builds on:
   `FormaDensityMode`, read via `context.forma.density`), `FormaElevation`
   (shadow sets by level, read via `context.forma.elevation`), `FormaMotion`
   (durations + easing curves, read via `context.forma.motion`) and
-  `FormaComponents` (per-component tokens such as badge/avatar/mode-toggle text
-  weights, read via `context.forma.components`), plus the legacy
-  `FormaThemeExtension` / `FormaTypographyExtension` / `FormaShapeExtension`
-  kept only as scaffolding the engine registers (components no longer read
-  them; removed in a later slice). `FormaElevation`/`FormaMotion`/
-  `FormaComponents` have no legacy extension; their shared defaults live in
+  `FormaComponents` (per-component tokens: badge/avatar/mode-toggle text
+  weights and the alert banner's per-mode `urgencySurface` colour, read via
+  `context.forma.components`). The `FormaElevation`,
+  `FormaMotion` and `FormaComponents` shared defaults live in
   `FormaEffectsDefaults` and `FormaComponentDefaults`, which a `FormaThemeData`
   carries. Each brand bundles its own fonts; nothing is fetched at runtime.
 
@@ -43,17 +41,13 @@ final theme = FormaThemeData(
   density: MyBrandShape.density,
   elevation: MyBrandEffects.elevation,
   motion: MyBrandEffects.motion,
-  components: MyBrandComponents.components,
-).toThemeData(
-  legacyColors: MyBrandLegacyColors.light,
-  seedColor: const Color(0xFF9B2242),
-);
+  components: MyBrandComponents.light,
+).toThemeData(seedColor: const Color(0xFF9B2242));
 
 // A brand that customises the Material layer passes a FormaMaterialSpec, which
 // states every difference (mapped ColorScheme, component themes, splash, …) as
 // typed data:
 final customised = formaThemeData.toThemeData(
-  legacyColors: MyBrandLegacyColors.light,
   seedColor: const Color(0xFF9B2242),
   spec: const FormaMaterialSpec(
     colorScheme: FormaColorSchemeSpec(),

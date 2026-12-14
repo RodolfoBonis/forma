@@ -1,0 +1,9 @@
+{
+  "$description": "Dominus component-token overrides. Only the alert banner's urgency surface differs from the core default; Dominus keeps its safeword surface tint.",
+  "alertBanner": {
+    "urgencySurface": {
+      "$type": "color",
+      "$value": "{dominus.safewordSurface}"
+    }
+  }
+}

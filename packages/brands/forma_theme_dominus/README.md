@@ -2,7 +2,7 @@
 
 Dominus brand theme for the [Forma Design System](https://github.com/RodolfoBonis/forma).
 
-A dark theme (wine-red primary with brass accent) that fills `FormaThemeExtension` and ships its
+A dark theme (wine-red primary with brass accent) that fills the v4 `FormaColors` contract and ships its
 type scale. Its font (**Inter**) is bundled with the package (`fonts/Inter.ttf`, SIL OFL) and
 resolved offline — nothing is fetched at runtime. Depends only on `forma_foundation`.
 

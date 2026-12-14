@@ -4,8 +4,8 @@ import 'package:forma_theme_spooliq/theme/spooliq_shape.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Parity: the generated SpooliqShape must reproduce the exact shape/density
-/// values SpoolIQ shipped before v4 phase 2c-1 (the Forma desktop preset),
-/// both as the v4 contracts and as the legacy FormaShapeExtension.
+/// values SpoolIQ shipped before v4 phase 2c-1 (the Forma desktop preset), as
+/// the v4 contracts.
 void main() {
   group('SpooliqShape v4 values', () {
     test('radii', () {
@@ -25,22 +25,5 @@ void main() {
       expect(SpooliqShape.density.fullWidthButtons, isFalse);
       expect(SpooliqShape.density.visualDensity, VisualDensity.compact);
     });
-  });
-
-  test('toLegacy equals the pre-v4 FormaShapeExtension (desktop), field by '
-      'field', () {
-    final legacy = SpooliqShape.shape.toLegacy(SpooliqShape.density);
-    const desktop = FormaShapeExtension.desktop;
-    expect(legacy.buttonRadius, desktop.buttonRadius);
-    expect(legacy.inputRadius, desktop.inputRadius);
-    expect(legacy.cardRadius, desktop.cardRadius);
-    expect(legacy.chipRadius, desktop.chipRadius);
-    expect(legacy.dialogRadius, desktop.dialogRadius);
-    expect(legacy.buttonHeight, desktop.buttonHeight);
-    expect(legacy.buttonHeightSmall, desktop.buttonHeightSmall);
-    expect(legacy.inputHeight, desktop.inputHeight);
-    expect(legacy.minTouchTarget, desktop.minTouchTarget);
-    expect(legacy.expandButtons, desktop.expandButtons);
-    expect(legacy.visualDensity, desktop.visualDensity);
   });
 }

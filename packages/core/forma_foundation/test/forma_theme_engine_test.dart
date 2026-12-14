@@ -2,38 +2,69 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A distinct legacy colour contract: no two slots share a colour, and the
-/// optional slots (`onPrimary`, `surfaceElevated`) are set, so every mapping
-/// the engine performs is observable and the `resolved*` getters are exercised.
-const _legacy = FormaThemeExtension(
-  appBackground: Color(0xFF0E0B0F),
-  cardBackground: Color(0xFF17131A),
-  primaryColor: Color(0xFF9B2242),
-  primarySurface: Color(0xFF2A121A),
-  primaryBorder: Color(0xFF5A2334),
-  secondaryColor: Color(0xFFC77A93),
-  secondarySurface: Color(0xFF2A171D),
-  accentColor: Color(0xFFC9A66B),
-  accentSurface: Color(0xFF2A2417),
-  textPrimary: Color(0xFFF5F1F4),
-  textMuted: Color(0xFFB6ABB8),
-  textHint: Color(0xFF7C7280),
-  border: Color(0xFF2A2430),
-  borderStrong: Color(0xFF3A3340),
-  successColor: Color(0xFF4E9A6B),
-  successSurface: Color(0xFF15271C),
-  successText: Color(0xFF8FD9AB),
-  warningColor: Color(0xFFD89A3F),
-  warningSurface: Color(0xFF2A2113),
-  warningText: Color(0xFFEEC07A),
-  urgencySurface: Color(0xFF2E1413),
-  errorColor: Color(0xFFE5484D),
-  errorSurface: Color(0xFF2E1517),
-  errorText: Color(0xFFF2999B),
-  infoSurface: Color(0xFF15203A),
-  infoText: Color(0xFFA8C2F7),
-  onPrimary: Color(0xFFFFFEFD),
-  surfaceElevated: Color(0xFF221B28),
+/// A distinct v4 colour contract: no two slots share a colour, so every
+/// mapping the engine performs is observable.
+const _colors = FormaColors(
+  bg: FormaBgColors(canvas: Color(0xFF0E0B0F), subtle: Color(0xFF131017)),
+  surface: FormaSurfaceColors(
+    base: Color(0xFF17131A),
+    raised: Color(0xFF221B28),
+    sunken: Color(0xFF090709),
+  ),
+  text: FormaTextColors(
+    primary: Color(0xFFF5F1F4),
+    secondary: Color(0xFFB6ABB8),
+    tertiary: Color(0xFF7C7280),
+    disabled: Color(0xFF685E6B),
+    brand: Color(0xFFBE4A68),
+    onBrand: Color(0xFFFFFEFD),
+  ),
+  border: FormaBorderColors(
+    subtle: Color(0xFF221C28),
+    base: Color(0xFF2A2430),
+    strong: Color(0xFF3A3340),
+    focus: Color(0xFFCE5C80),
+  ),
+  icon: FormaIconColors(
+    base: Color(0xFFEDE7EE),
+    muted: Color(0xFF8E8495),
+    onBrand: Color(0xFFF6F1F8),
+  ),
+  brand: FormaBrandColors(
+    base: Color(0xFF9B2242),
+    hover: Color(0xFFB12C50),
+    pressed: Color(0xFF7E1A36),
+    soft: Color(0xFF2A121A),
+    softBorder: Color(0xFF5A2334),
+    subtle: Color(0xFF3A1626),
+  ),
+  secondary: FormaSecondaryColors(
+    base: Color(0xFFC77A93),
+    soft: Color(0xFF2A171D),
+  ),
+  accent: FormaAccentColors(base: Color(0xFFC9A66B), soft: Color(0xFF2A2417)),
+  feedback: FormaFeedbackColors(
+    success: FormaFeedbackTone(
+      solid: Color(0xFF4E9A6B),
+      soft: Color(0xFF15271C),
+      onSoft: Color(0xFF8FD9AB),
+    ),
+    warning: FormaFeedbackTone(
+      solid: Color(0xFFD89A3F),
+      soft: Color(0xFF2A2113),
+      onSoft: Color(0xFFEEC07A),
+    ),
+    danger: FormaFeedbackTone(
+      solid: Color(0xFFE5484D),
+      soft: Color(0xFF2E1517),
+      onSoft: Color(0xFFF2999B),
+    ),
+    info: FormaFeedbackTone(
+      solid: Color(0xFF5B84D0),
+      soft: Color(0xFF15203A),
+      onSoft: Color(0xFFA8C2F7),
+    ),
+  ),
 );
 
 /// A v4 shape whose dialog radius (6) is distinct from the others and from the
@@ -51,37 +82,35 @@ const _density = FormaDensity(
 
 /// A type scale whose 18 roles all have a distinct `fontSize`, so a `TextTheme`
 /// slot wired to the wrong role is caught by the size alone.
-FormaTypeScale _distinctScale() =>
-    FormaTypeScale.fromLegacy(FormaTypographyExtension.fromFont('Fake'))
-        .copyWith(
-          display: const TextStyle(fontSize: 101),
-          headingXl: const TextStyle(fontSize: 102),
-          headingLg: const TextStyle(fontSize: 103),
-          headingMd: const TextStyle(fontSize: 104),
-          headingSm: const TextStyle(fontSize: 105),
-          titleLg: const TextStyle(fontSize: 106),
-          titleMd: const TextStyle(fontSize: 107),
-          titleSm: const TextStyle(fontSize: 108),
-          bodyLg: const TextStyle(fontSize: 109),
-          bodyMd: const TextStyle(fontSize: 110),
-          bodyMdStrong: const TextStyle(fontSize: 111),
-          bodySm: const TextStyle(fontSize: 112),
-          bodySmStrong: const TextStyle(fontSize: 113),
-          caption: const TextStyle(fontSize: 114),
-          captionStrong: const TextStyle(fontSize: 115),
-          overline: const TextStyle(fontSize: 116),
-          navLabel: const TextStyle(fontSize: 117),
-          navLabelStrong: const TextStyle(fontSize: 118),
-        );
+FormaTypeScale _distinctScale() => const FormaTypeScale(
+  display: TextStyle(fontSize: 101),
+  headingXl: TextStyle(fontSize: 102),
+  headingLg: TextStyle(fontSize: 103),
+  headingMd: TextStyle(fontSize: 104),
+  headingSm: TextStyle(fontSize: 105),
+  titleLg: TextStyle(fontSize: 106),
+  titleMd: TextStyle(fontSize: 107),
+  titleSm: TextStyle(fontSize: 108),
+  bodyLg: TextStyle(fontSize: 109),
+  bodyMd: TextStyle(fontSize: 110),
+  bodyMdStrong: TextStyle(fontSize: 111),
+  bodySm: TextStyle(fontSize: 112),
+  bodySmStrong: TextStyle(fontSize: 113),
+  caption: TextStyle(fontSize: 114),
+  captionStrong: TextStyle(fontSize: 115),
+  overline: TextStyle(fontSize: 116),
+  navLabel: TextStyle(fontSize: 117),
+  navLabelStrong: TextStyle(fontSize: 118),
+);
 
 FormaThemeData _data() => FormaThemeData(
-  colors: FormaColors.fromLegacy(_legacy),
+  colors: _colors,
   typography: _distinctScale(),
   shape: _shape,
   density: _density,
   elevation: FormaEffectsDefaults.elevation,
   motion: FormaEffectsDefaults.motion,
-  components: FormaComponentDefaults.components,
+  components: FormaComponentDefaults.resolve(_colors),
 );
 
 /// Minimal brand theme extensions, to prove `brandExtensions` are registered
@@ -136,15 +165,15 @@ RoundedRectangleBorder _rrb(ShapeBorder? shape) =>
 void main() {
   group('toThemeData — base, shared by every brand', () {
     final data = _data();
-    final theme = data.toThemeData(legacyColors: _legacy, seedColor: _seed);
+    final theme = data.toThemeData(seedColor: _seed);
 
     test('is a Material 3 theme at the requested brightness', () {
       expect(theme.useMaterial3, isTrue);
       expect(theme.brightness, Brightness.light);
     });
 
-    test('scaffold background is the legacy appBackground', () {
-      expect(theme.scaffoldBackgroundColor, _legacy.appBackground);
+    test('scaffold background is the v4 bg.canvas', () {
+      expect(theme.scaffoldBackgroundColor, _colors.bg.canvas);
     });
 
     test('visual density comes from the v4 density', () {
@@ -156,26 +185,16 @@ void main() {
       final seeded = ColorScheme.fromSeed(seedColor: _seed);
       expect(theme.colorScheme.primary, seeded.primary);
       expect(theme.colorScheme.surface, seeded.surface);
-      expect(theme.colorScheme.primary, isNot(_legacy.primaryColor));
+      expect(theme.colorScheme.primary, isNot(_colors.brand.base));
     });
 
-    test('registers the scaffolding extensions and the FormaThemeData', () {
-      expect(theme.extension<FormaThemeExtension>(), _legacy);
-      expect(
-        theme.extension<FormaTypographyExtension>()!.body14,
-        data.typography.toLegacy().body14,
-      );
-      final shapeExt = theme.extension<FormaShapeExtension>()!;
-      final expected = data.shape.toLegacy(data.density);
-      expect(shapeExt.dialogRadius, expected.dialogRadius);
-      expect(shapeExt.buttonRadius, expected.buttonRadius);
-      expect(shapeExt.visualDensity, expected.visualDensity);
+    test('registers only the v4 FormaThemeData', () {
+      // The legacy colour/typography/shape extensions were all removed in v4.
       expect(theme.extension<FormaThemeData>(), data);
     });
 
     test('registers brand extensions of two different types in one call', () {
       final withBrand = data.toThemeData(
-        legacyColors: _legacy,
         seedColor: _seed,
         brandExtensions: const <ThemeExtension<dynamic>>[
           _ExtA(Color(0xFF010203)),
@@ -184,29 +203,28 @@ void main() {
       );
       expect(withBrand.extension<_ExtA>()?.mark, const Color(0xFF010203));
       expect(withBrand.extension<_ExtB>()?.mark, const Color(0xFF040506));
-      // The scaffolding + v4 extensions are still registered alongside them.
-      expect(withBrand.extension<FormaThemeExtension>(), _legacy);
+      // The v4 FormaThemeData is still registered alongside them.
       expect(withBrand.extension<FormaThemeData>(), data);
     });
 
     group('TextTheme maps every role to the right slot and colour', () {
       final tt = theme.textTheme;
       final expected = <String, (double, Color)>{
-        'displayLarge': (101, _legacy.textPrimary),
-        'displayMedium': (102, _legacy.textPrimary),
-        'displaySmall': (103, _legacy.textPrimary),
-        'headlineLarge': (103, _legacy.textPrimary),
-        'headlineMedium': (104, _legacy.textPrimary),
-        'headlineSmall': (105, _legacy.textPrimary),
-        'titleLarge': (106, _legacy.textPrimary),
-        'titleMedium': (107, _legacy.textPrimary),
-        'titleSmall': (108, _legacy.textPrimary),
-        'bodyLarge': (109, _legacy.textPrimary),
-        'bodyMedium': (110, _legacy.textPrimary),
-        'bodySmall': (112, _legacy.textPrimary),
-        'labelLarge': (111, _legacy.textPrimary),
-        'labelMedium': (115, _legacy.textMuted),
-        'labelSmall': (116, _legacy.textMuted),
+        'displayLarge': (101, _colors.text.primary),
+        'displayMedium': (102, _colors.text.primary),
+        'displaySmall': (103, _colors.text.primary),
+        'headlineLarge': (103, _colors.text.primary),
+        'headlineMedium': (104, _colors.text.primary),
+        'headlineSmall': (105, _colors.text.primary),
+        'titleLarge': (106, _colors.text.primary),
+        'titleMedium': (107, _colors.text.primary),
+        'titleSmall': (108, _colors.text.primary),
+        'bodyLarge': (109, _colors.text.primary),
+        'bodyMedium': (110, _colors.text.primary),
+        'bodySmall': (112, _colors.text.primary),
+        'labelLarge': (111, _colors.text.primary),
+        'labelMedium': (115, _colors.text.secondary),
+        'labelSmall': (116, _colors.text.secondary),
       };
       final slots = <String, TextStyle?>{
         'displayLarge': tt.displayLarge,
@@ -267,45 +285,41 @@ void main() {
 
   group('toThemeData — the full spec, every sub-theme field pinned', () {
     final data = _data();
-    final theme = data.toThemeData(
-      legacyColors: _legacy,
-      seedColor: _seed,
-      spec: _fullSpec,
-    );
+    final theme = data.toThemeData(seedColor: _seed, spec: _fullSpec);
 
-    test('colour scheme maps every slot from the legacy contract', () {
+    test('colour scheme maps every slot from the v4 contract', () {
       final s = theme.colorScheme;
-      expect(s.primary, _legacy.primaryColor);
-      expect(s.onPrimary, _legacy.resolvedOnPrimary);
-      expect(s.secondary, _legacy.accentColor);
-      expect(s.error, _legacy.errorColor);
-      expect(s.surface, _legacy.cardBackground);
-      expect(s.onSurface, _legacy.textPrimary);
-      expect(s.outline, _legacy.borderStrong);
-      expect(s.outlineVariant, _legacy.border);
-      expect(s.surfaceContainerLowest, _legacy.cardBackground);
-      expect(s.surfaceContainerLow, _legacy.cardBackground);
-      expect(s.surfaceContainer, _legacy.resolvedSurfaceElevated);
-      expect(s.surfaceContainerHigh, _legacy.resolvedSurfaceElevated);
-      expect(s.surfaceContainerHighest, _legacy.appBackground);
+      expect(s.primary, _colors.brand.base);
+      expect(s.onPrimary, _colors.text.onBrand);
+      expect(s.secondary, _colors.accent.base);
+      expect(s.error, _colors.feedback.danger.solid);
+      expect(s.surface, _colors.surface.base);
+      expect(s.onSurface, _colors.text.primary);
+      expect(s.outline, _colors.border.strong);
+      expect(s.outlineVariant, _colors.border.base);
+      expect(s.surfaceContainerLowest, _colors.surface.base);
+      expect(s.surfaceContainerLow, _colors.surface.base);
+      expect(s.surfaceContainer, _colors.surface.raised);
+      expect(s.surfaceContainerHigh, _colors.surface.raised);
+      expect(s.surfaceContainerHighest, _colors.bg.canvas);
     });
 
     test('surface overlays and focus', () {
-      expect(theme.canvasColor, _legacy.appBackground);
-      expect(theme.dividerColor, _legacy.border);
-      expect(theme.hoverColor, _legacy.textPrimary.withValues(alpha: 0.04));
-      expect(theme.focusColor, _legacy.primaryColor.withValues(alpha: 0.12));
+      expect(theme.canvasColor, _colors.bg.canvas);
+      expect(theme.dividerColor, _colors.border.base);
+      expect(theme.hoverColor, _colors.text.primary.withValues(alpha: 0.04));
+      expect(theme.focusColor, _colors.border.focus.withValues(alpha: 0.12));
     });
 
     test('text selection theme — cursor, selection and handle', () {
       final sel = theme.textSelectionTheme;
-      expect(sel.cursorColor, _legacy.primaryColor);
-      expect(sel.selectionColor, _legacy.primaryColor.withValues(alpha: 0.25));
-      expect(sel.selectionHandleColor, _legacy.primaryColor);
+      expect(sel.cursorColor, _colors.brand.base);
+      expect(sel.selectionColor, _colors.brand.base.withValues(alpha: 0.25));
+      expect(sel.selectionHandleColor, _colors.brand.base);
     });
 
     test('divider theme — colour, thickness and space', () {
-      expect(theme.dividerTheme.color, _legacy.border);
+      expect(theme.dividerTheme.color, _colors.border.base);
       expect(theme.dividerTheme.thickness, 1);
       expect(theme.dividerTheme.space, 1);
     });
@@ -315,7 +329,7 @@ void main() {
     });
 
     test('dialog — background, tint, shape radius and elevation', () {
-      expect(theme.dialogTheme.backgroundColor, _legacy.cardBackground);
+      expect(theme.dialogTheme.backgroundColor, _colors.surface.base);
       expect(theme.dialogTheme.surfaceTintColor, Colors.transparent);
       expect(theme.dialogTheme.elevation, 12);
       expect(
@@ -329,12 +343,12 @@ void main() {
         _rrb(theme.checkboxTheme.shape).borderRadius,
         BorderRadius.circular(4),
       );
-      expect(theme.checkboxTheme.side?.color, _legacy.borderStrong);
+      expect(theme.checkboxTheme.side?.color, _colors.border.strong);
       expect(theme.checkboxTheme.side?.width, 1.5);
       final fill = theme.checkboxTheme.fillColor!;
       expect(
         fill.resolve(<WidgetState>{WidgetState.selected}),
-        _legacy.primaryColor,
+        _colors.brand.base,
       );
       expect(fill.resolve(<WidgetState>{}), Colors.transparent);
     });
@@ -345,7 +359,7 @@ void main() {
       expect(sb.radius, const Radius.circular(8));
       expect(
         sb.thumbColor!.resolve(<WidgetState>{}),
-        _legacy.textMuted.withValues(alpha: 0.35),
+        _colors.text.secondary.withValues(alpha: 0.35),
       );
     });
 
@@ -366,19 +380,19 @@ void main() {
 
     test('popup menu — colour, tint, elevation and shape', () {
       final pm = theme.popupMenuTheme;
-      expect(pm.color, _legacy.resolvedSurfaceElevated);
+      expect(pm.color, _colors.surface.raised);
       expect(pm.surfaceTintColor, Colors.transparent);
       expect(pm.elevation, 8);
       final shape = _rrb(pm.shape);
       expect(shape.borderRadius, BorderRadius.circular(10));
-      expect(shape.side.color, _legacy.border);
+      expect(shape.side.color, _colors.border.base);
     });
 
     test('menu anchor — colour, tint and shape', () {
       final style = theme.menuTheme.style!;
       expect(
         style.backgroundColor!.resolve(<WidgetState>{}),
-        _legacy.resolvedSurfaceElevated,
+        _colors.surface.raised,
       );
       expect(
         style.surfaceTintColor!.resolve(<WidgetState>{}),
@@ -387,27 +401,24 @@ void main() {
       final shape =
           style.shape!.resolve(<WidgetState>{})! as RoundedRectangleBorder;
       expect(shape.borderRadius, BorderRadius.circular(10));
-      expect(shape.side.color, _legacy.border);
+      expect(shape.side.color, _colors.border.base);
     });
 
     test('progress indicator — colour and track', () {
-      expect(theme.progressIndicatorTheme.color, _legacy.primaryColor);
-      expect(
-        theme.progressIndicatorTheme.linearTrackColor,
-        _legacy.primarySurface,
-      );
+      expect(theme.progressIndicatorTheme.color, _colors.brand.base);
+      expect(theme.progressIndicatorTheme.linearTrackColor, _colors.brand.soft);
     });
 
     test('snackbar — behaviour, background and shape', () {
       final sn = theme.snackBarTheme;
       expect(sn.behavior, SnackBarBehavior.floating);
-      expect(sn.backgroundColor, _legacy.resolvedSurfaceElevated);
+      expect(sn.backgroundColor, _colors.surface.raised);
       expect(_rrb(sn.shape).borderRadius, BorderRadius.circular(6));
     });
 
     test('bottom sheet — background, tint and top-radius shape', () {
       final bs = theme.bottomSheetTheme;
-      expect(bs.backgroundColor, _legacy.resolvedSurfaceElevated);
+      expect(bs.backgroundColor, _colors.surface.raised);
       expect(bs.surfaceTintColor, Colors.transparent);
       expect(
         _rrb(bs.shape).borderRadius,
@@ -421,21 +432,19 @@ void main() {
 
     test('secondaryColor source feeds ColorScheme.secondary', () {
       final theme = data.toThemeData(
-        legacyColors: _legacy,
         seedColor: _seed,
         spec: const FormaMaterialSpec(colorScheme: FormaColorSchemeSpec()),
       );
-      expect(theme.colorScheme.secondary, _legacy.secondaryColor);
+      expect(theme.colorScheme.secondary, _colors.secondary.base);
     });
 
     test('a dialog spec with no elevation keeps the Material default', () {
       final theme = data.toThemeData(
-        legacyColors: _legacy,
         seedColor: _seed,
         spec: const FormaMaterialSpec(dialog: FormaDialogSpec()),
       );
       expect(theme.dialogTheme.elevation, isNull);
-      expect(theme.dialogTheme.backgroundColor, _legacy.cardBackground);
+      expect(theme.dialogTheme.backgroundColor, _colors.surface.base);
     });
   });
 
@@ -443,17 +452,16 @@ void main() {
     final data = _data();
 
     test('merged (the default) gains Material decoration metadata', () {
-      final theme = data.toThemeData(legacyColors: _legacy, seedColor: _seed);
+      final theme = data.toThemeData(seedColor: _seed);
       final body = theme.textTheme.bodyMedium!;
       expect(body.decoration, TextDecoration.none);
       expect(body.decorationColor, isNotNull);
       expect(body.fontSize, 110);
-      expect(body.color, _legacy.textPrimary);
+      expect(body.color, _colors.text.primary);
     });
 
     test('as-is keeps the raw Forma styles (no decoration metadata)', () {
       final theme = data.toThemeData(
-        legacyColors: _legacy,
         seedColor: _seed,
         spec: const FormaMaterialSpec(mergeTextTheme: false),
       );
@@ -461,7 +469,7 @@ void main() {
       expect(body.decoration, isNull);
       expect(body.decorationColor, isNull);
       expect(body.fontSize, 110);
-      expect(body.color, _legacy.textPrimary);
+      expect(body.color, _colors.text.primary);
     });
   });
 }

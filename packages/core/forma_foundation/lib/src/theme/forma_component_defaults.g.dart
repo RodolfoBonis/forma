@@ -2,22 +2,34 @@
 // Source: tokens/core/components.json
 // Regenerate with: melos run tokens:build
 
-import 'package:forma_foundation/src/theme/forma_components.g.dart';
+import 'package:forma_foundation/forma_foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The generated Forma v4 component-token defaults.
 ///
-/// The shared core values every brand inherits unless it overrides them, and
-/// the fallback the theme engine uses when a theme supplies no component
-/// tokens. Authored under tokens/core/components.json.
+/// The shared core values every brand inherits unless it overrides them. A
+/// colour slot default may alias a v4 semantic colour, so the defaults are
+/// produced by [resolve] from a `FormaColors`. Authored under
+/// tokens/core/components.json.
 abstract final class FormaComponentDefaults {
-  /// The FormaComponentDefaults component tokens.
-  static const FormaComponents components = FormaComponents(
-    badge: FormaBadgeTokens(labelSize: 11, labelWeight: FontWeight.w600),
-    avatar: FormaAvatarTokens(initialsWeight: FontWeight.w700),
-    modeToggle: FormaModeToggleTokens(
-      labelWeight: FontWeight.w400,
-      selectedLabelWeight: FontWeight.w700,
-    ),
-  );
+  /// The shared core component tokens, resolved against [colors].
+  ///
+  /// A colour slot whose core default aliases a v4 semantic colour reads it
+  /// from [colors]; every other slot is a constant.
+  static FormaComponents resolve(FormaColors colors) {
+    return FormaComponents(
+      badge: const FormaBadgeTokens(
+        labelSize: 11,
+        labelWeight: FontWeight.w600,
+      ),
+      avatar: const FormaAvatarTokens(initialsWeight: FontWeight.w700),
+      modeToggle: const FormaModeToggleTokens(
+        labelWeight: FontWeight.w400,
+        selectedLabelWeight: FontWeight.w700,
+      ),
+      alertBanner: FormaAlertBannerTokens(
+        urgencySurface: colors.feedback.danger.soft,
+      ),
+    );
+  }
 }
