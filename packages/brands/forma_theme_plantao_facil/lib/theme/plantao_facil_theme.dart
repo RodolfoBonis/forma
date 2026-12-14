@@ -11,8 +11,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Plantao Facil light theme built on the Forma Design System.
 ///
-/// Uses [FormaTheme.build] to produce a [ThemeData] seeded with
-/// Verde Floresta primary, Indigo secondary, and Terracota accent.
+/// Assembles a [FormaThemeData] from the generated holders and runs it through
+/// the shared theme engine (`FormaThemeData.toThemeData`) with the seed-only
+/// spec: a seeded [ColorScheme] and the Forma extensions, no Material-level
+/// customisation.
 ///
 /// The legacy colour contract comes from the generated [PfLegacyColors]; the
 /// v4 [FormaColors] contract (read via `context.forma.colors`) comes from
@@ -21,15 +23,17 @@ import 'package:material_ui/material_ui.dart';
 /// all: `tokens/`.
 class PlantaoFacilTheme {
   /// Light theme for Plantao Facil.
-  static ThemeData get light => FormaTheme.build(
-    extension: PfLegacyColors.light,
-    colors: PfSemanticColors.light,
-    typography: PfTypeScale.scale,
-    formaShape: PfShape.shape,
-    formaDensity: PfShape.density,
-    formaElevation: PfEffects.elevation,
-    formaMotion: PfEffects.motion,
-    formaComponents: PfComponents.components,
-    seedColor: PfColors.primary700,
-  );
+  static ThemeData get light =>
+      const FormaThemeData(
+        colors: PfSemanticColors.light,
+        typography: PfTypeScale.scale,
+        shape: PfShape.shape,
+        density: PfShape.density,
+        elevation: PfEffects.elevation,
+        motion: PfEffects.motion,
+        components: PfComponents.components,
+      ).toThemeData(
+        legacyColors: PfLegacyColors.light,
+        seedColor: PfColors.primary700,
+      );
 }

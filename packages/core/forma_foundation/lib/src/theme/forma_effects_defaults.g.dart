@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// The generated Forma v4 elevation & motion defaults.
 ///
 /// The shared core values every brand inherits unless it overrides them, and
-/// the fallback `FormaTheme.build` uses when a theme supplies no
+/// the fallback the theme engine uses when a theme supplies no
 /// elevation/motion. Authored under tokens/core/.
 abstract final class FormaEffectsDefaults {
   /// The FormaEffectsDefaults elevation.

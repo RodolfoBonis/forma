@@ -33,7 +33,7 @@ forma_foundation ← forma_icons ← forma_ui ← forma_theme_<brand> ← forma_
 ```
 
 - **forma_foundation** — design tokens (spacing, radius, durations), the theme
-  engine (`FormaTheme.build`), and the contracts: `FormaColors` (grouped v4
+  engine (`FormaThemeData.toThemeData`), and the contracts: `FormaColors` (grouped v4
   semantic colours, `context.forma.colors`) and `FormaTypeScale` (a role-named v4
   type scale, `context.forma.typography`), plus the legacy `FormaThemeExtension` /
   `FormaTypographyExtension` kept until components migrate. Each brand bundles its

@@ -9,7 +9,6 @@ import 'package:forma_theme_gestalar/theme/gestalar_theme_extension.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_type_scale.g.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_colors.dart';
 import 'package:forma_theme_gestalar/tokens/gestalar_metrics.dart';
-import 'package:forma_theme_gestalar/tokens/gestalar_typography.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Gestalar themes built on the Forma Design System.
@@ -21,8 +20,16 @@ import 'package:material_ui/material_ui.dart';
 /// Apply with
 /// `MaterialApp(theme: GestalarTheme.light, darkTheme: GestalarTheme.dark)`.
 ///
-/// Both variants register, in addition to the Forma contracts, a
-/// [GestalarThemeExtension] carrying the Gestalar-only tokens (couple roles,
+/// Assembles a [FormaThemeData] from the generated holders and runs it through
+/// the shared theme engine (`FormaThemeData.toThemeData`) with a
+/// [FormaMaterialSpec] that turns on Gestalar's Material-level customisation: a
+/// mapped [ColorScheme], the surface overlays, the focus colour, a 6px
+/// checkbox, the dialog (Material-default elevation), the bottom sheet, the
+/// floating snackbar and the progress indicator. Gestalar keeps the default
+/// splash, applies its `TextTheme` raw (unmerged, so its styles never gain
+/// Material's `decoration`/`decorationColor`) and has no tooltip/scrollbar/menu
+/// themes. Both variants also register
+/// a [GestalarThemeExtension] carrying the Gestalar-only tokens (couple roles,
 /// public tone, peach surface, brand text, focus border, elevations, motion).
 ///
 /// The legacy Forma colour mappings come from the generated
@@ -112,14 +119,12 @@ abstract final class GestalarTheme {
   );
 
   static ThemeData _build(
-    FormaThemeExtension c,
+    FormaThemeExtension legacy,
     FormaColors colors,
     GestalarThemeExtension tokens,
     Brightness brightness,
   ) {
-    final typography = GestalarTypography.build();
-
-    final forma = FormaThemeData(
+    return FormaThemeData(
       colors: colors,
       typography: GestalarTypeScale.scale,
       shape: GestalarShape.shape,
@@ -127,135 +132,26 @@ abstract final class GestalarTheme {
       elevation: GestalarEffects.elevation,
       motion: GestalarEffects.motion,
       components: GestalarComponents.components,
-    );
-    // We deliberately do NOT call `FormaTheme.build` here. Gestalar needs
-    // more than the base engine produces: a heavily customised `ColorScheme`
-    // and a long list of component themes (dialogs, sheets, snackbars,
-    // checkboxes, progress indicators, selection colours) tuned to the warm
-    // palette. The single shared engine that would absorb this is a later v4
-    // phase. Until then we assemble the base `ThemeData` directly — the same
-    // seeding `FormaTheme.build` does (Material 3, seeded `ColorScheme`,
-    // density, scaffold background), with the bundled dual-font scale — then
-    // layer the Gestalar component themes on top. (The fonts are bundled, so
-    // no font is ever fetched at runtime, by this path or by
-    // `FormaTheme.build`.)
-    final base = ThemeData(
-      useMaterial3: true,
+    ).toThemeData(
+      legacyColors: legacy,
+      // Gestalar seeds the base scheme from its own primary, as it did before
+      // the engine; the mapped scheme then overrides the brand/surface slots.
+      seedColor: legacy.primaryColor,
       brightness: brightness,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: c.primaryColor,
-        brightness: brightness,
+      brandExtensions: <ThemeExtension<dynamic>>[tokens],
+      spec: const FormaMaterialSpec(
+        colorScheme: FormaColorSchemeSpec(),
+        // Gestalar keeps its TextTheme raw (unmerged), as it did on 3.x: its
+        // styles must not gain Material's `decoration`/`decorationColor`.
+        mergeTextTheme: false,
+        surfaceOverlays: true,
+        focusAlpha: 0.12,
+        checkboxRadius: 6,
+        dialog: FormaDialogSpec(),
+        snackBar: true,
+        bottomSheet: true,
+        progressIndicator: true,
       ),
-      visualDensity: shape.visualDensity,
-      scaffoldBackgroundColor: c.appBackground,
-      textTheme: _textTheme(typography, c),
-      extensions: <ThemeExtension<dynamic>>[
-        c,
-        typography,
-        shape,
-        tokens,
-        forma,
-      ],
-    );
-
-    final scheme = base.colorScheme.copyWith(
-      primary: c.primaryColor,
-      onPrimary: c.resolvedOnPrimary,
-      secondary: c.secondaryColor,
-      error: c.errorColor,
-      surface: c.cardBackground,
-      onSurface: c.textPrimary,
-      outline: c.borderStrong,
-      outlineVariant: c.border,
-      surfaceContainerLowest: c.cardBackground,
-      surfaceContainerLow: c.cardBackground,
-      surfaceContainer: c.resolvedSurfaceElevated,
-      surfaceContainerHigh: c.resolvedSurfaceElevated,
-      surfaceContainerHighest: c.appBackground,
-    );
-    final radius = BorderRadius.circular(shape.dialogRadius);
-
-    return base.copyWith(
-      colorScheme: scheme,
-      canvasColor: c.appBackground,
-      dividerColor: c.border,
-      textTheme: _textTheme(typography, c),
-      extensions: <ThemeExtension<dynamic>>[
-        c,
-        typography,
-        shape,
-        tokens,
-        forma,
-      ],
-      focusColor: tokens.borderFocus.withValues(alpha: 0.12),
-      hoverColor: c.textPrimary.withValues(alpha: 0.04),
-      textSelectionTheme: TextSelectionThemeData(
-        cursorColor: c.primaryColor,
-        selectionColor: c.primaryColor.withValues(alpha: 0.25),
-        selectionHandleColor: c.primaryColor,
-      ),
-      dividerTheme: DividerThemeData(color: c.border, thickness: 1, space: 1),
-      dialogTheme: DialogThemeData(
-        backgroundColor: c.cardBackground,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: radius),
-      ),
-      bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: c.resolvedSurfaceElevated,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(shape.dialogRadius),
-          ),
-        ),
-      ),
-      snackBarTheme: SnackBarThemeData(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: c.resolvedSurfaceElevated,
-        shape: RoundedRectangleBorder(borderRadius: radius),
-      ),
-      checkboxTheme: CheckboxThemeData(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
-        side: BorderSide(color: c.borderStrong, width: 1.5),
-        fillColor: WidgetStateProperty.resolveWith(
-          (states) => states.contains(WidgetState.selected)
-              ? c.primaryColor
-              : Colors.transparent,
-        ),
-      ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(
-        color: c.primaryColor,
-        linearTrackColor: c.primarySurface,
-      ),
-    );
-  }
-
-  /// Paints the Gestalar type scale onto Material's [TextTheme] so bare `Text`
-  /// widgets render with the brand fonts and the brand text colour. Mirrors
-  /// `FormaTheme`'s internal mapping (which we can't call, since it is tied to
-  /// a single-font scale).
-  static TextTheme _textTheme(
-    FormaTypographyExtension t,
-    FormaThemeExtension c,
-  ) {
-    final primary = c.textPrimary;
-    final muted = c.textMuted;
-    return TextTheme(
-      displayLarge: t.displayHero.copyWith(color: primary),
-      displayMedium: t.h1.copyWith(color: primary),
-      displaySmall: t.h2.copyWith(color: primary),
-      headlineLarge: t.h2.copyWith(color: primary),
-      headlineMedium: t.h3.copyWith(color: primary),
-      headlineSmall: t.h4.copyWith(color: primary),
-      titleLarge: t.title18.copyWith(color: primary),
-      titleMedium: t.title16.copyWith(color: primary),
-      titleSmall: t.title15.copyWith(color: primary),
-      bodyLarge: t.body16.copyWith(color: primary),
-      bodyMedium: t.body14.copyWith(color: primary),
-      bodySmall: t.body13.copyWith(color: primary),
-      labelLarge: t.body14Medium.copyWith(color: primary),
-      labelMedium: t.caption12Med.copyWith(color: muted),
-      labelSmall: t.overline10.copyWith(color: muted),
     );
   }
 }

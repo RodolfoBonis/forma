@@ -1,5 +1,5 @@
 {
-  "$description": "Shared Forma component-token defaults.\n\nThe brand-agnostic component values every brand inherits unless it overrides them, and the fallback FormaTheme.build uses when a theme supplies no component tokens. Each value is what the matching forma_ui component hard-codes today, so a later component migration onto context.forma.components is behaviour-identical for every brand that does not override the slot.",
+  "$description": "Shared Forma component-token defaults.\n\nThe brand-agnostic component values every brand inherits unless it overrides them, and the fallback the theme engine uses when a theme supplies no component tokens. Each value is what the matching forma_ui component hard-codes today, so a later component migration onto context.forma.components is behaviour-identical for every brand that does not override the slot.",
   "badge": {
     "labelSize": {
       "$type": "dimension",

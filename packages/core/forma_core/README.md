@@ -253,8 +253,8 @@ FormaStepIndicator(currentStep: 2, totalSteps: 4)
 Typography is a role-named v4 type scale (`FormaTypeScale`), read from a widget
 via `context.forma.typography` (e.g. `context.forma.typography.bodyMd`). Each
 brand defines its 18 roles once in `tokens/brands/<brand>/typography.json`, and
-the pipeline generates the brand's scale. A theme carries it when built with
-`FormaTheme.build(typography:)` (or a brand theme). The fonts are bundled by the
+the pipeline generates the brand's scale. A theme carries it when built through the theme engine
+(`FormaThemeData.toThemeData`, via a brand theme). The fonts are bundled by the
 brand package — nothing is fetched at runtime.
 
 | Role | Size | Weight |
@@ -317,17 +317,31 @@ FormaThemeExtension(
 )
 ```
 
-### FormaTheme.build
+### The theme engine (`FormaThemeData.toThemeData`)
 
-Generates a complete `ThemeData` from a `FormaThemeExtension`:
+A brand assembles the v4 contracts into a `FormaThemeData` and runs it through
+the engine, passing the generated legacy `FormaThemeExtension` as scaffolding:
 
 ```dart
-final theme = FormaTheme.build(
-  extension: myExtension,
-  fontFamily: 'Inter',
+final theme = FormaThemeData(
+  colors: mySemanticColors,
+  typography: myTypeScale,
+  shape: myShape,
+  density: myDensity,
+  elevation: myElevation,
+  motion: myMotion,
+  components: myComponents,
+).toThemeData(
+  legacyColors: myLegacyColors,
   seedColor: myPrimaryColor,
 );
 ```
+
+The engine is the single place that builds a Material `ThemeData` for a brand.
+Material-level differences between brands (a mapped `ColorScheme`, component
+themes, the splash factory, …) are passed as a typed `FormaMaterialSpec`; a
+brand that also registers brand-only extensions passes them as
+`brandExtensions`.
 
 ## License
 

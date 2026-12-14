@@ -1,6 +1,6 @@
 {
   "$type": "shadow",
-  "$description": "Shared Forma elevation defaults.\n\nThe brand-agnostic shadow sets every brand inherits unless it overrides them, and the fallback FormaTheme.build uses when a theme supplies no elevation. Each value is derived from what a Forma component hard-codes today, so a later component migration onto context.forma.elevation can be pixel-identical.",
+  "$description": "Shared Forma elevation defaults.\n\nThe brand-agnostic shadow sets every brand inherits unless it overrides them, and the fallback the theme engine uses when a theme supplies no elevation. Each value is derived from what a Forma component hard-codes today, so a later component migration onto context.forma.elevation can be pixel-identical.",
   "level1": {
     "$description": "level 1 — black at 8% alpha, y4, blur 12 (from forma_push_notification.dart).",
     "$value": [

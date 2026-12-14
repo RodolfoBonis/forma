@@ -14,14 +14,15 @@ import 'package:material_ui/material_ui.dart';
 /// ([FormaMotion]) and the component tokens [components] ([FormaComponents]).
 /// The rest join in later phases.
 ///
-/// It is constructed by `FormaTheme.build`, by brand themes and by
-/// [FormaColors.fromLegacy]; apps are not meant to instantiate it directly.
-/// Adding a field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand theme (or
-/// `FormaTheme.build`) and using [copyWith] over calling the constructor.
+/// A brand constructs one from its generated holders and turns it into a
+/// Material [ThemeData] with the theme engine (the `toThemeData` extension
+/// method). Adding a field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand theme and using [copyWith] over calling the
+/// constructor.
 ///
-/// Register one with [ThemeData.extensions] (via `FormaTheme.build` or a brand
-/// theme) and read it from a widget with `context.forma`:
+/// The engine registers one with [ThemeData.extensions]; read it from a widget
+/// with `context.forma`:
 ///
 /// ```dart
 /// final color = context.forma.colors.text.primary;
@@ -133,8 +134,8 @@ extension FormaThemeContext on BuildContext {
   /// The [FormaThemeData] for the current theme.
   ///
   /// Throws a [FlutterError] with an actionable message when no
-  /// [FormaThemeData] is registered — build the theme with `FormaTheme.build`
-  /// (or a brand theme), which registers one.
+  /// [FormaThemeData] is registered — build the theme with the theme engine
+  /// (`FormaThemeData.toThemeData`, via a brand theme), which registers one.
   FormaThemeData get forma {
     final data = Theme.of(this).extension<FormaThemeData>();
     if (data == null) {
@@ -142,8 +143,8 @@ extension FormaThemeContext on BuildContext {
         'No FormaThemeData found in the current theme.\n'
         'Forma components read colours from `context.forma`, which requires a '
         'FormaThemeData registered in ThemeData.extensions. Build the theme '
-        'with FormaTheme.build (or a brand theme such as GestalarTheme.light), '
-        'both of which register one.',
+        'with the theme engine (FormaThemeData.toThemeData) or a brand theme '
+        'such as GestalarTheme.light, both of which register one.',
       );
     }
     return data;

@@ -73,4 +73,23 @@ void main() {
       expect(forma.motion, FormaEffectsDefaults.motion);
     });
   });
+
+  group('DominusTheme.dark is seed-only (no Material customisation)', () {
+    test('component sub-themes stay at the Material defaults', () {
+      final ref = ThemeData(useMaterial3: true, brightness: Brightness.dark);
+      final theme = DominusTheme.dark;
+      expect(theme.splashFactory, ref.splashFactory);
+      expect(theme.dialogTheme, const DialogThemeData());
+      expect(theme.checkboxTheme, const CheckboxThemeData());
+      expect(theme.tooltipTheme, const TooltipThemeData());
+    });
+
+    test('the colour scheme is the plain seeded scheme (not brand-mapped)', () {
+      final seeded = ColorScheme.fromSeed(
+        seedColor: DominusColors.brandPrimary,
+        brightness: Brightness.dark,
+      );
+      expect(DominusTheme.dark.colorScheme.primary, seeded.primary);
+    });
+  });
 }

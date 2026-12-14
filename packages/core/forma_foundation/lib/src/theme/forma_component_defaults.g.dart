@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// The generated Forma v4 component-token defaults.
 ///
 /// The shared core values every brand inherits unless it overrides them, and
-/// the fallback FormaTheme.build uses when a theme supplies no component
+/// the fallback the theme engine uses when a theme supplies no component
 /// tokens. Authored under tokens/core/components.json.
 abstract final class FormaComponentDefaults {
   /// The FormaComponentDefaults component tokens.

@@ -764,7 +764,7 @@ class TokenPipeline {
             classDescription:
                 'The generated Forma v4 elevation & motion defaults.\n\nThe '
                 'shared core values every brand inherits unless it overrides '
-                'them, and the fallback `FormaTheme.build` uses when a theme '
+                'them, and the fallback the theme engine uses when a theme '
                 'supplies no elevation/motion. Authored under tokens/core/.',
             // Imports a duration reference needs come from the generated class
             // that owns the alias target, not from matching the class name in
@@ -945,7 +945,7 @@ class TokenPipeline {
             classDescription:
                 'The generated Forma v4 component-token defaults.\n\nThe '
                 'shared core values every brand inherits unless it overrides '
-                'them, and the fallback FormaTheme.build uses when a theme '
+                'them, and the fallback the theme engine uses when a theme '
                 'supplies no component tokens. Authored under '
                 'tokens/core/components.json.',
             foundationImports: <String>{
