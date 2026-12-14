@@ -1,3 +1,4 @@
+import 'package:forma_theme_gestalar/theme/gestalar_effects.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Gestalar spacing scale (logical pixels), from the design spec.
@@ -71,54 +72,24 @@ abstract final class GestalarRadius {
 
 /// Gestalar elevation shadow sets, from the design spec.
 ///
-/// The shadow colour for every level is `ink/900` (= rgb 43, 35, 32); it is
-/// inlined via [Color.fromRGBO] because a `const` [BoxShadow] cannot reference
-/// another colour `const` with an applied opacity. Read these through the
+/// The shadow colour for every level is `ink/900` (= rgb 43, 35, 32) at a low
+/// opacity, inlined via [Color.fromRGBO] (a `const` [BoxShadow] cannot
+/// reference another colour `const` with an applied opacity). These values are
+/// generated from `tokens/brands/gestalar/effects.json`; this class re-exposes
+/// the generated [GestalarEffects] level lists under their historical names, so
+/// the numbers live in one place. Read them through the
 /// `GestalarThemeExtension` (`elevation1/2/3`) so the app never hard-codes a
 /// shadow.
 abstract final class GestalarElevation {
   /// Level 1 — subtle lift (small cards, chips): `y1 blur2 @6%` +
   /// `y2 blur8 @5%`.
-  static const List<BoxShadow> level1 = <BoxShadow>[
-    BoxShadow(
-      color: Color.fromRGBO(43, 35, 32, 0.06),
-      offset: Offset(0, 1),
-      blurRadius: 2,
-    ),
-    BoxShadow(
-      color: Color.fromRGBO(43, 35, 32, 0.05),
-      offset: Offset(0, 2),
-      blurRadius: 8,
-    ),
-  ];
+  static const List<BoxShadow> level1 = GestalarEffects.level1;
 
   /// Level 2 — raised surfaces (sheets, menus, FAB): `y2 blur4 @6%` +
   /// `y8 blur24 @8%`.
-  static const List<BoxShadow> level2 = <BoxShadow>[
-    BoxShadow(
-      color: Color.fromRGBO(43, 35, 32, 0.06),
-      offset: Offset(0, 2),
-      blurRadius: 4,
-    ),
-    BoxShadow(
-      color: Color.fromRGBO(43, 35, 32, 0.08),
-      offset: Offset(0, 8),
-      blurRadius: 24,
-    ),
-  ];
+  static const List<BoxShadow> level2 = GestalarEffects.level2;
 
   /// Level 3 — overlays (dialogs, popovers): `y4 blur8 @8%` +
   /// `y16 blur48 @14%`.
-  static const List<BoxShadow> level3 = <BoxShadow>[
-    BoxShadow(
-      color: Color.fromRGBO(43, 35, 32, 0.08),
-      offset: Offset(0, 4),
-      blurRadius: 8,
-    ),
-    BoxShadow(
-      color: Color.fromRGBO(43, 35, 32, 0.14),
-      offset: Offset(0, 16),
-      blurRadius: 48,
-    ),
-  ];
+  static const List<BoxShadow> level3 = GestalarEffects.level3;
 }

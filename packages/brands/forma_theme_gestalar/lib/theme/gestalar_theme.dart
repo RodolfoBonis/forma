@@ -1,4 +1,6 @@
 import 'package:forma_foundation/forma_foundation.dart';
+
+import 'package:forma_theme_gestalar/theme/gestalar_effects.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_legacy_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_semantic_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_shape.g.dart';
@@ -115,11 +117,14 @@ abstract final class GestalarTheme {
     Brightness brightness,
   ) {
     final typography = GestalarTypography.build();
+
     final forma = FormaThemeData(
       colors: colors,
       typography: GestalarTypeScale.scale,
       shape: GestalarShape.shape,
       density: GestalarShape.density,
+      elevation: GestalarEffects.elevation,
+      motion: GestalarEffects.motion,
     );
     // We deliberately do NOT call `FormaTheme.build` here. Gestalar needs
     // more than the base engine produces: a heavily customised `ColorScheme`

@@ -1,5 +1,6 @@
 import 'dart:ui' show lerpDouble;
 
+import 'package:forma_theme_gestalar/theme/gestalar_effects.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Gestalar-specific design tokens that the Forma contracts have no slot for,
@@ -46,10 +47,10 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
     required this.elevation1,
     required this.elevation2,
     required this.elevation3,
-    this.motionInstant = const Duration(milliseconds: 120),
-    this.motionFast = const Duration(milliseconds: 200),
-    this.motionBase = const Duration(milliseconds: 320),
-    this.motionSlow = const Duration(milliseconds: 480),
+    this.motionInstant = GestalarEffects.instant,
+    this.motionFast = GestalarEffects.fast,
+    this.motionBase = GestalarEffects.base,
+    this.motionSlow = GestalarEffects.slow,
     this.motionCelebrate = const Duration(milliseconds: 1200),
     this.listStagger = const Duration(milliseconds: 40),
   });

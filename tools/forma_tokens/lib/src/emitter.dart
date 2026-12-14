@@ -6,6 +6,7 @@ library;
 
 import 'package:dart_style/dart_style.dart';
 import 'package:forma_tokens/src/color_contract.dart';
+import 'package:forma_tokens/src/effects_contract.dart';
 import 'package:forma_tokens/src/manifest.dart';
 import 'package:forma_tokens/src/model.dart';
 import 'package:forma_tokens/src/names.dart';
@@ -15,7 +16,11 @@ import 'package:forma_tokens/src/typography_contract.dart';
 /// Resolves an alias target path to its Dart reference (`ClassName.member`).
 class DartRefs {
   /// Creates a [DartRefs] over the global token map and the root → class map.
-  new({required this.tokens, required this.rootToClass});
+  new({
+    required this.tokens,
+    required this.rootToClass,
+    this.rootToImport = const <String, String>{},
+  });
 
   /// Every primitive/scale token, keyed by dot path.
   final Map<String, ParsedToken> tokens;
@@ -23,24 +28,45 @@ class DartRefs {
   /// Maps a namespace root (e.g. `plantao_facil`) to its Dart class.
   final Map<String, String> rootToClass;
 
+  /// Maps a namespace root to the `package:` import of the generated file that
+  /// owns its class, so a caller can add the import a reference needs.
+  final Map<String, String> rootToImport;
+
   /// The `ClassName.member` reference for the token at [path].
   String refFor(String path) {
-    final root = _rootFor(path);
+    final ref = tryRefFor(path);
+    if (ref == null) {
+      throw TokenError('no generated class owns token "$path"', path: path);
+    }
+    return ref;
+  }
+
+  /// The `ClassName.member` reference for the token at [path], or `null` when
+  /// no generated class owns it (e.g. the target is not a primitive but another
+  /// token that is emitted only as a literal, such as an effects slot).
+  String? tryRefFor(String path) {
+    final root = _rootForOrNull(path);
+    if (root == null) return null;
     final token = tokens[path];
     final override = token == null ? null : _dartNameOverride(token);
     final member = memberName(path, rootPath: root, override: override);
     return '${rootToClass[root]}.$member';
   }
 
-  String _rootFor(String path) {
+  /// The `package:` import of the generated file that owns [path]'''s class, or
+  /// `null` when no generated class owns it.
+  String? importFor(String path) {
+    final root = _rootForOrNull(path);
+    if (root == null) return null;
+    return rootToImport[root];
+  }
+
+  String? _rootForOrNull(String path) {
     String? best;
     for (final root in rootToClass.keys) {
       if (path == root || path.startsWith('$root.')) {
         if (best == null || root.length > best.length) best = root;
       }
-    }
-    if (best == null) {
-      throw TokenError('no generated class owns token "$path"', path: path);
     }
     return best;
   }
@@ -637,9 +663,14 @@ String _dartType(TokenType type) => switch (type) {
   TokenType.color => 'Color',
   TokenType.dimension => 'double',
   TokenType.duration => 'Duration',
-  // fontFamily/typography tokens are not emitted as plain token-class members;
-  // they drive the FormaTypeScale contract and per-brand holders instead.
-  TokenType.fontFamily || TokenType.typography => throw TokenError(
+
+  // fontFamily/typography/shadow/cubicBezier tokens are not emitted as plain
+  // token-class members; they drive the FormaTypeScale / FormaElevation /
+  // FormaMotion contracts and per-brand holders instead.
+  TokenType.fontFamily ||
+  TokenType.typography ||
+  TokenType.shadow ||
+  TokenType.cubicBezier => throw TokenError(
     'internal: ${type.wire} tokens are not emitted as a plain token class',
   ),
 };
@@ -658,7 +689,10 @@ String _literal(
     ColorValue() => colorLiteral(value),
     DimensionValue() => numLiteral(value.value),
     DurationValue() => 'Duration(milliseconds: ${value.milliseconds})',
-    FontFamilyValue() || TypographyValue() => throw TokenError(
+    FontFamilyValue() ||
+    TypographyValue() ||
+    ShadowValue() ||
+    CubicBezierValue() => throw TokenError(
       'internal: ${value.type.wire} tokens are not emitted as a plain token '
       'class member',
       file: token.file,
@@ -1332,5 +1366,328 @@ String emitShapeHolder(
   ln('  );');
 
   ln('}');
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+/// The `Color` literal for a shadow colour, preserving the authored alpha
+/// exactly.
+///
+/// A colour whose authored opacity is byte-exact (equal to `alphaByte / 255`)
+/// emits the compact `Color(0xAARRGGBB)`. A fractional opacity (e.g. Gestalar's
+/// `0.06`, which is **not** `15 / 255`) emits `Color.fromRGBO(r, g, b, opacity)`
+/// so the stored alpha float — and thus the rendered shadow — matches the
+/// authored value byte-for-byte, the way `Color.fromRGBO` does and `Color(int)`
+/// cannot (the latter stores `alphaByte / 255`).
+String shadowColorLiteral(ColorValue v) {
+  if (v.alphaComponent == v.alpha / 255.0) {
+    return colorLiteral(v);
+  }
+  return 'Color.fromRGBO(${v.red}, ${v.green}, ${v.blue}, '
+      '${numLiteral(v.alphaComponent)})';
+}
+
+/// A `<BoxShadow>[...]` list literal for a [ShadowValue]'s layers. Always used
+/// in a const context, so the inner `BoxShadow`/`Offset`/`Color` constructors
+/// are implicitly const. `spreadRadius` is emitted only when non-zero (the
+/// `BoxShadow` default is `0`), matching the hand-written component shadows.
+String boxShadowListLiteral(ShadowValue v) {
+  final buffer = StringBuffer('<BoxShadow>[');
+  for (final layer in v.layers) {
+    buffer
+      ..write('BoxShadow(color: ${shadowColorLiteral(layer.color)}, ')
+      ..write(
+        'offset: Offset(${numLiteral(layer.offsetX)}, '
+        '${numLiteral(layer.offsetY)}), ',
+      )
+      ..write('blurRadius: ${numLiteral(layer.blur)}');
+    if (layer.spread != 0) {
+      buffer.write(', spreadRadius: ${numLiteral(layer.spread)}');
+    }
+    buffer.write('), ');
+  }
+  buffer.write(']');
+  return buffer.toString();
+}
+
+/// A `Cubic(x1, y1, x2, y2)` literal for a [CubicBezierValue], typed as a
+/// `Curve` where it is stored.
+String cubicLiteral(CubicBezierValue v) =>
+    'Cubic(${numLiteral(v.x1)}, ${numLiteral(v.y1)}, ${numLiteral(v.x2)}, '
+    '${numLiteral(v.y2)})';
+
+/// Emits `forma_effects.g.dart`: the `FormaElevation` and `FormaMotion`
+/// contract classes. Each is an immutable `final class` with a const
+/// constructor of required named parameters, `copyWith`, a `lerp` factory and
+/// `==`/`hashCode`. There is no legacy `forma_foundation` extension to bridge,
+/// so neither class has a `fromLegacy`/`toLegacy`.
+String emitEffectsContract(
+  EffectsContract contract, {
+  required String sourcePath,
+}) {
+  String note(String cls) =>
+      'Constructed by brand packages and the generated '
+      '${contract.defaultsClass}. Adding a token or field is a minor-version '
+      'change that requires every direct constructor call to pass it, so '
+      'prefer starting from a brand holder (or $cls values from a theme) and '
+      'using [copyWith] over calling the constructor directly.';
+
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln()
+    ..writeln("import 'dart:ui' show lerpDouble;")
+    ..writeln()
+    ..writeln("import 'package:flutter/foundation.dart';")
+    ..writeln("import 'package:material_ui/material_ui.dart';")
+    ..writeln();
+  void ln([String line = '']) => buffer.writeln(line);
+
+  // FormaElevation.
+  final eCls = contract.elevationClass;
+  final levels = contract.levels;
+
+  _writeDoc(
+    buffer,
+    '${contract.elevationDescription}\n\n${note(eCls)}',
+    indent: '',
+  );
+  ln('@immutable');
+  ln('final class $eCls {');
+  ln('  /// Creates a [$eCls].');
+  ln('  const new({');
+  for (final s in levels) {
+    ln('    required this.${s.name},');
+  }
+  ln('  });');
+  ln();
+  ln('  /// Linearly interpolates between [a] and [b] by [t].');
+  ln('  ///');
+  ln('  /// Each level interpolates with [BoxShadow.lerpList], which pads the');
+  ln('  /// shorter layer list with zero-size shadows, so two levels with a');
+  ln('  /// different number of layers still blend smoothly.');
+  ln('  factory lerp($eCls a, $eCls b, double t) {');
+  ln('    return $eCls(');
+  for (final s in levels) {
+    ln('      ${s.name}: BoxShadow.lerpList(a.${s.name}, b.${s.name}, t)!,');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+  for (final s in levels) {
+    _writeDoc(buffer, s.description, indent: '  ');
+    ln('  final List<BoxShadow> ${s.name};');
+    ln();
+  }
+  ln('  /// Returns a copy with the given levels replaced.');
+  ln('  $eCls copyWith({');
+  for (final s in levels) {
+    ln('    List<BoxShadow>? ${s.name},');
+  }
+  ln('  }) {');
+  ln('    return $eCls(');
+  for (final s in levels) {
+    ln('      ${s.name}: ${s.name} ?? this.${s.name},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+  ln('  @override');
+  ln('  bool operator ==(Object other) {');
+  ln('    if (identical(this, other)) return true;');
+  ln('    return other is $eCls');
+  for (final s in levels) {
+    final last = s == levels.last;
+    ln('        && listEquals(other.${s.name}, ${s.name})${last ? ';' : ''}');
+  }
+  ln('  }');
+  ln();
+
+  ln('  @override');
+  ln('  int get hashCode =>');
+  final levelHashes = levels.map((s) => 'Object.hashAll(${s.name})').join(', ');
+  ln('      Object.hash($levelHashes);');
+  ln('}');
+  ln();
+
+  // FormaMotion.
+  final mCls = contract.motionClass;
+  final durations = contract.durations;
+  final easing = contract.easing;
+  final all = <EffectsSlot>[...durations, ...easing];
+
+  _writeDoc(
+    buffer,
+    '${contract.motionDescription}\n\n${note(mCls)}',
+    indent: '',
+  );
+  ln('@immutable');
+  ln('final class $mCls {');
+  ln('  /// Creates a [$mCls].');
+  ln('  const new({');
+  for (final s in all) {
+    ln('    required this.${s.name},');
+  }
+  ln('  });');
+  ln();
+  ln('  /// Linearly interpolates between [a] and [b] by [t].');
+  ln('  ///');
+  ln('  /// Durations interpolate numerically; easing curves switch at the');
+  ln('  /// midpoint (`t < 0.5` keeps [a]’s, from `0.5` takes [b]’s),');
+  ln('  /// since a `Curve` has no meaningful numeric interpolation.');
+  ln('  factory lerp($mCls a, $mCls b, double t) {');
+  ln('    return $mCls(');
+  for (final s in durations) {
+    ln('      ${s.name}: _lerpDuration(a.${s.name}, b.${s.name}, t),');
+  }
+  for (final s in easing) {
+    ln('      ${s.name}: t < 0.5 ? a.${s.name} : b.${s.name},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+  for (final s in durations) {
+    _writeDoc(buffer, s.description, indent: '  ');
+    ln('  final Duration ${s.name};');
+    ln();
+  }
+  for (final s in easing) {
+    _writeDoc(buffer, s.description, indent: '  ');
+    ln('  final Curve ${s.name};');
+    ln();
+  }
+  ln('  /// Returns a copy with the given values replaced.');
+  ln('  $mCls copyWith({');
+  for (final s in durations) {
+    ln('    Duration? ${s.name},');
+  }
+  for (final s in easing) {
+    ln('    Curve? ${s.name},');
+  }
+  ln('  }) {');
+  ln('    return $mCls(');
+  for (final s in all) {
+    ln('      ${s.name}: ${s.name} ?? this.${s.name},');
+  }
+  ln('    );');
+  ln('  }');
+  ln();
+  ln('  @override');
+  ln('  bool operator ==(Object other) {');
+  ln('    if (identical(this, other)) return true;');
+  ln('    return other is $mCls');
+  for (final s in all) {
+    final last = s == all.last;
+    ln('        && other.${s.name} == ${s.name}${last ? ';' : ''}');
+  }
+  ln('  }');
+  ln();
+  ln('  @override');
+  ln(
+    '  int get hashCode => Object.hash(${all.map((s) => s.name).join(', ')});',
+  );
+  ln();
+
+  ln('  static Duration _lerpDuration(Duration a, Duration b, double t) {');
+  ln('    return Duration(');
+  ln('      microseconds: lerpDouble(');
+  ln('        a.inMicroseconds,');
+  ln('        b.inMicroseconds,');
+  ln('        t,');
+  ln('      )!.round(),');
+  ln('    );');
+  ln('  }');
+  ln('}');
+
+  return formatDart(buffer.toString(), file: '$sourcePath (generated)');
+}
+
+/// Emits a holder of the composed `FormaElevation`/`FormaMotion` constants.
+///
+/// Used for both the foundation core-defaults holder ([EffectsContract.
+/// defaultsClass]) and each per-brand holder. A per-brand holder additionally
+/// exposes each elevation level, duration and easing curve as its own named
+/// `const`, so brand code can reference a single value in a const context
+/// (e.g. a brand's `List<BoxShadow>` constant) without reaching through the
+/// composed object (an instance-field read, which is not a const expression).
+
+String emitEffectsHolder(
+  EffectsContract contract, {
+  required String className,
+  required String classModifier,
+  required String sourcePath,
+  required String classDescription,
+  required List<String> foundationImports,
+  required Map<String, String> levelExprByName,
+  required Map<String, String> durationExprByName,
+  required Map<String, String> easingExprByName,
+  required bool exposeMembers,
+}) {
+  final imports = <String>[
+    ...foundationImports,
+    'package:material_ui/material_ui.dart',
+  ]..sort();
+  final buffer = StringBuffer()
+    ..writeln(_header(sourcePath))
+    ..writeln();
+  for (final import in imports) {
+    buffer.writeln("import '$import';");
+  }
+  buffer.writeln();
+  void ln([String line = '']) => buffer.writeln(line);
+
+  _writeDoc(buffer, classDescription, indent: '');
+  ln('$classModifier $className {');
+
+  String elevationExpr(String name) =>
+      exposeMembers ? name : levelExprByName[name]!;
+  String durationExpr(String name) =>
+      exposeMembers ? name : durationExprByName[name]!;
+  String easingExpr(String name) =>
+      exposeMembers ? name : easingExprByName[name]!;
+
+  if (exposeMembers) {
+    for (final s in contract.levels) {
+      _writeDoc(buffer, s.description, indent: '  ');
+      ln(
+        '  static const List<BoxShadow> ${s.name} = '
+        '${levelExprByName[s.name]};',
+      );
+      ln();
+    }
+    for (final s in contract.durations) {
+      _writeDoc(buffer, s.description, indent: '  ');
+      ln('  static const Duration ${s.name} = ${durationExprByName[s.name]};');
+      ln();
+    }
+    for (final s in contract.easing) {
+      _writeDoc(buffer, s.description, indent: '  ');
+      ln('  static const Curve ${s.name} = ${easingExprByName[s.name]};');
+      ln();
+    }
+  }
+
+  ln('  /// The $className elevation.');
+  ln(
+    '  static const ${contract.elevationClass} elevation = '
+    '${contract.elevationClass}(',
+  );
+  for (final s in contract.levels) {
+    ln('    ${s.name}: ${elevationExpr(s.name)},');
+  }
+  ln('  );');
+  ln();
+  ln('  /// The $className motion.');
+  ln(
+    '  static const ${contract.motionClass} motion = '
+    '${contract.motionClass}(',
+  );
+  for (final s in contract.durations) {
+    ln('    ${s.name}: ${durationExpr(s.name)},');
+  }
+  for (final s in contract.easing) {
+    ln('    ${s.name}: ${easingExpr(s.name)},');
+  }
+  ln('  );');
+  ln('}');
+
   return formatDart(buffer.toString(), file: '$sourcePath (generated)');
 }

@@ -176,6 +176,13 @@ DimensionValue parseDimensionValue(
       path: path,
     );
   }
+  if (!value.isFinite) {
+    throw TokenError(
+      'dimension "value" must be a finite number (got $value)',
+      file: file,
+      path: path,
+    );
+  }
   if (unit != 'px' && unit != 'rem') {
     throw TokenError(
       'dimension "unit" must be "px" or "rem" (got ${unit ?? 'none'})',
@@ -215,6 +222,14 @@ DurationValue parseDurationValue(
       path: path,
     );
   }
+
+  if (!value.isFinite) {
+    throw TokenError(
+      'duration "value" must be a finite number (got $value)',
+      file: file,
+      path: path,
+    );
+  }
   if (unit != 'ms' && unit != 's') {
     throw TokenError(
       'duration "unit" must be "ms" or "s" (got ${unit ?? 'none'})',
@@ -222,7 +237,134 @@ DurationValue parseDurationValue(
       path: path,
     );
   }
+  if (value < 0) {
+    throw TokenError(
+      'duration "value" must not be negative (got $value)',
+      file: file,
+      path: path,
+    );
+  }
   return DurationValue(value, unit as String);
+}
+
+/// The keys a DTCG `shadow` layer object may carry; anything else is a typo and
+/// rejected so a misspelt key cannot silently drop a property.
+const _shadowKeys = <String>{'color', 'offsetX', 'offsetY', 'blur', 'spread'};
+
+/// Parses a DTCG `shadow` `$value` — a single layer object or an array of them
+/// — into a [ShadowValue].
+///
+/// Each layer needs a `color` (a colour `$value`), `offsetX`/`offsetY`, `blur`
+/// and `spread` (px dimensions). A missing field, an unknown field, a
+/// non-colour colour, a non-px dimension, a negative blur, or an empty array is
+/// a [TokenError] naming the file and token.
+ShadowValue parseShadowValue(
+  Object? raw, {
+  required String file,
+  String? path,
+}) {
+  final layersRaw = raw is List ? raw : <Object?>[raw];
+  if (layersRaw.isEmpty) {
+    throw TokenError(
+      'shadow must have at least one layer (got an empty array)',
+      file: file,
+      path: path,
+    );
+  }
+  final layers = <ShadowLayer>[
+    for (final layer in layersRaw)
+      _parseShadowLayer(layer, file: file, path: path),
+  ];
+  return ShadowValue(layers);
+}
+
+ShadowLayer _parseShadowLayer(
+  Object? raw, {
+  required String file,
+  String? path,
+}) {
+  if (raw is! Map) {
+    throw TokenError(
+      'a shadow layer must be an object with color, offsetX, offsetY, blur '
+      'and spread',
+      file: file,
+      path: path,
+    );
+  }
+  for (final key in raw.keys) {
+    // A shadow layer is a plain property bag, not a DTCG token, so it carries
+    // no $-prefixed metadata; reject any key outside [_shadowKeys], a
+    // $-prefixed one included, rather than silently dropping it.
+    if (!_shadowKeys.contains(key)) {
+      throw TokenError(
+        'shadow layer has unknown property "$key" (allowed: '
+        '${_shadowKeys.join(', ')})',
+        file: file,
+        path: path,
+      );
+    }
+  }
+  for (final key in _shadowKeys) {
+    if (!raw.containsKey(key)) {
+      throw TokenError(
+        'shadow layer is missing "$key"',
+        file: file,
+        path: path,
+      );
+    }
+  }
+  final color = parseColorValue(raw['color'], file: file, path: path);
+  double px(String key) =>
+      parseDimensionValue(raw[key], file: file, path: path).value.toDouble();
+  final blur = px('blur');
+  if (blur < 0) {
+    throw TokenError(
+      'shadow "blur" must not be negative (got $blur)',
+      file: file,
+      path: path,
+    );
+  }
+  return ShadowLayer(
+    color: color,
+    offsetX: px('offsetX'),
+    offsetY: px('offsetY'),
+    blur: blur,
+    spread: px('spread'),
+  );
+}
+
+/// Parses a DTCG `cubicBezier` `$value` — an array of exactly four numbers
+/// `[x1, y1, x2, y2]` — into a [CubicBezierValue].
+///
+/// The spec constrains the control-point x coordinates (x1, x2) to 0..1; an
+/// array of the wrong length, a non-number element, or an x coordinate outside
+/// 0..1 is a [TokenError] naming the file and token.
+CubicBezierValue parseCubicBezierValue(
+  Object? raw, {
+  required String file,
+  String? path,
+}) {
+  if (raw is! List || raw.length != 4) {
+    throw TokenError(
+      'cubicBezier must be an array of exactly four numbers [x1, y1, x2, y2]',
+      file: file,
+      path: path,
+    );
+  }
+  final nums = <double>[
+    for (final n in raw) _asDouble(n, file: file, path: path),
+  ];
+  for (final i in <int>[0, 2]) {
+    if (nums[i] < 0 || nums[i] > 1) {
+      throw TokenError(
+        'cubicBezier control-point x coordinate #$i must be within 0..1 '
+        '(got ${nums[i]})',
+        file: file,
+        path: path,
+      );
+    }
+  }
+  return CubicBezierValue(x1: nums[0], y1: nums[1], x2: nums[2], y2: nums[3]);
 }
 
 /// The keys a DTCG `typography` composite `$value` may carry; anything else is
@@ -388,6 +530,15 @@ List<int> _parseHex(String input, {required String file, String? path}) {
 }
 
 double _asDouble(Object? raw, {required String file, String? path}) {
-  if (raw is num) return raw.toDouble();
+  if (raw is num) {
+    if (!raw.isFinite) {
+      throw TokenError(
+        'expected a finite number (got $raw)',
+        file: file,
+        path: path,
+      );
+    }
+    return raw.toDouble();
+  }
   throw TokenError('expected a number (got $raw)', file: file, path: path);
 }

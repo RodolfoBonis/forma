@@ -257,8 +257,13 @@ ParsedToken _parseToken(
         file: file,
         path: path,
       );
+
     case TokenType.typography:
       parsed = parseTypographyValue(rawValue, file: file, path: path);
+    case TokenType.shadow:
+      parsed = parseShadowValue(rawValue, file: file, path: path);
+    case TokenType.cubicBezier:
+      parsed = parseCubicBezierValue(rawValue, file: file, path: path);
   }
 
   return ParsedToken(

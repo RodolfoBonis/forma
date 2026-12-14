@@ -244,6 +244,11 @@ const _brandManifest = '''
     "target": "lib/acme_shape",
     "source": "shape.json",
     "classModifier": "abstract final class"
+  },
+  "effects": {
+    "class": "AcmeEffects",
+    "target": "lib/acme_effects",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -285,6 +290,9 @@ Map<String, String> _fixture() => <String, String>{
   'tokens/brands/acme/primitives.json': _primitives,
   'tokens/brands/acme/modes/light.json': _modeJson(),
   'tokens/contract/forma_shape_contract.json': _realShapeContract(),
+  'tokens/contract/forma_effects_contract.json': _realEffectsContract(),
+  'tokens/core/elevation.json': _coreElevation,
+  'tokens/core/motion.json': _coreMotion,
   'tokens/brands/acme/typography.json': _typographyJson(),
   'tokens/brands/acme/shape.json': _shapeJson,
   // The brand package's pubspec + bundled font asset, so font validation (every
@@ -294,6 +302,47 @@ Map<String, String> _fixture() => <String, String>{
       '      fonts:\n        - asset: fonts/Inter.ttf\n',
   'packages/brands/acme/fonts/Inter.ttf': 'TTF-STUB',
 };
+
+/// The real v4 elevation & motion contract, read from the repo.
+String _realEffectsContract() => File(
+  p.join(
+    Directory.current.path,
+    '..',
+    '..',
+    'tokens',
+    'contract',
+    'forma_effects_contract.json',
+  ),
+).readAsStringSync();
+
+/// A complete core elevation document (single-layer literal shadows).
+const _coreElevation = r'''
+{
+  "$type": "shadow",
+  "level1": { "$value": [ { "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2, "hex": "#00000033" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } ] },
+  "level2": { "$value": [ { "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2, "hex": "#00000033" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 16, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } ] },
+  "level3": { "$value": [ { "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2, "hex": "#00000033" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 16, "unit": "px" }, "blur": { "value": 32, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } ] }
+}
+''';
+
+/// A complete core motion document (all-literal durations + the easing curves).
+const _coreMotion = r'''
+{
+  "durations": {
+    "$type": "duration",
+    "instant": { "$value": { "value": 120, "unit": "ms" } },
+    "fast": { "$value": { "value": 220, "unit": "ms" } },
+    "base": { "$value": { "value": 280, "unit": "ms" } },
+    "slow": { "$value": { "value": 400, "unit": "ms" } }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "standard": { "$value": [0.215, 0.61, 0.355, 1.0] },
+    "decelerate": { "$value": [0.0, 0.0, 0.58, 1.0] },
+    "inOut": { "$value": [0.42, 0.0, 0.58, 1.0] }
+  }
+}
+''';
 
 /// The real v4 shape & density contract, read from the repo.
 String _realShapeContract() => File(

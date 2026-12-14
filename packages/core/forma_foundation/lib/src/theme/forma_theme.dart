@@ -1,4 +1,6 @@
 import 'package:forma_foundation/src/theme/forma_colors.g.dart';
+import 'package:forma_foundation/src/theme/forma_effects.g.dart';
+import 'package:forma_foundation/src/theme/forma_effects_defaults.g.dart';
 import 'package:forma_foundation/src/theme/forma_shape.g.dart';
 import 'package:forma_foundation/src/theme/forma_shape_extension.dart';
 import 'package:forma_foundation/src/theme/forma_theme_data.dart';
@@ -50,6 +52,13 @@ class FormaTheme {
   /// a [FormaThemeData] is still registered, derived from [extension] via
   /// [FormaColors.fromLegacy], so `context.forma` works for every Forma theme
   /// even while components still read the legacy [extension].
+  ///
+  /// Pass [formaElevation] (the v4 [FormaElevation]) and [formaMotion] (the v4
+  /// [FormaMotion]), e.g. from a brand's generated `<Prefix>Effects` holder, to
+  /// register them on the [FormaThemeData]. There is no legacy elevation/motion
+  /// contract, so when either is omitted it falls back to the generated shared
+  /// default ([FormaEffectsDefaults.elevation] / [FormaEffectsDefaults.motion]),
+  /// so `context.forma.elevation`/`.motion` always resolve.
   static ThemeData build({
     required FormaThemeExtension extension,
     required Color seedColor,
@@ -60,6 +69,8 @@ class FormaTheme {
     FormaShape? formaShape,
     FormaDensity? formaDensity,
     FormaColors? colors,
+    FormaElevation? formaElevation,
+    FormaMotion? formaMotion,
   }) {
     // A hard check in every build mode: an assert would vanish in release,
     // where neither argument would crash on the `fontFamily!` null-check and
@@ -146,11 +157,14 @@ class FormaTheme {
         // Always register a FormaThemeData so `context.forma` works for every
         // Forma theme. When no v4 [colors] are supplied, derive them from the
         // legacy [extension] so components see what they render today.
+
         FormaThemeData(
           colors: colors ?? FormaColors.fromLegacy(extension),
           typography: scale,
           shape: v4Shape,
           density: v4Density,
+          elevation: formaElevation ?? FormaEffectsDefaults.elevation,
+          motion: formaMotion ?? FormaEffectsDefaults.motion,
         ),
       ],
     );

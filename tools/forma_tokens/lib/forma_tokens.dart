@@ -9,6 +9,7 @@ export 'src/alias_resolver.dart';
 export 'src/color_contract.dart';
 export 'src/contract.dart';
 export 'src/contrast.dart';
+export 'src/effects_contract.dart';
 export 'src/emitter.dart';
 export 'src/manifest.dart';
 export 'src/model.dart';

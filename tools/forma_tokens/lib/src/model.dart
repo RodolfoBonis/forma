@@ -53,7 +53,16 @@ enum TokenType {
   fontFamily,
 
   /// A `typography` composite token (family, size, weight, spacing, height).
-  typography;
+  typography,
+
+  /// A `shadow` composite token: one or more layers of colour + offset + blur
+  /// + spread. A token's `$value` may be a single shadow object or an array of
+  /// them (the layers paint back-to-front, as in a CSS `box-shadow` list).
+  shadow,
+
+  /// A `cubicBezier` token: an easing curve as four control-point numbers
+  /// `[x1, y1, x2, y2]` (x1/x2 within 0..1), emitted as a Flutter `Cubic`.
+  cubicBezier;
 
   /// Parses a DTCG `$type` string, or throws a [TokenError].
   static TokenType parse(String raw, {String? file, String? path}) {
@@ -68,6 +77,10 @@ enum TokenType {
         return TokenType.fontFamily;
       case 'typography':
         return TokenType.typography;
+      case 'shadow':
+        return TokenType.shadow;
+      case 'cubicBezier':
+        return TokenType.cubicBezier;
       default:
         throw TokenError('unsupported type "$raw"', file: file, path: path);
     }
@@ -80,6 +93,8 @@ enum TokenType {
     TokenType.duration => 'duration',
     TokenType.fontFamily => 'fontFamily',
     TokenType.typography => 'typography',
+    TokenType.shadow => 'shadow',
+    TokenType.cubicBezier => 'cubicBezier',
   };
 }
 
@@ -224,6 +239,129 @@ class DurationValue extends TokenValue {
 
   @override
   int get hashCode => Object.hash(value, unit);
+}
+
+/// One layer of a [ShadowValue]: a colour, an offset, a blur radius and a
+/// spread radius (logical pixels). Maps one-to-one onto a Flutter `BoxShadow`.
+@immutable
+class ShadowLayer {
+  /// Creates a [ShadowLayer].
+  const new({
+    required this.color,
+    required this.offsetX,
+    required this.offsetY,
+    required this.blur,
+    required this.spread,
+  });
+
+  /// The shadow colour (alpha preserved exactly from the authored value).
+  final ColorValue color;
+
+  /// Horizontal offset in logical pixels.
+  final double offsetX;
+
+  /// Vertical offset in logical pixels.
+  final double offsetY;
+
+  /// Blur radius in logical pixels (never negative).
+  final double blur;
+
+  /// Spread radius in logical pixels (may be negative, like `BoxShadow`).
+  final double spread;
+
+  /// The DTCG JSON shape of this layer.
+  Map<String, Object?> toJson() => <String, Object?>{
+    'color': color.toJson(),
+    'offsetX': <String, Object>{'value': offsetX, 'unit': 'px'},
+    'offsetY': <String, Object>{'value': offsetY, 'unit': 'px'},
+    'blur': <String, Object>{'value': blur, 'unit': 'px'},
+    'spread': <String, Object>{'value': spread, 'unit': 'px'},
+  };
+
+  @override
+  bool operator ==(Object other) =>
+      other is ShadowLayer &&
+      other.color == color &&
+      other.offsetX == offsetX &&
+      other.offsetY == offsetY &&
+      other.blur == blur &&
+      other.spread == spread;
+
+  @override
+  int get hashCode => Object.hash(color, offsetX, offsetY, blur, spread);
+}
+
+/// A `shadow` composite token value: one or more [ShadowLayer]s.
+///
+/// Holds at least one layer; the DTCG `$value` may be a single shadow object
+/// (one layer) or an array of them.
+class ShadowValue extends TokenValue {
+  /// Creates a [ShadowValue] from a non-empty list of [layers].
+  const new(this.layers);
+
+  /// The shadow layers, back-to-front, as authored.
+  final List<ShadowLayer> layers;
+
+  @override
+  TokenType get type => TokenType.shadow;
+
+  @override
+  Object toJson() => <Object?>[for (final l in layers) l.toJson()];
+
+  @override
+  bool operator ==(Object other) {
+    if (other is! ShadowValue || other.layers.length != layers.length) {
+      return false;
+    }
+    for (var i = 0; i < layers.length; i++) {
+      if (other.layers[i] != layers[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(layers);
+}
+
+/// A `cubicBezier` token value: the four control-point numbers of an easing
+/// curve, `[x1, y1, x2, y2]`, with x1/x2 constrained to 0..1.
+class CubicBezierValue extends TokenValue {
+  /// Creates a [CubicBezierValue].
+  const new({
+    required this.x1,
+    required this.y1,
+    required this.x2,
+    required this.y2,
+  });
+
+  /// The x coordinate of the first control point (0..1).
+  final double x1;
+
+  /// The y coordinate of the first control point.
+  final double y1;
+
+  /// The x coordinate of the second control point (0..1).
+  final double x2;
+
+  /// The y coordinate of the second control point.
+  final double y2;
+
+  @override
+  TokenType get type => TokenType.cubicBezier;
+
+  @override
+  Object toJson() => <double>[x1, y1, x2, y2];
+
+  @override
+  bool operator ==(Object other) =>
+      other is CubicBezierValue &&
+      other.x1 == x1 &&
+      other.y1 == y1 &&
+      other.x2 == x2 &&
+      other.y2 == y2;
+
+  @override
+  int get hashCode => Object.hash(x1, y1, x2, y2);
 }
 
 /// A `fontFamily` token value: a single typeface family name.

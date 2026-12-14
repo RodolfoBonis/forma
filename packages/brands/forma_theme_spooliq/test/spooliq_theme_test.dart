@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_spooliq/forma_theme_spooliq.dart';
+import 'package:forma_theme_spooliq/theme/spooliq_effects.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -36,6 +37,15 @@ void main() {
           SpooliqColors.primary500,
         );
         expect(theme.colorScheme.primary, SpooliqColors.primary500);
+      });
+
+      test('$name exposes SpooliqEffects (the shared core defaults)', () {
+        final forma = theme.extension<FormaThemeData>()!;
+        expect(forma.elevation, SpooliqEffects.elevation);
+        expect(forma.motion, SpooliqEffects.motion);
+        // SpoolIQ authors no effects.json, so its holder is the core defaults.
+        expect(forma.elevation, FormaEffectsDefaults.elevation);
+        expect(forma.motion, FormaEffectsDefaults.motion);
       });
     }
   });

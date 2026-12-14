@@ -93,6 +93,12 @@ A component that two or more brands need is generalised and moved to
   `context.forma.density.buttonHeight`, `…minTouchTarget`, `…mode`); existing
   components still read `context.formaShape` (the legacy `FormaShapeExtension`)
   until they migrate.
+- Shadows and motion come from the theme, not from a literal `BoxShadow`,
+  `Duration` or `Curve`. New code reads the v4 contracts via
+  `context.forma.elevation` (e.g. `context.forma.elevation.level2`) and
+  `context.forma.motion` (e.g. `context.forma.motion.base`,
+  `context.forma.motion.standard`); existing components still use `FormaDurations`
+  and hard-coded shadows/curves until they migrate.
 - Spacing uses `FormaSpacing`.
 - Icons use `FormaIcon(FormaIconKey.x)`, not `Icons.*`, so a brand can swap
   them.
@@ -233,11 +239,33 @@ from it:
   `fullWidthButtons` are independent tokens (they coincide in every brand today,
   but components will read `mode`, not `expandButtons`, in phase 3). Components
   are not migrated yet; they still read `context.formaShape`.
+- **Landed (phase 2c-2):** elevation and motion as generated tokens. Two new v4
+  contracts are generated from DTCG tokens and carried by `FormaThemeData`:
+  `FormaElevation` (`level1`/`level2`/`level3`, each a `List<BoxShadow>`; level 0
+  is "no shadow" and has no token) read via `context.forma.elevation`, and
+  `FormaMotion` (durations `instant`/`fast`/`base`/`slow` and easing curves
+  `standard`/`decelerate`/`inOut`, the latter emitted as `Cubic(...)`) read via
+  `context.forma.motion`. There is no legacy foundation extension for either, so
+  no `fromLegacy`/`toLegacy`: the shared defaults are authored once under
+  `tokens/core/` (`elevation.json`, `motion.json`) and generated into
+  `FormaElevation`/`FormaMotion` plus a `FormaEffectsDefaults` holder. A brand
+  inherits those defaults for every slot and may override any slot in
+  `tokens/brands/<brand>/effects.json` (Gestalar does: its two-layer ink shadows
+  and 120/200/320/480 durations, inheriting the core easing). The tool gained
+  the DTCG `shadow` and `cubicBezier` types; shadow colours preserve their
+  authored alpha exactly (a fractional opacity emits `Color.fromRGBO`, a
+  byte-exact one `Color(0x…)`). Each brand gets a generated `<Prefix>Effects`
+  holder; `FormaTheme.build` takes optional `formaElevation`/`formaMotion` and
+  falls back to `FormaEffectsDefaults` when omitted. Gestalar's
+  `GestalarElevation` and the `GestalarThemeExtension` motion defaults now come
+  from the generated `GestalarEffects`. Components are not migrated yet; they
+  still use `FormaDurations` and hard-coded shadows.
 - **Still to come:** migrating components off `FormaThemeExtension` onto
   `context.forma.colors`, then retiring the legacy holder and `urgencySurface`
-  (v5); the component tier. The `FormaColors`, `FormaTypeScale`, `FormaShape`
-  and `FormaDensity` contracts and the per-brand holders are generated, but
-  `FormaThemeData` is hand-written, and the Gestalar-only styles (`numericXl`,
+  (v5); the component tier. The `FormaColors`, `FormaTypeScale`, `FormaShape`,
+  `FormaDensity`, `FormaElevation` and `FormaMotion` contracts and the per-brand
+  holders are generated, but `FormaThemeData` is hand-written, and the
+  Gestalar-only styles (`numericXl`,
   `numericL`, `callout`) still need to move into the pipeline (and join
   `FormaThemeData`).
 - One theme object and one engine that maps it to Material, so brands stop
@@ -248,7 +276,8 @@ from it:
   tokens and brand-only components.
 
 New code should prefer the v4 contracts: `context.forma.colors`,
-`context.forma.typography`, `context.forma.shape` and `context.forma.density`.
+`context.forma.typography`, `context.forma.shape`, `context.forma.density`,
+`context.forma.elevation` and `context.forma.motion`.
 The legacy `FormaThemeExtension`/`FormaTypographyExtension`/`FormaShapeExtension`
 (the latter read via `context.formaShape`) stay only until components migrate —
 they are temporary scaffolding, **removed** in phase 3 (not deprecated).

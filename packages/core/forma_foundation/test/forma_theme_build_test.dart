@@ -246,4 +246,43 @@ void main() {
       );
     });
   });
+
+  group('FormaTheme.build elevation & motion', () {
+    test(
+      'no elevation/motion arguments register the generated core defaults',
+      () {
+        final theme = FormaTheme.build(
+          extension: legacy,
+          seedColor: seed,
+          fontFamily: 'Inter',
+        );
+        final forma = theme.extension<FormaThemeData>()!;
+        expect(forma.elevation, FormaEffectsDefaults.elevation);
+        expect(forma.motion, FormaEffectsDefaults.motion);
+      },
+    );
+
+    test('formaElevation/formaMotion are registered as given', () {
+      final elevation = FormaEffectsDefaults.elevation.copyWith(
+        level1: const <BoxShadow>[BoxShadow(blurRadius: 99)],
+      );
+      final motion = FormaEffectsDefaults.motion.copyWith(
+        base: const Duration(milliseconds: 777),
+      );
+      final theme = FormaTheme.build(
+        extension: legacy,
+        seedColor: seed,
+        fontFamily: 'Inter',
+        formaElevation: elevation,
+        formaMotion: motion,
+      );
+      final forma = theme.extension<FormaThemeData>()!;
+      expect(forma.elevation, elevation);
+      expect(forma.elevation.level1.single.blurRadius, 99);
+      expect(forma.motion, motion);
+      expect(forma.motion.base, const Duration(milliseconds: 777));
+      // The defaults are not silently used when a value is supplied.
+      expect(forma.elevation, isNot(FormaEffectsDefaults.elevation));
+    });
+  });
 }
