@@ -2,6 +2,58 @@ import 'package:forma_tokens/forma_tokens.dart';
 import 'package:test/test.dart';
 
 void main() {
+  group('parseFontWeightValue', () {
+    test('accepts an integer in 1..1000', () {
+      expect(parseFontWeightValue(600, file: 'f').weight, 600);
+      expect(parseFontWeightValue(1, file: 'f').weight, 1);
+      expect(parseFontWeightValue(1000, file: 'f').weight, 1000);
+    });
+
+    test('rejects a value outside 1..1000', () {
+      expect(
+        () => parseFontWeightValue(0, file: 'f'),
+        throwsA(isA<TokenError>()),
+      );
+      expect(
+        () => parseFontWeightValue(1500, file: 'f'),
+        throwsA(isA<TokenError>()),
+      );
+    });
+
+    test('rejects a non-integer weight', () {
+      expect(
+        () => parseFontWeightValue(450.5, file: 'f'),
+        throwsA(isA<TokenError>()),
+      );
+    });
+
+    test('rejects a non-number value', () {
+      expect(
+        () => parseFontWeightValue('bold', file: 'f'),
+        throwsA(isA<TokenError>()),
+      );
+    });
+
+    test('rejects a non-finite value (Infinity) with a TokenError', () {
+      // A JSON `1e400` decodes to double.infinity; without the finite guard it
+      // reaches toInt() and throws an UnsupportedError, not a TokenError.
+      expect(
+        () => parseFontWeightValue(double.infinity, file: 'f'),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            contains('finite'),
+          ),
+        ),
+      );
+      expect(
+        () => parseFontWeightValue(double.nan, file: 'f'),
+        throwsA(isA<TokenError>()),
+      );
+    });
+  });
+
   group('parseColorValue', () {
     test('round-trips a matching components/hex pair to 8-bit', () {
       final v = parseColorValue(<String, Object?>{

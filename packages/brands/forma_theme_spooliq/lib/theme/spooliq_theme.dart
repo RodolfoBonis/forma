@@ -1,5 +1,6 @@
 import 'package:forma_foundation/forma_foundation.dart';
 
+import 'package:forma_theme_spooliq/theme/spooliq_components.g.dart';
 import 'package:forma_theme_spooliq/theme/spooliq_effects.g.dart';
 import 'package:forma_theme_spooliq/theme/spooliq_legacy_colors.g.dart';
 import 'package:forma_theme_spooliq/theme/spooliq_semantic_colors.g.dart';
@@ -51,6 +52,7 @@ abstract final class SpooliqTheme {
       formaDensity: SpooliqShape.density,
       formaElevation: SpooliqEffects.elevation,
       formaMotion: SpooliqEffects.motion,
+      formaComponents: SpooliqComponents.components,
     );
     final scheme = base.colorScheme.copyWith(
       primary: c.primaryColor,

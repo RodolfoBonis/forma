@@ -247,6 +247,46 @@ DurationValue parseDurationValue(
   return DurationValue(value, unit as String);
 }
 
+/// Parses a DTCG `fontWeight` `$value` — a bare number in 1..1000 (DTCG
+/// 2025.10 §8.3).
+///
+/// Forma authors integers, so a non-integer (e.g. `450.5`) or a value outside
+/// 1..1000 is a [TokenError] naming the file and token. The DTCG well-known
+/// weight-name aliases (`"bold"`, `"regular"`, …) are not supported: author
+/// the number.
+FontWeightValue parseFontWeightValue(
+  Object? raw, {
+  required String file,
+  String? path,
+}) {
+  if (raw is num && !raw.isFinite) {
+    // A non-finite number (e.g. a JSON `1e400`, which decodes to Infinity)
+    // would reach `toInt()` and throw an UnsupportedError instead of a
+    // TokenError, so reject it here with a located message.
+    throw TokenError(
+      'fontWeight must be a finite integer in 1..1000 (got $raw)',
+      file: file,
+      path: path,
+    );
+  }
+  if (raw is! num || raw is double && raw != raw.truncateToDouble()) {
+    throw TokenError(
+      'fontWeight must be an integer in 1..1000 (got ${raw ?? 'none'})',
+      file: file,
+      path: path,
+    );
+  }
+  final weight = raw.toInt();
+  if (weight < 1 || weight > 1000) {
+    throw TokenError(
+      'fontWeight must be within 1..1000 (got $weight)',
+      file: file,
+      path: path,
+    );
+  }
+  return FontWeightValue(weight);
+}
+
 /// The keys a DTCG `shadow` layer object may carry; anything else is a typo and
 /// rejected so a misspelt key cannot silently drop a property.
 const _shadowKeys = <String>{'color', 'offsetX', 'offsetY', 'blur', 'spread'};
@@ -542,3 +582,20 @@ double _asDouble(Object? raw, {required String file, String? path}) {
   }
   throw TokenError('expected a number (got $raw)', file: file, path: path);
 }
+
+/// Emits a [num] as a Dart double literal without a needless `.0`.
+String numLiteral(num value) {
+  if (value is int) return value.toString();
+  if (value == value.truncateToDouble()) return value.toInt().toString();
+  return value.toString();
+}
+
+/// The `Color(0x........)` literal for [value].
+String colorLiteral(ColorValue value) {
+  final hex = value.argb.toRadixString(16).padLeft(8, '0').toUpperCase();
+  return 'Color(0x$hex)';
+}
+
+/// The `Duration(milliseconds: N)` literal for a [value].
+String durationLiteral(DurationValue value) =>
+    'Duration(milliseconds: ${value.milliseconds})';

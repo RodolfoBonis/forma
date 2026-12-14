@@ -70,6 +70,10 @@ final _density = FormaDensity.fromLegacy(FormaShapeExtension.mobile);
 const FormaElevation _elevation = FormaEffectsDefaults.elevation;
 const FormaMotion _motion = FormaEffectsDefaults.motion;
 
+/// Component tokens have no legacy contract, so the fixtures use the generated
+/// core defaults.
+const FormaComponents _components = FormaComponentDefaults.components;
+
 void main() {
   const black = Color(0xFF000000);
   const white = Color(0xFFFFFFFF);
@@ -88,6 +92,12 @@ void main() {
       );
 
       final motionB = _motion.copyWith(base: const Duration(milliseconds: 480));
+      final componentsB = _components.copyWith(
+        badge: _components.badge.copyWith(
+          labelSize: 20,
+          labelWeight: FontWeight.w400,
+        ),
+      );
       final a = FormaThemeData(
         colors: _uniform(black),
         typography: _scale(s10),
@@ -95,6 +105,7 @@ void main() {
         density: _density,
         elevation: _elevation,
         motion: _motion,
+        components: _components,
       );
       final b = FormaThemeData(
         colors: _uniform(white),
@@ -103,6 +114,7 @@ void main() {
         density: densityB,
         elevation: elevationB,
         motion: motionB,
+        components: componentsB,
       );
       expect(
         a,
@@ -113,6 +125,7 @@ void main() {
           density: _density,
           elevation: _elevation,
           motion: _motion,
+          components: _components,
         ),
       );
       expect(
@@ -123,6 +136,7 @@ void main() {
           density: densityB,
           elevation: elevationB,
           motion: motionB,
+          components: componentsB,
         ),
         b,
       );
@@ -131,10 +145,18 @@ void main() {
       expect(a.copyWith(colors: _uniform(white)).typography, _scale(s10));
       expect(a.copyWith(shape: shapeB).density, _density);
       expect(a.copyWith(motion: motionB).elevation, _elevation);
+      expect(a.copyWith(elevation: elevationB).components, _components);
+      expect(a.copyWith(components: componentsB).motion, _motion);
       expect(a.lerp(b, 0), a);
       expect(a.lerp(b, 1), b);
       // Typography lerps per role via TextStyle.lerp.
       expect(a.lerp(b, 0.5).typography.bodyMd.fontSize, 15);
+      // Component tokens blend per slot: the badge label size lerps as a
+      // double between the two ends.
+      expect(
+        a.lerp(b, 0.5).components.badge.labelSize,
+        (_components.badge.labelSize + componentsB.badge.labelSize) / 2,
+      );
       // Shape radii and density sizes blend between the two ends.
       expect(a.lerp(b, 0.5).shape.button, (_shape.button + shapeB.button) / 2);
       expect(
@@ -173,6 +195,7 @@ void main() {
                 density: _density,
                 elevation: _elevation,
                 motion: _motion,
+                components: _components,
               ),
             ],
           ),

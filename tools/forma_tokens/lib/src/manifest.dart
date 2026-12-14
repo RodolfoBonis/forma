@@ -309,6 +309,71 @@ class ShapeSpec {
   final String classModifier;
 }
 
+/// The components section of a brand manifest: the per-brand
+/// `<Prefix>Components` holder (class name, output path, modifier) and the
+/// optional `components.json` source. A brand with no [source] inherits the
+/// shared core defaults for every slot; a brand with one may author or
+/// override any slot.
+class ComponentsSpec {
+  /// Creates a [ComponentsSpec].
+  const new({
+    required this.className,
+    required this.target,
+    required this.classModifier,
+    this.source,
+  });
+
+  /// Parses the `components` object.
+  factory fromJson(Map<String, Object?> json, {required String file}) {
+    final className = _string(json, 'class', file: file);
+    final target = _string(json, 'target', file: file);
+    if (className == null || target == null) {
+      throw TokenError(
+        'brand "components" needs "class" and "target"',
+        file: file,
+      );
+    }
+    return ComponentsSpec(
+      className: className,
+      target: target,
+      source: _string(json, 'source', file: file),
+      classModifier:
+          _string(json, 'classModifier', file: file) ?? 'abstract final class',
+    );
+  }
+
+  /// Reads a string field, or `null` when absent. A present non-string value is
+  /// a [TokenError] (not a raw `TypeError` from an `as String?` cast).
+  static String? _string(
+    Map<String, Object?> json,
+    String key, {
+    required String file,
+  }) {
+    final value = json[key];
+    if (value == null) return null;
+    if (value is! String) {
+      throw TokenError(
+        'brand "components" "$key" must be a string',
+        file: file,
+      );
+    }
+    return value;
+  }
+
+  /// The holder class name (e.g. `PfComponents`).
+  final String className;
+
+  /// Output path without extension, relative to the package dir.
+  final String target;
+
+  /// The optional `components.json` file (relative to the brand token dir);
+  /// when absent the brand inherits the shared core defaults for every slot.
+  final String? source;
+
+  /// Class declaration modifier.
+  final String classModifier;
+}
+
 /// The effects section of a brand manifest: the per-brand `FormaElevation`/
 /// `FormaMotion` holder (class name, output path, modifier) and the optional
 /// `effects.json` source. A brand with no [source] inherits the shared core
@@ -470,6 +535,7 @@ class BrandManifest {
     required this.typography,
     required this.shape,
     required this.effects,
+    required this.components,
   });
 
   /// Parses `tokens/brands/<brand>/manifest.json`.
@@ -482,6 +548,7 @@ class BrandManifest {
     final typographyRaw = json['typography'];
     final shapeRaw = json['shape'];
     final effectsRaw = json['effects'];
+    final componentsRaw = json['components'];
     if (brand == null ||
         packageDir == null ||
         packageName == null ||
@@ -489,10 +556,12 @@ class BrandManifest {
         semanticsRaw is! Map<String, Object?> ||
         typographyRaw is! Map<String, Object?> ||
         shapeRaw is! Map<String, Object?> ||
-        effectsRaw is! Map<String, Object?>) {
+        effectsRaw is! Map<String, Object?> ||
+        componentsRaw is! Map<String, Object?>) {
       throw TokenError(
         'brand manifest needs "brand", "package", "packageName", '
-        '"primitives", "semantics", "typography", "shape", "effects"',
+        '"primitives", "semantics", "typography", "shape", "effects", '
+        '"components"',
         file: file,
       );
     }
@@ -505,6 +574,7 @@ class BrandManifest {
       typography: TypographySpec.fromJson(typographyRaw, file: file),
       shape: ShapeSpec.fromJson(shapeRaw, file: file),
       effects: EffectsSpec.fromJson(effectsRaw, file: file),
+      components: ComponentsSpec.fromJson(componentsRaw, file: file),
     );
   }
 
@@ -531,6 +601,9 @@ class BrandManifest {
 
   /// The per-brand elevation/motion holder.
   final EffectsSpec effects;
+
+  /// The per-brand component-token holder.
+  final ComponentsSpec components;
 
   /// The `package:` import URI for the brand's primitives re-export file.
   String get primitivesImport {

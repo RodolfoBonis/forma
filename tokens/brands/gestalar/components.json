@@ -1,0 +1,24 @@
+{
+  "$description": "Gestalar component-token overrides.\n\nGestalar's two font families pin the `wght` variation axis (com.forma.weightAxis), so a `fontWeight` a component sets on top of a theme style is ignored — the inherited style's axis weight renders instead. These values record what Gestalar actually renders today, so a later component migration keeps Gestalar byte-identical. badge.labelSize inherits the core 11 px; every slot not listed here inherits the core default. IMPORTANT for phase 3: for badge and avatar, which set no font family, the token value is the weight rendered in the DEFAULT text context, not a universal truth — the rendered wght comes from the ambient DefaultTextStyle, so it is 400 under a Scaffold body (body14) but differs inside, e.g., a labelLarge context. Phase 3 must therefore apply these tokens as a plain fontWeight, never as a pinned wght FontVariation, or pixels change in those non-default contexts. (The mode toggle sets explicit theme styles, so its token is context-independent.)",
+  "badge": {
+    "labelWeight": {
+      "$type": "fontWeight",
+      "$description": "Renders at 400: the badge label inherits the body14 (DM Sans wght 400) text theme, and the wght axis beats the component's w600. This 400 is the default-context value, not a universal truth (the badge sets no family, so the ambient DefaultTextStyle's axis renders); phase 3 must apply it as fontWeight, never as a pinned wght FontVariation.",
+      "$value": 400
+    }
+  },
+  "avatar": {
+    "initialsWeight": {
+      "$type": "fontWeight",
+      "$description": "Renders at 400: the initial inherits the body14 (DM Sans wght 400) text theme, and the wght axis beats the component's w700. This 400 is the default-context value, not a universal truth (the avatar sets no family, so the ambient DefaultTextStyle's axis renders); phase 3 must apply it as fontWeight, never as a pinned wght FontVariation.",
+      "$value": 400
+    }
+  },
+  "modeToggle": {
+    "selectedLabelWeight": {
+      "$type": "fontWeight",
+      "$description": "Renders at 500: the selected label uses body14Medium (DM Sans wght 500), and the wght axis beats the component's w700. The unselected label inherits the core 400 (body14 wght 400). Unlike badge/avatar this is context-independent: the mode toggle sets explicit theme styles rather than inheriting the ambient DefaultTextStyle.",
+      "$value": 500
+    }
+  }
+}

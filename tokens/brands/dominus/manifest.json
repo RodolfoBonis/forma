@@ -43,5 +43,10 @@
     "class": "DominusEffects",
     "target": "lib/theme/dominus_effects",
     "classModifier": "abstract final class"
+  },
+  "components": {
+    "class": "DominusComponents",
+    "target": "lib/theme/dominus_components",
+    "classModifier": "abstract final class"
   }
 }

@@ -5,6 +5,8 @@ import 'package:forma_tokens/forma_tokens.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import 'fixture_contracts.dart';
+
 /// The real v4 contract, read from the repo so the fixture never drifts from
 /// the shipped contract. The pipeline package's cwd under `dart test` is its
 /// own directory, so the repo root is two levels up.
@@ -22,21 +24,9 @@ String _realContract() {
   return file.readAsStringSync();
 }
 
-/// The real v4 shape & density contract, read from the repo so the fixture
-/// never drifts from the shipped contract.
-String _realShapeContract() {
-  final file = File(
-    p.join(
-      Directory.current.path,
-      '..',
-      '..',
-      'tokens',
-      'contract',
-      'forma_shape_contract.json',
-    ),
-  );
-  return file.readAsStringSync();
-}
+// The shape, effects and component contracts the fixtures run against are
+// frozen snapshots in `fixture_contracts.dart`, so adding a real slot never
+// breaks these tests; the real tree is covered by the `real tokens/ tree` test.
 
 /// A valid brand `shape.json` as a Dart map, with [mutate] applied before
 /// encoding. Radii/sizes are literal dimensions except `input`, which aliases
@@ -208,18 +198,6 @@ const _durations = r'''
 }
 ''';
 
-/// The real elevation & motion contract, read from the repo.
-String _realEffectsContract() => File(
-  p.join(
-    Directory.current.path,
-    '..',
-    '..',
-    'tokens',
-    'contract',
-    'forma_effects_contract.json',
-  ),
-).readAsStringSync();
-
 /// A core elevation document (all three levels, single-layer literal shadows).
 const _coreElevation = r'''
 {
@@ -302,6 +280,43 @@ String _effectsJson([void Function(Map<String, Object?> json) mutate = _noop]) {
   return const JsonEncoder.withIndent('  ').convert(json);
 }
 
+/// A core components document: every component/slot the contract names, with
+/// the values the real core authors (so the fixture never drifts in intent).
+const _coreComponents = r'''
+{
+  "badge": {
+    "labelSize": { "$type": "dimension", "$value": { "value": 11, "unit": "px" } },
+    "labelWeight": { "$type": "fontWeight", "$value": 600 }
+  },
+  "avatar": {
+    "initialsWeight": { "$type": "fontWeight", "$value": 700 }
+  },
+  "modeToggle": {
+    "labelWeight": { "$type": "fontWeight", "$value": 400 },
+    "selectedLabelWeight": { "$type": "fontWeight", "$value": 700 }
+  }
+}
+''';
+
+/// A valid brand `components.json` as a Dart map, with [mutate] applied before
+/// encoding. Overrides badge.labelWeight and avatar.initialsWeight (so the
+/// override path is exercised) and inherits every other slot from the core.
+String _componentsJson([
+  void Function(Map<String, Object?> json) mutate = _noop,
+]) {
+  Map<String, Object?> fw(int v) => <String, Object?>{
+    r'$type': 'fontWeight',
+    r'$value': v,
+  };
+  final json = <String, Object?>{
+    r'$description': 'Acme components.',
+    'badge': <String, Object?>{'labelWeight': fw(400)},
+    'avatar': <String, Object?>{'initialsWeight': fw(400)},
+  };
+  mutate(json);
+  return const JsonEncoder.withIndent('  ').convert(json);
+}
+
 const _brandManifest = '''
 {
   "brand": "acme",
@@ -343,6 +358,12 @@ const _brandManifest = '''
     "class": "AcmeEffects",
     "target": "lib/acme_effects",
     "source": "effects.json",
+    "classModifier": "abstract final class"
+  },
+  "components": {
+    "class": "AcmeComponents",
+    "target": "lib/acme_components",
+    "source": "components.json",
     "classModifier": "abstract final class"
   }
 }
@@ -416,14 +437,17 @@ Map<String, String> _baseline() => <String, String>{
   'tokens/brands/acme/manifest.json': _brandManifest,
   'tokens/brands/acme/primitives.json': _primitives,
   'tokens/brands/acme/modes/light.json': _modeJson(description: 'Acme light.'),
-  'tokens/contract/forma_shape_contract.json': _realShapeContract(),
-  'tokens/contract/forma_effects_contract.json': _realEffectsContract(),
+  'tokens/contract/forma_shape_contract.json': shapeContractFixture,
+  'tokens/contract/forma_effects_contract.json': effectsContractFixture,
   'tokens/core/durations.json': _durations,
   'tokens/core/elevation.json': _coreElevation,
   'tokens/core/motion.json': _coreMotion,
   'tokens/brands/acme/typography.json': _typographyJson(),
   'tokens/brands/acme/shape.json': _shapeJson(),
   'tokens/brands/acme/effects.json': _effectsJson(),
+  'tokens/contract/forma_components_contract.json': componentsContractFixture,
+  'tokens/core/components.json': _coreComponents,
+  'tokens/brands/acme/components.json': _componentsJson(),
   // The brand package's pubspec + font asset, so the tool can verify that every
   // family the brand declares is bundled (see font validation).
   'packages/brands/acme/pubspec.yaml': brandPubspec(<String>['Inter']),
@@ -1228,6 +1252,11 @@ void main() {
     "class": "OtherEffects",
     "target": "lib/other_effects",
     "classModifier": "abstract final class"
+  },
+  "components": {
+    "class": "OtherComponents",
+    "target": "lib/other_components",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -1334,6 +1363,29 @@ void main() {
               (json['motion']! as Map<String, Object?>)['durations']!
                   as Map<String, Object?>;
           durations['fast'] = <String, Object?>{r'$value': '{other.brand.500}'};
+        });
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('crosses into brand'), contains('other')),
+          ),
+        ),
+      );
+    });
+
+    test('a brand components slot aliasing another brand is rejected', () {
+      final f = twoBrands()
+        ..files['tokens/brands/acme/components.json'] = _componentsJson((json) {
+          // Point acme's badge.labelWeight at an `other`-brand token: a brand
+          // may alias only its own and core tokens, never another brand's.
+          (json['badge']!
+              as Map<String, Object?>)['labelWeight'] = <String, Object?>{
+            r'$type': 'fontWeight',
+            r'$value': '{other.brand.500}',
+          };
         });
       expect(
         () => runFixture(f),
@@ -2488,6 +2540,372 @@ void main() {
       expectEffectsError(
         (json) => elevation(json)['level2'] = <String, Object?>{},
         allOf(contains('must carry a'), contains('level2')),
+      );
+    });
+  });
+
+  group('component tokens', () {
+    Map<String, Object?> badge(Map<String, Object?> json) =>
+        json['badge']! as Map<String, Object?>;
+
+    void expectComponentsError(
+      void Function(Map<String, Object?> json) mutate,
+      Matcher messageMatcher,
+    ) {
+      final f = _Fixture()
+        ..files['tokens/brands/acme/components.json'] = _componentsJson(mutate);
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having((e) => e.message, 'message', messageMatcher),
+        ),
+      );
+    }
+
+    test('emits the contract, defaults and brand holder', () {
+      final r = runFixture(_Fixture());
+
+      final contract = contentOf(
+        r,
+        'packages/core/foundation/lib/src/theme/forma_components.g.dart',
+      );
+      expect(contract, contains('final class FormaComponents'));
+      expect(contract, contains('final class FormaBadgeTokens'));
+      expect(contract, contains('final class FormaAvatarTokens'));
+      // A single-slot component still compiles: its hashCode uses hashAll.
+      expect(contract, contains('Object.hashAll(<Object?>[initialsWeight])'));
+
+      final defaults = contentOf(
+        r,
+        'packages/core/foundation/lib/src/theme/forma_component_defaults.g.dart',
+      );
+      expect(defaults, contains('abstract final class FormaComponentDefaults'));
+      expect(defaults, contains('labelSize: 11'));
+      expect(defaults, contains('labelWeight: FontWeight.w600'));
+      expect(defaults, contains('initialsWeight: FontWeight.w700'));
+
+      final holder = contentOf(
+        r,
+        'packages/brands/acme/lib/acme_components.g.dart',
+      );
+      expect(holder, contains('abstract final class AcmeComponents'));
+      // The brand overrides badge.labelWeight and avatar.initialsWeight...
+      expect(holder, contains('labelWeight: FontWeight.w400'));
+      expect(holder, contains('initialsWeight: FontWeight.w400'));
+      // ...and inherits the rest of the slots from the core defaults.
+      expect(holder, contains('labelSize: 11'));
+      expect(holder, contains('selectedLabelWeight: FontWeight.w700'));
+
+      // The component tier reaches tokens.resolved.json.
+      final resolved = contentOf(r, 'tokens/tokens.resolved.json');
+      expect(resolved, contains('components.core.badge.labelWeight'));
+      expect(resolved, contains('components.acme.avatar.initialsWeight'));
+    });
+
+    test('rejects an unknown component', () {
+      expectComponentsError(
+        (json) => json['bogus'] = <String, Object?>{
+          'x': <String, Object?>{r'$type': 'fontWeight', r'$value': 400},
+        },
+        allOf(contains('unknown component'), contains('bogus')),
+      );
+    });
+
+    test('rejects an unknown slot (validated on the full path)', () {
+      expectComponentsError(
+        (json) => badge(json)['bogus'] = <String, Object?>{
+          r'$type': 'fontWeight',
+          r'$value': 400,
+        },
+        allOf(contains('unknown component slot'), contains('bogus')),
+      );
+    });
+
+    test(r'rejects a slot authored with no $value', () {
+      expectComponentsError(
+        (json) => badge(json)['labelWeight'] = <String, Object?>{
+          r'$type': 'fontWeight',
+          r'$description': 'no value here',
+        },
+        allOf(contains('must carry a'), contains('labelWeight')),
+      );
+    });
+
+    test(r'rejects a slot authored with the wrong $type', () {
+      expectComponentsError(
+        (json) => badge(json)['labelWeight'] = <String, Object?>{
+          r'$type': 'dimension',
+          r'$value': <String, Object?>{'value': 4, 'unit': 'px'},
+        },
+        allOf(contains('must be a fontWeight'), contains('labelWeight')),
+      );
+    });
+
+    test('rejects a fontWeight outside 1..1000', () {
+      expectComponentsError(
+        (json) => badge(json)['labelWeight'] = <String, Object?>{
+          r'$type': 'fontWeight',
+          r'$value': 1500,
+        },
+        contains('within 1..1000'),
+      );
+    });
+
+    test('rejects a non-integer fontWeight', () {
+      expectComponentsError(
+        (json) => badge(json)['labelWeight'] = <String, Object?>{
+          r'$type': 'fontWeight',
+          r'$value': 450.5,
+        },
+        contains('integer in 1..1000'),
+      );
+    });
+
+    test('rejects a fontWeight that is not a Flutter FontWeight constant', () {
+      expectComponentsError(
+        (json) => badge(json)['labelWeight'] = <String, Object?>{
+          r'$type': 'fontWeight',
+          r'$value': 450,
+        },
+        allOf(
+          contains('not a Flutter FontWeight constant'),
+          contains('badge.labelWeight'),
+        ),
+      );
+    });
+
+    test('rejects a negative dimension', () {
+      expectComponentsError(
+        (json) => badge(json)['labelSize'] = <String, Object?>{
+          r'$type': 'dimension',
+          r'$value': <String, Object?>{'value': -1, 'unit': 'px'},
+        },
+        allOf(contains('non-negative'), contains('badge.labelSize')),
+      );
+    });
+
+    test('rejects an unknown com.forma.* extension', () {
+      expectComponentsError(
+        (json) =>
+            json[r'$extensions'] = <String, Object?>{'com.forma.bogus': true},
+        contains('unknown extension'),
+      );
+    });
+
+    test('rejects a declared components source that does not exist', () {
+      final f = _Fixture()..files.remove('tokens/brands/acme/components.json');
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('declares a components source'),
+              contains('does not exist'),
+            ),
+          ),
+        ),
+      );
+    });
+
+    test('rejects a components.json present when the manifest declares no '
+        'source', () {
+      final f = _Fixture()
+        ..files['tokens/brands/acme/manifest.json'] = _brandManifest
+            .replaceFirst('    "source": "components.json",\n', '');
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('declares no components'),
+              contains('components.json'),
+            ),
+          ),
+        ),
+      );
+    });
+
+    test('rejects a core document missing a slot (no fallback)', () {
+      final f = _Fixture()
+        ..files['tokens/core/components.json'] =
+            const JsonEncoder.withIndent('  ').convert(<String, Object?>{
+              'badge': <String, Object?>{
+                'labelSize': <String, Object?>{
+                  r'$type': 'dimension',
+                  r'$value': <String, Object?>{'value': 11, 'unit': 'px'},
+                },
+                // labelWeight is missing and the core has no fallback.
+              },
+            });
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('missing slot'), contains('badge.labelWeight')),
+          ),
+        ),
+      );
+    });
+
+    test(r'rejects a stray root-level $value in a components document', () {
+      // A root `\$value` (or any `\$`-key but `\$description`/`\$extensions`)
+      // would be silently ignored by the walker; it must fail instead.
+      final f = _Fixture()
+        ..files['tokens/core/components.json'] = jsonEncode(<String, Object?>{
+          r'$value': 7,
+          ...jsonDecode(_coreComponents) as Map<String, Object?>,
+        });
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            contains('unexpected top-level key'),
+          ),
+        ),
+      );
+    });
+
+    test('a dimension slot aliasing a core primitive emits a reference', () {
+      final f = _Fixture()
+        ..files['tokens/brands/acme/components.json'] = _componentsJson((json) {
+          (json['badge']! as Map<String, Object?>)['labelSize'] =
+              <String, Object?>{r'$type': 'dimension', r'$value': '{scale.xs}'};
+        });
+      final holder = contentOf(
+        runFixture(f),
+        'packages/brands/acme/lib/acme_components.g.dart',
+      );
+      // The alias emits a reference to the generated primitive class, and the
+      // holder pulls that class's import (derived from its owning file).
+      expect(holder, contains('labelSize: FormaScale.xs'));
+      expect(holder, contains("import 'package:foundation/scale.dart';"));
+    });
+
+    // Finding 6: color and duration slot types flow through the one
+    // componentSlotKinds table — field type, literal, lerp and imports — so a
+    // new slot type is a table entry, not a special case. These exercise them
+    // on a fixture contract; the real contract adds no colour/duration slot.
+    test('a color and a duration slot type flow through the table', () {
+      final contract =
+          jsonDecode(componentsContractFixture) as Map<String, Object?>;
+      (contract['components']! as List<Object?>).add(<String, Object?>{
+        'field': 'demo',
+        'class': 'FormaDemoTokens',
+        'description': 'Demo component exercising the color/duration types.',
+        'slots': <Object?>[
+          <String, Object?>{
+            'name': 'tint',
+            'type': 'color',
+            'description': 'A demo tint colour.',
+          },
+          <String, Object?>{
+            'name': 'delay',
+            'type': 'duration',
+            'description': 'A demo delay.',
+          },
+        ],
+      });
+      final core = jsonDecode(_coreComponents) as Map<String, Object?>;
+      core['demo'] = <String, Object?>{
+        'tint': <String, Object?>{
+          r'$type': 'color',
+          r'$value': <String, Object?>{
+            'colorSpace': 'srgb',
+            'components': <double>[1, 0, 0],
+            'hex': '#FF0000',
+          },
+        },
+        'delay': <String, Object?>{
+          r'$type': 'duration',
+          r'$value': <String, Object?>{'value': 150, 'unit': 'ms'},
+        },
+      };
+      final f = _Fixture()
+        ..files['tokens/contract/forma_components_contract.json'] = jsonEncode(
+          contract,
+        )
+        ..files['tokens/core/components.json'] = jsonEncode(core);
+      final r = runFixture(f);
+
+      final cls = contentOf(
+        r,
+        'packages/core/foundation/lib/src/theme/forma_components.g.dart',
+      );
+      // The field type, lerp expression and imports come from the table.
+      expect(cls, contains('final Color tint;'));
+      expect(cls, contains('final Duration delay;'));
+      expect(cls, contains('tint: Color.lerp(a.tint, b.tint, t)!'));
+      expect(cls, contains('delay: lerpDuration(a.delay, b.delay, t)'));
+      expect(cls, contains("import 'package:material_ui/material_ui.dart';"));
+
+      final defaults = contentOf(
+        r,
+        'packages/core/foundation/lib/src/theme/'
+        'forma_component_defaults.g.dart',
+      );
+      expect(defaults, contains('tint: Color(0xFFFF0000)'));
+      expect(defaults, contains('delay: Duration(milliseconds: 150)'));
+      // A Color literal pulls material_ui into the holder; Duration is core.
+      expect(
+        defaults,
+        contains("import 'package:material_ui/material_ui.dart';"),
+      );
+    });
+  });
+
+  group('real tokens/ tree', () {
+    test('the pipeline runs end to end over the committed tokens', () {
+      // The fixture tests above are frozen (fixture contract + fixture core);
+      // this is the single test that runs the pipeline over the real tokens/
+      // tree, so a real contract change that the core does not author fails
+      // HERE, not in a frozen fixture. It is a test, unlike `tokens:check`.
+      final repoRoot = p.normalize(p.join(Directory.current.path, '..', '..'));
+      final result = TokenPipeline(root: repoRoot).run();
+      expect(result.orphans, isEmpty);
+
+      // Every file the real pipeline produces already matches what is
+      // committed, so the real contract + core are mutually complete and the
+      // tree is up to date (run `melos run tokens:build` otherwise).
+      final stale = <String>[];
+      for (final file in result.files) {
+        final onDisk = File(p.join(repoRoot, file.path));
+        if (!onDisk.existsSync()) {
+          stale.add('${file.path} (missing)');
+          continue;
+        }
+        final text = onDisk
+            .readAsStringSync()
+            .replaceAll('\r\n', '\n')
+            .replaceAll('\r', '\n');
+        if (text != file.contents) stale.add('${file.path} (out of date)');
+      }
+      expect(stale, isEmpty, reason: 'run `melos run tokens:build`');
+
+      // The real component contract ships the three documented components.
+      final components = ComponentsContract.fromJson(
+        jsonDecode(
+          File(
+            p.join(
+              repoRoot,
+              'tokens',
+              'contract',
+              'forma_components_contract.json',
+            ),
+          ).readAsStringSync(),
+        ) as Map<String, Object?>,
+        file: 'forma_components_contract.json',
+      );
+      expect(
+        components.fieldNames,
+        containsAll(<String>['badge', 'avatar', 'modeToggle']),
       );
     });
   });

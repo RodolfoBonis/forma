@@ -8,6 +8,8 @@ import 'package:forma_tokens/forma_tokens.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
+import 'fixture_contracts.dart';
+
 /// End-to-end tests for the CLI's exit codes. These run the actual
 /// `bin/forma_tokens.dart` entry point in a subprocess so the real `build` and
 /// `check` exit codes are exercised, not just the in-memory pipeline.
@@ -249,6 +251,11 @@ const _brandManifest = '''
     "class": "AcmeEffects",
     "target": "lib/acme_effects",
     "classModifier": "abstract final class"
+  },
+  "components": {
+    "class": "AcmeComponents",
+    "target": "lib/acme_components",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -289,10 +296,12 @@ Map<String, String> _fixture() => <String, String>{
   'tokens/brands/acme/manifest.json': _brandManifest,
   'tokens/brands/acme/primitives.json': _primitives,
   'tokens/brands/acme/modes/light.json': _modeJson(),
-  'tokens/contract/forma_shape_contract.json': _realShapeContract(),
-  'tokens/contract/forma_effects_contract.json': _realEffectsContract(),
+  'tokens/contract/forma_shape_contract.json': shapeContractFixture,
+  'tokens/contract/forma_effects_contract.json': effectsContractFixture,
   'tokens/core/elevation.json': _coreElevation,
   'tokens/core/motion.json': _coreMotion,
+  'tokens/contract/forma_components_contract.json': componentsContractFixture,
+  'tokens/core/components.json': _coreComponents,
   'tokens/brands/acme/typography.json': _typographyJson(),
   'tokens/brands/acme/shape.json': _shapeJson,
   // The brand package's pubspec + bundled font asset, so font validation (every
@@ -303,17 +312,23 @@ Map<String, String> _fixture() => <String, String>{
   'packages/brands/acme/fonts/Inter.ttf': 'TTF-STUB',
 };
 
-/// The real v4 elevation & motion contract, read from the repo.
-String _realEffectsContract() => File(
-  p.join(
-    Directory.current.path,
-    '..',
-    '..',
-    'tokens',
-    'contract',
-    'forma_effects_contract.json',
-  ),
-).readAsStringSync();
+/// A complete core components document (every component/slot the contract
+/// names).
+const _coreComponents = r'''
+{
+  "badge": {
+    "labelSize": { "$type": "dimension", "$value": { "value": 11, "unit": "px" } },
+    "labelWeight": { "$type": "fontWeight", "$value": 600 }
+  },
+  "avatar": {
+    "initialsWeight": { "$type": "fontWeight", "$value": 700 }
+  },
+  "modeToggle": {
+    "labelWeight": { "$type": "fontWeight", "$value": 400 },
+    "selectedLabelWeight": { "$type": "fontWeight", "$value": 700 }
+  }
+}
+''';
 
 /// A complete core elevation document (single-layer literal shadows).
 const _coreElevation = r'''
@@ -343,18 +358,6 @@ const _coreMotion = r'''
   }
 }
 ''';
-
-/// The real v4 shape & density contract, read from the repo.
-String _realShapeContract() => File(
-  p.join(
-    Directory.current.path,
-    '..',
-    '..',
-    'tokens',
-    'contract',
-    'forma_shape_contract.json',
-  ),
-).readAsStringSync();
 
 /// A valid brand `shape.json` (literal radii + density).
 const _shapeJson = r'''

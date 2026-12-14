@@ -6,6 +6,8 @@
 library;
 
 export 'src/theme/forma_colors.g.dart';
+export 'src/theme/forma_component_defaults.g.dart';
+export 'src/theme/forma_components.g.dart';
 export 'src/theme/forma_effects.g.dart';
 export 'src/theme/forma_effects_defaults.g.dart';
 export 'src/theme/forma_shape.g.dart';

@@ -1,5 +1,6 @@
 import 'package:forma_foundation/forma_foundation.dart';
 
+import 'package:forma_theme_dominus/theme/dominus_components.g.dart';
 import 'package:forma_theme_dominus/theme/dominus_effects.g.dart';
 import 'package:forma_theme_dominus/theme/dominus_legacy_colors.g.dart';
 import 'package:forma_theme_dominus/theme/dominus_semantic_colors.g.dart';
@@ -30,6 +31,7 @@ class DominusTheme {
     formaDensity: DominusShape.density,
     formaElevation: DominusEffects.elevation,
     formaMotion: DominusEffects.motion,
+    formaComponents: DominusComponents.components,
     seedColor: DominusColors.brandPrimary,
   );
 }

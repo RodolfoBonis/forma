@@ -1,5 +1,6 @@
 import 'package:forma_foundation/forma_foundation.dart';
 
+import 'package:forma_theme_plantao_facil/theme/pf_components.g.dart';
 import 'package:forma_theme_plantao_facil/theme/pf_effects.g.dart';
 import 'package:forma_theme_plantao_facil/theme/pf_legacy_colors.g.dart';
 import 'package:forma_theme_plantao_facil/theme/pf_semantic_colors.g.dart';
@@ -28,6 +29,7 @@ class PlantaoFacilTheme {
     formaDensity: PfShape.density,
     formaElevation: PfEffects.elevation,
     formaMotion: PfEffects.motion,
+    formaComponents: PfComponents.components,
     seedColor: PfColors.primary700,
   );
 }

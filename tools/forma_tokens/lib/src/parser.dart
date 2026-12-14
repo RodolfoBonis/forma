@@ -251,6 +251,8 @@ ParsedToken _parseToken(
       parsed = parseDimensionValue(rawValue, file: file, path: path);
     case TokenType.duration:
       parsed = parseDurationValue(rawValue, file: file, path: path);
+    case TokenType.fontWeight:
+      parsed = parseFontWeightValue(rawValue, file: file, path: path);
     case TokenType.fontFamily:
       throw TokenError(
         r'fontFamily $value must be a family name string',

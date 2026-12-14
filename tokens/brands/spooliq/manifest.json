@@ -48,5 +48,10 @@
     "class": "SpooliqEffects",
     "target": "lib/theme/spooliq_effects",
     "classModifier": "abstract final class"
+  },
+  "components": {
+    "class": "SpooliqComponents",
+    "target": "lib/theme/spooliq_components",
+    "classModifier": "abstract final class"
   }
 }

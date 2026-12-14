@@ -1,0 +1,34 @@
+{
+  "$description": "Shared Forma component-token defaults.\n\nThe brand-agnostic component values every brand inherits unless it overrides them, and the fallback FormaTheme.build uses when a theme supplies no component tokens. Each value is what the matching forma_ui component hard-codes today, so a later component migration onto context.forma.components is behaviour-identical for every brand that does not override the slot.",
+  "badge": {
+    "labelSize": {
+      "$type": "dimension",
+      "$description": "11 px (forma_badge.dart: TextStyle fontSize).",
+      "$value": { "value": 11, "unit": "px" }
+    },
+    "labelWeight": {
+      "$type": "fontWeight",
+      "$description": "SemiBold (forma_badge.dart: TextStyle fontWeight w600).",
+      "$value": 600
+    }
+  },
+  "avatar": {
+    "initialsWeight": {
+      "$type": "fontWeight",
+      "$description": "Bold (forma_avatar.dart: initial TextStyle fontWeight w700).",
+      "$value": 700
+    }
+  },
+  "modeToggle": {
+    "labelWeight": {
+      "$type": "fontWeight",
+      "$description": "Regular (forma_mode_toggle.dart: unselected copyWith fontWeight w400).",
+      "$value": 400
+    },
+    "selectedLabelWeight": {
+      "$type": "fontWeight",
+      "$description": "Bold (forma_mode_toggle.dart: selected copyWith fontWeight w700).",
+      "$value": 700
+    }
+  }
+}
