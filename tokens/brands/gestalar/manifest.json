@@ -37,10 +37,17 @@
     "source": "typography.json",
     "classModifier": "abstract final class"
   },
+
   "shape": {
     "class": "GestalarShape",
     "target": "lib/theme/gestalar_shape",
     "source": "shape.json",
+    "classModifier": "abstract final class"
+  },
+  "effects": {
+    "class": "GestalarEffects",
+    "target": "lib/theme/gestalar_effects",
+    "source": "effects.json",
     "classModifier": "abstract final class"
   }
 }

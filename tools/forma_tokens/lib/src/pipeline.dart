@@ -12,8 +12,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:forma_tokens/src/alias_resolver.dart';
+
 import 'package:forma_tokens/src/color_contract.dart';
 import 'package:forma_tokens/src/contract.dart';
+import 'package:forma_tokens/src/effects_contract.dart';
 import 'package:forma_tokens/src/emitter.dart';
 import 'package:forma_tokens/src/manifest.dart';
 import 'package:forma_tokens/src/model.dart';
@@ -192,6 +194,10 @@ class TokenPipeline {
     // Global primitive/scale namespace + root → class registry.
     final global = <String, ParsedToken>{};
     final rootToClass = <String, String>{};
+    // Maps each namespace root to the package: import of the generated file
+    // that owns its class, so a reference the generator emits can pull its
+    // import (see the FormaEffectsDefaults duration aliases).
+    final rootToImport = <String, String>{};
 
     // 2. Core scales.
     final coreManifestFile = p.join(_tokensDir, 'core', 'manifest.json');
@@ -203,6 +209,7 @@ class TokenPipeline {
       final sourceFile = p.join(_tokensDir, 'core', scale.source);
       final tokens = _parsePrimitiveFile(scale, sourceFile, global);
       rootToClass[scale.root] = scale.className;
+      rootToImport[scale.root] = _libImport(core.packageName, scale.target);
       _collectOverrides(tokens, overrides);
       files.addAll(
         _emitClassFiles(
@@ -262,6 +269,10 @@ class TokenPipeline {
       final sourceFile = p.join(dir, brand.primitives.source);
       final tokens = _parsePrimitiveFile(brand.primitives, sourceFile, global);
       rootToClass[brand.primitives.root] = brand.primitives.className;
+      rootToImport[brand.primitives.root] = _libImport(
+        brand.packageName,
+        brand.primitives.target,
+      );
       _collectOverrides(tokens, overrides);
       files.addAll(
         _emitClassFiles(
@@ -273,7 +284,11 @@ class TokenPipeline {
       );
     }
 
-    final refs = DartRefs(tokens: global, rootToClass: rootToClass);
+    final refs = DartRefs(
+      tokens: global,
+      rootToClass: rootToClass,
+      rootToImport: rootToImport,
+    );
 
     // Resolved-tokens JSON accumulator (primitives first).
     final resolved = <String, Object?>{};
@@ -673,6 +688,194 @@ class TokenPipeline {
             fullWidthExpr: doc.fullWidthButtons.toString(),
           ),
         ),
+      );
+    }
+
+    // 5c. Elevation & motion: the FormaElevation/FormaMotion contract classes,
+    // the FormaEffectsDefaults core-defaults holder, and one holder per brand.
+    final effectsContractFile = p.join(
+      _tokensDir,
+      'contract',
+      'forma_effects_contract.json',
+    );
+    final effectsContract = EffectsContract.fromJson(
+      _readJsonObject(effectsContractFile),
+      file: _rel(effectsContractFile),
+    );
+
+    // The shared core defaults, authored under tokens/core/. Motion durations
+    // may alias the duration primitives, so resolution happens against a view
+    // merged with `global`.
+    final coreEffects = <String, ParsedToken>{};
+    final coreElevationFile = p.join(_tokensDir, 'core', 'elevation.json');
+    final coreMotionFile = p.join(_tokensDir, 'core', 'motion.json');
+    _mergeEffectsDoc(
+      coreElevationFile,
+      rootPath: 'elevation',
+      into: coreEffects,
+      contract: effectsContract,
+      scheme: _EffectsScheme.elevation,
+    );
+    _mergeEffectsDoc(
+      coreMotionFile,
+      rootPath: 'motion',
+      into: coreEffects,
+      contract: effectsContract,
+      scheme: _EffectsScheme.motion,
+    );
+    final coreResolveMap = <String, ParsedToken>{...global, ...coreEffects};
+
+    const coreSource = 'tokens/core/elevation.json + tokens/core/motion.json';
+    final coreSlots = _resolveEffects(
+      effectsContract,
+      tokens: coreEffects,
+      resolveMap: coreResolveMap,
+      refs: refs,
+      file: coreSource,
+      fallback: null,
+      // The core document is not a brand; '' is a sentinel absent from
+      // [brandRoots], so a core slot aliasing any brand token is rejected.
+      brandRoot: '',
+      brandRoots: brandRoots,
+      brandName: '<core>',
+    );
+
+    // The FormaElevation/FormaMotion contract classes.
+    files
+      ..add(
+        GeneratedFile(
+          _joinRel(core.packageDir, '${effectsContract.rootTarget}.g.dart'),
+          emitEffectsContract(
+            effectsContract,
+            sourcePath: _rel(effectsContractFile),
+          ),
+        ),
+      )
+      // The FormaEffectsDefaults core-defaults holder.
+      ..add(
+        GeneratedFile(
+          _joinRel(core.packageDir, '${effectsContract.defaultsTarget}.g.dart'),
+          emitEffectsHolder(
+            effectsContract,
+            className: effectsContract.defaultsClass,
+            classModifier: 'abstract final class',
+            sourcePath: coreSource,
+            classDescription:
+                'The generated Forma v4 elevation & motion defaults.\n\nThe '
+                'shared core values every brand inherits unless it overrides '
+                'them, and the fallback `FormaTheme.build` uses when a theme '
+                'supplies no elevation/motion. Authored under tokens/core/.',
+            // Imports a duration reference needs come from the generated class
+            // that owns the alias target, not from matching the class name in
+            // the emitted expression.
+            foundationImports: <String>{
+              'package:${core.packageName}/src/theme/forma_effects.g.dart',
+              for (final s in effectsContract.durations)
+                ?coreSlots[s.name]!.aliasImport,
+            }.toList(),
+            levelExprByName: <String, String>{
+              for (final s in effectsContract.levels)
+                s.name: coreSlots[s.name]!.expr,
+            },
+            durationExprByName: <String, String>{
+              for (final s in effectsContract.durations)
+                s.name: coreSlots[s.name]!.expr,
+            },
+            easingExprByName: <String, String>{
+              for (final s in effectsContract.easing)
+                s.name: coreSlots[s.name]!.expr,
+            },
+            exposeMembers: false,
+          ),
+        ),
+      );
+    _addEffectsResolved(resolved, prefix: 'effects.core', slots: coreSlots);
+
+    for (final brand in brands) {
+      final brandEffects = <String, ParsedToken>{};
+      final source = brand.effects.source;
+      var brandFile = coreSource;
+      if (source != null) {
+        // A declared source must exist (as shape.json does); a missing one must
+        // fail, not silently fall back to the core defaults.
+        final path = p.join(_tokensDir, 'brands', brand.brand, source);
+        if (!File(path).existsSync()) {
+          throw TokenError(
+            'brand "${brand.brand}" declares an effects source "$source" that '
+            'does not exist',
+            file: _rel(path),
+          );
+        }
+        brandFile = _rel(path);
+        _mergeEffectsDoc(
+          path,
+          rootPath: '${brand.primitives.root}Effects',
+          into: brandEffects,
+          contract: effectsContract,
+          scheme: _EffectsScheme.combined,
+        );
+      } else {
+        // The reverse: an effects.json left in the brand directory while the
+        // manifest declares no source would be silently ignored, so the brand
+        // would get core defaults though it looks authored. Fail instead.
+        final stray = p.join(_tokensDir, 'brands', brand.brand, 'effects.json');
+        if (File(stray).existsSync()) {
+          throw TokenError(
+            'brand "${brand.brand}" has an effects.json but its manifest '
+            'declares no effects "source"; add the source or remove the file',
+            file: _rel(stray),
+          );
+        }
+      }
+      final brandResolveMap = <String, ParsedToken>{...global, ...brandEffects};
+      final slots = _resolveEffects(
+        effectsContract,
+        tokens: brandEffects,
+        resolveMap: brandResolveMap,
+        refs: refs,
+        file: brandFile,
+        fallback: coreSlots,
+        brandRoot: brand.primitives.root,
+        brandRoots: brandRoots,
+        brandName: brand.brand,
+      );
+      files.add(
+        GeneratedFile(
+          _joinRel(brand.packageDir, '${brand.effects.target}.g.dart'),
+          emitEffectsHolder(
+            effectsContract,
+            className: brand.effects.className,
+            classModifier: brand.effects.classModifier,
+            sourcePath: brandFile,
+            classDescription:
+                'Generated v4 elevation & motion '
+                '(${effectsContract.elevationClass}/'
+                '${effectsContract.motionClass}) for the ${brand.brand} '
+                'brand.\n\nRead them via `context.forma.elevation` and '
+                '`context.forma.motion`.',
+            foundationImports: <String>[
+              'package:${core.packageName}/${core.packageName}.dart',
+            ],
+            levelExprByName: <String, String>{
+              for (final s in effectsContract.levels)
+                s.name: slots[s.name]!.expr,
+            },
+            durationExprByName: <String, String>{
+              for (final s in effectsContract.durations)
+                s.name: slots[s.name]!.expr,
+            },
+            easingExprByName: <String, String>{
+              for (final s in effectsContract.easing)
+                s.name: slots[s.name]!.expr,
+            },
+            exposeMembers: true,
+          ),
+        ),
+      );
+      _addEffectsResolved(
+        resolved,
+        prefix: 'effects.${brand.brand}',
+        slots: slots,
       );
     }
 
@@ -1492,6 +1695,16 @@ class TokenPipeline {
   /// paths are identical on every platform.
   String _joinRel(String a, String b) => '$a/$b';
 
+  /// The `package:` import for a generated class, from its package name and
+  /// its `lib/...`-relative [target] (the manifest path without extension).
+  String _libImport(String packageName, String target) {
+    const prefix = 'lib/';
+    final rel = target.startsWith(prefix)
+        ? target.substring(prefix.length)
+        : target;
+    return 'package:$packageName/$rel.dart';
+  }
+
   /// The path of [path] relative to [root], always forward-slash separated.
   String _rel(String path) =>
       p.relative(path, from: root).replaceAll(r'\', '/');
@@ -1764,8 +1977,8 @@ class TokenPipeline {
   }
 
   /// Rejects any `com.forma.*` key inside an `$extensions` object anywhere in a
-  /// shape document: the shape pipeline reads no custom extensions, so one
-  /// would be silently ignored.
+  /// shape or effects document: neither pipeline reads a custom extension, so
+  /// one would be silently ignored.
   void _rejectFormaExtensions(
     Map<String, Object?> node, {
     required String file,
@@ -1776,7 +1989,7 @@ class TokenPipeline {
       for (final key in ext.keys) {
         if (key.startsWith('com.forma.')) {
           throw TokenError(
-            'unknown extension "$key"; shape.json reads no com.forma.* '
+            'unknown extension "$key"; this file reads no com.forma.* '
             'extensions',
             file: file,
             path: path.isEmpty ? null : path,
@@ -1788,6 +2001,7 @@ class TokenPipeline {
       if (entry.key == r'$extensions') continue;
       if (entry.key == r'$value') continue;
       final value = entry.value;
+
       if (value is Map<String, Object?>) {
         _rejectFormaExtensions(
           value,
@@ -1797,6 +2011,359 @@ class TokenPipeline {
       }
     }
   }
+
+  /// Parses a core/brand effects document with the shared token walker (so the
+  /// shadow/duration/cubicBezier value parsers run and `$type` inheritance
+  /// applies), rejects any `com.forma.*` extension (effects files read none),
+  /// and merges it into [into] mounted under [rootPath].
+  void _mergeEffectsDoc(
+    String file, {
+    required String rootPath,
+    required Map<String, ParsedToken> into,
+    required EffectsContract contract,
+    required _EffectsScheme scheme,
+  }) {
+    final rel = _rel(file);
+    final json = _readJsonObject(file);
+    // Validate the document's full group/slot structure against the contract
+    // before the generic walker runs: the walker keys tokens by their leaf
+    // segment, so a misspelt group ("elevaton") or a slot authored with no
+    // $value would otherwise be silently ignored and the slot would inherit
+    // the core default rather than failing the build.
+    _validateEffectsStructure(
+      json,
+      file: rel,
+      contract: contract,
+      scheme: scheme,
+    );
+    _rejectFormaExtensions(json, file: rel, path: '');
+    final parsed = parseTokenDocument(json, rootPath: rootPath, file: rel);
+    for (final entry in parsed.entries) {
+      into[entry.key] = entry.value;
+    }
+  }
+
+  /// Validates an effects document's groups and slots against [contract],
+  /// rejecting an unknown group, an unknown slot, and a known slot that carries
+  /// no `$value` (which the generic walker would treat as an empty group and
+  /// drop, silently inheriting the core default).
+  void _validateEffectsStructure(
+    Map<String, Object?> json, {
+    required String file,
+    required EffectsContract contract,
+    required _EffectsScheme scheme,
+  }) {
+    switch (scheme) {
+      case _EffectsScheme.elevation:
+        _validateEffectsSlots(
+          json,
+          names: contract.levelNames.toSet(),
+          file: file,
+          group: 'elevation',
+        );
+      case _EffectsScheme.motion:
+        _validateMotionGroup(
+          json,
+          contract: contract,
+          file: file,
+          group: 'motion',
+        );
+      case _EffectsScheme.combined:
+        for (final entry in json.entries) {
+          final key = entry.key;
+          if (key.startsWith(r'$')) continue;
+          switch (key) {
+            case 'elevation':
+              _validateEffectsSlots(
+                _asEffectsObject(entry.value, path: key, file: file),
+                names: contract.levelNames.toSet(),
+                file: file,
+                group: 'elevation',
+              );
+            case 'motion':
+              _validateMotionGroup(
+                _asEffectsObject(entry.value, path: key, file: file),
+                contract: contract,
+                file: file,
+                group: 'motion',
+              );
+            default:
+              throw TokenError(
+                'unknown effects group "$key" (expected "elevation" or '
+                '"motion")',
+                file: file,
+                path: key,
+              );
+          }
+        }
+    }
+  }
+
+  void _validateMotionGroup(
+    Map<String, Object?> node, {
+    required EffectsContract contract,
+    required String file,
+    required String group,
+  }) {
+    for (final entry in node.entries) {
+      final key = entry.key;
+      if (key.startsWith(r'$')) continue;
+      switch (key) {
+        case 'durations':
+          _validateEffectsSlots(
+            _asEffectsObject(entry.value, path: '$group.$key', file: file),
+            names: contract.durationNames.toSet(),
+            file: file,
+            group: '$group.durations',
+          );
+        case 'easing':
+          _validateEffectsSlots(
+            _asEffectsObject(entry.value, path: '$group.$key', file: file),
+            names: contract.easingNames.toSet(),
+            file: file,
+            group: '$group.easing',
+          );
+        default:
+          throw TokenError(
+            'unknown effects group "$group.$key" (expected "durations" or '
+            '"easing")',
+            file: file,
+            path: '$group.$key',
+          );
+      }
+    }
+  }
+
+  void _validateEffectsSlots(
+    Map<String, Object?> node, {
+    required Set<String> names,
+    required String file,
+    required String group,
+  }) {
+    for (final entry in node.entries) {
+      final key = entry.key;
+      if (key.startsWith(r'$')) continue;
+      if (!names.contains(key)) {
+        throw TokenError(
+          'unknown effects slot "$key" in "$group" (expected one of '
+          '${names.join(', ')})',
+          file: file,
+          path: '$group.$key',
+        );
+      }
+      final value = entry.value;
+      if (value is! Map<String, Object?>) {
+        throw TokenError(
+          'effects slot "$group.$key" must be a token object with a \$value',
+          file: file,
+          path: '$group.$key',
+        );
+      }
+      if (!value.containsKey(r'$value')) {
+        throw TokenError(
+          'effects slot "$group.$key" must carry a \$value (an empty object or '
+          'one with only metadata would silently inherit the core default)',
+          file: file,
+          path: '$group.$key',
+        );
+      }
+    }
+  }
+
+  Map<String, Object?> _asEffectsObject(
+    Object? value, {
+    required String path,
+    required String file,
+  }) {
+    if (value is! Map<String, Object?>) {
+      throw TokenError(
+        'effects group "$path" must be an object',
+        file: file,
+        path: path,
+      );
+    }
+    return value;
+  }
+
+  /// Resolves every elevation level, motion duration and easing curve slot from
+  /// an authored effects document, keyed by the slot name.
+  ///
+  /// Slots are matched by the authored token's last path segment, which must be
+  /// a contract slot of the matching `$type` (a shadow for a level, a duration
+  /// for a duration, a cubicBezier for an easing curve). A slot the document
+  /// does not author falls back to [fallback] (the core defaults) when given,
+  /// or is a [TokenError] when there is no fallback (the core document itself
+  /// must be complete). A duration that aliases a primitive emits a reference
+  /// to the generated primitive; every other value emits a literal.
+  Map<String, _EffectsSlotValue> _resolveEffects(
+    EffectsContract contract, {
+    required Map<String, ParsedToken> tokens,
+    required Map<String, ParsedToken> resolveMap,
+    required DartRefs refs,
+    required String file,
+    required Map<String, _EffectsSlotValue>? fallback,
+    required String brandRoot,
+    required Set<String> brandRoots,
+    required String brandName,
+  }) {
+    final knownSlots = <String>{
+      ...contract.levelNames,
+      ...contract.durationNames,
+      ...contract.easingNames,
+    };
+    final bySlot = <String, ParsedToken>{};
+    for (final entry in tokens.entries) {
+      final name = entry.key.split('.').last;
+      if (!knownSlots.contains(name)) {
+        throw TokenError(
+          'unknown effects slot "$name" (expected one of '
+          '${knownSlots.join(', ')})',
+          file: file,
+          path: entry.key,
+        );
+      }
+      if (bySlot.containsKey(name)) {
+        throw TokenError(
+          'duplicate effects slot "$name"',
+          file: file,
+          path: entry.key,
+        );
+      }
+      bySlot[name] = entry.value;
+    }
+
+    final out = <String, _EffectsSlotValue>{};
+    void resolve(String name, TokenType type) {
+      final token = bySlot[name];
+      if (token == null) {
+        final fb = fallback?[name];
+        if (fb == null) {
+          throw TokenError(
+            'effects is missing slot "$name"',
+            file: file,
+            path: name,
+          );
+        }
+        out[name] = fb;
+        return;
+      }
+      if (token.type != type) {
+        throw TokenError(
+          'effects slot "$name" has \$type "${token.type.wire}", but it must '
+          'be a ${type.wire}',
+          file: file,
+          path: name,
+        );
+      }
+      // A brand may alias its own tokens and core ones only; core may alias
+      // core only. [brandRoot] is a sentinel absent from [brandRoots] for the
+      // core document, so any brand-rooted target is rejected there too.
+      if (token.isAlias) {
+        _assertSameBrand(
+          token.alias!.target,
+          brandRoot: brandRoot,
+          brandRoots: brandRoots,
+          brandName: brandName,
+          file: file,
+          slotPath: name,
+        );
+      }
+
+      final resolved = resolveToken(token.path, resolveMap);
+      final value = resolved.value;
+      final chain = resolved.aliasChain.map((t) => '{$t}').toList();
+      final String expr;
+      String? aliasImport;
+      if (value is ShadowValue) {
+        expr = boxShadowListLiteral(value);
+      } else if (value is CubicBezierValue) {
+        expr = cubicLiteral(value);
+      } else if (value is DurationValue) {
+        // A duration that aliases a primitive emits a reference to the
+        // generated primitive (and pulls that class's import); a duration that
+        // aliases another effects slot has no generated owner, so it emits the
+        // resolved literal instead of failing to find a class.
+        final ref = token.isAlias ? refs.tryRefFor(token.alias!.target) : null;
+        if (ref != null) {
+          expr = ref;
+          aliasImport = refs.importFor(token.alias!.target);
+        } else {
+          expr = 'Duration(milliseconds: ${value.milliseconds})';
+        }
+      } else {
+        throw TokenError(
+          'internal: effects slot "$name" resolved to ${value.type.wire}',
+          file: file,
+          path: name,
+        );
+      }
+      out[name] = _EffectsSlotValue(
+        expr: expr,
+        value: value,
+        chain: chain,
+        aliasImport: aliasImport,
+      );
+    }
+
+    for (final s in contract.levels) {
+      resolve(s.name, TokenType.shadow);
+    }
+    for (final s in contract.durations) {
+      resolve(s.name, TokenType.duration);
+    }
+    for (final s in contract.easing) {
+      resolve(s.name, TokenType.cubicBezier);
+    }
+    return out;
+  }
+
+  /// Writes the resolved effects [slots] into the resolved-tokens accumulator
+  /// under `<prefix>.<slot>`.
+  void _addEffectsResolved(
+    Map<String, Object?> resolved, {
+    required String prefix,
+    required Map<String, _EffectsSlotValue> slots,
+  }) {
+    slots.forEach((name, v) {
+      resolved['$prefix.$name'] = <String, Object?>{
+        'type': v.value.type.wire,
+        'value': v.value.toJson(),
+        'aliasChain': v.chain,
+      };
+    });
+  }
+}
+
+/// Which top-level groups an effects document is expected to contain, so its
+/// raw structure can be validated against the contract. The shared core splits
+/// elevation and motion into two files, so each is validated on its own; a
+/// brand authors both in one file.
+enum _EffectsScheme { elevation, motion, combined }
+
+/// One resolved elevation/motion slot: its Dart expression, resolved value and
+/// alias chain.
+
+class _EffectsSlotValue {
+  const new({
+    required this.expr,
+    required this.value,
+    required this.chain,
+    this.aliasImport,
+  });
+
+  /// The Dart expression (a `<BoxShadow>[...]` / `Cubic(...)` / `Duration(...)`
+  /// literal, or a `FormaDurations.x` reference for an aliased duration).
+  final String expr;
+
+  /// The `package:` import the [expr] needs, when it is a reference to a
+  /// generated class (an aliased-to-primitive duration); `null` otherwise.
+  final String? aliasImport;
+
+  /// The resolved token value (for `tokens.resolved.json`).
+  final TokenValue value;
+
+  /// The alias chain for `tokens.resolved.json`.
+  final List<String> chain;
 }
 
 /// A parsed v4 mode document.

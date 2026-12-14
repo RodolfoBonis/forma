@@ -32,10 +32,16 @@
     "source": "typography.json",
     "classModifier": "abstract final class"
   },
+
   "shape": {
     "class": "DominusShape",
     "target": "lib/theme/dominus_shape",
     "source": "shape.json",
+    "classModifier": "abstract final class"
+  },
+  "effects": {
+    "class": "DominusEffects",
+    "target": "lib/theme/dominus_effects",
     "classModifier": "abstract final class"
   }
 }

@@ -64,6 +64,12 @@ FormaTypeScale _scale(TextStyle style) {
 final _shape = FormaShape.fromLegacy(FormaShapeExtension.mobile);
 final _density = FormaDensity.fromLegacy(FormaShapeExtension.mobile);
 
+/// Elevation/motion have no legacy contract, so the fixtures use the generated
+/// core defaults.
+
+const FormaElevation _elevation = FormaEffectsDefaults.elevation;
+const FormaMotion _motion = FormaEffectsDefaults.motion;
+
 void main() {
   const black = Color(0xFF000000);
   const white = Color(0xFFFFFFFF);
@@ -71,23 +77,32 @@ void main() {
   const s20 = TextStyle(fontSize: 20);
 
   group('FormaThemeData', () {
-    test('copyWith, lerp and equality carry colours, typography, shape and '
-        'density', () {
-      // b differs from a on every field, including shape/density, so a lerp
-      // that ignored shape or density would fail the interpolation asserts.
+    test('copyWith, lerp and equality carry colours, typography, shape, '
+        'density, elevation and motion', () {
+      // b differs from a on every field, including shape/density/elevation/
+      // motion, so a lerp that ignored any field would fail the asserts.
       final shapeB = FormaShape.fromLegacy(FormaShapeExtension.desktop);
       final densityB = FormaDensity.fromLegacy(FormaShapeExtension.desktop);
+      final elevationB = _elevation.copyWith(
+        level1: const <BoxShadow>[BoxShadow(blurRadius: 99)],
+      );
+
+      final motionB = _motion.copyWith(base: const Duration(milliseconds: 480));
       final a = FormaThemeData(
         colors: _uniform(black),
         typography: _scale(s10),
         shape: _shape,
         density: _density,
+        elevation: _elevation,
+        motion: _motion,
       );
       final b = FormaThemeData(
         colors: _uniform(white),
         typography: _scale(s20),
         shape: shapeB,
         density: densityB,
+        elevation: elevationB,
+        motion: motionB,
       );
       expect(
         a,
@@ -96,6 +111,8 @@ void main() {
           typography: _scale(s10),
           shape: _shape,
           density: _density,
+          elevation: _elevation,
+          motion: _motion,
         ),
       );
       expect(
@@ -104,6 +121,8 @@ void main() {
           typography: _scale(s20),
           shape: shapeB,
           density: densityB,
+          elevation: elevationB,
+          motion: motionB,
         ),
         b,
       );
@@ -111,6 +130,7 @@ void main() {
       expect(a.copyWith(typography: _scale(s20)).colors, _uniform(black));
       expect(a.copyWith(colors: _uniform(white)).typography, _scale(s10));
       expect(a.copyWith(shape: shapeB).density, _density);
+      expect(a.copyWith(motion: motionB).elevation, _elevation);
       expect(a.lerp(b, 0), a);
       expect(a.lerp(b, 1), b);
       // Typography lerps per role via TextStyle.lerp.
@@ -120,6 +140,14 @@ void main() {
       expect(
         a.lerp(b, 0.5).density.buttonHeight,
         (_density.buttonHeight + densityB.buttonHeight) / 2,
+      );
+      // Motion durations blend numerically; curves step at the midpoint.
+      expect(
+        a.lerp(b, 0.5).motion.base,
+        Duration(
+          milliseconds:
+              (_motion.base.inMilliseconds + motionB.base.inMilliseconds) ~/ 2,
+        ),
       );
       // The density mode steps at the midpoint: a's below 0.5, b's from 0.5.
       expect(a.lerp(b, 0.49).density.mode, _density.mode);
@@ -143,6 +171,8 @@ void main() {
                 typography: _scale(s10),
                 shape: _shape,
                 density: _density,
+                elevation: _elevation,
+                motion: _motion,
               ),
             ],
           ),

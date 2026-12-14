@@ -1,0 +1,37 @@
+{
+  "$description": "Shared Forma motion defaults.\n\nThe brand-agnostic transition durations and easing curves every brand inherits unless it overrides them, and the fallback FormaTheme.build uses when a theme supplies no motion. Durations alias the FormaDurations primitives where the role is that primitive; the easing curves match the Flutter Curves control points so a later component migration can be pixel-identical.",
+  "durations": {
+    "$type": "duration",
+    "instant": {
+      "$description": "120ms — near-instant micro-feedback; no FormaDurations primitive for it.",
+      "$value": { "value": 120, "unit": "ms" }
+    },
+    "fast": {
+      "$description": "220ms — FormaDurations.fade (quick fade / opacity transitions).",
+      "$value": "{duration.fade}"
+    },
+    "base": {
+      "$description": "280ms — FormaDurations.smart (the standard UI transition).",
+      "$value": "{duration.smart}"
+    },
+    "slow": {
+      "$description": "400ms — FormaDurations.slow (slow, deliberate transitions).",
+      "$value": "{duration.slow}"
+    }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "standard": {
+      "$description": "Curves.easeOutCubic control points (0.215, 0.61, 0.355, 1.0).",
+      "$value": [0.215, 0.61, 0.355, 1.0]
+    },
+    "decelerate": {
+      "$description": "Curves.easeOut control points (0.0, 0.0, 0.58, 1.0).",
+      "$value": [0.0, 0.0, 0.58, 1.0]
+    },
+    "inOut": {
+      "$description": "Curves.easeInOut control points (0.42, 0.0, 0.58, 1.0).",
+      "$value": [0.42, 0.0, 0.58, 1.0]
+    }
+  }
+}

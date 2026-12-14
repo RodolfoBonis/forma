@@ -1,0 +1,84 @@
+{
+  "$description": "Gestalar elevation & motion. Two-layer shadows tinted with ink/900 (rgb 43, 35, 32) at low alpha, and the Gestalar motion durations (instant 120, fast 200, base 320, slow 480). Gestalar defines no easing curves, so it inherits the shared core defaults for standard/decelerate/inOut. These reproduce the pre-v4 GestalarElevation and GestalarThemeExtension motion defaults exactly.",
+  "elevation": {
+    "$type": "shadow",
+    "level1": {
+      "$description": "Subtle lift: y1 blur2 @6% + y2 blur8 @5%.",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.16862745098039217, 0.13725490196078433, 0.12549019607843137], "alpha": 0.06, "hex": "#2B23200F" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 1, "unit": "px" },
+          "blur": { "value": 2, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        },
+        {
+          "color": { "colorSpace": "srgb", "components": [0.16862745098039217, 0.13725490196078433, 0.12549019607843137], "alpha": 0.05, "hex": "#2B23200D" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 2, "unit": "px" },
+          "blur": { "value": 8, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "level2": {
+      "$description": "Raised surfaces: y2 blur4 @6% + y8 blur24 @8%.",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.16862745098039217, 0.13725490196078433, 0.12549019607843137], "alpha": 0.06, "hex": "#2B23200F" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 2, "unit": "px" },
+          "blur": { "value": 4, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        },
+        {
+          "color": { "colorSpace": "srgb", "components": [0.16862745098039217, 0.13725490196078433, 0.12549019607843137], "alpha": 0.08, "hex": "#2B232014" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 8, "unit": "px" },
+          "blur": { "value": 24, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    },
+    "level3": {
+      "$description": "Overlays: y4 blur8 @8% + y16 blur48 @14%.",
+      "$value": [
+        {
+          "color": { "colorSpace": "srgb", "components": [0.16862745098039217, 0.13725490196078433, 0.12549019607843137], "alpha": 0.08, "hex": "#2B232014" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 4, "unit": "px" },
+          "blur": { "value": 8, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        },
+        {
+          "color": { "colorSpace": "srgb", "components": [0.16862745098039217, 0.13725490196078433, 0.12549019607843137], "alpha": 0.14, "hex": "#2B232024" },
+          "offsetX": { "value": 0, "unit": "px" },
+          "offsetY": { "value": 16, "unit": "px" },
+          "blur": { "value": 48, "unit": "px" },
+          "spread": { "value": 0, "unit": "px" }
+        }
+      ]
+    }
+  },
+  "motion": {
+    "durations": {
+      "$type": "duration",
+      "instant": {
+        "$description": "120ms — instant micro-feedback (taps, toggles).",
+        "$value": { "value": 120, "unit": "ms" }
+      },
+      "fast": {
+        "$description": "200ms — fast transitions (chips, small reveals).",
+        "$value": { "value": 200, "unit": "ms" }
+      },
+      "base": {
+        "$description": "320ms — base transition for most UI motion.",
+        "$value": { "value": 320, "unit": "ms" }
+      },
+      "slow": {
+        "$description": "480ms — slow, deliberate transitions (page / sheet changes).",
+        "$value": { "value": 480, "unit": "ms" }
+      }
+    }
+  }
+}

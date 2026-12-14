@@ -1,0 +1,40 @@
+{
+  "$type": "shadow",
+  "$description": "Shared Forma elevation defaults.\n\nThe brand-agnostic shadow sets every brand inherits unless it overrides them, and the fallback FormaTheme.build uses when a theme supplies no elevation. Each value is derived from what a Forma component hard-codes today, so a later component migration onto context.forma.elevation can be pixel-identical.",
+  "level1": {
+    "$description": "level 1 — black at 8% alpha, y4, blur 12 (from forma_push_notification.dart).",
+    "$value": [
+      {
+        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.08, "hex": "#00000014" },
+        "offsetX": { "value": 0, "unit": "px" },
+        "offsetY": { "value": 4, "unit": "px" },
+        "blur": { "value": 12, "unit": "px" },
+        "spread": { "value": 0, "unit": "px" }
+      }
+    ]
+  },
+  "level2": {
+    "$description": "level 2 — 0x1F000000, y8, blur 24 (from forma_toast.dart).",
+    "$value": [
+      {
+        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.12156862745098039, "hex": "#0000001F" },
+        "offsetX": { "value": 0, "unit": "px" },
+        "offsetY": { "value": 8, "unit": "px" },
+        "blur": { "value": 24, "unit": "px" },
+        "spread": { "value": 0, "unit": "px" }
+      }
+    ]
+  },
+  "level3": {
+    "$description": "level 3 — 0x33000000, y16, blur 32 (from forma_dialog.dart).",
+    "$value": [
+      {
+        "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2, "hex": "#00000033" },
+        "offsetX": { "value": 0, "unit": "px" },
+        "offsetY": { "value": 16, "unit": "px" },
+        "blur": { "value": 32, "unit": "px" },
+        "spread": { "value": 0, "unit": "px" }
+      }
+    ]
+  }
+}

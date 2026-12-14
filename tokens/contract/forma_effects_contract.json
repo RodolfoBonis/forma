@@ -1,0 +1,32 @@
+{
+  "$description": "The Forma v4 elevation & motion contract: the FormaElevation levels and the FormaMotion durations and easing curves every brand fills, and the class names and output paths the generator emits. There is no legacy forma_foundation extension for elevation or motion, so there is no fromLegacy/toLegacy bridge; a brand inherits the shared core defaults authored under tokens/core/ and may override any slot in tokens/brands/<brand>/effects.json. The generator turns this into the FormaElevation and FormaMotion classes and the FormaEffectsDefaults core-defaults holder in forma_foundation, plus a <Prefix>Effects holder per brand.",
+  "root": {
+    "target": "lib/src/theme/forma_effects",
+    "defaultsTarget": "lib/src/theme/forma_effects_defaults",
+    "defaultsClass": "FormaEffectsDefaults"
+  },
+  "elevation": {
+    "class": "FormaElevation",
+    "description": "The Forma v4 elevation contract.\n\nShadow sets by level, from the subtle `level1` to the overlay `level3`. Level 0 is \"no shadow\" and needs no token. Read it from the active theme via `context.forma.elevation` (e.g. `context.forma.elevation.level2`). Immutable; combine with [copyWith] and interpolate with [FormaElevation.lerp].",
+    "levels": [
+      { "name": "level1", "description": "Subtle lift — small cards, chips, resting raised surfaces." },
+      { "name": "level2", "description": "Raised surfaces — sheets, menus, floating toasts." },
+      { "name": "level3", "description": "Overlays — dialogs, popovers and other focal surfaces." }
+    ]
+  },
+  "motion": {
+    "class": "FormaMotion",
+    "description": "The Forma v4 motion contract.\n\nTransition durations named by role (`instant`, `fast`, `base`, `slow`) and the shared easing curves (`standard`, `decelerate`, `inOut`). Read it from the active theme via `context.forma.motion` (e.g. `context.forma.motion.base`, `context.forma.motion.standard`). Immutable; combine with [copyWith] and interpolate with [FormaMotion.lerp].",
+    "durations": [
+      { "name": "instant", "description": "Near-instant micro-feedback (taps, toggles, ripples)." },
+      { "name": "fast", "description": "Fast transitions (fades, small reveals)." },
+      { "name": "base", "description": "The default transition for most UI motion." },
+      { "name": "slow", "description": "Slow, deliberate transitions (page and sheet changes)." }
+    ],
+    "easing": [
+      { "name": "standard", "description": "The standard curve for most transitions (decelerating ease-out)." },
+      { "name": "decelerate", "description": "Decelerate curve for elements entering the screen." },
+      { "name": "inOut", "description": "Symmetric ease-in-out for elements that move within the screen." }
+    ]
+  }
+}

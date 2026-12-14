@@ -10,10 +10,14 @@ Provides the brand-agnostic base every Forma package builds on:
 - **Contracts** — `FormaColors` (grouped v4 semantic colours, read via
   `context.forma.colors`), `FormaTypeScale` (a role-named v4 type scale, read via
   `context.forma.typography`), `FormaShape` (corner radii by role, read via
-  `context.forma.shape`) and `FormaDensity` (control sizing + a
-  `FormaDensityMode`, read via `context.forma.density`), plus the legacy
+  `context.forma.shape`), `FormaDensity` (control sizing + a
+  `FormaDensityMode`, read via `context.forma.density`), `FormaElevation`
+  (shadow sets by level, read via `context.forma.elevation`) and `FormaMotion`
+  (durations + easing curves, read via `context.forma.motion`), plus the legacy
   `FormaThemeExtension` / `FormaTypographyExtension` / `FormaShapeExtension`
-  kept until components migrate off them. Each brand bundles its own fonts;
+  kept until components migrate off them. `FormaElevation`/`FormaMotion` have no
+  legacy extension; their shared defaults live in `FormaEffectsDefaults` and
+  `FormaTheme.build` falls back to them. Each brand bundles its own fonts;
   nothing is fetched at runtime.
 
 It contains no components and no brand colors. Theme packages fill the contracts; `forma_ui`

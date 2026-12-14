@@ -37,8 +37,17 @@ from an enclosing group:
   or the build fails. For a translucent colour add `"alpha"` (0..1) and an
   8-digit `"hex"` (`#RRGGBBAA`); the two must agree. Author colours as hex with
   the helper below.
+
 - **Dimension** — `{ "value": 16, "unit": "px" }` (Forma authors px).
-- **Duration** — `{ "value": 220, "unit": "ms" }`.
+- **Duration** — `{ "value": 220, "unit": "ms" }` (`ms` or `s`, never negative).
+- **Shadow** — `{ "color": <colour>, "offsetX": <dim>, "offsetY": <dim>,
+  "blur": <dim>, "spread": <dim> }`, or an **array** of those objects for a
+  multi-layer shadow (painted back-to-front). `blur` is never negative; `spread`
+  may be. The `color`'s authored alpha round-trips exactly (see the colour note
+  above). Used by elevation (see [Elevation & motion](#elevation--motion)).
+- **CubicBezier** — `[x1, y1, x2, y2]`, the four control-point numbers of an
+  easing curve, with the x coordinates (`x1`, `x2`) within `0..1`. Emitted as a
+  Flutter `Cubic`.
 - **Alias** — a string `"{group.token}"` referencing another token's `$value`,
   e.g. `"$value": "{plantao_facil.primary.700}"`. An alias in a `primitives.json`
   (or a core scale) may only reference a token **in its own class**; crossing
@@ -59,7 +68,8 @@ dart run tools/forma_tokens/bin/forma_tokens.dart hex '#1A6B4A'
 Forma implements a deliberate subset of DTCG `2025.10`. These are supported:
 `$value`, `$type` (on a token or inherited from a group), `$description`,
 `$extensions`, `$deprecated`, and `"{group.token}"` aliases. Colour, dimension
-(px) and duration (ms/s) are the only `$type`s.
+(px), duration (ms/s), the `shadow` composite and `cubicBezier` are the
+supported `$type`s.
 
 The following spec features are **not** implemented and are rejected with an
 explicit error rather than silently ignored (change the JSON to avoid them):
@@ -118,12 +128,14 @@ tokens/
   core/                          # brand-agnostic scales → forma_foundation
     manifest.json
     spacing.json  radius.json  durations.json
+    elevation.json  motion.json  # shared elevation & motion defaults
   brands/<brand>/                # one folder per brand
     manifest.json                # Dart class names, target paths, modes
     primitives.json              # the brand colour palette
     modes/<mode>.json            # slot → primitive mapping, per theme mode
     typography.json              # the brand's font families + 18 type roles
     shape.json                   # the brand's corner radii + control density
+    effects.json                 # OPTIONAL elevation/motion overrides
   tokens.resolved.json           # GENERATED: every token fully resolved + alias chain
 ```
 
@@ -149,8 +161,12 @@ or two tokens that would collide on one member name, fail the build.
 - **A brand colour primitive** → add it to `brands/<brand>/primitives.json`.
 - **A brand type role / font** → edit `brands/<brand>/typography.json` (see
   [Typography](#typography) below).
+
 - **A brand shape radius or density value** → edit `brands/<brand>/shape.json`
   (see [Shape & density](#shape--density) below).
+- **A shared elevation/motion default, or a brand override** → edit
+  `core/elevation.json` / `core/motion.json`, or `brands/<brand>/effects.json`
+  (see [Elevation & motion](#elevation--motion) below).
 - **A brand semantic mapping** → add/point a token in
   `brands/<brand>/modes/<mode>.json`. A mode is authored once in the v4 groups
   (`bg`, `surface`, `text`, `border`, `icon`, `brand`, `secondary`, `accent`,
@@ -413,6 +429,90 @@ derives one from the other, even though every brand pairs them today.
 
 Edit that brand's `shape.json` and run `melos run tokens:build`; review the
 diff and the catalog goldens.
+
+## Elevation & motion
+
+Elevation and motion are defined once, like colours, typography and shape, and
+generated into two v4 contracts carried by `FormaThemeData`:
+
+- `FormaElevation` (in `forma_foundation`) — shadow sets by level (`level1`,
+  `level2`, `level3`), each a `List<BoxShadow>`. Level 0 is "no shadow" and has
+  no token. Read it from a widget with `context.forma.elevation`.
+- `FormaMotion` (in `forma_foundation`) — transition durations (`instant`,
+  `fast`, `base`, `slow`) and easing curves (`standard`, `decelerate`, `inOut`,
+  each a `Cubic`). Read it with `context.forma.motion`.
+
+There is **no** legacy `forma_foundation` extension for elevation or motion, so
+unlike shape there is no `fromLegacy`/`toLegacy` bridge. Instead there are
+shared **core defaults** and a per-brand **override**.
+
+### The contract
+
+`contract/forma_effects_contract.json` names the `FormaElevation` levels, the
+`FormaMotion` durations and easing curves (each with the dartdoc emitted on the
+field), and the class names / output paths. The generator turns it into the
+`FormaElevation` and `FormaMotion` classes and a `FormaEffectsDefaults`
+core-defaults holder in `forma_foundation`.
+
+### The shared core defaults
+
+`core/elevation.json` and `core/motion.json` author the values every brand
+inherits unless it overrides them, and the fallback `FormaTheme.build` uses when
+a theme passes no elevation/motion. `core/elevation.json` is a `shadow` group
+(`level1`/`level2`/`level3`); `core/motion.json` has a `duration` group
+(`instant`/`fast`/`base`/`slow`, aliasing the `FormaDurations` primitives where
+the role is that primitive) and a `cubicBezier` group (`standard`/`decelerate`/
+`inOut`). These feed both `FormaEffectsDefaults` and every brand that does not
+override them.
+
+### A brand's override
+
+`brands/<brand>/effects.json` is **optional**. A brand with no file inherits the
+core defaults for every slot. A brand with one may author or override any slot
+and omit the rest (the omitted slots fall back to the core) — it mirrors the
+core structure:
+
+```jsonc
+{
+  "elevation": {
+    "$type": "shadow",
+    "level1": { "$value": [ { "color": …, "offsetX": …, "offsetY": …,
+                             "blur": …, "spread": … } ] }
+    // level2, level3 …
+  },
+  "motion": {
+    "durations": { "$type": "duration", "fast": { "$value": … } /* … */ }
+    // "easing" omitted → the core curves are inherited
+  }
+}
+```
+
+Gestalar overrides elevation and the motion durations (its two-layer ink
+shadows and 120/200/320/480 timings) and inherits the core easing curves;
+Plantão Fácil, Dominus and SpoolIQ author no `effects.json` and inherit
+everything. The `source` and the file must agree: a manifest that declares an
+`effects` `source` which does not exist, and an `effects.json` left in a brand
+directory while the manifest declares none, are both a `TokenError` (so a brand
+never silently falls back to the core defaults when it looks authored). Shadow
+colours preserve their authored alpha exactly: a fractional opacity such as
+Gestalar's `0.06` emits `Color.fromRGBO(…, 0.06)`, while a byte-exact one emits
+`Color(0x…)`. The tool rejects an unknown group or slot (validated on the full
+path, so a misspelt `elevaton` is caught), a known slot that carries no
+`$value` (which would silently inherit the core), a slot with the wrong
+`$type`, a malformed shadow (missing field, unknown or `$`-prefixed property,
+non-colour colour, non-px dimension, negative blur, empty array), a
+`cubicBezier` that is not four numbers or whose x coordinates leave `0..1`, a
+duration with a bad unit or a negative value, any non-finite number, an alias to
+a token of the wrong type or into another brand, and any `com.forma.*` extension
+(effects files read none) — each a `TokenError` naming the file and token. A
+duration that aliases a `FormaDurations` primitive emits a reference to it; one
+that aliases another effects slot emits the resolved literal.
+
+### How to change a brand's elevation or motion
+
+Edit (or add) that brand's `effects.json`, or the shared `core/elevation.json`
+/`core/motion.json`, then run `melos run tokens:build`; review the diff and the
+catalog goldens.
 
 ## Commands
 

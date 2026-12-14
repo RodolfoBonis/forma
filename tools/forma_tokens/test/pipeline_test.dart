@@ -182,6 +182,13 @@ const _coreManifest = '''
       "class": "FormaScale",
       "target": "lib/scale",
       "classModifier": "abstract final class"
+    },
+    {
+      "source": "durations.json",
+      "root": "dur",
+      "class": "FixtureDurations",
+      "target": "lib/dur",
+      "classModifier": "abstract final class"
     }
   ]
 }
@@ -193,6 +200,107 @@ const _scale = r'''
   "xs": { "$value": { "value": 4, "unit": "px" } }
 }
 ''';
+
+const _durations = r'''
+{
+  "$type": "duration",
+  "quick": { "$value": { "value": 100, "unit": "ms" } }
+}
+''';
+
+/// The real elevation & motion contract, read from the repo.
+String _realEffectsContract() => File(
+  p.join(
+    Directory.current.path,
+    '..',
+    '..',
+    'tokens',
+    'contract',
+    'forma_effects_contract.json',
+  ),
+).readAsStringSync();
+
+/// A core elevation document (all three levels, single-layer literal shadows).
+const _coreElevation = r'''
+{
+  "$type": "shadow",
+  "level1": { "$value": [ { "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2, "hex": "#00000033" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 2, "unit": "px" }, "blur": { "value": 4, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } ] },
+  "level2": { "$value": [ { "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2, "hex": "#00000033" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 16, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } ] },
+  "level3": { "$value": [ { "color": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.2, "hex": "#00000033" }, "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 16, "unit": "px" }, "blur": { "value": 32, "unit": "px" }, "spread": { "value": 0, "unit": "px" } } ] }
+}
+''';
+
+/// A core motion document: instant literal, fast aliasing the `dur` primitive
+/// (so the alias -> reference path is exercised), base/slow literals, and the
+/// three easing curves.
+const _coreMotion = r'''
+{
+  "durations": {
+    "$type": "duration",
+    "instant": { "$value": { "value": 120, "unit": "ms" } },
+    "fast": { "$value": "{dur.quick}" },
+    "base": { "$value": { "value": 280, "unit": "ms" } },
+    "slow": { "$value": { "value": 400, "unit": "ms" } }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "standard": { "$value": [0.2, 0.0, 0.4, 1.0] },
+    "decelerate": { "$value": [0.0, 0.0, 0.5, 1.0] },
+    "inOut": { "$value": [0.4, 0.0, 0.6, 1.0] }
+  }
+}
+''';
+
+/// A valid brand `effects.json` as a Dart map, with [mutate] applied before
+/// encoding. Authors elevation and motion durations (overriding the core) and
+/// omits easing, so the easing curves fall back to the core defaults.
+String _effectsJson([void Function(Map<String, Object?> json) mutate = _noop]) {
+  Map<String, Object?> dim(num v) => <String, Object?>{
+    'value': v,
+    'unit': 'px',
+  };
+  Map<String, Object?> layer(num y, num blur) => <String, Object?>{
+    'color': <String, Object?>{
+      'colorSpace': 'srgb',
+      'components': <double>[0, 0, 0],
+      'alpha': 0.2,
+      'hex': '#00000033',
+    },
+    'offsetX': dim(0),
+    'offsetY': dim(y),
+    'blur': dim(blur),
+    'spread': dim(0),
+  };
+  Map<String, Object?> ms(num v) => <String, Object?>{
+    r'$value': <String, Object?>{'value': v, 'unit': 'ms'},
+  };
+  final json = <String, Object?>{
+    r'$description': 'Acme effects.',
+    'elevation': <String, Object?>{
+      r'$type': 'shadow',
+      'level1': <String, Object?>{
+        r'$value': <Object?>[layer(1, 2)],
+      },
+      'level2': <String, Object?>{
+        r'$value': <Object?>[layer(4, 8)],
+      },
+      'level3': <String, Object?>{
+        r'$value': <Object?>[layer(8, 16)],
+      },
+    },
+    'motion': <String, Object?>{
+      'durations': <String, Object?>{
+        r'$type': 'duration',
+        'instant': ms(100),
+        'fast': ms(200),
+        'base': ms(300),
+        'slow': ms(500),
+      },
+    },
+  };
+  mutate(json);
+  return const JsonEncoder.withIndent('  ').convert(json);
+}
 
 const _brandManifest = '''
 {
@@ -229,6 +337,12 @@ const _brandManifest = '''
     "class": "AcmeShape",
     "target": "lib/acme_shape",
     "source": "shape.json",
+    "classModifier": "abstract final class"
+  },
+  "effects": {
+    "class": "AcmeEffects",
+    "target": "lib/acme_effects",
+    "source": "effects.json",
     "classModifier": "abstract final class"
   }
 }
@@ -303,8 +417,13 @@ Map<String, String> _baseline() => <String, String>{
   'tokens/brands/acme/primitives.json': _primitives,
   'tokens/brands/acme/modes/light.json': _modeJson(description: 'Acme light.'),
   'tokens/contract/forma_shape_contract.json': _realShapeContract(),
+  'tokens/contract/forma_effects_contract.json': _realEffectsContract(),
+  'tokens/core/durations.json': _durations,
+  'tokens/core/elevation.json': _coreElevation,
+  'tokens/core/motion.json': _coreMotion,
   'tokens/brands/acme/typography.json': _typographyJson(),
   'tokens/brands/acme/shape.json': _shapeJson(),
+  'tokens/brands/acme/effects.json': _effectsJson(),
   // The brand package's pubspec + font asset, so the tool can verify that every
   // family the brand declares is bundled (see font validation).
   'packages/brands/acme/pubspec.yaml': brandPubspec(<String>['Inter']),
@@ -1104,6 +1223,11 @@ void main() {
     "target": "lib/other_shape",
     "source": "shape.json",
     "classModifier": "abstract final class"
+  },
+  "effects": {
+    "class": "OtherEffects",
+    "target": "lib/other_effects",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -1196,6 +1320,28 @@ void main() {
             (e) => e.message,
             'message',
             contains('crosses into brand'),
+          ),
+        ),
+      );
+    });
+
+    test('a brand effects slot aliasing another brand is rejected', () {
+      final f = twoBrands()
+        ..files['tokens/brands/acme/effects.json'] = _effectsJson((json) {
+          // Point acme's `fast` duration at an `other`-brand token: a brand may
+          // alias only its own and core tokens, never another brand's.
+          final durations =
+              (json['motion']! as Map<String, Object?>)['durations']!
+                  as Map<String, Object?>;
+          durations['fast'] = <String, Object?>{r'$value': '{other.brand.500}'};
+        });
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('crosses into brand'), contains('other')),
           ),
         ),
       );
@@ -2028,6 +2174,320 @@ void main() {
       expectShapeError(
         (json) => density(json).remove('fullWidthButtons'),
         allOf(contains('missing'), contains('fullWidthButtons')),
+      );
+    });
+  });
+
+  group('elevation & motion', () {
+    Map<String, Object?> elevation(Map<String, Object?> json) =>
+        json['elevation']! as Map<String, Object?>;
+    Map<String, Object?> durations(Map<String, Object?> json) =>
+        (json['motion']! as Map<String, Object?>)['durations']!
+            as Map<String, Object?>;
+
+    void expectEffectsError(
+      void Function(Map<String, Object?> json) mutate,
+      Matcher messageMatcher,
+    ) {
+      final f = _Fixture()
+        ..files['tokens/brands/acme/effects.json'] = _effectsJson(mutate);
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having((e) => e.message, 'message', messageMatcher),
+        ),
+      );
+    }
+
+    test('emits the contract classes, defaults and brand holder', () {
+      final r = runFixture(_Fixture());
+
+      final contract = contentOf(
+        r,
+        'packages/core/foundation/lib/src/theme/forma_effects.g.dart',
+      );
+      expect(contract, contains('final class FormaElevation'));
+      expect(contract, contains('final class FormaMotion'));
+
+      final defaults = contentOf(
+        r,
+        'packages/core/foundation/lib/src/theme/forma_effects_defaults.g.dart',
+      );
+      expect(defaults, contains('abstract final class FormaEffectsDefaults'));
+      // The core `fast` aliases the `dur` primitive, so it emits a reference.
+      expect(defaults, contains('fast: FixtureDurations.quick'));
+      // ...and pulls the import of the generated class that owns the alias
+      // target, derived from its owning file (not the class name in the expr).
+      expect(defaults, contains("import 'package:foundation/dur.dart';"));
+      // A literal core duration emits a Duration literal.
+      expect(defaults, contains('base: Duration(milliseconds: 280)'));
+
+      final holder = contentOf(
+        r,
+        'packages/brands/acme/lib/acme_effects.g.dart',
+      );
+      expect(holder, contains('abstract final class AcmeEffects'));
+      // The brand overrides durations with literals.
+      expect(
+        holder,
+        contains(
+          'static const Duration fast = '
+          'Duration(milliseconds: 200);',
+        ),
+      );
+      // The brand authors no easing, so the curves fall back to the core.
+      expect(
+        holder,
+        contains(
+          'static const Curve standard = '
+          'Cubic(0.2, 0, 0.4, 1);',
+        ),
+      );
+      // Elevation layers are emitted as a const BoxShadow list.
+      expect(holder, contains('static const List<BoxShadow> level1'));
+    });
+
+    test('rejects an unknown slot', () {
+      expectEffectsError(
+        (json) => elevation(json)['bogus'] = <String, Object?>{
+          r'$value': <Object?>[
+            <String, Object?>{
+              'color': <String, Object?>{
+                'colorSpace': 'srgb',
+                'components': <double>[0, 0, 0],
+                'alpha': 0.2,
+                'hex': '#00000033',
+              },
+              'offsetX': <String, Object?>{'value': 0, 'unit': 'px'},
+              'offsetY': <String, Object?>{'value': 0, 'unit': 'px'},
+              'blur': <String, Object?>{'value': 0, 'unit': 'px'},
+              'spread': <String, Object?>{'value': 0, 'unit': 'px'},
+            },
+          ],
+        },
+        allOf(contains('unknown effects slot'), contains('bogus')),
+      );
+    });
+
+    test(r'rejects a slot authored with the wrong $type', () {
+      expectEffectsError(
+        (json) => elevation(json)['level1'] = <String, Object?>{
+          r'$type': 'cubicBezier',
+          r'$value': <Object?>[0, 0, 0, 1],
+        },
+        allOf(contains('must be a shadow'), contains('level1')),
+      );
+    });
+
+    test('rejects a duration aliasing a token of the wrong type', () {
+      expectEffectsError(
+        (json) => durations(json)['fast'] = <String, Object?>{
+          r'$value': '{acme.white}',
+        },
+        contains('alias type mismatch'),
+      );
+    });
+
+    test('rejects an unknown com.forma.* extension', () {
+      expectEffectsError(
+        (json) =>
+            json[r'$extensions'] = <String, Object?>{'com.forma.bogus': true},
+        contains('unknown extension'),
+      );
+    });
+
+    test('rejects a core document missing a slot', () {
+      final f = _Fixture()
+        ..files['tokens/core/elevation.json'] =
+            const JsonEncoder.withIndent('  ').convert(<String, Object?>{
+              r'$type': 'shadow',
+              // level3 is missing, and the core has no fallback.
+              'level1': <String, Object?>{
+                r'$value': <Object?>[
+                  <String, Object?>{
+                    'color': <String, Object?>{
+                      'colorSpace': 'srgb',
+                      'components': <double>[0, 0, 0],
+                      'alpha': 0.2,
+                      'hex': '#00000033',
+                    },
+                    'offsetX': <String, Object?>{'value': 0, 'unit': 'px'},
+                    'offsetY': <String, Object?>{'value': 2, 'unit': 'px'},
+                    'blur': <String, Object?>{'value': 4, 'unit': 'px'},
+                    'spread': <String, Object?>{'value': 0, 'unit': 'px'},
+                  },
+                ],
+              },
+              'level2': <String, Object?>{
+                r'$value': <Object?>[
+                  <String, Object?>{
+                    'color': <String, Object?>{
+                      'colorSpace': 'srgb',
+                      'components': <double>[0, 0, 0],
+                      'alpha': 0.2,
+                      'hex': '#00000033',
+                    },
+                    'offsetX': <String, Object?>{'value': 0, 'unit': 'px'},
+                    'offsetY': <String, Object?>{'value': 8, 'unit': 'px'},
+                    'blur': <String, Object?>{'value': 16, 'unit': 'px'},
+                    'spread': <String, Object?>{'value': 0, 'unit': 'px'},
+                  },
+                ],
+              },
+            });
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('missing slot'), contains('level3')),
+          ),
+        ),
+      );
+    });
+
+    test('rejects a declared effects source that does not exist', () {
+      final f = _Fixture()..files.remove('tokens/brands/acme/effects.json');
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(
+              contains('declares an effects source'),
+              contains('does not exist'),
+            ),
+          ),
+        ),
+      );
+    });
+
+    test('rejects an effects.json present when the manifest declares no '
+        'source', () {
+      final f = _Fixture()
+        ..files['tokens/brands/acme/manifest.json'] = _brandManifest
+            .replaceFirst('    "source": "effects.json",\n', '');
+      expect(
+        () => runFixture(f),
+        throwsA(
+          isA<TokenError>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('declares no effects'), contains('effects.json')),
+          ),
+        ),
+      );
+    });
+
+    test('a non-zero spread reaches the emitted BoxShadow spreadRadius', () {
+      final f = _Fixture()
+        ..files['tokens/brands/acme/effects.json'] = _effectsJson((json) {
+          final level1 = elevation(json)['level1']! as Map<String, Object?>;
+          final layers = level1[r'$value']! as List<Object?>;
+          (layers.first! as Map<String, Object?>)['spread'] = <String, Object?>{
+            'value': 3,
+            'unit': 'px',
+          };
+        });
+      final holder = contentOf(
+        runFixture(f),
+        'packages/brands/acme/lib/acme_effects.g.dart',
+      );
+      expect(holder, contains('spreadRadius: 3'));
+    });
+
+    test(
+      'a partial group override inherits the rest of the slots from core',
+      () {
+        final f = _Fixture()
+          ..files['tokens/brands/acme/effects.json'] = _effectsJson((json) {
+            // Author only level2 and only the `base` duration; every other slot
+            // must fall back to the core default, not vanish.
+            elevation(json)
+              ..remove('level1')
+              ..remove('level3');
+            durations(json)
+              ..remove('instant')
+              ..remove('fast')
+              ..remove('slow');
+          });
+        final holder = contentOf(
+          runFixture(f),
+          'packages/brands/acme/lib/acme_effects.g.dart',
+        );
+        // level1 falls back to the core default (offset 0,2 — the brand omitted
+        // it; the brand-authored level2 uses offset 0,4).
+        expect(holder, contains('static const List<BoxShadow> level1'));
+        expect(holder, contains('offset: Offset(0, 2)'));
+        // base is the brand override; instant/fast/slow inherit the core.
+        expect(
+          holder,
+          contains('static const Duration base = Duration(milliseconds: 300);'),
+        );
+        expect(
+          holder,
+          contains(
+            'static const Duration instant = Duration(milliseconds: 120);',
+          ),
+        );
+        expect(
+          holder,
+          contains('static const Duration fast = FixtureDurations.quick;'),
+        );
+      },
+    );
+
+    test('a duration aliasing another effects slot emits a literal', () {
+      // `slow` aliases `base`, another motion slot. No generated class owns an
+      // effects slot, so it must emit base's resolved literal, not fail with
+      // "no generated class owns token".
+      const motion = r'''
+{
+  "durations": {
+    "$type": "duration",
+    "instant": { "$value": { "value": 120, "unit": "ms" } },
+    "fast": { "$value": "{dur.quick}" },
+    "base": { "$value": { "value": 280, "unit": "ms" } },
+    "slow": { "$value": "{motion.durations.base}" }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "standard": { "$value": [0.2, 0.0, 0.4, 1.0] },
+    "decelerate": { "$value": [0.0, 0.0, 0.5, 1.0] },
+    "inOut": { "$value": [0.4, 0.0, 0.6, 1.0] }
+  }
+}
+''';
+      final f = _Fixture()..files['tokens/core/motion.json'] = motion;
+      final defaults = contentOf(
+        runFixture(f),
+        'packages/core/foundation/lib/src/theme/forma_effects_defaults.g.dart',
+      );
+      expect(defaults, contains('slow: Duration(milliseconds: 280)'));
+    });
+
+    test('rejects a misspelt group (validated on the full path)', () {
+      expectEffectsError(
+        (json) => json['elevaton'] = json.remove('elevation'),
+        allOf(contains('unknown effects group'), contains('elevaton')),
+      );
+    });
+
+    test(r'rejects a known slot authored with no $value', () {
+      expectEffectsError(
+        (json) => elevation(json)['level1'] = <String, Object?>{
+          r'$description': 'no value here',
+        },
+        allOf(contains('must carry a'), contains('level1')),
+      );
+    });
+
+    test('rejects an empty slot object (would silently inherit the core)', () {
+      expectEffectsError(
+        (json) => elevation(json)['level2'] = <String, Object?>{},
+        allOf(contains('must carry a'), contains('level2')),
       );
     });
   });

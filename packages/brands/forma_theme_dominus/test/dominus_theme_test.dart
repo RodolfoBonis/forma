@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forma_foundation/forma_foundation.dart';
 import 'package:forma_theme_dominus/forma_theme_dominus.dart';
+import 'package:forma_theme_dominus/theme/dominus_effects.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -49,6 +50,27 @@ void main() {
       expect(ext.primaryPress, DominusColors.brandPrimaryPress);
       expect(ext.onPrimary, DominusColors.textOnPrimary);
       expect(ext.surfaceElevated, DominusColors.bgSurfaceElevated);
+    });
+
+    testWidgets('exposes DominusEffects (the shared core defaults) via '
+        'context.forma', (tester) async {
+      late FormaThemeData forma;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: DominusTheme.dark,
+          home: Builder(
+            builder: (context) {
+              forma = context.forma;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(forma.elevation, DominusEffects.elevation);
+      expect(forma.motion, DominusEffects.motion);
+      // Dominus authors no effects.json, so its holder is the core defaults.
+      expect(forma.elevation, FormaEffectsDefaults.elevation);
+      expect(forma.motion, FormaEffectsDefaults.motion);
     });
   });
 }

@@ -37,10 +37,16 @@
     "source": "typography.json",
     "classModifier": "abstract final class"
   },
+
   "shape": {
     "class": "SpooliqShape",
     "target": "lib/theme/spooliq_shape",
     "source": "shape.json",
+    "classModifier": "abstract final class"
+  },
+  "effects": {
+    "class": "SpooliqEffects",
+    "target": "lib/theme/spooliq_effects",
     "classModifier": "abstract final class"
   }
 }

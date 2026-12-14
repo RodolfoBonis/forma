@@ -89,6 +89,10 @@ abstract final class FormaTestTheme {
           typography: v4Typography,
           shape: FormaShape.fromLegacy(shapeExt),
           density: FormaDensity.fromLegacy(shapeExt),
+          // Elevation and motion have no legacy contract, so the fake theme
+          // carries the generated shared core defaults.
+          elevation: FormaEffectsDefaults.elevation,
+          motion: FormaEffectsDefaults.motion,
         ),
         FormaTypographyExtension.fromFont('Inter'),
         ?shape,
