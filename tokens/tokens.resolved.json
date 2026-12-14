@@ -5440,6 +5440,346 @@
         "{spooliq.errorLight}"
       ]
     },
+    "shape.dominus.density.buttonHeight": {
+      "type": "dimension",
+      "value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.dominus.density.buttonHeightSm": {
+      "type": "dimension",
+      "value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.dominus.density.fullWidthButtons": {
+      "type": "flag",
+      "value": true
+    },
+    "shape.dominus.density.inputHeight": {
+      "type": "dimension",
+      "value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.dominus.density.minTouchTarget": {
+      "type": "dimension",
+      "value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.dominus.density.mode": {
+      "type": "densityMode",
+      "value": "comfortable"
+    },
+    "shape.dominus.radii.button": {
+      "type": "dimension",
+      "value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.button}"
+      ]
+    },
+    "shape.dominus.radii.card": {
+      "type": "dimension",
+      "value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.card}"
+      ]
+    },
+    "shape.dominus.radii.chip": {
+      "type": "dimension",
+      "value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.chip}"
+      ]
+    },
+    "shape.dominus.radii.dialog": {
+      "type": "dimension",
+      "value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.cardLg}"
+      ]
+    },
+    "shape.dominus.radii.input": {
+      "type": "dimension",
+      "value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.input}"
+      ]
+    },
+    "shape.gestalar.density.buttonHeight": {
+      "type": "dimension",
+      "value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.gestalar.density.buttonHeightSm": {
+      "type": "dimension",
+      "value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.gestalar.density.fullWidthButtons": {
+      "type": "flag",
+      "value": true
+    },
+    "shape.gestalar.density.inputHeight": {
+      "type": "dimension",
+      "value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.gestalar.density.minTouchTarget": {
+      "type": "dimension",
+      "value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.gestalar.density.mode": {
+      "type": "densityMode",
+      "value": "comfortable"
+    },
+    "shape.gestalar.radii.button": {
+      "type": "dimension",
+      "value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.gestalar.radii.card": {
+      "type": "dimension",
+      "value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.gestalar.radii.chip": {
+      "type": "dimension",
+      "value": {
+        "value": 999,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.gestalar.radii.dialog": {
+      "type": "dimension",
+      "value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.gestalar.radii.input": {
+      "type": "dimension",
+      "value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.plantao_facil.density.buttonHeight": {
+      "type": "dimension",
+      "value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.plantao_facil.density.buttonHeightSm": {
+      "type": "dimension",
+      "value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.plantao_facil.density.fullWidthButtons": {
+      "type": "flag",
+      "value": true
+    },
+    "shape.plantao_facil.density.inputHeight": {
+      "type": "dimension",
+      "value": {
+        "value": 56,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.plantao_facil.density.minTouchTarget": {
+      "type": "dimension",
+      "value": {
+        "value": 48,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.plantao_facil.density.mode": {
+      "type": "densityMode",
+      "value": "comfortable"
+    },
+    "shape.plantao_facil.radii.button": {
+      "type": "dimension",
+      "value": {
+        "value": 18,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.button}"
+      ]
+    },
+    "shape.plantao_facil.radii.card": {
+      "type": "dimension",
+      "value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.card}"
+      ]
+    },
+    "shape.plantao_facil.radii.chip": {
+      "type": "dimension",
+      "value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.chip}"
+      ]
+    },
+    "shape.plantao_facil.radii.dialog": {
+      "type": "dimension",
+      "value": {
+        "value": 20,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.cardLg}"
+      ]
+    },
+    "shape.plantao_facil.radii.input": {
+      "type": "dimension",
+      "value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "aliasChain": [
+        "{radius.input}"
+      ]
+    },
+    "shape.spooliq.density.buttonHeight": {
+      "type": "dimension",
+      "value": {
+        "value": 38,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.spooliq.density.buttonHeightSm": {
+      "type": "dimension",
+      "value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.spooliq.density.fullWidthButtons": {
+      "type": "flag",
+      "value": false
+    },
+    "shape.spooliq.density.inputHeight": {
+      "type": "dimension",
+      "value": {
+        "value": 38,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.spooliq.density.minTouchTarget": {
+      "type": "dimension",
+      "value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.spooliq.density.mode": {
+      "type": "densityMode",
+      "value": "compact"
+    },
+    "shape.spooliq.radii.button": {
+      "type": "dimension",
+      "value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.spooliq.radii.card": {
+      "type": "dimension",
+      "value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.spooliq.radii.chip": {
+      "type": "dimension",
+      "value": {
+        "value": 999,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.spooliq.radii.dialog": {
+      "type": "dimension",
+      "value": {
+        "value": 14,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
+    "shape.spooliq.radii.input": {
+      "type": "dimension",
+      "value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "aliasChain": []
+    },
     "spacing.base": {
       "type": "dimension",
       "value": {

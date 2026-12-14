@@ -36,5 +36,11 @@
     "target": "lib/theme/spooliq_type_scale",
     "source": "typography.json",
     "classModifier": "abstract final class"
+  },
+  "shape": {
+    "class": "SpooliqShape",
+    "target": "lib/theme/spooliq_shape",
+    "source": "shape.json",
+    "classModifier": "abstract final class"
   }
 }

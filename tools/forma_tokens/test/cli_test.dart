@@ -238,6 +238,12 @@ const _brandManifest = '''
     "target": "lib/acme_type_scale",
     "source": "typography.json",
     "classModifier": "abstract final class"
+  },
+  "shape": {
+    "class": "AcmeShape",
+    "target": "lib/acme_shape",
+    "source": "shape.json",
+    "classModifier": "abstract final class"
   }
 }
 ''';
@@ -278,7 +284,9 @@ Map<String, String> _fixture() => <String, String>{
   'tokens/brands/acme/manifest.json': _brandManifest,
   'tokens/brands/acme/primitives.json': _primitives,
   'tokens/brands/acme/modes/light.json': _modeJson(),
+  'tokens/contract/forma_shape_contract.json': _realShapeContract(),
   'tokens/brands/acme/typography.json': _typographyJson(),
+  'tokens/brands/acme/shape.json': _shapeJson,
   // The brand package's pubspec + bundled font asset, so font validation (every
   // declared family is bundled, with its asset on disk) passes.
   'packages/brands/acme/pubspec.yaml':
@@ -286,6 +294,40 @@ Map<String, String> _fixture() => <String, String>{
       '      fonts:\n        - asset: fonts/Inter.ttf\n',
   'packages/brands/acme/fonts/Inter.ttf': 'TTF-STUB',
 };
+
+/// The real v4 shape & density contract, read from the repo.
+String _realShapeContract() => File(
+  p.join(
+    Directory.current.path,
+    '..',
+    '..',
+    'tokens',
+    'contract',
+    'forma_shape_contract.json',
+  ),
+).readAsStringSync();
+
+/// A valid brand `shape.json` (literal radii + density).
+const _shapeJson = r'''
+{
+  "radii": {
+    "$type": "dimension",
+    "button": { "$value": { "value": 8, "unit": "px" } },
+    "input": { "$value": { "value": 8, "unit": "px" } },
+    "card": { "$value": { "value": 12, "unit": "px" } },
+    "chip": { "$value": { "value": 999, "unit": "px" } },
+    "dialog": { "$value": { "value": 16, "unit": "px" } }
+  },
+  "density": {
+    "mode": "comfortable",
+    "fullWidthButtons": true,
+    "buttonHeight": { "$value": { "value": 48, "unit": "px" } },
+    "buttonHeightSm": { "$value": { "value": 40, "unit": "px" } },
+    "inputHeight": { "$value": { "value": 48, "unit": "px" } },
+    "minTouchTarget": { "$value": { "value": 44, "unit": "px" } }
+  }
+}
+''';
 
 /// The real v4 typography contract, read from the repo so the fixture never
 /// drifts from the shipped contract.

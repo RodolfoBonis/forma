@@ -1,0 +1,45 @@
+{
+  "$description": "The Forma v4 shape & density contract: the FormaShape radii and the FormaDensity slots every brand fills, each slot's dartdoc, and the legacy FormaShapeExtension field it replaces one-to-one. The generator turns this into the FormaShape and FormaDensity classes (plus the FormaDensityMode enum) in forma_foundation, with fromLegacy/toLegacy bridging the legacy extension; each brand authors these values in tokens/brands/<brand>/shape.json.",
+  "root": {
+    "target": "lib/src/theme/forma_shape",
+    "foundationImport": "package:forma_foundation/src/theme/forma_shape_extension.dart"
+  },
+  "shape": {
+    "class": "FormaShape",
+    "description": "The Forma v4 shape contract.\n\nCorner radii named by role, not by pixel size. Read it from the active theme via `context.forma.shape` (e.g. `context.forma.shape.button`). Immutable; combine with [copyWith] and interpolate with [FormaShape.lerp]. Bridges the legacy `FormaShapeExtension` with [FormaShape.fromLegacy] (radii only) and [toLegacy] (which also takes a [FormaDensity], since the legacy extension spans both contracts).",
+    "radii": [
+      { "name": "button", "legacy": "buttonRadius", "description": "Corner radius for buttons." },
+      { "name": "input", "legacy": "inputRadius", "description": "Corner radius for text inputs, selects and pickers." },
+      { "name": "card", "legacy": "cardRadius", "description": "Corner radius for cards and panels." },
+      { "name": "chip", "legacy": "chipRadius", "description": "Corner radius for chips and pills." },
+      { "name": "dialog", "legacy": "dialogRadius", "description": "Corner radius for dialogs, popovers and sheets." }
+    ]
+  },
+  "density": {
+    "class": "FormaDensity",
+    "description": "The Forma v4 density contract.\n\nControl sizing and the touch/pointer density mode. Read it from the active theme via `context.forma.density` (e.g. `context.forma.density.buttonHeight`). Immutable; combine with [copyWith] and interpolate with [FormaDensity.lerp]. Bridges the legacy `FormaShapeExtension` with [FormaDensity.fromLegacy] and (together with a [FormaShape]) [FormaShape.toLegacy].",
+    "mode": {
+      "name": "mode",
+      "legacy": "visualDensity",
+      "enum": "FormaDensityMode",
+      "enumDescription": "How dense a theme's controls are.\n\nMaps to a Material [VisualDensity] via [FormaDensity.visualDensity]. An independent token from [FormaDensity.fullWidthButtons]; the two happen to coincide in every brand today, but components read each on its own.",
+      "description": "The density mode (touch-first `comfortable` or pointer-first `compact`).",
+      "default": "comfortable",
+      "values": [
+        { "name": "comfortable", "visualDensity": "standard", "description": "Touch-first, roomy controls." },
+        { "name": "compact", "visualDensity": "compact", "description": "Pointer-first, dense controls." }
+      ]
+    },
+    "fullWidthButtons": {
+      "name": "fullWidthButtons",
+      "legacy": "expandButtons",
+      "description": "Whether buttons stretch to the available width when no width is given."
+    },
+    "sizes": [
+      { "name": "buttonHeight", "legacy": "buttonHeight", "description": "Height of a regular button." },
+      { "name": "buttonHeightSm", "legacy": "buttonHeightSmall", "description": "Height of a small button." },
+      { "name": "inputHeight", "legacy": "inputHeight", "description": "Minimum height of single-line inputs." },
+      { "name": "minTouchTarget", "legacy": "minTouchTarget", "description": "Minimum hit-target size for icon buttons." }
+    ]
+  }
+}

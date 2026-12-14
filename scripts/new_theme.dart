@@ -2,6 +2,20 @@
 // Uso: dart scripts/new_theme.dart --name=artesier
 import 'dart:io';
 
+/// File extensions copied byte-for-byte (never string-substituted): fonts and
+/// other binaries would be corrupted by `readAsStringSync` + `replaceAll`.
+const _binaryExtensions = <String>{
+  '.ttf',
+  '.otf',
+  '.ttc',
+  '.woff',
+  '.woff2',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+};
+
 void main(List<String> args) {
   final name = args
       .firstWhere((a) => a.startsWith('--name='), orElse: () => '')
@@ -19,8 +33,6 @@ void main(List<String> args) {
       .join();
   final dir = 'packages/brands/forma_theme_$slug';
   const templateDir = 'packages/brands/_template';
-  // An existing brand that bundles Inter; its font + licence seed the new one.
-  const fontSourceDir = 'packages/brands/forma_theme_plantao_facil/fonts';
 
   if (!Directory(templateDir).existsSync()) {
     stderr.writeln('Template directory not found: $templateDir');
@@ -33,7 +45,6 @@ void main(List<String> args) {
   }
 
   _copyTemplate(templateDir, dir, slug, pascal);
-  _copyFonts(fontSourceDir, '$dir/fonts');
   stdout
     ..writeln('Variante "$pascal" criada em $dir')
     ..writeln('   Proximos passos:')
@@ -41,9 +52,9 @@ void main(List<String> args) {
     ..writeln('   2. Edite $dir/lib/theme/${slug}_theme.dart')
     ..writeln(
       '   3. A nova variante renderiza em Inter (fonte empacotada em '
-      '$dir/fonts/). Troque pela sua tipografia quando tiver (atualize '
-      'pubspec.yaml e, ao migrar para o pipeline de tokens, adicione '
-      'tokens/brands/$slug/typography.json).',
+      '$dir/fonts/, copiada do template). Troque pela sua tipografia quando '
+      'tiver (atualize pubspec.yaml e, ao migrar para o pipeline de tokens, '
+      'adicione tokens/brands/$slug/typography.json e shape.json).',
     )
     ..writeln('   4. Adicione $dir em `workspace:` no pubspec.yaml da raiz')
     ..writeln(
@@ -73,6 +84,13 @@ void _copyTemplate(String src, String dst, String slug, String pascal) {
         parent.createSync(recursive: true);
       }
 
+      // Fonts and other binaries are copied verbatim: reading them as a string
+      // and running `replaceAll` would corrupt the bytes.
+      if (_isBinary(entity.path)) {
+        entity.copySync(newPath);
+        continue;
+      }
+
       var content = entity.readAsStringSync();
       content = content
           .replaceAll('template', slug)
@@ -84,17 +102,8 @@ void _copyTemplate(String src, String dst, String slug, String pascal) {
   }
 }
 
-/// Copies the bundled Inter font and its OFL licence from an existing brand
-/// package into the new one, so a scaffolded brand renders offline out of the
-/// box (a brand must not depend on another brand, so each ships its own copy).
-void _copyFonts(String srcDir, String dstDir) {
-  final out = Directory(dstDir)..createSync(recursive: true);
-  for (final name in const <String>['Inter.ttf', 'Inter-OFL.txt']) {
-    final source = File('$srcDir/$name');
-    if (!source.existsSync()) {
-      stderr.writeln('Font source not found: ${source.path}');
-      exit(1);
-    }
-    source.copySync('${out.path}/$name');
-  }
+bool _isBinary(String path) {
+  final dot = path.lastIndexOf('.');
+  if (dot < 0) return false;
+  return _binaryExtensions.contains(path.substring(dot).toLowerCase());
 }

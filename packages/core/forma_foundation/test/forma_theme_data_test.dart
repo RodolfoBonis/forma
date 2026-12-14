@@ -60,6 +60,10 @@ FormaTypeScale _scale(TextStyle style) {
   );
 }
 
+/// The mobile shape/density, shared by the fixtures below.
+final _shape = FormaShape.fromLegacy(FormaShapeExtension.mobile);
+final _density = FormaDensity.fromLegacy(FormaShapeExtension.mobile);
+
 void main() {
   const black = Color(0xFF000000);
   const white = Color(0xFFFFFFFF);
@@ -67,27 +71,60 @@ void main() {
   const s20 = TextStyle(fontSize: 20);
 
   group('FormaThemeData', () {
-    test('copyWith, lerp and equality carry colours and typography', () {
+    test('copyWith, lerp and equality carry colours, typography, shape and '
+        'density', () {
+      // b differs from a on every field, including shape/density, so a lerp
+      // that ignored shape or density would fail the interpolation asserts.
+      final shapeB = FormaShape.fromLegacy(FormaShapeExtension.desktop);
+      final densityB = FormaDensity.fromLegacy(FormaShapeExtension.desktop);
       final a = FormaThemeData(
         colors: _uniform(black),
         typography: _scale(s10),
+        shape: _shape,
+        density: _density,
       );
       final b = FormaThemeData(
         colors: _uniform(white),
         typography: _scale(s20),
+        shape: shapeB,
+        density: densityB,
       );
       expect(
         a,
-        FormaThemeData(colors: _uniform(black), typography: _scale(s10)),
+        FormaThemeData(
+          colors: _uniform(black),
+          typography: _scale(s10),
+          shape: _shape,
+          density: _density,
+        ),
       );
-      expect(a.copyWith(colors: _uniform(white), typography: _scale(s20)), b);
+      expect(
+        a.copyWith(
+          colors: _uniform(white),
+          typography: _scale(s20),
+          shape: shapeB,
+          density: densityB,
+        ),
+        b,
+      );
       // copyWith replaces only what is given.
       expect(a.copyWith(typography: _scale(s20)).colors, _uniform(black));
       expect(a.copyWith(colors: _uniform(white)).typography, _scale(s10));
+      expect(a.copyWith(shape: shapeB).density, _density);
       expect(a.lerp(b, 0), a);
       expect(a.lerp(b, 1), b);
       // Typography lerps per role via TextStyle.lerp.
       expect(a.lerp(b, 0.5).typography.bodyMd.fontSize, 15);
+      // Shape radii and density sizes blend between the two ends.
+      expect(a.lerp(b, 0.5).shape.button, (_shape.button + shapeB.button) / 2);
+      expect(
+        a.lerp(b, 0.5).density.buttonHeight,
+        (_density.buttonHeight + densityB.buttonHeight) / 2,
+      );
+      // The density mode steps at the midpoint: a's below 0.5, b's from 0.5.
+      expect(a.lerp(b, 0.49).density.mode, _density.mode);
+      expect(a.lerp(b, 0.5).density.mode, densityB.mode);
+      expect(_density.mode, isNot(densityB.mode));
       // lerp(null) returns the receiver unchanged.
       expect(a.lerp(null, 0.5), a);
     });
@@ -101,7 +138,12 @@ void main() {
         MaterialApp(
           theme: ThemeData(
             extensions: <ThemeExtension<dynamic>>[
-              FormaThemeData(colors: colors, typography: _scale(s10)),
+              FormaThemeData(
+                colors: colors,
+                typography: _scale(s10),
+                shape: _shape,
+                density: _density,
+              ),
             ],
           ),
           home: Builder(

@@ -13,10 +13,21 @@ void main() {
         expect(theme.brightness, brightness);
         expect(theme.extension<FormaThemeExtension>(), isNotNull);
         expect(theme.extension<FormaTypographyExtension>(), isNotNull);
-        expect(
-          theme.extension<FormaShapeExtension>(),
-          FormaShapeExtension.desktop,
-        );
+        // The legacy FormaShapeExtension is generated from SpooliqShape via
+        // toLegacy; it must match the desktop preset field-for-field.
+        final shape = theme.extension<FormaShapeExtension>()!;
+        const desktop = FormaShapeExtension.desktop;
+        expect(shape.buttonRadius, desktop.buttonRadius);
+        expect(shape.inputRadius, desktop.inputRadius);
+        expect(shape.cardRadius, desktop.cardRadius);
+        expect(shape.chipRadius, desktop.chipRadius);
+        expect(shape.dialogRadius, desktop.dialogRadius);
+        expect(shape.buttonHeight, desktop.buttonHeight);
+        expect(shape.buttonHeightSmall, desktop.buttonHeightSmall);
+        expect(shape.inputHeight, desktop.inputHeight);
+        expect(shape.minTouchTarget, desktop.minTouchTarget);
+        expect(shape.expandButtons, desktop.expandButtons);
+        expect(shape.visualDensity, desktop.visualDensity);
       });
 
       test('$name uses the coral brand as primary', () {
