@@ -73,6 +73,9 @@ jobs:
     # runner. Make the job required once it has stayed green across runner
     # image updates.
     continue-on-error: true
+    # A normal run takes about 3 minutes. Caps a hung run; queue time before a
+    # runner is acquired does not count (see goldens-retry.yml for that case).
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
