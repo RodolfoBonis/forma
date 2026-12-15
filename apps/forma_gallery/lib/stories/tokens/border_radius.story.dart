@@ -56,10 +56,9 @@ class _BorderRadiusScale extends StatelessWidget {
               width: 120,
               height: 56,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary
-                    .withValues(alpha: 0.15),
+                color: context.forma.colors.brand.base.withValues(alpha: 0.15),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.primary,
+                  color: context.forma.colors.brand.base,
                   width: 2,
                 ),
                 borderRadius: BorderRadius.circular(value),
@@ -69,7 +68,7 @@ class _BorderRadiusScale extends StatelessWidget {
                 '${value.toInt()}px',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Theme.of(context).colorScheme.primary,
+                  color: context.forma.colors.brand.base,
                   fontWeight: FontWeight.w600,
                 ),
               ),

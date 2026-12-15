@@ -416,6 +416,41 @@ void main() {
       expect(_rrb(sn.shape).borderRadius, BorderRadius.circular(6));
     });
 
+    test('snackbar — legible content/close from v4 tokens, not seeded', () {
+      final sn = theme.snackBarTheme;
+      // Content is the primary text colour (always legible on surface
+      // .raised), carried on the bodyMd role — not Material's seeded
+      // onInverseSurface (which drops to ~1:1 on this surface).
+      expect(sn.contentTextStyle?.color, _colors.text.primary);
+      expect(sn.contentTextStyle?.fontSize, 110);
+      // The close icon uses the default icon tint, not onInverseSurface.
+      expect(sn.closeIconColor, _colors.icon.base);
+      // The disabled action uses text.disabled, not the seeded
+      // inversePrimary the action shows for a moment when tapped.
+      expect(sn.disabledActionTextColor, _colors.text.disabled);
+      // The sample brand text is too low-contrast on surface.raised, so the
+      // action falls back to text.primary (still AA-legible).
+      expect(sn.actionTextColor, _colors.text.primary);
+    });
+
+    test('snackbar action keeps the brand accent when it clears AA', () {
+      // A brand text colour with ample contrast on surface.raised: the
+      // contrast-aware rule keeps it as the action colour.
+      final colors = _colors.copyWith(
+        text: _colors.text.copyWith(brand: const Color(0xFFFFFFFF)),
+      );
+      final accented = FormaThemeData(
+        colors: colors,
+        typography: _distinctScale(),
+        shape: _shape,
+        density: _density,
+        elevation: FormaEffectsDefaults.elevation,
+        motion: FormaEffectsDefaults.motion,
+        components: FormaComponentDefaults.resolve(colors),
+      ).toThemeData(seedColor: _seed, spec: _fullSpec);
+      expect(accented.snackBarTheme.actionTextColor, const Color(0xFFFFFFFF));
+    });
+
     test('bottom sheet — background, tint and top-radius shape', () {
       final bs = theme.bottomSheetTheme;
       expect(bs.backgroundColor, _colors.surface.raised);

@@ -10,19 +10,50 @@ import 'package:material_ui/material_ui.dart';
 /// token pipeline yet, so it hand-assembles the v4 contracts ([FormaColors],
 /// [FormaTypeScale], [FormaShape], [FormaDensity]) and runs them through the
 /// shared theme engine (`FormaThemeData.toThemeData`).
+///
+/// It ships the same aligned [FormaMaterialSpec] shape as Plantão Fácil and
+/// Dominus (a mapped [ColorScheme], the surface overlays, the focus colour, the
+/// checkbox, dialog, snackbar, bottom sheet, progress, scrollbar, menu and
+/// tooltip sub-themes) so a new brand starts fully Material-aligned rather than
+/// seed-only.
 class TemplateTheme {
   /// Light theme using placeholder Material colors.
-  static ThemeData get light => FormaThemeData(
-    colors: _colors,
-    typography: _typography,
-    shape: _shape,
-    density: _density,
-    elevation: FormaEffectsDefaults.elevation,
-    motion: FormaEffectsDefaults.motion,
-    // The component tokens resolve against the theme's colours (the core
-    // `alertBanner.urgencySurface` default aliases `feedback.danger.soft`).
-    components: FormaComponentDefaults.resolve(_colors),
-  ).toThemeData(seedColor: TemplateColors.primary700);
+  static ThemeData get light =>
+      FormaThemeData(
+        colors: _colors,
+        typography: _typography,
+        shape: _shape,
+        density: _density,
+        elevation: FormaEffectsDefaults.elevation,
+        motion: FormaEffectsDefaults.motion,
+        // The component tokens resolve against the theme's colours (the core
+        // `alertBanner.urgencySurface` default aliases `feedback.danger.soft`).
+        components: FormaComponentDefaults.resolve(_colors),
+      ).toThemeData(
+        seedColor: TemplateColors.primary700,
+        spec: const FormaMaterialSpec(
+          colorScheme: FormaColorSchemeSpec(),
+          surfaceOverlays: true,
+          focusAlpha: 0.12,
+          // `shape.input` (8) is a field radius; on an 18px checkbox it
+          // rounds into a near-circle (reads as a radio), so use the core
+          // `subtle` radius (4) — a rounded square, as SpoolIQ uses.
+          checkboxRadius: FormaRadius.subtle,
+          // No brand token for dialog elevation, so keep the Material default.
+          dialog: FormaDialogSpec(),
+          snackBar: true,
+          bottomSheet: true,
+          progressIndicator: true,
+          scrollbar: FormaScrollbarSpec(),
+          menuSurface: FormaMenuSurfaceSpec(),
+          // Light-only skeleton: the tooltip inverts once (darkest neutral
+          // surface, white label). A multi-mode brand flips these per mode.
+          tooltip: FormaTooltipSpec(
+            background: TemplateColors.neutral900,
+            foreground: TemplateColors.white,
+          ),
+        ),
+      );
 
   /// The v4 semantic colours, authored directly from the placeholder palette.
   static const FormaColors _colors = FormaColors(

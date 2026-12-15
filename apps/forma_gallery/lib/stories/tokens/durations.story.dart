@@ -66,7 +66,7 @@ class _DurationsDemoState extends State<_DurationsDemo> {
               width: _animating ? 280 : 80,
               height: 40,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
+                color: context.forma.colors.brand.base,
                 borderRadius: BorderRadius.circular(8),
               ),
               alignment: Alignment.center,

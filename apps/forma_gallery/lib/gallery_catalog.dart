@@ -42,6 +42,7 @@ import 'package:forma_gallery/stories/components/navigation/forma_bottom_nav.sto
 import 'package:forma_gallery/stories/components/navigation/forma_segmented_control.story.dart';
 import 'package:forma_gallery/stories/components/overlay/forma_bottom_sheet.story.dart';
 import 'package:forma_gallery/stories/components/overlay/forma_step_indicator.story.dart';
+import 'package:forma_gallery/stories/material/material_widgets.story.dart';
 import 'package:forma_gallery/stories/tokens/border_radius.story.dart';
 import 'package:forma_gallery/stories/tokens/color_palette.story.dart';
 import 'package:forma_gallery/stories/tokens/durations.story.dart';
@@ -151,4 +152,8 @@ final List<GalleryNode> galleryRoot = [
       ),
     ],
   ),
+  // Plain Material widgets styled by the engine-built ThemeData, so the
+  // catalog goldens exercise the Material-level mapping the Forma components
+  // (which read context.forma) never touch.
+  GalleryFolder('Material', children: [materialWidgetsComponent()]),
 ];
