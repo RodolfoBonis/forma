@@ -31,42 +31,42 @@ The spec's size scales are exposed as constants: `GestalarSpacing`
 ## Colour mapping (Forma slot ← Gestalar semantic token)
 
 Primitives and the semantic Light/Dark mapping come from the Gestalar Figma file
-(`ramps` + the semantic array). Every `FormaThemeExtension` slot is filled in both
+(`ramps` + the semantic array). Every v4 `FormaColors` slot is filled in both
 variants:
 
 | Forma slot | Gestalar semantic | Light | Dark |
 |---|---|---|---|
-| `appBackground` | `bg/canvas` | `sand/100` | `ink/950` |
-| `cardBackground` | `surface/default` | `white` | `ink/900` |
-| `primaryColor` | `brand/default` | `terracotta/600` | `terracotta/400` |
-| `primarySurface` | `surface/brand-soft` | `terracotta/50` | `terracotta/950` |
-| `primaryBorder` | `brand/soft` | `terracotta/100` | `terracotta/900` |
-| `secondaryColor` | `accent/default` | `sage/600` | `sage/400` |
-| `secondarySurface` | `surface/accent-soft` | `sage/100` | `sage/900` |
-| `accentColor` | `accent/default` | `sage/600` | `sage/400` |
-| `accentSurface` | `surface/accent-soft` | `sage/100` | `sage/900` |
-| `textPrimary` | `text/primary` | `ink/900` | `sand/100` |
-| `textMuted` | `text/secondary` | `ink/600` | `ink/300` |
-| `textHint` | `text/tertiary` | `ink/500` | `ink/400` |
-| `border` | `border/subtle` | `sand/300` | `ink/800` |
-| `borderStrong` | `border/default` | `sand/400` | `ink/700` |
-| `successColor` | `feedback/success` | `sage/600` | `sage/400` |
-| `successSurface` | `feedback/success-soft` | `sage/100` | `sage/900` |
-| `successText` | `text/accent` | `sage/700` | `sage/300` |
-| `warningColor` | `feedback/warning` | `honey/700` | `honey/300` |
-| `warningSurface` | `feedback/warning-soft` | `honey/100` | `honey/900` |
-| `warningText` | *(derived: darkened for legibility)* | `honey/900` | `honey/300` |
-| `urgencySurface` | `surface/peach-soft` | `peach/100` | `terracotta/900` |
-| `errorColor` | `feedback/error` | `berry/500` | `berry/300` |
-| `errorSurface` | `feedback/error-soft` | `berry/100` | `berry/900` |
-| `errorText` | *(derived from berry ramp)* | `berry/700` | `berry/300` |
-| `infoSurface` | `feedback/info-soft` | `sky/100` | `sky/900` |
-| `infoText` | `feedback/info` | `sky/700` | `sky/300` |
-| `primaryHover` | *(derived: midpoint default↔pressed)* | `~terracotta/650` | `~terracotta/350` |
-| `primaryPress` | `brand/pressed` | `terracotta/700` | `terracotta/300` |
-| `primarySubtle` | `brand/soft` | `terracotta/100` | `terracotta/900` |
-| `onPrimary` | `text/on-brand` | `white` | `ink/950` |
-| `surfaceElevated` | `surface/raised` | `white` | `ink/800` |
+| `bg.canvas` | `bg/canvas` | `sand/100` | `ink/950` |
+| `surface.base` | `surface/default` | `white` | `ink/900` |
+| `brand.base` | `brand/default` | `terracotta/600` | `terracotta/400` |
+| `brand.soft` | `surface/brand-soft` | `terracotta/50` | `terracotta/950` |
+| `brand.softBorder` | `brand/soft` | `terracotta/100` | `terracotta/900` |
+| `secondary.base` | `accent/default` | `sage/600` | `sage/400` |
+| `secondary.soft` | `surface/accent-soft` | `sage/100` | `sage/900` |
+| `accent.base` | `accent/default` | `sage/600` | `sage/400` |
+| `accent.soft` | `surface/accent-soft` | `sage/100` | `sage/900` |
+| `text.primary` | `text/primary` | `ink/900` | `sand/100` |
+| `text.secondary` | `text/secondary` | `ink/600` | `ink/300` |
+| `text.tertiary` | `text/tertiary` | `ink/500` | `ink/400` |
+| `border.base` | `border/subtle` | `sand/300` | `ink/800` |
+| `border.strong` | `border/default` | `sand/400` | `ink/700` |
+| `feedback.success.solid` | `feedback/success` | `sage/600` | `sage/400` |
+| `feedback.success.soft` | `feedback/success-soft` | `sage/100` | `sage/900` |
+| `feedback.success.onSoft` | `text/accent` | `sage/700` | `sage/300` |
+| `feedback.warning.solid` | `feedback/warning` | `honey/700` | `honey/300` |
+| `feedback.warning.soft` | `feedback/warning-soft` | `honey/100` | `honey/900` |
+| `feedback.warning.onSoft` | *(derived: darkened for legibility)* | `honey/900` | `honey/300` |
+| `alertBanner.urgencySurface` (component) | `surface/peach-soft` | `peach/100` | `terracotta/900` |
+| `feedback.danger.solid` | `feedback/error` | `berry/500` | `berry/300` |
+| `feedback.danger.soft` | `feedback/error-soft` | `berry/100` | `berry/900` |
+| `feedback.danger.onSoft` | *(derived from berry ramp)* | `berry/700` | `berry/300` |
+| `feedback.info.soft` | `feedback/info-soft` | `sky/100` | `sky/900` |
+| `feedback.info.onSoft` | `feedback/info` | `sky/700` | `sky/300` |
+| `brand.hover` | *(derived: midpoint default↔pressed)* | `~terracotta/650` | `~terracotta/350` |
+| `brand.pressed` | `brand/pressed` | `terracotta/700` | `terracotta/300` |
+| `brand.subtle` | `brand/soft` | `terracotta/100` | `terracotta/900` |
+| `text.onBrand` | `text/on-brand` | `white` | `ink/950` |
+| `surface.raised` | `surface/raised` | `white` | `ink/800` |
 
 ### Judgement calls
 
@@ -78,9 +78,9 @@ variants:
   `border/subtle` and the emphasised border to `border/default`; `border/strong` (`ink/400`)
   and `border/focus` are exposed through `GestalarThemeExtension` (`borderStrong`,
   `borderFocus`).
-- **`urgencySurface` ← `surface/peach-soft`.** Gestalar has no "urgency" token; the warm
-  peach surface reads as *attention, not error*, so it fills this slot instead of reusing
-  `feedback/error-soft`.
+- **`alertBanner.urgencySurface` ← `surface/peach-soft` (component token).** Gestalar has
+  no "urgency" semantic token; the warm peach surface reads as *attention, not error*, so
+  it overrides this per-mode colour component token instead of reusing `feedback/error-soft`.
 - **`warningText` derived (darkened).** Gestalar defines no explicit warning-foreground
   token. The fill (`feedback/warning` = `honey/700`) gives only 4.29:1 on `honey/100`, which
   fails small-text AA at the 11px FormaBadge renders. Light `warningText` is therefore the
@@ -109,7 +109,7 @@ exposes them as its own `ThemeExtension` (with `copyWith`/`lerp`):
 | `surfaceSunken` | `surface/sunken` | `sand/200` | `ink/950` |
 | `textBrand` | `text/brand` | `terracotta/700` | `terracotta/300` |
 | `textDisabled` | `text/disabled` | `ink/300` | `ink/600` |
-| `borderStrong` | `border/strong` | `ink/400` | `ink/400` |
+| `border.strong` | `border/strong` | `ink/400` | `ink/400` |
 | `borderFocus` | `border/focus` | `terracotta/500` | `terracotta/300` |
 | `iconDefault` | `icon/default` | `ink/700` | `ink/200` |
 | `iconMuted` | `icon/muted` | `ink/400` | `ink/500` |
@@ -118,7 +118,7 @@ exposes them as its own `ThemeExtension` (with `copyWith`/`lerp`):
 | `motionInstant/Fast/Base/Slow/Celebrate` | motion durations | 120 / 200 / 320 / 480 / 1200 ms | same |
 | `listStagger` | list stagger | 40 ms | same |
 
-## Typography (Gestalar style → `FormaTypographyExtension` slot)
+## Typography (Gestalar style → `FormaTypeScale` role)
 
 Both fonts are OFL and **bundled with the package** as variable `.ttf` files under `fonts/`
 (declared in `pubspec.yaml`, referenced with `package: 'forma_theme_gestalar'`). Nothing is
@@ -174,22 +174,23 @@ Representative ratios (foreground text token on its surface), worst case per tok
 
 | Text token | On surface | Light | Dark |
 |---|---|---|---|
-| `textPrimary` | canvas / card | 14.3 / 15.4 | 16.8 / 14.3 |
-| `textMuted` | card / raised | 7.8 | 6.7 / 5.8 |
-| `textHint` | canvas / card / raised | 5.1 / 5.4 / 5.4 | 5.1 / **4.32** / **3.76** |
-| `successText` | `success-soft` | 5.43 | 6.19 |
-| `warningText` | `warning-soft` | 10.19 | 7.63 |
-| `errorText` | `error-soft` | 6.67 | 6.83 |
-| `infoText` | `info-soft` | 5.61 | 7.26 |
+| `text.primary` | canvas / card | 14.3 / 15.4 | 16.8 / 14.3 |
+| `text.secondary` | card / raised | 7.8 | 6.7 / 5.8 |
+| `text.tertiary` | canvas / card / raised | 5.1 / 5.4 / 5.4 | 5.1 / **4.32** / **3.76** |
+| `feedback.success.onSoft` | `success-soft` | 5.43 | 6.19 |
+| `feedback.warning.onSoft` | `warning-soft` | 10.19 | 7.63 |
+| `feedback.danger.onSoft` | `error-soft` | 6.67 | 6.83 |
+| `feedback.info.onSoft` | `info-soft` | 5.61 | 7.26 |
 | `textBrand` | `brand-soft` | 6.58 | 8.29 |
-| `onPrimary` | `brand/default` | 5.17 | 6.50 |
+| `text.onBrand` | `brand/default` | 5.17 | 6.50 |
 
 **Exception (documented, enforced).** Dark `textHint` (`text/tertiary`, `ink/400`) is a
 low-emphasis hint/tertiary colour: **4.32:1** on `surface/default` & `bg/subtle` (`ink/900`)
 and **3.76:1** on `surface/raised` (`ink/800`) — above the 3:1 UI/large-text floor but below
 small-text AA. This token is **not** WCAG-exempt (placeholder text is *not* exempt under
 WCAG); it is an accepted design floor. Reserve it for non-essential hints, and use
-`textMuted` (`ink/300`) or `textPrimary` for anything the user must read on a dark surface.
+`text.secondary` (`ink/300`) or `text.primary` for anything the user must read on a dark
+surface.
 
 ### Accent / fill colours — not for small text
 
@@ -205,6 +206,8 @@ For text on a soft surface use the matching *text* token instead:
 | `errorColor` `berry/500` | `error-soft` `berry/100` | 3.75 | `errorText` (`berry/700`) |
 | *(dark)* `roleGestante` `terracotta/400` | `role/gestante-soft` `terracotta/900` | 4.49 | `textBrand` (`terracotta/300`) |
 
-Soft-surface text pairings: `brand-soft` → `textBrand`; `accent-soft`/`success-soft` →
-`successText`; `warning-soft` → `warningText`; `error-soft` → `errorText`; `info-soft` →
-`infoText`; neutral `bg/subtle` & `surface/sunken` → `textPrimary`/`textMuted`.
+Soft-surface text pairings: `brand.soft` → `textBrand` (brand token);
+`accent.soft`/`feedback.success.soft` → `feedback.success.onSoft`;
+`feedback.warning.soft` → `feedback.warning.onSoft`; `feedback.danger.soft` →
+`feedback.danger.onSoft`; `feedback.info.soft` → `feedback.info.onSoft`; neutral
+`bg.subtle` & `surface.sunken` → `text.primary`/`text.secondary`.

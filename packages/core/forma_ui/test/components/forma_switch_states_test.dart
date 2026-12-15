@@ -8,7 +8,7 @@ import '../test_theme.dart';
 /// and the off-track `border.strong` slots are not obvious by name, and the
 /// goldens only capture one resting state per story.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   Color trackColor(WidgetTester tester) {
     final track = tester.widget<AnimatedContainer>(

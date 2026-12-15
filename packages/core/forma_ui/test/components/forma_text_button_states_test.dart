@@ -7,7 +7,7 @@ import '../test_theme.dart';
 /// Pins the per-variant and disabled label colour reads of [FormaTextButton].
 /// The disabled colour (`text.tertiary`) is a state the goldens do not render.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   Color? labelColor(WidgetTester tester, String label) =>
       tester.widget<Text>(find.text(label)).style?.color;

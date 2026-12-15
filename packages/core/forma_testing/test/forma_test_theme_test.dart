@@ -49,7 +49,7 @@ Map<String, Color> _v4ColourSlots(FormaColors c) => <String, Color>{
 
 void main() {
   group('FormaTestTheme.data', () {
-    testWidgets('registers the three Forma theme extensions', (tester) async {
+    testWidgets('registers the v4 FormaThemeData', (tester) async {
       late BuildContext captured;
       await tester.pumpWidget(
         wrapWithTestTheme(
@@ -62,17 +62,15 @@ void main() {
         ),
       );
 
-      final theme = Theme.of(captured);
-      expect(
-        theme.extension<FormaThemeExtension>(),
-        same(FormaTestTheme.colors),
-      );
-      expect(theme.extension<FormaTypographyExtension>(), isNotNull);
-      // Mobile shape by default: no desktop shape extension registered.
-      expect(theme.extension<FormaShapeExtension>(), isNull);
+      final forma = Theme.of(captured).extension<FormaThemeData>()!;
+      expect(forma.colors, same(FormaTestTheme.v4Colors));
+      expect(forma.typography, same(FormaTestTheme.v4Typography));
+      // Mobile (comfortable) shape by default.
+      expect(forma.density.mode, FormaDensityMode.comfortable);
+      expect(forma.shape.button, FormaRadius.button);
     });
 
-    testWidgets('desktop wrap registers the desktop shape extension', (
+    testWidgets('desktop wrap carries the compact shape/density', (
       tester,
     ) async {
       late BuildContext captured;
@@ -88,18 +86,22 @@ void main() {
         ),
       );
 
-      expect(
-        Theme.of(captured).extension<FormaShapeExtension>(),
-        same(FormaShapeExtension.desktop),
-      );
+      final forma = Theme.of(captured).extension<FormaThemeData>()!;
+      expect(forma.density.mode, FormaDensityMode.compact);
+      expect(forma.shape.button, 8);
     });
 
-    test('data(shape:) adds the shape extension only when supplied', () {
-      expect(FormaTestTheme.data().extension<FormaShapeExtension>(), isNull);
+    test('data(desktop:) selects the mobile or desktop shape/density', () {
       expect(
-        FormaTestTheme.data(shape: FormaShapeExtension.desktop)
-            .extension<FormaShapeExtension>(),
-        same(FormaShapeExtension.desktop),
+        FormaTestTheme.data().extension<FormaThemeData>()!.density.mode,
+        FormaDensityMode.comfortable,
+      );
+      expect(
+        FormaTestTheme.data(desktop: true)
+            .extension<FormaThemeData>()!
+            .density
+            .mode,
+        FormaDensityMode.compact,
       );
     });
   });

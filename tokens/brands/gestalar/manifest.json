@@ -13,12 +13,7 @@
     "class": "GestalarSemanticColors",
     "target": "lib/theme/gestalar_semantic_colors",
     "classModifier": "abstract final class",
-    "legacy": {
-      "class": "GestalarLegacyColors",
-      "target": "lib/theme/gestalar_legacy_colors",
-      "classModifier": "abstract final class"
-    },
-    "modes": [
+"modes": [
       {
         "name": "light",
         "member": "light",
@@ -51,6 +46,7 @@
     "classModifier": "abstract final class"
   },
   "components": {
+    "source": "components.json",
     "class": "GestalarComponents",
     "target": "lib/theme/gestalar_components",
     "classModifier": "abstract final class"

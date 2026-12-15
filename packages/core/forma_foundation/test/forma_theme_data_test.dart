@@ -60,9 +60,22 @@ FormaTypeScale _scale(TextStyle style) {
   );
 }
 
-/// The mobile shape/density, shared by the fixtures below.
-final _shape = FormaShape.fromLegacy(FormaShapeExtension.mobile);
-final _density = FormaDensity.fromLegacy(FormaShapeExtension.mobile);
+/// The roomy shape/density, shared by the fixtures below.
+const _shape = FormaShape(
+  button: 16,
+  input: 12,
+  card: 16,
+  chip: 999,
+  dialog: 24,
+);
+const _density = FormaDensity(
+  mode: FormaDensityMode.comfortable,
+  buttonHeight: 56,
+  buttonHeightSm: 44,
+  inputHeight: 56,
+  minTouchTarget: 48,
+  fullWidthButtons: true,
+);
 
 /// Elevation/motion have no legacy contract, so the fixtures use the generated
 /// core defaults.
@@ -72,7 +85,9 @@ const FormaMotion _motion = FormaEffectsDefaults.motion;
 
 /// Component tokens have no legacy contract, so the fixtures use the generated
 /// core defaults.
-const FormaComponents _components = FormaComponentDefaults.components;
+final FormaComponents _components = FormaComponentDefaults.resolve(
+  _uniform(const Color(0xFF000000)),
+);
 
 void main() {
   const black = Color(0xFF000000);
@@ -85,8 +100,21 @@ void main() {
         'density, elevation and motion', () {
       // b differs from a on every field, including shape/density/elevation/
       // motion, so a lerp that ignored any field would fail the asserts.
-      final shapeB = FormaShape.fromLegacy(FormaShapeExtension.desktop);
-      final densityB = FormaDensity.fromLegacy(FormaShapeExtension.desktop);
+      const shapeB = FormaShape(
+        button: 8,
+        input: 8,
+        card: 12,
+        chip: 999,
+        dialog: 14,
+      );
+      const densityB = FormaDensity(
+        mode: FormaDensityMode.compact,
+        buttonHeight: 38,
+        buttonHeightSm: 32,
+        inputHeight: 38,
+        minTouchTarget: 32,
+        fullWidthButtons: false,
+      );
       final elevationB = _elevation.copyWith(
         level1: const <BoxShadow>[BoxShadow(blurRadius: 99)],
       );

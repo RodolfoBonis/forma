@@ -43,12 +43,7 @@ class FormaAlertBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final forma = context.forma;
-    // The `urgency` variant reads `urgencySurface`, a domain-specific legacy
-    // slot with no v4 equivalent (marked `legacyOnly` in the contract). Every
-    // other colour comes from the v4 `FormaColors`; this one slot keeps the
-    // legacy extension until it is retired in v5.
-    final legacy = Theme.of(context).extension<FormaThemeExtension>()!;
-    final colors = _resolveColors(forma.colors, legacy);
+    final colors = _resolveColors(forma);
 
     return Semantics(
       label: message,
@@ -75,7 +70,8 @@ class FormaAlertBanner extends StatelessWidget {
     );
   }
 
-  _AlertColors _resolveColors(FormaColors colors, FormaThemeExtension legacy) {
+  _AlertColors _resolveColors(FormaThemeData forma) {
+    final colors = forma.colors;
     return switch (variant) {
       FormaAlertVariant.success => _AlertColors(
         background: colors.feedback.success.soft,
@@ -97,8 +93,12 @@ class FormaAlertBanner extends StatelessWidget {
         border: colors.feedback.info.onSoft.withValues(alpha: 0.3),
         text: colors.feedback.info.onSoft,
       ),
+      // The `urgency` variant reads its domain-specific surface from the
+      // component-token tier (`context.forma.components.alertBanner`), which
+      // resolves per brand mode — the core default aliases the danger soft
+      // surface and a brand may override it.
       FormaAlertVariant.urgency => _AlertColors(
-        background: legacy.urgencySurface,
+        background: forma.components.alertBanner.urgencySurface,
         border: colors.feedback.warning.solid.withValues(alpha: 0.5),
         text: colors.feedback.warning.onSoft,
       ),

@@ -2,7 +2,6 @@ import 'package:forma_foundation/forma_foundation.dart';
 
 import 'package:forma_theme_gestalar/theme/gestalar_components.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_effects.g.dart';
-import 'package:forma_theme_gestalar/theme/gestalar_legacy_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_semantic_colors.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_shape.g.dart';
 import 'package:forma_theme_gestalar/theme/gestalar_theme_extension.dart';
@@ -32,30 +31,9 @@ import 'package:material_ui/material_ui.dart';
 /// a [GestalarThemeExtension] carrying the Gestalar-only tokens (couple roles,
 /// public tone, peach surface, brand text, focus border, elevations, motion).
 ///
-/// The legacy Forma colour mappings come from the generated
-/// [GestalarLegacyColors]; the v4 [FormaColors] contract (read via
-/// `context.forma.colors`) comes from [GestalarSemanticColors]. Source of
-/// truth for both: `tokens/`.
+/// The v4 [FormaColors] contract (read via `context.forma.colors`) comes from
+/// [GestalarSemanticColors]. Source of truth: `tokens/`.
 abstract final class GestalarTheme {
-  /// Gestalar shape/density — mobile, touch-first, on the Gestalar radius
-  /// scale (buttons 16, inputs 12, cards 16, pills 999, sheets/dialogs 24)
-  /// with a 44pt minimum touch target per the spec.
-  static final FormaShapeExtension shape = GestalarShape.shape.toLegacy(
-    GestalarShape.density,
-  );
-
-  /// Semantic Forma colours for the light variant (legacy contract).
-  ///
-  /// `final` (not `const`) because `primaryHover` is a derived interaction
-  /// step computed with [Color.lerp] in the generated mapping.
-  static final FormaThemeExtension lightColors = GestalarLegacyColors.light;
-
-  /// Semantic Forma colours for the dark variant (legacy contract).
-  ///
-  /// `final` (not `const`) because `primaryHover` is a derived interaction
-  /// step computed with [Color.lerp] in the generated mapping.
-  static final FormaThemeExtension darkColors = GestalarLegacyColors.dark;
-
   /// Gestalar-only tokens for the light variant.
   static const GestalarThemeExtension lightTokens = GestalarThemeExtension(
     roleGestante: GestalarColors.terracotta500, // role/gestante
@@ -103,23 +81,14 @@ abstract final class GestalarTheme {
   );
 
   /// Gestalar light theme.
-  static ThemeData get light => _build(
-    lightColors,
-    GestalarSemanticColors.light,
-    lightTokens,
-    Brightness.light,
-  );
+  static ThemeData get light =>
+      _build(GestalarSemanticColors.light, lightTokens, Brightness.light);
 
   /// Gestalar dark theme (warm dark brown).
-  static ThemeData get dark => _build(
-    darkColors,
-    GestalarSemanticColors.dark,
-    darkTokens,
-    Brightness.dark,
-  );
+  static ThemeData get dark =>
+      _build(GestalarSemanticColors.dark, darkTokens, Brightness.dark);
 
   static ThemeData _build(
-    FormaThemeExtension legacy,
     FormaColors colors,
     GestalarThemeExtension tokens,
     Brightness brightness,
@@ -131,12 +100,14 @@ abstract final class GestalarTheme {
       density: GestalarShape.density,
       elevation: GestalarEffects.elevation,
       motion: GestalarEffects.motion,
-      components: GestalarComponents.components,
+      components: brightness == Brightness.light
+          ? GestalarComponents.light
+          : GestalarComponents.dark,
     ).toThemeData(
-      legacyColors: legacy,
-      // Gestalar seeds the base scheme from its own primary, as it did before
-      // the engine; the mapped scheme then overrides the brand/surface slots.
-      seedColor: legacy.primaryColor,
+      // Gestalar seeds the base scheme from its own brand base, as it did
+      // before the engine; the mapped scheme then overrides the brand/surface
+      // slots.
+      seedColor: colors.brand.base,
       brightness: brightness,
       brandExtensions: <ThemeExtension<dynamic>>[tokens],
       spec: const FormaMaterialSpec(

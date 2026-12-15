@@ -8,7 +8,7 @@ import '../test_theme.dart';
 /// default knob (so most variants never render in a golden). Table-driven over
 /// the full variant set of each component.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   BoxDecoration decorationOf(WidgetTester tester, Type ancestor) {
     final container = tester.widget<Container>(
@@ -47,10 +47,11 @@ void main() {
         colors.feedback.info.soft,
         colors.feedback.info.onSoft,
       ),
-      // urgency keeps the legacy-only `urgencySurface` background.
+      // urgency reads its surface from the component-token tier; the fake
+      // theme inherits the core default, which aliases feedback.danger.soft.
       (
         FormaAlertVariant.urgency,
-        FormaTestTheme.colors.urgencySurface,
+        colors.feedback.danger.soft,
         colors.feedback.warning.onSoft,
       ),
     ];

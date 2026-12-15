@@ -13,12 +13,7 @@
     "class": "PfSemanticColors",
     "target": "lib/theme/pf_semantic_colors",
     "classModifier": "abstract final class",
-    "legacy": {
-      "class": "PfLegacyColors",
-      "target": "lib/theme/pf_legacy_colors",
-      "classModifier": "abstract final class"
-    },
-    "modes": [
+"modes": [
       {
         "name": "light",
         "member": "light",
@@ -45,6 +40,7 @@
     "classModifier": "abstract final class"
   },
   "components": {
+    "source": "components.json",
     "class": "PfComponents",
     "target": "lib/theme/pf_components",
     "classModifier": "abstract final class"

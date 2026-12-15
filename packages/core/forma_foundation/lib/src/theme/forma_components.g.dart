@@ -156,6 +156,48 @@ final class FormaModeToggleTokens {
       Object.hashAll(<Object?>[labelWeight, selectedLabelWeight]);
 }
 
+/// Component tokens for the alert banner (`FormaAlertBanner`).
+///
+/// Constructed by brand packages and the generated FormaComponentDefaults.
+/// Adding a component or a slot is a minor-version change that requires every
+/// direct constructor call to pass it, so prefer starting from a brand holder
+/// (or the component tokens from a theme) and using [copyWith] over calling the
+/// constructor directly.
+@immutable
+final class FormaAlertBannerTokens {
+  /// Creates a [FormaAlertBannerTokens].
+  const new({required this.urgencySurface});
+
+  /// Linearly interpolates between [a] and [b] by [t].
+  factory lerp(FormaAlertBannerTokens a, FormaAlertBannerTokens b, double t) {
+    return FormaAlertBannerTokens(
+      urgencySurface: Color.lerp(a.urgencySurface, b.urgencySurface, t)!,
+    );
+  }
+
+  /// The background of the alert banner's `urgency` variant. A domain-specific
+  /// colour with no semantic equivalent; the core default aliases the danger
+  /// soft feedback surface, and a brand may override it per mode.
+  final Color urgencySurface;
+
+  /// Returns a copy with the given slots replaced.
+  FormaAlertBannerTokens copyWith({Color? urgencySurface}) {
+    return FormaAlertBannerTokens(
+      urgencySurface: urgencySurface ?? this.urgencySurface,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is FormaAlertBannerTokens &&
+        other.urgencySurface == urgencySurface;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(<Object?>[urgencySurface]);
+}
+
 /// The Forma v4 component-token contract.
 ///
 /// Per-component design decisions a component reads from the theme instead of
@@ -176,6 +218,7 @@ final class FormaComponents {
     required this.badge,
     required this.avatar,
     required this.modeToggle,
+    required this.alertBanner,
   });
 
   /// Linearly interpolates between [a] and [b] by [t].
@@ -184,6 +227,7 @@ final class FormaComponents {
       badge: FormaBadgeTokens.lerp(a.badge, b.badge, t),
       avatar: FormaAvatarTokens.lerp(a.avatar, b.avatar, t),
       modeToggle: FormaModeToggleTokens.lerp(a.modeToggle, b.modeToggle, t),
+      alertBanner: FormaAlertBannerTokens.lerp(a.alertBanner, b.alertBanner, t),
     );
   }
 
@@ -196,16 +240,21 @@ final class FormaComponents {
   /// Component tokens for the two-option segmented toggle (`FormaModeToggle`).
   final FormaModeToggleTokens modeToggle;
 
+  /// Component tokens for the alert banner (`FormaAlertBanner`).
+  final FormaAlertBannerTokens alertBanner;
+
   /// Returns a copy with the given components replaced.
   FormaComponents copyWith({
     FormaBadgeTokens? badge,
     FormaAvatarTokens? avatar,
     FormaModeToggleTokens? modeToggle,
+    FormaAlertBannerTokens? alertBanner,
   }) {
     return FormaComponents(
       badge: badge ?? this.badge,
       avatar: avatar ?? this.avatar,
       modeToggle: modeToggle ?? this.modeToggle,
+      alertBanner: alertBanner ?? this.alertBanner,
     );
   }
 
@@ -215,9 +264,11 @@ final class FormaComponents {
     return other is FormaComponents &&
         other.badge == badge &&
         other.avatar == avatar &&
-        other.modeToggle == modeToggle;
+        other.modeToggle == modeToggle &&
+        other.alertBanner == alertBanner;
   }
 
   @override
-  int get hashCode => Object.hashAll(<Object?>[badge, avatar, modeToggle]);
+  int get hashCode =>
+      Object.hashAll(<Object?>[badge, avatar, modeToggle, alertBanner]);
 }

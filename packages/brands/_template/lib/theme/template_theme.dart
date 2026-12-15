@@ -7,58 +7,149 @@ import 'package:material_ui/material_ui.dart';
 /// Replace [TemplateColors] values with your brand palette. A real brand
 /// authors its tokens under `tokens/` and uses the generated holders
 /// (`<Prefix>SemanticColors`, `<Prefix>TypeScale`, …); this skeleton has no
-/// token pipeline yet, so it derives the v4 contracts from a hand-written
-/// legacy [FormaThemeExtension] and the shared defaults, then runs them
-/// through the shared theme engine (`FormaThemeData.toThemeData`).
+/// token pipeline yet, so it hand-assembles the v4 contracts ([FormaColors],
+/// [FormaTypeScale], [FormaShape], [FormaDensity]) and runs them through the
+/// shared theme engine (`FormaThemeData.toThemeData`).
 class TemplateTheme {
   /// Light theme using placeholder Material colors.
-  static ThemeData get light {
-    const legacy = FormaThemeExtension(
-      appBackground: TemplateColors.neutral50,
-      cardBackground: TemplateColors.white,
-      primaryColor: TemplateColors.primary700,
-      primarySurface: TemplateColors.primary50,
-      primaryBorder: TemplateColors.primary200,
-      secondaryColor: TemplateColors.secondary500,
-      secondarySurface: TemplateColors.secondary50,
-      accentColor: TemplateColors.accent500,
-      accentSurface: TemplateColors.accent50,
-      textPrimary: TemplateColors.neutral900,
-      textMuted: TemplateColors.neutral600,
-      textHint: TemplateColors.neutral400,
-      border: TemplateColors.neutral200,
-      borderStrong: TemplateColors.neutral400,
-      successColor: TemplateColors.success,
-      successSurface: TemplateColors.successSurface,
-      successText: TemplateColors.successText,
-      warningColor: TemplateColors.warning,
-      warningSurface: TemplateColors.warningSurface,
-      warningText: TemplateColors.warningText,
-      urgencySurface: TemplateColors.urgencySurface,
-      errorColor: TemplateColors.error,
-      errorSurface: TemplateColors.errorSurface,
-      errorText: TemplateColors.errorText,
-      infoSurface: TemplateColors.infoSurface,
-      infoText: TemplateColors.infoText,
-    );
+  static ThemeData get light => FormaThemeData(
+    colors: _colors,
+    typography: _typography,
+    shape: _shape,
+    density: _density,
+    elevation: FormaEffectsDefaults.elevation,
+    motion: FormaEffectsDefaults.motion,
+    // The component tokens resolve against the theme's colours (the core
+    // `alertBanner.urgencySurface` default aliases `feedback.danger.soft`).
+    components: FormaComponentDefaults.resolve(_colors),
+  ).toThemeData(seedColor: TemplateColors.primary700);
 
-    // The fully-resolved family of the font bundled in this package. A font
-    // declared under `flutter: fonts:` registers as
-    // `packages/<package>/<family>`, so a bare `'Inter'` would fall back to the
-    // platform font. The new:theme script rewrites `template` to the new
-    // slug, so this points at the new package's bundled Inter.
-    final typography = FormaTypographyExtension.fromFont(
-      'packages/forma_theme_template/Inter',
-    );
+  /// The v4 semantic colours, authored directly from the placeholder palette.
+  static const FormaColors _colors = FormaColors(
+    bg: FormaBgColors(
+      canvas: TemplateColors.neutral50,
+      subtle: TemplateColors.neutral50,
+    ),
+    surface: FormaSurfaceColors(
+      base: TemplateColors.white,
+      raised: TemplateColors.white,
+      sunken: TemplateColors.neutral50,
+    ),
+    text: FormaTextColors(
+      primary: TemplateColors.neutral900,
+      secondary: TemplateColors.neutral600,
+      tertiary: TemplateColors.neutral400,
+      disabled: TemplateColors.neutral400,
+      brand: TemplateColors.primary700,
+      onBrand: TemplateColors.white,
+    ),
+    border: FormaBorderColors(
+      subtle: TemplateColors.neutral200,
+      base: TemplateColors.neutral200,
+      strong: TemplateColors.neutral400,
+      focus: TemplateColors.primary700,
+    ),
+    icon: FormaIconColors(
+      base: TemplateColors.neutral900,
+      muted: TemplateColors.neutral400,
+      onBrand: TemplateColors.white,
+    ),
+    brand: FormaBrandColors(
+      base: TemplateColors.primary700,
+      hover: TemplateColors.primary700,
+      pressed: TemplateColors.primary700,
+      soft: TemplateColors.primary50,
+      softBorder: TemplateColors.primary200,
+      subtle: TemplateColors.primary50,
+    ),
+    secondary: FormaSecondaryColors(
+      base: TemplateColors.secondary500,
+      soft: TemplateColors.secondary50,
+    ),
+    accent: FormaAccentColors(
+      base: TemplateColors.accent500,
+      soft: TemplateColors.accent50,
+    ),
+    feedback: FormaFeedbackColors(
+      success: FormaFeedbackTone(
+        solid: TemplateColors.success,
+        soft: TemplateColors.successSurface,
+        onSoft: TemplateColors.successText,
+      ),
+      warning: FormaFeedbackTone(
+        solid: TemplateColors.warning,
+        soft: TemplateColors.warningSurface,
+        onSoft: TemplateColors.warningText,
+      ),
+      danger: FormaFeedbackTone(
+        solid: TemplateColors.error,
+        soft: TemplateColors.errorSurface,
+        onSoft: TemplateColors.errorText,
+      ),
+      info: FormaFeedbackTone(
+        solid: TemplateColors.infoText,
+        soft: TemplateColors.infoSurface,
+        onSoft: TemplateColors.infoText,
+      ),
+    ),
+  );
 
-    return FormaThemeData(
-      colors: FormaColors.fromLegacy(legacy),
-      typography: FormaTypeScale.fromLegacy(typography),
-      shape: FormaShape.fromLegacy(FormaShapeExtension.mobile),
-      density: FormaDensity.fromLegacy(FormaShapeExtension.mobile),
-      elevation: FormaEffectsDefaults.elevation,
-      motion: FormaEffectsDefaults.motion,
-      components: FormaComponentDefaults.components,
-    ).toThemeData(legacyColors: legacy, seedColor: TemplateColors.primary700);
-  }
+  /// The fully-resolved family of the font bundled in this package. A font
+  /// declared under `flutter: fonts:` registers as
+  /// `packages/<package>/<family>`, so a bare `'Inter'` would fall back to the
+  /// platform font. The new:theme script rewrites `template` to the new slug,
+  /// so this points at the new package's bundled Inter.
+  static const String _fontFamily = 'packages/forma_theme_template/Inter';
+
+  static TextStyle _style(
+    double size,
+    FontWeight weight, {
+    double? letterSpacing,
+  }) => TextStyle(
+    fontFamily: _fontFamily,
+    fontSize: size,
+    fontWeight: weight,
+    letterSpacing: letterSpacing,
+  );
+
+  /// The template type scale — plain Inter at the Forma role sizes/weights.
+  static final FormaTypeScale _typography = FormaTypeScale(
+    display: _style(52, FontWeight.w700),
+    headingXl: _style(34, FontWeight.w700),
+    headingLg: _style(26, FontWeight.w700),
+    headingMd: _style(22, FontWeight.w700),
+    headingSm: _style(20, FontWeight.w700),
+    titleLg: _style(18, FontWeight.w700),
+    titleMd: _style(16, FontWeight.w700),
+    titleSm: _style(15, FontWeight.w600),
+    bodyLg: _style(16, FontWeight.w400),
+    bodyMd: _style(14, FontWeight.w400),
+    bodyMdStrong: _style(14, FontWeight.w500),
+    bodySm: _style(13, FontWeight.w400),
+    bodySmStrong: _style(13, FontWeight.w600),
+    caption: _style(12, FontWeight.w400),
+    captionStrong: _style(12, FontWeight.w500),
+    overline: _style(10, FontWeight.w500, letterSpacing: 0.8),
+    navLabel: _style(10, FontWeight.w400),
+    navLabelStrong: _style(10, FontWeight.w600),
+  );
+
+  /// The template shape — the touch-first Forma radius scale.
+  static const FormaShape _shape = FormaShape(
+    button: FormaRadius.button,
+    input: FormaRadius.input,
+    card: FormaRadius.card,
+    chip: FormaRadius.chip,
+    dialog: FormaRadius.cardLg,
+  );
+
+  /// The template density — touch-first, roomy controls.
+  static const FormaDensity _density = FormaDensity(
+    mode: FormaDensityMode.comfortable,
+    buttonHeight: 56,
+    buttonHeightSm: 44,
+    inputHeight: 56,
+    minTouchTarget: 48,
+    fullWidthButtons: true,
+  );
 }

@@ -1,66 +1,27 @@
 /// The Forma v4 typography contract: the `FormaTypeScale` roles every brand
-/// fills, each role's dartdoc, and the legacy `FormaTypographyExtension` slot
-/// it replaces. The contract drives both the generated `FormaTypeScale` class
-/// (in `forma_foundation`) and the `fromLegacy`/`toLegacy` bridge to the legacy
-/// extension, so a role is defined once.
+/// fills and each role's dartdoc. The contract drives the generated
+/// `FormaTypeScale` class (in `forma_foundation`), so a role is defined once.
 library;
 
 import 'package:forma_tokens/src/model.dart';
 import 'package:forma_tokens/src/names.dart';
 
-/// The canonical set of `FormaTypographyExtension` slots the role mapping must
-/// cover exactly (18 slots, one per legacy field). A mapping that misses one,
-/// or names a slot that is not a real legacy field, fails the build.
-const canonicalTypographySlots = <String>{
-  'displayHero',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'title18',
-  'title16',
-  'title15',
-  'body16',
-  'body14',
-  'body14Medium',
-  'body13',
-  'body13Bold',
-  'caption12',
-  'caption12Med',
-  'overline10',
-  'nav10',
-  'nav10Bold',
-};
-
 /// Role names that are valid identifiers but collide with a member every
 /// generated `FormaTypeScale` (and its brand holder) already declares, so a
 /// role of that name would not compile. `validateMemberName` already rejects
 /// reserved words, `Object` members (`hashCode`, `toString`, …) and the
-/// emitted type names (`Color`, `FormaThemeExtension`, …); these are the extra
-/// names the generated type scale introduces.
-const _reservedRoleNames = <String>{
-  'copyWith',
-  'fromLegacy',
-  'toLegacy',
-  'lerp',
-  'TextStyle',
-};
+/// emitted type names (`Color`, …); these are the extra names the generated
+/// type scale introduces.
+const _reservedRoleNames = <String>{'copyWith', 'lerp', 'TextStyle'};
 
-/// One typography role: a `TextStyle` field on `FormaTypeScale`, its dartdoc,
-/// and the legacy slot it maps to.
+/// One typography role: a `TextStyle` field on `FormaTypeScale`, and its
+/// dartdoc.
 class TypeRole {
   /// Creates a [TypeRole].
-  const new({
-    required this.name,
-    required this.legacy,
-    required this.description,
-  });
+  const new({required this.name, required this.description});
 
   /// The role (the `FormaTypeScale` field name, e.g. `bodyMd`).
   final String name;
-
-  /// The legacy `FormaTypographyExtension` slot this role maps to one-to-one.
-  final String legacy;
 
   /// One-line description, emitted as dartdoc.
   final String description;
@@ -114,13 +75,11 @@ class TypographyContract {
     }
     final roles = <TypeRole>[];
     final seenNames = <String>{};
-    final mappedBy = <String, String>{};
     for (final raw in rolesRaw) {
       if (raw is! Map<String, Object?>) {
         throw TokenError('typography role must be an object', file: file);
       }
       final name = _requiredString(raw, 'name', file: file, in_: 'role');
-      final legacy = _requiredString(raw, 'legacy', file: file, in_: 'role');
       final description = _requiredString(
         raw,
         'description',
@@ -133,38 +92,20 @@ class TypographyContract {
       if (_reservedRoleNames.contains(name)) {
         throw TokenError(
           'typography role "$name" collides with a member every generated '
-          'FormaTypeScale declares (copyWith, lerp, fromLegacy, toLegacy) or '
-          'with the TextStyle type; rename the role',
+          'FormaTypeScale declares (copyWith, lerp) or with the TextStyle '
+          'type; rename the role',
           file: file,
         );
       }
       if (!seenNames.add(name)) {
         throw TokenError('duplicate typography role "$name"', file: file);
       }
-      if (!canonicalTypographySlots.contains(legacy)) {
-        throw TokenError(
-          'typography role "$name" maps to legacy slot "$legacy", which is not '
-          'a FormaTypographyExtension field',
-          file: file,
-        );
-      }
-      final existing = mappedBy[legacy];
-      if (existing != null) {
-        throw TokenError(
-          'typography roles "$existing" and "$name" both map to the legacy '
-          'slot "$legacy"; the mapping must be one-to-one',
-          file: file,
-        );
-      }
-      mappedBy[legacy] = name;
-      roles.add(TypeRole(name: name, legacy: legacy, description: description));
+      roles.add(TypeRole(name: name, description: description));
     }
 
-    final missing = canonicalTypographySlots.difference(mappedBy.keys.toSet());
-    if (missing.isNotEmpty) {
+    if (roles.isEmpty) {
       throw TokenError(
-        'typography mapping is not total: no role maps to legacy slot(s) '
-        '${missing.join(', ')}',
+        'typography contract "roles" must not be empty',
         file: file,
       );
     }

@@ -8,7 +8,7 @@ import '../test_theme.dart';
 /// error label. The error path (danger border + danger label) is never shown
 /// by the goldens, which capture the default, resting field only.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   const options = <FormaSelectOption<int>>[
     FormaSelectOption<int>(value: 1, label: 'Um'),

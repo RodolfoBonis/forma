@@ -78,8 +78,8 @@ MaterialApp(
 | `success` / `successSurface` | `#1A6B4A` / `#D4EDDA` | Success states |
 | `warning` / `warningSurface` | `#E8B84B` / `#FFF3CC` | Warning states |
 | `error` / `errorSurface` | `#C0392B` / `#FDDEDE` | Error states |
-| `infoSurface` | `#ECEAF9` | Informational states |
-| `urgencySurface` | `#FFF8E8` | High-priority items |
+| `feedback.info.soft` | `#ECEAF9` | Informational states |
+| `alertBanner.urgencySurface` (component) | `#FFF8E8` | High-priority items |
 
 ### Brand
 
@@ -112,28 +112,28 @@ FormaPersonChip(
 
 ## Theme Mapping
 
-`PlantaoFacilTheme.light` maps `PfColors` to the 26 `FormaThemeExtension` slots:
+`PlantaoFacilTheme.light` maps `PfColors` onto the v4 `FormaColors` contract:
 
 | Slot | Color |
 |------|-------|
-| `appBackground` | `neutral50` |
-| `cardBackground` | `white` |
-| `primaryColor` | `primary700` |
-| `primarySurface` | `primary50` |
-| `primaryBorder` | `primary200` |
-| `secondaryColor` | `secondary500` |
-| `secondarySurface` | `secondary50` |
-| `accentColor` | `accent500` |
-| `accentSurface` | `accent50` |
-| `textPrimary` | `neutral900` |
-| `textMuted` | `neutral600` |
-| `textHint` | `neutral400` |
-| `border` | `neutral200` |
-| `borderStrong` | `neutral400` |
-| `successColor` | `success` |
-| `warningColor` | `warning` |
-| `errorColor` | `error` |
-| `urgencySurface` | `urgencySurface` |
+| `bg.canvas` | `neutral50` |
+| `surface.base` | `white` |
+| `brand.base` | `primary700` |
+| `brand.soft` | `primary50` |
+| `brand.softBorder` | `primary200` |
+| `secondary.base` | `secondary500` |
+| `secondary.soft` | `secondary50` |
+| `accent.base` | `accent500` |
+| `accent.soft` | `accent50` |
+| `text.primary` | `neutral900` |
+| `text.secondary` | `neutral600` |
+| `text.tertiary` | `neutral400` |
+| `border.base` | `neutral200` |
+| `border.strong` | `neutral400` |
+| `feedback.success.solid` | `success` |
+| `feedback.warning.solid` | `warning` |
+| `feedback.danger.solid` | `error` |
+| `alertBanner.urgencySurface` (component) | `urgencySurface` |
 
 Font family: **Inter** — bundled with this package (`fonts/Inter.ttf`, SIL OFL) and
 resolved offline through the generated `PfTypeScale`; nothing is fetched at runtime.

@@ -56,7 +56,7 @@ class _SidebarDemoState extends State<_SidebarDemo> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
 
     FormaSidebarItem item(int i, IconData icon, String label, {String? badge}) {
       return FormaSidebarItem(
@@ -76,10 +76,10 @@ class _SidebarDemoState extends State<_SidebarDemo> {
         onToggleCollapsed: () => setState(() => _collapsed = !_collapsed),
         header: Row(
           children: [
-            Icon(Icons.bolt, color: ext.primaryColor),
+            Icon(Icons.bolt, color: colors.brand.base),
             if (!_collapsed) ...[
               const SizedBox(width: 8),
-              Text('Forma', style: context.formaTypography.title16),
+              Text('Forma', style: context.forma.typography.titleMd),
             ],
           ],
         ),
@@ -91,7 +91,7 @@ class _SidebarDemoState extends State<_SidebarDemo> {
             const CircleAvatar(radius: 14, child: Text('R')),
             if (!_collapsed) ...[
               const SizedBox(width: 8),
-              Text('Rodolfo', style: context.formaTypography.body14),
+              Text('Rodolfo', style: context.forma.typography.bodyMd),
             ],
           ],
         ),

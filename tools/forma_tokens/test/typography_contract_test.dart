@@ -5,8 +5,8 @@ import 'package:forma_tokens/forma_tokens.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
-/// A minimal-but-valid typography contract: three roles mapping to three
-/// distinct legacy slots. Tests mutate a decoded copy before parsing.
+/// A minimal-but-valid typography contract: the 18 roles. Tests mutate a
+/// decoded copy before parsing.
 Map<String, Object?> _base() => <String, Object?>{
   r'$description': 'test',
   'root': <String, Object?>{
@@ -15,27 +15,27 @@ Map<String, Object?> _base() => <String, Object?>{
     'description': 'root',
   },
   'roles': <Object?>[
-    for (final (name, legacy) in const <(String, String)>[
-      ('display', 'displayHero'),
-      ('headingXl', 'h1'),
-      ('headingLg', 'h2'),
-      ('headingMd', 'h3'),
-      ('headingSm', 'h4'),
-      ('titleLg', 'title18'),
-      ('titleMd', 'title16'),
-      ('titleSm', 'title15'),
-      ('bodyLg', 'body16'),
-      ('bodyMd', 'body14'),
-      ('bodyMdStrong', 'body14Medium'),
-      ('bodySm', 'body13'),
-      ('bodySmStrong', 'body13Bold'),
-      ('caption', 'caption12'),
-      ('captionStrong', 'caption12Med'),
-      ('overline', 'overline10'),
-      ('navLabel', 'nav10'),
-      ('navLabelStrong', 'nav10Bold'),
+    for (final name in const <String>[
+      'display',
+      'headingXl',
+      'headingLg',
+      'headingMd',
+      'headingSm',
+      'titleLg',
+      'titleMd',
+      'titleSm',
+      'bodyLg',
+      'bodyMd',
+      'bodyMdStrong',
+      'bodySm',
+      'bodySmStrong',
+      'caption',
+      'captionStrong',
+      'overline',
+      'navLabel',
+      'navLabelStrong',
     ])
-      <String, Object?>{'name': name, 'legacy': legacy, 'description': name},
+      <String, Object?>{'name': name, 'description': name},
   ],
 };
 
@@ -44,36 +44,18 @@ void main() {
       TypographyContract.fromJson(json, file: 'typography-contract');
 
   group('TypographyContract.fromJson', () {
-    test('parses all 18 roles and the legacy mapping', () {
+    test('parses all 18 roles', () {
       final c = parse(_base());
       expect(c.rootClass, 'FormaTypeScale');
       expect(c.roleNames.length, 18);
       expect(c.roleNames.first, 'display');
-      final body = c.roles.firstWhere((r) => r.name == 'bodyMd');
-      expect(body.legacy, 'body14');
-    });
-
-    test('rejects a role mapping to a non-FormaTypographyExtension slot', () {
-      final json = _base();
-      (json['roles']! as List).cast<Map<String, Object?>>().first['legacy'] =
-          'notASlot';
-      expect(
-        () => parse(json),
-        throwsA(
-          isA<TokenError>().having(
-            (e) => e.message,
-            'message',
-            allOf(contains('notASlot'), contains('FormaTypographyExtension')),
-          ),
-        ),
-      );
+      expect(c.roleNames, contains('bodyMd'));
     });
 
     test('rejects a duplicate role name', () {
       final json = _base();
       (json['roles']! as List).add(<String, Object?>{
         'name': 'bodyMd',
-        'legacy': 'nav10',
         'description': 'dup',
       });
       expect(
@@ -88,34 +70,16 @@ void main() {
       );
     });
 
-    test('rejects two roles mapping to one legacy slot', () {
+    test('rejects an empty roles list', () {
       final json = _base();
-      // Map an extra role onto an already-used slot (body14).
-      (json['roles']! as List).cast<Map<String, Object?>>().firstWhere(
-        (r) => r['name'] == 'bodySm',
-      )['legacy'] = 'body14';
+      (json['roles']! as List).clear();
       expect(
         () => parse(json),
         throwsA(
           isA<TokenError>().having(
             (e) => e.message,
             'message',
-            allOf(contains('one-to-one'), contains('body14')),
-          ),
-        ),
-      );
-    });
-
-    test('rejects an incomplete (not total) mapping', () {
-      final json = _base();
-      (json['roles']! as List).removeLast();
-      expect(
-        () => parse(json),
-        throwsA(
-          isA<TokenError>().having(
-            (e) => e.message,
-            'message',
-            allOf(contains('not total'), contains('nav10Bold')),
+            contains('must not be empty'),
           ),
         ),
       );
@@ -143,8 +107,6 @@ void main() {
         for (final reserved in const <String>[
           'copyWith',
           'lerp',
-          'toLegacy',
-          'fromLegacy',
           'TextStyle',
         ]) {
           final json = _base();
@@ -167,7 +129,7 @@ void main() {
   });
 
   group('the shipped typography contract', () {
-    test('parses and covers the 18 canonical legacy slots', () {
+    test('parses and declares 18 roles', () {
       final file = File(
         p.join(
           Directory.current.path,
@@ -181,8 +143,7 @@ void main() {
       final c = parse(
         jsonDecode(file.readAsStringSync()) as Map<String, Object?>,
       );
-      final mapped = <String>{for (final r in c.roles) r.legacy};
-      expect(mapped, canonicalTypographySlots);
+      expect(c.roleNames.length, 18);
       expect(c.roleNames, contains('bodyMd'));
     });
   });

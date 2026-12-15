@@ -1,28 +1,28 @@
 {
-  "$description": "The Forma v4 typography contract: the FormaTypeScale roles every brand fills, each role's dartdoc, and the legacy FormaTypographyExtension slot it replaces one-to-one. The generator turns this into the FormaTypeScale class in forma_foundation (with fromLegacy/toLegacy bridging the legacy extension), and each brand authors these roles in tokens/brands/<brand>/typography.json.",
+  "$description": "The Forma v4 typography contract: the FormaTypeScale roles every brand fills and each role's dartdoc. The generator turns this into the FormaTypeScale class in forma_foundation, and each brand authors these roles in tokens/brands/<brand>/typography.json.",
   "root": {
     "class": "FormaTypeScale",
     "target": "lib/src/theme/forma_type_scale",
-    "description": "The Forma v4 type scale.\n\nText styles named by role, not by pixel size. Read it from the active theme via `context.forma.typography` (e.g. `context.forma.typography.bodyMd`). Immutable; combine with [copyWith] and interpolate with [FormaTypeScale.lerp]. Bridges the legacy `FormaTypographyExtension` with [FormaTypeScale.fromLegacy] and [toLegacy]."
+    "description": "The Forma v4 type scale.\n\nText styles named by role, not by pixel size. Read it from the active theme via `context.forma.typography` (e.g. `context.forma.typography.bodyMd`). Immutable; combine with [copyWith] and interpolate with [FormaTypeScale.lerp]."
   },
   "roles": [
-    { "name": "display", "legacy": "displayHero", "description": "Hero display — the largest style, for splash and marketing screens." },
-    { "name": "headingXl", "legacy": "h1", "description": "Extra-large heading — the primary page title." },
-    { "name": "headingLg", "legacy": "h2", "description": "Large heading — a secondary section title." },
-    { "name": "headingMd", "legacy": "h3", "description": "Medium heading — a tertiary section title." },
-    { "name": "headingSm", "legacy": "h4", "description": "Small heading — a minor section title." },
-    { "name": "titleLg", "legacy": "title18", "description": "Large title — card and dialog headers." },
-    { "name": "titleMd", "legacy": "title16", "description": "Medium title — list and panel headers." },
-    { "name": "titleSm", "legacy": "title15", "description": "Small title — compact headers and emphasised labels." },
-    { "name": "bodyLg", "legacy": "body16", "description": "Large body — comfortable primary reading copy." },
-    { "name": "bodyMd", "legacy": "body14", "description": "Medium body — the default body text." },
-    { "name": "bodyMdStrong", "legacy": "body14Medium", "description": "Medium body, emphasised — the default body at a stronger weight." },
-    { "name": "bodySm", "legacy": "body13", "description": "Small body — dense secondary copy." },
-    { "name": "bodySmStrong", "legacy": "body13Bold", "description": "Small body, emphasised — dense copy at a stronger weight." },
-    { "name": "caption", "legacy": "caption12", "description": "Caption — helper text and metadata." },
-    { "name": "captionStrong", "legacy": "caption12Med", "description": "Caption, emphasised — helper text at a stronger weight." },
-    { "name": "overline", "legacy": "overline10", "description": "Overline — a small, tracked, typically uppercase label." },
-    { "name": "navLabel", "legacy": "nav10", "description": "Navigation label — bottom-bar and tab labels." },
-    { "name": "navLabelStrong", "legacy": "nav10Bold", "description": "Navigation label, emphasised — the active nav label." }
+    { "name": "display", "description": "Hero display — the largest style, for splash and marketing screens." },
+    { "name": "headingXl", "description": "Extra-large heading — the primary page title." },
+    { "name": "headingLg", "description": "Large heading — a secondary section title." },
+    { "name": "headingMd", "description": "Medium heading — a tertiary section title." },
+    { "name": "headingSm", "description": "Small heading — a minor section title." },
+    { "name": "titleLg", "description": "Large title — card and dialog headers." },
+    { "name": "titleMd", "description": "Medium title — list and panel headers." },
+    { "name": "titleSm", "description": "Small title — compact headers and emphasised labels." },
+    { "name": "bodyLg", "description": "Large body — comfortable primary reading copy." },
+    { "name": "bodyMd", "description": "Medium body — the default body text." },
+    { "name": "bodyMdStrong", "description": "Medium body, emphasised — the default body at a stronger weight." },
+    { "name": "bodySm", "description": "Small body — dense secondary copy." },
+    { "name": "bodySmStrong", "description": "Small body, emphasised — dense copy at a stronger weight." },
+    { "name": "caption", "description": "Caption — helper text and metadata." },
+    { "name": "captionStrong", "description": "Caption, emphasised — helper text at a stronger weight." },
+    { "name": "overline", "description": "Overline — a small, tracked, typically uppercase label." },
+    { "name": "navLabel", "description": "Navigation label — bottom-bar and tab labels." },
+    { "name": "navLabelStrong", "description": "Navigation label, emphasised — the active nav label." }
   ]
 }

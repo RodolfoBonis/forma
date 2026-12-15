@@ -1,5 +1,5 @@
 {
-  "$description": "Plantão Fácil / Dominus / SpoolIQ share the Inter scale (same sizes and weights FormaTypographyExtension.fromFont('Inter') produced). Each brand owns its own copy; the match is a coincidence, not inheritance. Inter does not opt into a wght axis, so fontWeight overrides keep working.",
+  "$description": "Plantão Fácil / Dominus / SpoolIQ share the Inter scale (the same sizes and weights the shared Inter scale uses). Each brand owns its own copy; the match is a coincidence, not inheritance. Inter does not opt into a wght axis, so fontWeight overrides keep working.",
   "families": {
     "$type": "fontFamily",
     "inter": {

@@ -86,7 +86,7 @@ class _KanbanDemoState extends State<_KanbanDemo> {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final colors = context.forma.colors;
     return Padding(
       padding: const EdgeInsets.all(24),
       child: SizedBox(
@@ -98,32 +98,32 @@ class _KanbanDemoState extends State<_KanbanDemo> {
             FormaKanbanColumn<_Card>(
               id: 'todo',
               title: 'A Fazer',
-              color: ext.textMuted,
+              color: colors.text.secondary,
               items: _columns['todo']!,
             ),
             FormaKanbanColumn<_Card>(
               id: 'doing',
               title: 'Em Progresso',
-              color: ext.warningColor,
+              color: colors.feedback.warning.solid,
               items: _columns['doing']!,
             ),
             FormaKanbanColumn<_Card>(
               id: 'done',
               title: 'Concluído',
-              color: ext.successColor,
+              color: colors.feedback.success.solid,
               items: _columns['done']!,
             ),
           ],
           cardBuilder: (context, card) => Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: ext.cardBackground,
+              color: colors.surface.base,
               borderRadius: const BorderRadius.all(Radius.circular(10)),
             ),
             child: Text(
               card.title,
-              style: context.formaTypography.body13.copyWith(
-                color: ext.textPrimary,
+              style: context.forma.typography.bodySm.copyWith(
+                color: colors.text.primary,
               ),
             ),
           ),

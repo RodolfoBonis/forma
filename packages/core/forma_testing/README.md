@@ -7,10 +7,10 @@ dev-depend on it without creating a dependency cycle.
 
 What it provides:
 
-- **`FormaTestTheme`** — a single canonical fake theme. `FormaTestTheme.colors` is the
-  semantic `FormaThemeExtension` used by widget tests; `FormaTestTheme.data(shape: …)`
-  builds a `ThemeData` carrying the colors, an Inter-based typography extension, and an
-  optional `FormaShapeExtension`.
+- **`FormaTestTheme`** — a single canonical fake theme. `FormaTestTheme.v4Colors`
+  and `FormaTestTheme.v4Typography` are the fake v4 contracts; `FormaTestTheme
+  .data(desktop: …)` builds a `ThemeData` carrying a `FormaThemeData` (the fake
+  colours, typography, shape/density and resolved component defaults).
 - **`wrapWithTestTheme`** — wraps a widget in a `MaterialApp` with the test theme (mobile
   shape by default, desktop shape via `desktop: true`).
 - **`loadAppFonts`** — registers every family in `FontManifest.json` (including bundled

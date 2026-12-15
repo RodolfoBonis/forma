@@ -1,5 +1,5 @@
 {
-  "$description": "SpoolIQ shape & density — pointer-first desktop (the Forma desktop preset): compact controls and tighter radii. Radii are literal values: this brand has its own radius scale, so none is tied to a core radius primitive. The legacy FormaShapeExtension is generated from these values.",
+  "$description": "SpoolIQ shape & density — pointer-first desktop (the Forma desktop preset): compact controls and tighter radii. Radii are literal values: this brand has its own radius scale, so none is tied to a core radius primitive.",
   "radii": {
     "$type": "dimension",
     "button": { "$value": { "value": 8, "unit": "px" } },

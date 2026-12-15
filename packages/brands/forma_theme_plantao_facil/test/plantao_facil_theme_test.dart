@@ -5,6 +5,17 @@ import 'package:forma_theme_plantao_facil/theme/pf_effects.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  group('alertBanner.urgencySurface (per-mode component token)', () {
+    test('light overrides to PfColors.urgencySurface (#FFF8E8)', () {
+      final forma = PlantaoFacilTheme.light.extension<FormaThemeData>()!;
+      expect(
+        forma.components.alertBanner.urgencySurface,
+        PfColors.urgencySurface,
+      );
+      expect(PfColors.urgencySurface, const Color(0xFFFFF8E8));
+    });
+  });
+
   group('PlantaoFacilTheme', () {
     testWidgets('exposes PfEffects (the shared core defaults) via '
         'context.forma', (tester) async {

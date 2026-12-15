@@ -106,9 +106,6 @@ abstract class TemplateColors {
   /// Warning text.
   static const Color warningText = Color(0xFFE65100);
 
-  /// Urgency surface.
-  static const Color urgencySurface = Color(0xFFFFF3E0);
-
   // ---------------------------------------------------------------------------
   // Semantic — Error
   // ---------------------------------------------------------------------------

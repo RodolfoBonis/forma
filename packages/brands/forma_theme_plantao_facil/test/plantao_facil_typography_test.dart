@@ -4,7 +4,7 @@ import 'package:forma_theme_plantao_facil/forma_theme_plantao_facil.dart';
 import 'package:forma_theme_plantao_facil/theme/pf_type_scale.g.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Inter type scale `FormaTypographyExtension.fromFont('Inter')` produced
+/// The Inter type scale produced
 /// on develop (size, weight, tracking). Kept as an explicit table here so a
 /// drift in the generated scale is caught, rather than derived from the code
 /// under test.
@@ -43,36 +43,13 @@ void main() {
         expect(style.fontSize, size, reason: '$name size');
         expect(style.fontWeight, weight, reason: '$name weight');
         expect(style.letterSpacing, tracking, reason: '$name tracking');
-        // No line height (fromFont produced none for Inter).
+        // No line height (none for Inter).
         expect(style.height, isNull, reason: '$name height');
         // Inter does not opt into a wght axis (com.forma.weightAxis), so
         // fontWeight overrides keep working; no FontVariation is emitted.
         expect(style.fontVariations, isNull, reason: '$name no wght axis');
       });
     }
-
-    test('each legacy slot equals its mapped role', () {
-      final legacy = scale.toLegacy();
-      expect(legacy.displayHero, scale.display, reason: 'displayHero');
-      expect(legacy.h1, scale.headingXl, reason: 'h1');
-      expect(legacy.h2, scale.headingLg, reason: 'h2');
-      expect(legacy.h3, scale.headingMd, reason: 'h3');
-      expect(legacy.h4, scale.headingSm, reason: 'h4');
-      expect(legacy.title18, scale.titleLg, reason: 'title18');
-      expect(legacy.title16, scale.titleMd, reason: 'title16');
-      expect(legacy.title15, scale.titleSm, reason: 'title15');
-      expect(legacy.body16, scale.bodyLg, reason: 'body16');
-      expect(legacy.body14, scale.bodyMd, reason: 'body14');
-      expect(legacy.body14Medium, scale.bodyMdStrong, reason: 'body14Medium');
-      expect(legacy.body13, scale.bodySm, reason: 'body13');
-      expect(legacy.body13Bold, scale.bodySmStrong, reason: 'body13Bold');
-      expect(legacy.caption12, scale.caption, reason: 'caption12');
-      expect(legacy.caption12Med, scale.captionStrong, reason: 'caption12Med');
-      expect(legacy.overline10, scale.overline, reason: 'overline10');
-      expect(legacy.nav10, scale.navLabel, reason: 'nav10');
-      expect(legacy.nav10Bold, scale.navLabelStrong, reason: 'nav10Bold');
-    });
-
     testWidgets('theme exposes context.forma.typography', (tester) async {
       late FormaTypeScale read;
       await tester.pumpWidget(

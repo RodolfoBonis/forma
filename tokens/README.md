@@ -119,12 +119,10 @@ Two custom `$extensions` keys drive generation:
 
 ```
 tokens/
-  contract/forma_contract.json   # the v4 FormaColors contract (groups), the
-                                 #   legacy->v4 mapping, and contrast pairs
-  contract/forma_typography_contract.json  # the v4 FormaTypeScale roles and
-                                 #   their legacy FormaTypographyExtension slots
-  contract/forma_shape_contract.json  # the v4 FormaShape/FormaDensity slots and
-                                 #   their legacy FormaShapeExtension fields
+  contract/forma_contract.json   # the v4 FormaColors contract (groups) and
+                                 #   contrast pairs
+  contract/forma_typography_contract.json  # the v4 FormaTypeScale roles
+  contract/forma_shape_contract.json  # the v4 FormaShape/FormaDensity slots
   core/                          # brand-agnostic scales → forma_foundation
     manifest.json
     spacing.json  radius.json  durations.json
@@ -175,14 +173,11 @@ or two tokens that would collide on one member name, fail the build.
 - **A brand semantic mapping** → add/point a token in
   `brands/<brand>/modes/<mode>.json`. A mode is authored once in the v4 groups
   (`bg`, `surface`, `text`, `border`, `icon`, `brand`, `secondary`, `accent`,
-  `feedback`), plus the legacy-only `urgencySurface`. Every v4 token must be
-  filled; unknown tokens are rejected. The legacy `FormaThemeExtension` holder
-  is generated from these values through the mapping in the contract — do not
-  author it separately.
+  `feedback`). Every v4 token must be filled; unknown tokens are rejected.
 
 ## Contract & contrast
 
-`contract/forma_contract.json` is the v4 colour contract. It has three parts:
+`contract/forma_contract.json` is the v4 colour contract. It has two parts:
 
 - `root` + `groups` — the `FormaColors` contract: one group per field (`bg`,
   `surface`, `text`, `border`, `icon`, `brand`, `secondary`, `accent`) with its
@@ -191,18 +186,9 @@ or two tokens that would collide on one member name, fail the build.
   turns this into `FormaColors` and one class per group in `forma_foundation`,
   and a `<Prefix>SemanticColors` holder per brand. Each brand × mode must fill
   every token; an unknown token is rejected.
-- `legacy` — maps every legacy `FormaThemeExtension` slot to the v4 token that
-  replaces it (or declares it `{"legacyOnly": true}`, as `urgencySurface` is).
-  The mapping must be **total** over the 31 legacy slots and **one-to-one** (no
-  two slots on the same v4 token); the legacy `<Prefix>LegacyColors` holder is
-  generated from the v4 values through it, so a mode is authored once.
-- `legacyFallbacks` — the reverse direction, for `context.forma`: a v4 token
-  that no legacy slot maps to names a v4 token one *does* map to, so
-  `FormaColors.fromLegacy` can fill it from a theme built on the legacy
-  contract alone. Every v4 token must be exactly one of a mapping target or a
-  `legacyFallback` key — never both, never neither — and a fallback must point
-  at a mapping target directly (no chains). Example: `bg.subtle` →
-  `bg.canvas`, `border.focus` → `brand.base`.
+- `contrast` — the foreground/background pairs each mode must satisfy (or waive
+  per mode with a `com.forma.contrast-waivers` extension), checked for WCAG
+  contrast at build time.
 - `contrast` — the foreground/background **contrast pairs** every brand × mode
   must meet, named by v4 token (e.g. `text.onBrand-on-brand.base`).
 
@@ -231,8 +217,7 @@ Typography is defined once, like colours. The roles live in
 `brands/<brand>/typography.json`. The pipeline generates:
 
 - `FormaTypeScale` (in `forma_foundation`) — one `TextStyle` field per role,
-  with `copyWith`, `lerp`, `==`, and `FormaTypeScale.fromLegacy` /`toLegacy`
-  bridging the legacy `FormaTypographyExtension`. Read it from a widget with
+  with `copyWith`, `lerp` and `==`. Read it from a widget with
   `context.forma.typography` (e.g. `context.forma.typography.bodyMd`).
 - `<Prefix>TypeScale` per brand (e.g. `PfTypeScale`) — the brand's `scale`,
   each `TextStyle` resolved from the fonts bundled in that brand's package.
@@ -240,11 +225,8 @@ Typography is defined once, like colours. The roles live in
 ### The contract
 
 `contract/forma_typography_contract.json` lists the 18 roles, in order, each
-with a `name` (the `FormaTypeScale` field, e.g. `bodyMd`), the `legacy`
-`FormaTypographyExtension` slot it maps to one-to-one (e.g. `body14`), and a
-one-line `description` (emitted as dartdoc). The mapping must be **total** over
-the 18 legacy slots and **one-to-one** — the legacy extension is projected from
-the scale through it, so a role is defined once.
+with a `name` (the `FormaTypeScale` field, e.g. `bodyMd`) and a one-line
+`description` (emitted as dartdoc).
 
 ### A brand's `typography.json`
 
@@ -346,9 +328,8 @@ the token migration. Each has a trap.
 ### How to add a role or change a brand's scale
 
 - **Add a role:** add it to `contract/forma_typography_contract.json` (name +
-  legacy slot + description), add a matching slot to
-  `FormaTypographyExtension` (hand-written), add the role to **every** brand's
-  `typography.json`, then `melos run tokens:build`. A new role arrives in a
+  description), add the role to **every** brand's `typography.json`, then
+  `melos run tokens:build`. A new role arrives in a
   minor version; apps start from a brand's scale and use `copyWith`.
 - **Change a brand's scale:** edit that brand's `typography.json` and run
   `melos run tokens:build`; review the diff and the catalog goldens.
@@ -367,26 +348,16 @@ into two v4 contracts carried by `FormaThemeData`:
   Read it with `context.forma.density`. `FormaDensity.visualDensity` derives a
   Material `VisualDensity` from `mode`.
 
-Both bridge the legacy `FormaShapeExtension` with `fromLegacy` and `toLegacy`:
-`FormaShape.fromLegacy` / `FormaDensity.fromLegacy` read each contract's own
-fields from the legacy extension, and `FormaShape.toLegacy(density)` projects
-the pair back onto the single legacy extension (`buttonRadius`,
-`expandButtons` ↔ `fullWidthButtons`, `visualDensity` ↔ `mode`, …). Each brand
+Each brand
 gets a generated `<Prefix>Shape` holder with `shape` and `density` constants.
 
 ### The contract
 
-`contract/forma_shape_contract.json` names the slots and the legacy
-`FormaShapeExtension` field each maps to one-to-one. It has a `shape` section
+`contract/forma_shape_contract.json` names the slots. It has a `shape` section
 (the radii) and a `density` section (the `sizes`, the `mode` and the
-`fullWidthButtons` flag). The mapping must be **total** over the 11
-`FormaShapeExtension` fields and one-to-one. The `mode` section also declares
-the `FormaDensityMode` enum (its name, each value and the `VisualDensity`
-constant it maps to, and the `default` used by `fromLegacy`); each value needs
-a distinct `VisualDensity` so the reverse mapping is unambiguous. The
-`fromLegacy` bridge is lossy for a `VisualDensity` the contract does not name:
-it collapses to the `default` mode, so a legacy density outside the contract's
-modes does not survive a `fromLegacy`/`toLegacy` round-trip.
+`fullWidthButtons` flag). The `mode` section also declares the
+`FormaDensityMode` enum (its name, and each value with the `VisualDensity`
+constant it maps to).
 
 ### A brand's `shape.json`
 
@@ -451,9 +422,8 @@ generated into two v4 contracts carried by `FormaThemeData`:
   `fast`, `base`, `slow`) and easing curves (`standard`, `decelerate`, `inOut`,
   each a `Cubic`). Read it with `context.forma.motion`.
 
-There is **no** legacy `forma_foundation` extension for elevation or motion, so
-unlike shape there is no `fromLegacy`/`toLegacy` bridge. Instead there are
-shared **core defaults** and a per-brand **override**.
+Elevation and motion have shared **core defaults** and a per-brand
+**override**.
 
 ### The contract
 
@@ -531,12 +501,11 @@ and generated into a `FormaComponents` aggregate carried by `FormaThemeData`:
 
 - `FormaComponents` (in `forma_foundation`) — one field per component, each a
   small token class (`FormaBadgeTokens`, `FormaAvatarTokens`,
-  `FormaModeToggleTokens`). Read it from a widget with
+  `FormaModeToggleTokens`, `FormaAlertBannerTokens`). Read it from a widget with
   `context.forma.components` (e.g. `context.forma.components.badge.labelWeight`).
 
-There is **no** legacy extension for component tokens, so — like elevation and
-motion — there is no `fromLegacy`/`toLegacy` bridge: there are shared **core
-defaults** and a per-brand **override**.
+Component tokens — like elevation and motion — have shared **core defaults**
+and a per-brand **override**.
 
 ### The contract
 
@@ -566,8 +535,35 @@ silently become a `FontWeight`. **Adding a slot type** is one new entry in
 `componentSlotKinds` (the four fields above); its value parser and literal
 emitter already exist in the tool for every DTCG type, and the
 contract/pipeline/emitter switches pick it up automatically. The real contract
-uses only `fontWeight` and `dimension`; `color`/`duration` are exercised by a
-fixture pipeline test.
+uses `fontWeight`, `dimension` and `color` (the alert banner's urgency
+surface); `duration` is exercised by a fixture pipeline test.
+
+**Colour slots are per mode.** A `color` slot resolves per brand mode. Its
+core default (in `core/components.json`) may alias a v4 semantic colour — e.g.
+`alertBanner.urgencySurface` is `"{feedback.danger.soft}"` — so
+`FormaComponentDefaults` is generated as `resolve(FormaColors colors)` and each
+brand's `<Prefix>Components` exposes one `FormaComponents` per mode
+(`.light`/`.dark`), the theme passing its mode's. A brand overrides a colour
+slot in `brands/<brand>/components.json` either **once** (applies to every
+mode):
+
+```json
+{ "alertBanner": { "urgencySurface": { "$type": "color", "$value": "{plantao_facil.urgencySurface}" } } }
+```
+
+or **per mode** (a map keyed by the brand's mode members):
+
+```json
+{ "alertBanner": { "urgencySurface": {
+    "light": { "$type": "color", "$value": "{gestalar.peach.100}" },
+    "dark":  { "$type": "color", "$value": "{gestalar.terracotta.900}" }
+} } }
+```
+
+Every mode of a brand must resolve (the core default covers the rest); a
+per-mode form naming an unknown mode, or per-mode authoring of a non-colour
+slot, is a `TokenError`. Non-colour slots (`fontWeight`/`dimension`) are
+mode-independent and authored once.
 
 **A pinned `wght` axis vs. a `fontWeight` token (the Gestalar trap).** Under a
 brand whose fonts pin the `wght` variation axis (Gestalar — see
@@ -598,10 +594,11 @@ group per component field, one token per slot, each carrying its `$type` and
 `brands/<brand>/components.json` is **optional** and declared in the brand
 manifest (`components.source`), exactly like `effects.json`. A brand with no
 file inherits the core defaults for every slot; a brand with one authors only
-the slots that differ and omits the rest. No brand currently ships one — every
-brand inherits the core defaults. (Gestalar briefly did, but the overrides were
-removed once a render proved they changed its pixels; see the trap above.) A
-slot may alias a token (resolved to a reference, with the
+the slots that differ and omits the rest. Plantão Fácil, Dominus and Gestalar
+each ship one today — only to override the alert banner's `urgencySurface`
+colour with their own tint (Gestalar per mode); SpoolIQ ships none and inherits
+the core default (`feedback.danger.soft`). A slot may alias a token (resolved
+to a reference, with the
 owning class's import derived from the token's owner file); a brand may alias
 only its own and core tokens, never another brand's. The tool rejects an
 unknown component or slot (validated on the full path), a slot with no

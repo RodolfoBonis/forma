@@ -7,7 +7,7 @@ import '../test_theme.dart';
 /// Pins the per-kind accent colour and the raised surface of [FormaToast].
 /// Toasts are overlay-only and auto-dismiss, so the goldens never show them.
 void main() {
-  final colors = FormaTestTheme.v4Colors;
+  const colors = FormaTestTheme.v4Colors;
 
   Future<void> showToast(WidgetTester tester, FormaToastVariant variant) async {
     await tester.pumpWidget(

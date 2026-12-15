@@ -146,9 +146,5 @@
         "$value": "{plantao_facil.infoText}"
       }
     }
-  },
-  "urgencySurface": {
-    "$value": "{plantao_facil.urgencySurface}",
-    "$description": "Legacy-only slot: urgency surface for high-priority items. Not part of the v4 contract; removed in v5."
   }
 }

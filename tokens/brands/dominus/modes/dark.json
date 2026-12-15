@@ -146,9 +146,5 @@
         "$value": "{dominus.infoText}"
       }
     }
-  },
-  "urgencySurface": {
-    "$value": "{dominus.safewordSurface}",
-    "$description": "Legacy-only slot: urgency surface for high-priority items. Not part of the v4 contract; removed in v5."
   }
 }

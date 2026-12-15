@@ -1,20 +1,13 @@
-// Phase 3a evidence test for the component-token tier. It proves two true
-// things, and nothing more:
+// Evidence test for the component-token tier. It proves:
 //
-//   1. Every brand's component tokens equal the shared core defaults — i.e.
-//      exactly what the three widgets hard-coded before phase 3a (badge w600 /
-//      11 px, avatar w700, mode toggle w400 unselected / w700 selected). No
-//      brand overrides them, so reading the tokens is behaviour-identical for
-//      every brand (the catalog goldens are the pixel proof).
-//   2. The real widgets read `context.forma.components`: override a token
+//   1. Every brand registers its generated `<Prefix>Components` holder, one per
+//      mode (light/dark), on its theme's `FormaThemeData`.
+//   2. The non-colour defaults are exactly what the three widgets hard-coded
+//      before the token tier (badge w600 / 11 px, avatar w700, mode toggle w400
+//      unselected / w700 selected), and the `alertBanner.urgencySurface` core
+//      default aliases the v4 `feedback.danger.soft` semantic colour.
+//   3. The real widgets read `context.forma.components`: override a token
 //      through the theme's `FormaThemeData` and the rendered `Text` follows it.
-//
-// Phase 2c-3 shipped Gestalar overrides (400/400/500) on the false premise that
-// Gestalar's pinned `wght` axis makes a component's `fontWeight` cosmetic. A
-// pixel-buffer render proved otherwise: the axis never moves, but a requested
-// `fontWeight` >= w600 still synthesises bold, so w600/w700 render visibly
-// bolder than w400/w500. Those overrides changed what Gestalar rendered, so
-// they were removed; Gestalar now inherits the defaults like every other brand.
 //
 // This file lives in the gallery because only the catalog app depends on BOTH
 // `forma_ui` (the components) and the brand packages (the themes).
@@ -35,6 +28,13 @@ import 'package:material_ui/material_ui.dart';
 FormaComponents _components(ThemeData theme) =>
     theme.extension<FormaThemeData>()!.components;
 
+/// The Plantão Fácil (Inter) v4 colours — an Inter brand pins no `wght` axis,
+/// so a rendered `fontWeight` equals the token directly, the cleanest way to
+/// observe the read.
+final FormaColors _pfColors = PlantaoFacilTheme.light
+    .extension<FormaThemeData>()!
+    .colors;
+
 /// The effective (DefaultTextStyle-merged) style of the `Text` rendering
 /// [label], read off the `RichText` the `Text` builds.
 TextStyle _style(WidgetTester tester, String label) {
@@ -50,27 +50,13 @@ Widget _host(ThemeData theme, Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
 );
 
-/// Builds a real (engine-produced) `ThemeData` carrying [components], on the
-/// Plantão Fácil (Inter) colours — an Inter brand pins no `wght` axis, so the
-/// rendered `fontWeight` field equals the token directly, the cleanest way to
-/// observe the read.
+/// Registers [components] on the Plantão Fácil [FormaThemeData] so the widgets
+/// read them through `context.forma.components`.
 ThemeData _themeWith(FormaComponents components) {
-  final ext = PlantaoFacilTheme.light.extension<FormaThemeExtension>()!;
-  final data = FormaThemeData(
-    colors: FormaColors.fromLegacy(ext),
-    typography: FormaTypeScale.fromLegacy(
-      FormaTypographyExtension.fromFont('Inter'),
-    ),
-    shape: FormaShape.fromLegacy(FormaShapeExtension.mobile),
-    density: FormaDensity.fromLegacy(FormaShapeExtension.mobile),
-    elevation: FormaEffectsDefaults.elevation,
-    motion: FormaEffectsDefaults.motion,
+  final data = PlantaoFacilTheme.light.extension<FormaThemeData>()!.copyWith(
     components: components,
   );
-  return data.toThemeData(
-    legacyColors: ext,
-    seedColor: const Color(0xFF123456),
-  );
+  return ThemeData(extensions: <ThemeExtension<dynamic>>[data]);
 }
 
 const _badge = FormaBadge(label: 'Badge', variant: FormaBadgeVariant.primary);
@@ -83,48 +69,53 @@ Widget get _toggle => FormaModeToggle(
 );
 
 void main() {
-  group('every brand inherits the shared component-token defaults', () {
-    // (brand name, light theme or null, dark theme or null, holder tokens).
-    final brands = <(String, ThemeData?, ThemeData?, FormaComponents)>[
-      (
-        'gestalar',
-        GestalarTheme.light,
-        GestalarTheme.dark,
-        GestalarComponents.components,
-      ),
-      ('plantao_facil', PlantaoFacilTheme.light, null, PfComponents.components),
-      ('dominus', null, DominusTheme.dark, DominusComponents.components),
-      (
-        'spooliq',
-        SpooliqTheme.light,
-        SpooliqTheme.dark,
-        SpooliqComponents.components,
-      ),
-    ];
+  group('every brand registers its per-mode component holder', () {
+    // (brand, light theme, its light holder, dark theme, its dark holder).
+    final brands =
+        <(String, ThemeData?, FormaComponents?, ThemeData?, FormaComponents?)>[
+          (
+            'gestalar',
+            GestalarTheme.light,
+            GestalarComponents.light,
+            GestalarTheme.dark,
+            GestalarComponents.dark,
+          ),
+          (
+            'plantao_facil',
+            PlantaoFacilTheme.light,
+            PfComponents.light,
+            null,
+            null,
+          ),
+          ('dominus', null, null, DominusTheme.dark, DominusComponents.dark),
+          (
+            'spooliq',
+            SpooliqTheme.light,
+            SpooliqComponents.light,
+            SpooliqTheme.dark,
+            SpooliqComponents.dark,
+          ),
+        ];
 
-    for (final (name, light, dark, holder) in brands) {
-      test('$name registers its <Prefix>Components holder', () {
-        for (final theme in <ThemeData?>[light, dark]) {
-          if (theme == null) continue;
-          expect(_components(theme), holder);
-        }
+    for (final (name, light, lightHolder, dark, darkHolder) in brands) {
+      test('$name registers its <Prefix>Components holder per mode', () {
+        if (light != null) expect(_components(light), lightHolder);
+        if (dark != null) expect(_components(dark), darkHolder);
       });
     }
 
-    test('every brand holder equals FormaComponentDefaults.components', () {
-      expect(GestalarComponents.components, FormaComponentDefaults.components);
-      expect(PfComponents.components, FormaComponentDefaults.components);
-      expect(DominusComponents.components, FormaComponentDefaults.components);
-      expect(SpooliqComponents.components, FormaComponentDefaults.components);
-    });
-
-    test('the defaults are the weights the widgets hard-coded before 3a', () {
-      const d = FormaComponentDefaults.components;
+    test('the non-colour defaults are the weights the widgets hard-coded', () {
+      final d = FormaComponentDefaults.resolve(_pfColors);
       expect(d.badge.labelSize, 11);
       expect(d.badge.labelWeight, FontWeight.w600);
       expect(d.avatar.initialsWeight, FontWeight.w700);
       expect(d.modeToggle.labelWeight, FontWeight.w400);
       expect(d.modeToggle.selectedLabelWeight, FontWeight.w700);
+    });
+
+    test('the core urgencySurface default aliases feedback.danger.soft', () {
+      final d = FormaComponentDefaults.resolve(_pfColors);
+      expect(d.alertBanner.urgencySurface, _pfColors.feedback.danger.soft);
     });
   });
 
@@ -136,6 +127,7 @@ void main() {
         labelWeight: FontWeight.w300,
         selectedLabelWeight: FontWeight.w900,
       ),
+      alertBanner: FormaAlertBannerTokens(urgencySurface: Color(0xFF123456)),
     );
     final theme = _themeWith(overridden);
 
@@ -164,7 +156,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        _host(_themeWith(FormaComponentDefaults.components), _badge),
+        _host(_themeWith(FormaComponentDefaults.resolve(_pfColors)), _badge),
       );
       final style = _style(tester, 'Badge');
       expect(style.fontSize, 11);
@@ -176,7 +168,7 @@ void main() {
     // Under an Inter theme no theme style carries `fontVariations`, so if a
     // rendered Text has none, the widget did not add a pinned `wght`
     // FontVariation of its own — only a plain `fontWeight`.
-    final theme = _themeWith(FormaComponentDefaults.components);
+    final theme = _themeWith(FormaComponentDefaults.resolve(_pfColors));
 
     testWidgets('badge sets no fontVariations', (tester) async {
       await tester.pumpWidget(_host(theme, _badge));

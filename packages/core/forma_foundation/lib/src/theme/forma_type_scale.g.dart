@@ -4,20 +4,17 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
-import 'package:forma_foundation/src/theme/forma_typography_extension.dart';
 
 /// The Forma v4 type scale.
 ///
 /// Text styles named by role, not by pixel size. Read it from the active theme
 /// via `context.forma.typography` (e.g. `context.forma.typography.bodyMd`).
 /// Immutable; combine with [copyWith] and interpolate with
-/// [FormaTypeScale.lerp]. Bridges the legacy `FormaTypographyExtension` with
-/// [FormaTypeScale.fromLegacy] and [toLegacy].
+/// [FormaTypeScale.lerp].
 ///
-/// Constructed by brand packages and by [FormaTypeScale.fromLegacy]. Adding a
-/// role is a minor-version change that requires every direct constructor call
-/// to pass it, so prefer starting from a brand scale and using [copyWith] over
-/// calling the constructor directly.
+/// Constructed by brand packages. Adding a role is a minor-version change that
+/// requires every direct constructor call to pass it, so prefer starting from a
+/// brand scale and using [copyWith] over calling the constructor directly.
 @immutable
 final class FormaTypeScale {
   /// Creates a [FormaTypeScale].
@@ -41,34 +38,6 @@ final class FormaTypeScale {
     required this.navLabel,
     required this.navLabelStrong,
   });
-
-  /// Creates a [FormaTypeScale] from a legacy [FormaTypographyExtension].
-  ///
-  /// Maps each role to the legacy slot the contract pairs it with, so a
-  /// theme built from the legacy extension alone still exposes the v4
-  /// scale via `context.forma.typography`.
-  factory fromLegacy(FormaTypographyExtension legacy) {
-    return FormaTypeScale(
-      display: legacy.displayHero,
-      headingXl: legacy.h1,
-      headingLg: legacy.h2,
-      headingMd: legacy.h3,
-      headingSm: legacy.h4,
-      titleLg: legacy.title18,
-      titleMd: legacy.title16,
-      titleSm: legacy.title15,
-      bodyLg: legacy.body16,
-      bodyMd: legacy.body14,
-      bodyMdStrong: legacy.body14Medium,
-      bodySm: legacy.body13,
-      bodySmStrong: legacy.body13Bold,
-      caption: legacy.caption12,
-      captionStrong: legacy.caption12Med,
-      overline: legacy.overline10,
-      navLabel: legacy.nav10,
-      navLabelStrong: legacy.nav10Bold,
-    );
-  }
 
   /// Linearly interpolates between [a] and [b] by [t].
   factory lerp(FormaTypeScale a, FormaTypeScale b, double t) {
@@ -188,32 +157,6 @@ final class FormaTypeScale {
       overline: overline ?? this.overline,
       navLabel: navLabel ?? this.navLabel,
       navLabelStrong: navLabelStrong ?? this.navLabelStrong,
-    );
-  }
-
-  /// Projects this scale back onto the legacy [FormaTypographyExtension]
-  /// slots, for themes and the engine scaffolding that still read the
-  /// extension.
-  FormaTypographyExtension toLegacy() {
-    return FormaTypographyExtension(
-      displayHero: display,
-      h1: headingXl,
-      h2: headingLg,
-      h3: headingMd,
-      h4: headingSm,
-      title18: titleLg,
-      title16: titleMd,
-      title15: titleSm,
-      body16: bodyLg,
-      body14: bodyMd,
-      body14Medium: bodyMdStrong,
-      body13: bodySm,
-      body13Bold: bodySmStrong,
-      caption12: caption,
-      caption12Med: captionStrong,
-      overline10: overline,
-      nav10: navLabel,
-      nav10Bold: navLabelStrong,
     );
   }
 

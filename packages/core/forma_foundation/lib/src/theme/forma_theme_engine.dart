@@ -1,8 +1,7 @@
+import 'package:forma_foundation/src/theme/forma_colors.g.dart';
 import 'package:forma_foundation/src/theme/forma_material_spec.dart';
-import 'package:forma_foundation/src/theme/forma_shape_extension.dart';
 import 'package:forma_foundation/src/theme/forma_theme_data.dart';
-import 'package:forma_foundation/src/theme/forma_theme_extension.dart';
-import 'package:forma_foundation/src/theme/forma_typography_extension.dart';
+import 'package:forma_foundation/src/theme/forma_type_scale.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Opacity applied to the primary-text colour for the hover overlay. Shared by
@@ -13,25 +12,16 @@ const double _hoverAlpha = 0.04;
 const double _selectionAlpha = 0.25;
 
 /// The single Forma theme engine: turns a [FormaThemeData] (the v4 contracts)
-/// plus the legacy scaffolding extensions and a [FormaMaterialSpec] into a
-/// Material [ThemeData].
+/// plus a [FormaMaterialSpec] into a Material [ThemeData].
 ///
 /// This is the only place in the system that builds a Material [ThemeData] for
 /// a brand. A brand theme assembles a [FormaThemeData] from its generated
 /// holders and calls [toThemeData]; the Material-level differences between
-/// brands are the typed `spec`, not per-brand code here.
+/// brands are the typed `spec`, not per-brand code here. Every Material
+/// surface, component theme and text style is mapped from the v4 contracts the
+/// [FormaThemeData] carries (its colours, typography, shape and density).
 extension FormaThemeEngine on FormaThemeData {
   /// Builds the Material [ThemeData] for this [FormaThemeData].
-  ///
-  /// [legacyColors] is the generated per-brand legacy colour contract
-  /// (`<Prefix>LegacyColors`, a [FormaThemeExtension]). It is kept registered
-  /// as scaffolding (components no longer read it; removed in a later slice),
-  /// and it is the source of the colours mapped onto the Material surfaces
-  /// (byte-identical to what each brand renders today). The legacy typography
-  /// and shape
-  /// extensions are derived from the v4 contracts
-  /// (`FormaTypeScale.toLegacy` and `FormaShape.toLegacy`) and registered
-  /// alongside it.
   ///
   /// [seedColor] seeds the base [ColorScheme]; [brightness] selects the
   /// light/dark variant. [spec] describes every Material-level choice that
@@ -40,21 +30,12 @@ extension FormaThemeEngine on FormaThemeData {
   /// registers (e.g. a brand-only token holder); they are registered after this
   /// [FormaThemeData].
   ThemeData toThemeData({
-    required FormaThemeExtension legacyColors,
     required Color seedColor,
     Brightness brightness = Brightness.light,
     FormaMaterialSpec spec = FormaMaterialSpec.seedOnly,
     Iterable<ThemeExtension<dynamic>> brandExtensions =
         const <ThemeExtension<dynamic>>[],
   }) {
-    final c = legacyColors;
-
-    // The legacy typography and shape extensions are projections of the v4
-    // contracts, so there is a single source of truth even while components
-    // read the legacy ones.
-    final legacyTypography = typography.toLegacy();
-    final legacyShape = shape.toLegacy(density);
-
     final seeded = ColorScheme.fromSeed(
       seedColor: seedColor,
       brightness: brightness,
@@ -65,121 +46,101 @@ extension FormaThemeEngine on FormaThemeData {
     // a `decorationColor` from the seeded `onSurface`, and a debug label). A
     // brand with `spec.mergeTextTheme == false` re-applies these styles raw via
     // `copyWith` below, which stores them unmerged — see `FormaMaterialSpec`.
-    final textTheme = _buildTextTheme(legacyTypography, c);
+    final textTheme = _buildTextTheme(typography, colors);
 
     // The base: Material 3, the seeded scheme, the Forma density and scaffold
-    // background, the role-mapped text theme, and the scaffolding + v4
-    // extensions. Keeping the *seeded* scheme here (not the mapped one)
-    // matters:
-    // the constructor derives the legacy colour fields (`cardColor`,
-    // `hintColor`, …) from it, and a brand that maps the scheme replaces only
-    // `colorScheme` via `copyWith` below, leaving those derived fields on the
-    // seeded scheme exactly as every brand rendered before the engine.
+    // background, the role-mapped text theme, and the v4 FormaThemeData.
+    // Keeping the *seeded* scheme here (not the mapped one) matters: the
+    // constructor derives the legacy colour fields (`cardColor`, `hintColor`,
+    // …) from it, and a brand that maps the scheme replaces only `colorScheme`
+    // via `copyWith` below, leaving those derived fields on the seeded scheme
+    // exactly as every brand rendered before the engine.
     final base = ThemeData(
       useMaterial3: true,
       brightness: brightness,
       colorScheme: seeded,
-      // Reads the v4 density directly; `FormaShape.toLegacy` copies this same
-      // value onto the legacy extension, so the two always agree.
+      // Reads the v4 density directly.
       visualDensity: density.visualDensity,
-      // Read from the legacy contract (not `colors.bg.canvas`): this is the
-      // exact colour every brand renders today. (v4↔legacy colour equality is
-      // proven for every mode; the engine keeps mapping Material surfaces
-      // from the legacy contract until that scaffolding is removed in a
-      // later slice.)
-      scaffoldBackgroundColor: c.appBackground,
+      // The v4 canvas background.
+      scaffoldBackgroundColor: colors.bg.canvas,
       textTheme: textTheme,
-      // Only the scaffolding + v4 extensions (all concrete types) go in the
-      // constructor literal. The Material `extensions` list normalises its
-      // element type to the unwritable F-bounded
-      // `ThemeExtension<ThemeExtension<dynamic>>`, which a bare
-      // `ThemeExtension<dynamic>` (a brand extension) cannot satisfy in a
-      // literal; `copyWith` below takes them as a plain
+      // Only the v4 FormaThemeData (a concrete type) goes in the constructor
+      // literal. The Material `extensions` list normalises its element type to
+      // the unwritable F-bounded `ThemeExtension<ThemeExtension<dynamic>>`,
+      // which a bare `ThemeExtension<dynamic>` (a brand extension) cannot
+      // satisfy in a literal; `copyWith` below takes them as a plain
       // `List<ThemeExtension<dynamic>>` instead.
-      extensions: <ThemeExtension<dynamic>>[
-        c,
-        legacyTypography,
-        legacyShape,
-        this,
-      ],
+      extensions: <ThemeExtension<dynamic>>[this],
     );
 
     final schemeSpec = spec.colorScheme;
     final dialogSpec = spec.dialog;
 
-    // The dialog/sheet/snackbar radius. Reads the v4 shape (`shape.dialog`),
-    // which `FormaShape.toLegacy` maps verbatim onto the legacy
-    // `dialogRadius`.
+    // The dialog/sheet/snackbar radius comes from the v4 shape.
     final dialogRadius = shape.dialog;
 
     return base.copyWith(
       // Brand extensions can only reach the `extensions` map through `copyWith`
       // (the constructor literal rejects them — see above). Pass the full
       // list
-      // when there are any; `null` keeps the scaffolding set the constructor
-      // registered.
+      // when there are any; `null` keeps the single-element set the
+      // constructor registered.
       extensions: brandExtensions.isEmpty
           ? null
-          : _registeredExtensions(
-              c,
-              legacyTypography,
-              legacyShape,
-              this,
-              brandExtensions,
-            ),
+          : _registeredExtensions(this, brandExtensions),
       // When the brand opts out of merging, overwrite the constructor-merged
       // TextTheme with the raw styles; `null` keeps the merged one.
       textTheme: spec.mergeTextTheme ? null : textTheme,
       colorScheme: schemeSpec == null
           ? null
-          : _mapScheme(seeded, c, schemeSpec.secondarySource),
-      canvasColor: spec.surfaceOverlays ? c.appBackground : null,
-      dividerColor: spec.surfaceOverlays ? c.border : null,
+          : _mapScheme(seeded, colors, schemeSpec.secondarySource),
+      canvasColor: spec.surfaceOverlays ? colors.bg.canvas : null,
+      dividerColor: spec.surfaceOverlays ? colors.border.base : null,
       hoverColor: spec.surfaceOverlays
-          ? c.textPrimary.withValues(alpha: _hoverAlpha)
+          ? colors.text.primary.withValues(alpha: _hoverAlpha)
           : null,
-      // Focus reads the v4 focus-border colour, proven equal for every brand
-      // that enables it to the legacy source it replaced (`primaryColor` /
-      // the brand focus token).
+      // Focus reads the v4 focus-border colour.
       focusColor: spec.focusAlpha == null
           ? null
           : colors.border.focus.withValues(alpha: spec.focusAlpha),
       splashFactory: spec.removeSplash ? NoSplash.splashFactory : null,
       textSelectionTheme: spec.surfaceOverlays
           ? TextSelectionThemeData(
-              cursorColor: c.primaryColor,
-              selectionColor: c.primaryColor.withValues(alpha: _selectionAlpha),
-              selectionHandleColor: c.primaryColor,
+              cursorColor: colors.brand.base,
+              selectionColor: colors.brand.base.withValues(
+                alpha: _selectionAlpha,
+              ),
+              selectionHandleColor: colors.brand.base,
             )
           : null,
       dividerTheme: spec.surfaceOverlays
-          ? DividerThemeData(color: c.border, thickness: 1, space: 1)
+          ? DividerThemeData(color: colors.border.base, thickness: 1, space: 1)
           : null,
-      scrollbarTheme: _scrollbarTheme(spec.scrollbar, c),
-      tooltipTheme: _tooltipTheme(spec.tooltip, legacyTypography),
+      scrollbarTheme: _scrollbarTheme(spec.scrollbar, colors),
+      tooltipTheme: _tooltipTheme(spec.tooltip, typography),
       dialogTheme: dialogSpec == null
           ? null
           : DialogThemeData(
-              backgroundColor: c.cardBackground,
+              backgroundColor: colors.surface.base,
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(dialogRadius),
               ),
               elevation: dialogSpec.elevation,
             ),
-      popupMenuTheme: _popupMenuTheme(spec.menuSurface, c),
-      menuTheme: _menuTheme(spec.menuSurface, c),
-      checkboxTheme: _checkboxTheme(spec.checkboxRadius, c),
+      popupMenuTheme: _popupMenuTheme(spec.menuSurface, colors),
+      menuTheme: _menuTheme(spec.menuSurface, colors),
+      checkboxTheme: _checkboxTheme(spec.checkboxRadius, colors),
       progressIndicatorTheme: spec.progressIndicator
           ? ProgressIndicatorThemeData(
-              color: c.primaryColor,
-              linearTrackColor: c.primarySurface,
+              color: colors.brand.base,
+              linearTrackColor: colors.brand.soft,
             )
           : null,
       snackBarTheme: spec.snackBar
           ? SnackBarThemeData(
               behavior: SnackBarBehavior.floating,
-              backgroundColor: c.resolvedSurfaceElevated,
+              backgroundColor: colors.surface.raised,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(dialogRadius),
               ),
@@ -187,7 +148,7 @@ extension FormaThemeEngine on FormaThemeData {
           : null,
       bottomSheetTheme: spec.bottomSheet
           ? BottomSheetThemeData(
-              backgroundColor: c.resolvedSurfaceElevated,
+              backgroundColor: colors.surface.raised,
               surfaceTintColor: Colors.transparent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.vertical(
@@ -200,18 +161,15 @@ extension FormaThemeEngine on FormaThemeData {
   }
 }
 
-/// The full extension list (scaffolding + v4 + brand) as a plain
+/// The full extension list (the v4 FormaThemeData + brand) as a plain
 /// `List<ThemeExtension<dynamic>>`.
 ///
 /// Built here, away from the `extensions` parameter's F-bounded context, so the
-/// brand extensions can be added (via [List.addAll], not a literal spread) and
+/// brand extensions can be added (via [List.from], not a literal spread) and
 /// the result passed to `copyWith(extensions:)` — which, unlike the
 /// `ThemeData`
 /// constructor, accepts a plain `List<ThemeExtension<dynamic>>` of mixed types.
 List<ThemeExtension<dynamic>> _registeredExtensions(
-  FormaThemeExtension legacyColors,
-  FormaTypographyExtension legacyTypography,
-  FormaShapeExtension legacyShape,
   FormaThemeData data,
   Iterable<ThemeExtension<dynamic>> brandExtensions,
 ) {
@@ -222,104 +180,88 @@ List<ThemeExtension<dynamic>> _registeredExtensions(
   // value can never be added to a `ThemeExtension<dynamic>` collection. An
   // `Object` element type sidesteps that; `List.from` then produces the plain
   // `List<ThemeExtension<dynamic>>` that `copyWith(extensions:)` accepts.
-  final objects = <Object>[
-    legacyColors,
-    legacyTypography,
-    legacyShape,
-    data,
-    ...brandExtensions,
-  ];
+  final objects = <Object>[data, ...brandExtensions];
   return List<ThemeExtension<dynamic>>.from(objects);
 }
 
-/// Maps the Forma colour contract onto a seeded [ColorScheme].
-///
-/// Reads the `resolved*` getters for the optional slots, so a brand that sets
-/// `onPrimary`/`surfaceElevated` gets exactly those and one that omits them
-/// falls back the same way the legacy contract always has.
+/// Maps the v4 Forma colour contract onto a seeded [ColorScheme].
 ColorScheme _mapScheme(
   ColorScheme seeded,
-  FormaThemeExtension c,
+  FormaColors colors,
   FormaSchemeSecondarySource secondarySource,
 ) {
   final secondary = switch (secondarySource) {
-    FormaSchemeSecondarySource.secondaryColor => c.secondaryColor,
-    FormaSchemeSecondarySource.accentColor => c.accentColor,
+    FormaSchemeSecondarySource.secondaryColor => colors.secondary.base,
+    FormaSchemeSecondarySource.accentColor => colors.accent.base,
   };
   return seeded.copyWith(
-    primary: c.primaryColor,
-    onPrimary: c.resolvedOnPrimary,
+    primary: colors.brand.base,
+    onPrimary: colors.text.onBrand,
     secondary: secondary,
-    error: c.errorColor,
-    surface: c.cardBackground,
-    onSurface: c.textPrimary,
-    outline: c.borderStrong,
-    outlineVariant: c.border,
-    surfaceContainerLowest: c.cardBackground,
-    surfaceContainerLow: c.cardBackground,
-    surfaceContainer: c.resolvedSurfaceElevated,
-    surfaceContainerHigh: c.resolvedSurfaceElevated,
-    surfaceContainerHighest: c.appBackground,
+    error: colors.feedback.danger.solid,
+    surface: colors.surface.base,
+    onSurface: colors.text.primary,
+    outline: colors.border.strong,
+    outlineVariant: colors.border.base,
+    surfaceContainerLowest: colors.surface.base,
+    surfaceContainerLow: colors.surface.base,
+    surfaceContainer: colors.surface.raised,
+    surfaceContainerHigh: colors.surface.raised,
+    surfaceContainerHighest: colors.bg.canvas,
   );
 }
 
-/// The Material [TextTheme] built once from the Forma type scale and painted
+/// The Material [TextTheme] built once from the Forma v4 type scale and painted
 /// with the brand's semantic text colours.
 ///
 /// Display/heading/title/body and the large label slot use
-/// [FormaThemeExtension.textPrimary]; the muted label/overline slots use
-/// [FormaThemeExtension.textMuted]. This makes a plain `Text` widget render in
-/// the right brand colour on any background instead of Material's
+/// [FormaTextColors.primary]; the muted label/overline slots use
+/// [FormaTextColors.secondary]. This makes a plain `Text` widget render in the
+/// right brand colour on any background instead of Material's
 /// opposite-brightness fallback.
-TextTheme _buildTextTheme(FormaTypographyExtension t, FormaThemeExtension c) {
-  final primary = c.textPrimary;
-  final muted = c.textMuted;
+TextTheme _buildTextTheme(FormaTypeScale t, FormaColors colors) {
+  final primary = colors.text.primary;
+  final muted = colors.text.secondary;
   return TextTheme(
-    displayLarge: t.displayHero.copyWith(color: primary),
-    displayMedium: t.h1.copyWith(color: primary),
-    displaySmall: t.h2.copyWith(color: primary),
-    headlineLarge: t.h2.copyWith(color: primary),
-    headlineMedium: t.h3.copyWith(color: primary),
-    headlineSmall: t.h4.copyWith(color: primary),
-    titleLarge: t.title18.copyWith(color: primary),
-    titleMedium: t.title16.copyWith(color: primary),
-    titleSmall: t.title15.copyWith(color: primary),
-    bodyLarge: t.body16.copyWith(color: primary),
-    bodyMedium: t.body14.copyWith(color: primary),
-    bodySmall: t.body13.copyWith(color: primary),
-    labelLarge: t.body14Medium.copyWith(color: primary),
-    labelMedium: t.caption12Med.copyWith(color: muted),
-    labelSmall: t.overline10.copyWith(color: muted),
+    displayLarge: t.display.copyWith(color: primary),
+    displayMedium: t.headingXl.copyWith(color: primary),
+    displaySmall: t.headingLg.copyWith(color: primary),
+    headlineLarge: t.headingLg.copyWith(color: primary),
+    headlineMedium: t.headingMd.copyWith(color: primary),
+    headlineSmall: t.headingSm.copyWith(color: primary),
+    titleLarge: t.titleLg.copyWith(color: primary),
+    titleMedium: t.titleMd.copyWith(color: primary),
+    titleSmall: t.titleSm.copyWith(color: primary),
+    bodyLarge: t.bodyLg.copyWith(color: primary),
+    bodyMedium: t.bodyMd.copyWith(color: primary),
+    bodySmall: t.bodySm.copyWith(color: primary),
+    labelLarge: t.bodyMdStrong.copyWith(color: primary),
+    labelMedium: t.captionStrong.copyWith(color: muted),
+    labelSmall: t.overline.copyWith(color: muted),
   );
 }
 
 /// The scrollbar theme for [spec], or `null` when the brand enables none.
-ScrollbarThemeData? _scrollbarTheme(
-  FormaScrollbarSpec? spec,
-  FormaThemeExtension c,
-) {
+ScrollbarThemeData? _scrollbarTheme(FormaScrollbarSpec? spec, FormaColors c) {
   if (spec == null) return null;
   return ScrollbarThemeData(
     thickness: WidgetStatePropertyAll<double>(spec.thickness),
     radius: Radius.circular(spec.radius),
     thumbColor: WidgetStatePropertyAll<Color>(
-      c.textMuted.withValues(alpha: spec.thumbAlpha),
+      c.text.secondary.withValues(alpha: spec.thumbAlpha),
     ),
   );
 }
 
 /// The tooltip theme for [spec], or `null` when the brand enables none. The
-/// label uses the theme's `caption` role (legacy `caption12`) tinted with the
-/// brand-supplied foreground.
-TooltipThemeData? _tooltipTheme(
-  FormaTooltipSpec? spec,
-  FormaTypographyExtension t,
-) {
+/// label uses the theme's `caption` role tinted with the brand-supplied
+/// foreground.
+TooltipThemeData? _tooltipTheme(FormaTooltipSpec? spec, FormaTypeScale t) {
   if (spec == null) return null;
   return TooltipThemeData(
     waitDuration: spec.waitDuration,
     padding: spec.padding,
-    textStyle: t.caption12.copyWith(color: spec.foreground),
+    textStyle: t.caption.copyWith(color: spec.foreground),
     decoration: BoxDecoration(
       color: spec.background,
       borderRadius: BorderRadius.circular(spec.radius),
@@ -328,35 +270,30 @@ TooltipThemeData? _tooltipTheme(
 }
 
 /// The popup-menu theme for [spec], or `null` when the brand enables none.
-PopupMenuThemeData? _popupMenuTheme(
-  FormaMenuSurfaceSpec? spec,
-  FormaThemeExtension c,
-) {
+PopupMenuThemeData? _popupMenuTheme(FormaMenuSurfaceSpec? spec, FormaColors c) {
   if (spec == null) return null;
   return PopupMenuThemeData(
-    color: c.resolvedSurfaceElevated,
+    color: c.surface.raised,
     surfaceTintColor: Colors.transparent,
     elevation: spec.popupElevation,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(spec.radius),
-      side: BorderSide(color: c.border),
+      side: BorderSide(color: c.border.base),
     ),
   );
 }
 
 /// The menu-anchor theme for [spec], or `null` when the brand enables none.
-MenuThemeData? _menuTheme(FormaMenuSurfaceSpec? spec, FormaThemeExtension c) {
+MenuThemeData? _menuTheme(FormaMenuSurfaceSpec? spec, FormaColors c) {
   if (spec == null) return null;
   return MenuThemeData(
     style: MenuStyle(
-      backgroundColor: WidgetStatePropertyAll<Color?>(
-        c.resolvedSurfaceElevated,
-      ),
+      backgroundColor: WidgetStatePropertyAll<Color?>(c.surface.raised),
       surfaceTintColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
       shape: WidgetStatePropertyAll<OutlinedBorder>(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(spec.radius),
-          side: BorderSide(color: c.border),
+          side: BorderSide(color: c.border.base),
         ),
       ),
     ),
@@ -364,14 +301,14 @@ MenuThemeData? _menuTheme(FormaMenuSurfaceSpec? spec, FormaThemeExtension c) {
 }
 
 /// The checkbox theme for [radius], or `null` when the brand enables none.
-CheckboxThemeData? _checkboxTheme(double? radius, FormaThemeExtension c) {
+CheckboxThemeData? _checkboxTheme(double? radius, FormaColors c) {
   if (radius == null) return null;
   return CheckboxThemeData(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
-    side: BorderSide(color: c.borderStrong, width: 1.5),
+    side: BorderSide(color: c.border.strong, width: 1.5),
     fillColor: WidgetStateProperty.resolveWith<Color>(
       (states) => states.contains(WidgetState.selected)
-          ? c.primaryColor
+          ? c.brand.base
           : Colors.transparent,
     ),
   );

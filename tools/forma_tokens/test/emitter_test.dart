@@ -238,98 +238,12 @@ void main() {
     });
   });
 
-  group('emitSemanticHolder', () {
-    test('emits a const FormaThemeExtension with alias references', () {
-      const spec = SemanticSpec(
-        className: 'PfSemanticColors',
-        target: 'lib/theme/pf_semantic_colors',
-        classModifier: 'abstract final class',
-        modes: <SemanticMode>[
-          SemanticMode(name: 'light', member: 'light', source: 'x'),
-        ],
-      );
-      final out = emitSemanticHolder(
-        spec,
-        sourcePath: 'tokens/brands/plantao_facil/modes/*.json',
-        primitivesImport:
-            'package:forma_theme_plantao_facil/tokens/pf_colors.dart',
-        classDescription: 'Generated semantic colours.',
-        needsColorImport: false,
-        members: const <SemanticMember>[
-          SemanticMember(
-            member: 'light',
-            description: 'Light.',
-            isConst: true,
-            slots: <SemanticSlotValue>[
-              SemanticSlotValue(
-                slot: 'appBackground',
-                expr: 'PfColors.neutral50',
-              ),
-            ],
-          ),
-        ],
-      );
-      expect(
-        out,
-        contains(
-          'static const FormaThemeExtension light = FormaThemeExtension(',
-        ),
-      );
-      expect(out, contains('appBackground: PfColors.neutral50,'));
-      expect(out, isNot(contains('= const FormaThemeExtension')));
-    });
-
-    test("writes a slot's description as // comments above the argument", () {
-      const spec = SemanticSpec(
-        className: 'PfSemanticColors',
-        target: 'lib/theme/pf_semantic_colors',
-        classModifier: 'abstract final class',
-        modes: <SemanticMode>[
-          SemanticMode(name: 'light', member: 'light', source: 'x'),
-        ],
-      );
-      final out = emitSemanticHolder(
-        spec,
-        sourcePath: 'tokens/brands/plantao_facil/modes/*.json',
-        primitivesImport:
-            'package:forma_theme_plantao_facil/tokens/pf_colors.dart',
-        classDescription: 'Generated semantic colours.',
-        needsColorImport: false,
-        members: const <SemanticMember>[
-          SemanticMember(
-            member: 'light',
-            description: 'Light.',
-            isConst: true,
-            slots: <SemanticSlotValue>[
-              SemanticSlotValue(
-                slot: 'warningText',
-                expr: 'PfColors.honey900',
-                description: 'Darkest step for 10.19:1 on honey/100.',
-              ),
-            ],
-          ),
-        ],
-      );
-      final lines = out.split('\n');
-      final commentIndex = lines.indexWhere(
-        (l) => l.contains('// Darkest step for 10.19:1 on honey/100.'),
-      );
-      final slotIndex = lines.indexWhere(
-        (l) => l.contains('warningText: PfColors.honey900,'),
-      );
-      expect(commentIndex, greaterThanOrEqualTo(0));
-      expect(slotIndex, greaterThan(commentIndex));
-    });
-  });
-
   group('emitTypeScaleHolder packageScoped', () {
     const contract = TypographyContract(
       rootClass: 'FormaTypeScale',
       rootTarget: 'lib/src/theme/forma_type_scale',
       rootDescription: 'The v4 type scale.',
-      roles: <TypeRole>[
-        TypeRole(name: 'bodyMd', legacy: 'body14', description: 'Body text.'),
-      ],
+      roles: <TypeRole>[TypeRole(name: 'bodyMd', description: 'Body text.')],
     );
 
     String emit({required bool packageScoped}) => emitTypeScaleHolder(

@@ -3,21 +3,21 @@ import 'package:forma_gallery/forma_gallery.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Color palette token — the active theme's semantic palette, read live from
-/// its [FormaThemeExtension] so it reflects the selected theme (Plantão Fácil
-/// or Dominus), not hard-coded brand constants.
+/// `context.forma.colors` so it reflects the selected theme (Plantão Fácil or
+/// Dominus), not hard-coded brand constants.
 GalleryComponent colorPaletteComponent() {
   return GalleryComponent(
     'Color Palette',
     docs: const ComponentDocs(
       description:
           'The semantic color palette of the currently selected theme, read '
-          'from FormaThemeExtension. Switch themes in the toolbar to compare. '
-          'In app code, always read colors from the extension rather than from '
-          'raw brand constants so your UI adapts across themes.',
+          'from `context.forma.colors`. Switch themes in the toolbar to '
+          'compare. In app code, always read colors from the theme rather than '
+          'from raw brand constants so your UI adapts across themes.',
       codeSnippet: '''
-final colors = Theme.of(context).extension<FormaThemeExtension>()!;
-final primary = colors.primaryColor;
-final surface = colors.cardBackground;''',
+final colors = context.forma.colors;
+final primary = colors.brand.base;
+final surface = colors.surface.base;''',
     ),
     useCases: [UseCase('Semantic', (context, k) => const _SemanticPalette())],
   );
@@ -28,7 +28,8 @@ class _SemanticPalette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ext = Theme.of(context).extension<FormaThemeExtension>()!;
+    final forma = context.forma;
+    final colors = forma.colors;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -36,49 +37,52 @@ class _SemanticPalette extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _section('Backgrounds', [
-            _Swatch('appBackground', ext.appBackground),
-            _Swatch('cardBackground', ext.cardBackground),
-            _Swatch('surfaceElevated', ext.resolvedSurfaceElevated),
+            _Swatch('appBackground', colors.bg.canvas),
+            _Swatch('cardBackground', colors.surface.base),
+            _Swatch('surfaceElevated', colors.surface.raised),
           ]),
           _section('Primary', [
-            _Swatch('primaryColor', ext.primaryColor),
-            _Swatch('primarySurface', ext.primarySurface),
-            _Swatch('primaryBorder', ext.primaryBorder),
-            _Swatch('primaryHover', ext.resolvedPrimaryHover),
-            _Swatch('primaryPress', ext.resolvedPrimaryPress),
-            _Swatch('primarySubtle', ext.resolvedPrimarySubtle),
-            _Swatch('onPrimary', ext.resolvedOnPrimary),
+            _Swatch('primaryColor', colors.brand.base),
+            _Swatch('primarySurface', colors.brand.soft),
+            _Swatch('primaryBorder', colors.brand.softBorder),
+            _Swatch('primaryHover', colors.brand.hover),
+            _Swatch('primaryPress', colors.brand.pressed),
+            _Swatch('primarySubtle', colors.brand.subtle),
+            _Swatch('onPrimary', colors.text.onBrand),
           ]),
           _section('Secondary', [
-            _Swatch('secondaryColor', ext.secondaryColor),
-            _Swatch('secondarySurface', ext.secondarySurface),
+            _Swatch('secondaryColor', colors.secondary.base),
+            _Swatch('secondarySurface', colors.secondary.soft),
           ]),
           _section('Accent', [
-            _Swatch('accentColor', ext.accentColor),
-            _Swatch('accentSurface', ext.accentSurface),
+            _Swatch('accentColor', colors.accent.base),
+            _Swatch('accentSurface', colors.accent.soft),
           ]),
           _section('Text', [
-            _Swatch('textPrimary', ext.textPrimary),
-            _Swatch('textMuted', ext.textMuted),
-            _Swatch('textHint', ext.textHint),
+            _Swatch('textPrimary', colors.text.primary),
+            _Swatch('textMuted', colors.text.secondary),
+            _Swatch('textHint', colors.text.tertiary),
           ]),
           _section('Borders', [
-            _Swatch('border', ext.border),
-            _Swatch('borderStrong', ext.borderStrong),
+            _Swatch('border', colors.border.base),
+            _Swatch('borderStrong', colors.border.strong),
           ]),
           _section('Semantic', [
-            _Swatch('successColor', ext.successColor),
-            _Swatch('successSurface', ext.successSurface),
-            _Swatch('successText', ext.successText),
-            _Swatch('warningColor', ext.warningColor),
-            _Swatch('warningSurface', ext.warningSurface),
-            _Swatch('warningText', ext.warningText),
-            _Swatch('errorColor', ext.errorColor),
-            _Swatch('errorSurface', ext.errorSurface),
-            _Swatch('errorText', ext.errorText),
-            _Swatch('infoSurface', ext.infoSurface),
-            _Swatch('infoText', ext.infoText),
-            _Swatch('urgencySurface', ext.urgencySurface),
+            _Swatch('successColor', colors.feedback.success.solid),
+            _Swatch('successSurface', colors.feedback.success.soft),
+            _Swatch('successText', colors.feedback.success.onSoft),
+            _Swatch('warningColor', colors.feedback.warning.solid),
+            _Swatch('warningSurface', colors.feedback.warning.soft),
+            _Swatch('warningText', colors.feedback.warning.onSoft),
+            _Swatch('errorColor', colors.feedback.danger.solid),
+            _Swatch('errorSurface', colors.feedback.danger.soft),
+            _Swatch('errorText', colors.feedback.danger.onSoft),
+            _Swatch('infoSurface', colors.feedback.info.soft),
+            _Swatch('infoText', colors.feedback.info.onSoft),
+            _Swatch(
+              'urgencySurface',
+              forma.components.alertBanner.urgencySurface,
+            ),
           ]),
         ],
       ),

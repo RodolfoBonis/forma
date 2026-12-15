@@ -47,9 +47,9 @@ abstract final class GestalarSpacing {
 
 /// Gestalar corner-radius scale (logical pixels), from the design spec.
 ///
-/// `sm 8, md 12, lg 16, xl 24, 2xl 32, full 999`. The theme's
-/// `FormaShapeExtension` wires the component radii (buttons 16, inputs 12,
-/// cards 16, pills/chips 999, sheets/dialogs 24) onto this scale.
+/// `sm 8, md 12, lg 16, xl 24, 2xl 32, full 999`. The theme's `FormaShape`
+/// wires the component radii (buttons 16, inputs 12, cards 16, pills/chips 999,
+/// sheets/dialogs 24) onto this scale.
 abstract final class GestalarRadius {
   /// 8 — small rounding (inputs, small controls).
   static const double sm = 8;

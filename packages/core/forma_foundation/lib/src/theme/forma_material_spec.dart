@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Which legacy colour slot feeds `ColorScheme.secondary` when a theme maps
+/// Which v4 colour slot feeds `ColorScheme.secondary` when a theme maps
 /// Forma surfaces onto the Material [ColorScheme].
 ///
 /// Brands differ: some treat the Forma `secondaryColor` as the Material
 /// secondary, others promote the decorative `accentColor`.
 enum FormaSchemeSecondarySource {
-  /// Use `FormaThemeExtension.secondaryColor` as `ColorScheme.secondary`.
+  /// Use `FormaColors.secondary.base` as `ColorScheme.secondary`.
   secondaryColor,
 
-  /// Use `FormaThemeExtension.accentColor` as `ColorScheme.secondary`.
+  /// Use `FormaColors.accent.base` as `ColorScheme.secondary`.
   accentColor,
 }
 
@@ -23,7 +23,7 @@ class FormaColorSchemeSpec {
   /// Creates a [FormaColorSchemeSpec].
   const new({this.secondarySource = FormaSchemeSecondarySource.secondaryColor});
 
-  /// Which legacy slot feeds `ColorScheme.secondary`.
+  /// Which v4 colour slot feeds `ColorScheme.secondary`.
   final FormaSchemeSecondarySource secondarySource;
 }
 

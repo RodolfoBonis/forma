@@ -29,6 +29,31 @@ FormaTypeScale _distinct() {
   );
 }
 
+/// A scale whose every role has font size [size].
+FormaTypeScale _uniform(double size) {
+  final style = TextStyle(fontSize: size);
+  return FormaTypeScale(
+    display: style,
+    headingXl: style,
+    headingLg: style,
+    headingMd: style,
+    headingSm: style,
+    titleLg: style,
+    titleMd: style,
+    titleSm: style,
+    bodyLg: style,
+    bodyMd: style,
+    bodyMdStrong: style,
+    bodySm: style,
+    bodySmStrong: style,
+    caption: style,
+    captionStrong: style,
+    overline: style,
+    navLabel: style,
+    navLabelStrong: style,
+  );
+}
+
 List<TextStyle> _styles(FormaTypeScale t) => <TextStyle>[
   t.display,
   t.headingXl,
@@ -63,8 +88,8 @@ void main() {
     });
 
     test('lerp at 0, 0.5 and 1', () {
-      final a = FormaTypeScale.fromLegacy(_uniformLegacy(10));
-      final b = FormaTypeScale.fromLegacy(_uniformLegacy(20));
+      final a = _uniform(10);
+      final b = _uniform(20);
       expect(FormaTypeScale.lerp(a, b, 0), a);
       expect(FormaTypeScale.lerp(a, b, 1), b);
       final mid = FormaTypeScale.lerp(a, b, 0.5);
@@ -73,95 +98,11 @@ void main() {
       }
     });
 
-    test('fromLegacy/toLegacy round trips, role by role', () {
-      final scale = _distinct();
-      final legacy = scale.toLegacy();
-      // Each legacy slot carries its mapped role's style.
-      expect(legacy.displayHero, scale.display);
-      expect(legacy.h1, scale.headingXl);
-      expect(legacy.body14, scale.bodyMd);
-      expect(legacy.nav10Bold, scale.navLabelStrong);
-      // Round trip is lossless.
-      expect(FormaTypeScale.fromLegacy(legacy), scale);
-    });
-
-    test('toLegacy wires every role to its contract legacy slot', () {
-      // The full role -> legacy-slot table. Each role of `_distinct()` has a
-      // unique size, so a generated mapping that swapped or dropped a pair
-      // fails here on the exact slot, not as a vague inequality.
-      final scale = _distinct();
-      final legacy = scale.toLegacy();
-      expect(legacy.displayHero, scale.display);
-      expect(legacy.h1, scale.headingXl);
-      expect(legacy.h2, scale.headingLg);
-      expect(legacy.h3, scale.headingMd);
-      expect(legacy.h4, scale.headingSm);
-      expect(legacy.title18, scale.titleLg);
-      expect(legacy.title16, scale.titleMd);
-      expect(legacy.title15, scale.titleSm);
-      expect(legacy.body16, scale.bodyLg);
-      expect(legacy.body14, scale.bodyMd);
-      expect(legacy.body14Medium, scale.bodyMdStrong);
-      expect(legacy.body13, scale.bodySm);
-      expect(legacy.body13Bold, scale.bodySmStrong);
-      expect(legacy.caption12, scale.caption);
-      expect(legacy.caption12Med, scale.captionStrong);
-      expect(legacy.overline10, scale.overline);
-      expect(legacy.nav10, scale.navLabel);
-      expect(legacy.nav10Bold, scale.navLabelStrong);
-    });
-
-    test('toLegacy keeps 18 distinct roles as 18 distinct slots', () {
-      // If two roles collapsed onto one legacy slot (a non-1:1 mapping), the
-      // set would shrink below 18. The distinct sizes guarantee no accidental
-      // equality masks a lost role.
-      final legacy = _distinct().toLegacy();
-      final styles = <TextStyle>{
-        legacy.displayHero,
-        legacy.h1,
-        legacy.h2,
-        legacy.h3,
-        legacy.h4,
-        legacy.title18,
-        legacy.title16,
-        legacy.title15,
-        legacy.body16,
-        legacy.body14,
-        legacy.body14Medium,
-        legacy.body13,
-        legacy.body13Bold,
-        legacy.caption12,
-        legacy.caption12Med,
-        legacy.overline10,
-        legacy.nav10,
-        legacy.nav10Bold,
-      };
-      expect(styles, hasLength(18));
+    test('lerp blends every role independently', () {
+      final mid = FormaTypeScale.lerp(_distinct(), _uniform(100), 0.5);
+      // display (size 1) -> (1 + 100) / 2 = 50.5; bodyMd (size 10) -> 55.
+      expect(mid.display.fontSize, 50.5);
+      expect(mid.bodyMd.fontSize, 55);
     });
   });
-}
-
-/// A legacy extension whose every slot has font size [size].
-FormaTypographyExtension _uniformLegacy(double size) {
-  final style = TextStyle(fontSize: size);
-  return FormaTypographyExtension(
-    displayHero: style,
-    h1: style,
-    h2: style,
-    h3: style,
-    h4: style,
-    title18: style,
-    title16: style,
-    title15: style,
-    body16: style,
-    body14: style,
-    body14Medium: style,
-    body13: style,
-    body13Bold: style,
-    caption12: style,
-    caption12Med: style,
-    overline10: style,
-    nav10: style,
-    nav10Bold: style,
-  );
 }

@@ -13,12 +13,7 @@
     "class": "SpooliqSemanticColors",
     "target": "lib/theme/spooliq_semantic_colors",
     "classModifier": "abstract final class",
-    "legacy": {
-      "class": "SpooliqLegacyColors",
-      "target": "lib/theme/spooliq_legacy_colors",
-      "classModifier": "abstract final class"
-    },
-    "modes": [
+"modes": [
       {
         "name": "light",
         "member": "light",

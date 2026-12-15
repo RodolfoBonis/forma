@@ -15,7 +15,7 @@ const _allowedSlotKeys = <String>{
   'fallbackHex',
 };
 
-/// One semantic slot of the `FormaThemeExtension` contract.
+/// One semantic slot of the v4 colour contract.
 class SlotSpec {
   /// Creates a [SlotSpec].
   const new({
@@ -26,7 +26,7 @@ class SlotSpec {
     this.fallbackHex,
   });
 
-  /// The slot name (equals the `FormaThemeExtension` field).
+  /// The slot name (a v4 colour token's dotted path).
   final String name;
 
   /// Whether a brand × mode must fill this slot.

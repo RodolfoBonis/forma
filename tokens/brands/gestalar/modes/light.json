@@ -163,9 +163,5 @@
         "$value": "{gestalar.sky.700}"
       }
     }
-  },
-  "urgencySurface": {
-    "$value": "{gestalar.peach.100}",
-    "$description": "Legacy-only slot: urgency surface for high-priority items. Not part of the v4 contract; removed in v5."
   }
 }

@@ -79,22 +79,22 @@ A component that two or more brands need is generalised and moved to
 - Colours come from the theme contract, never from a literal. No `Color(0x…)`
   and no `Colors.*` (except `Colors.transparent`). New code reads the grouped
   v4 contract via `context.forma.colors` (e.g. `context.forma.colors.text
-  .primary`, `…feedback.danger.soft`); every `forma_ui` component now reads it.
-  The only remaining legacy colour read is `forma_alert_banner`'s
-  `urgencySurface` — a `legacyOnly` slot with no v4 equivalent that still reads
-  the flat `FormaThemeExtension` until it is retired in v5. The legacy holder
-  and the v4 contract are generated from the same tokens.
+  .primary`, `…feedback.danger.soft`); every `forma_ui` component reads it. The one
+  domain-specific colour with no semantic slot — `forma_alert_banner`'s
+  `urgency` surface — is a per-mode colour component token read via
+  `context.forma.components.alertBanner.urgencySurface` (see the component-token
+  rule below), not a semantic colour.
 - Text styles come from the theme typography, never from a raw `fontSize`. New
   code reads the v4 role-named scale via `context.forma.typography` (e.g.
-  `context.forma.typography.bodyMd`); every `forma_ui` component now reads it.
-  The legacy `FormaTypographyExtension` / `context.formaTypography` is no longer
-  read in `forma_ui`.
+  `context.forma.typography.bodyMd`); every `forma_ui` component reads it. The
+  legacy `FormaTypographyExtension` / `context.formaTypography` was removed in
+  v4.
 - Radii, control heights and density come from the theme, not from numbers in
   the widget. New code reads the v4 contracts via `context.forma.shape` (e.g.
   `context.forma.shape.button`) and `context.forma.density` (e.g.
   `context.forma.density.buttonHeight`, `…minTouchTarget`, `…mode`); every
-  `forma_ui` component now reads them and `context.formaShape` (the legacy
-  `FormaShapeExtension`) is no longer read in `forma_ui`. A component whose
+  `forma_ui` component reads them; the legacy `FormaShapeExtension` /
+  `context.formaShape` was removed in v4. A component whose
   "compact" branch means the dense/desktop layout reads
   `context.forma.density.mode` (`FormaDensityMode.compact`); one that means
   "buttons stretch to full width" reads `context.forma.density.fullWidthButtons`.
@@ -111,16 +111,26 @@ A component that two or more brands need is generalised and moved to
   `context.forma.components.badge.labelWeight`). Add the slot to
   `tokens/contract/forma_components_contract.json` and its core default (what
   the widget hard-codes today) to `tokens/core/components.json`; a brand
-  overrides only what differs. Apply such a token as a plain `fontWeight`,
+  overrides only what differs in `tokens/brands/<brand>/components.json`. A
+  `color` slot is **per mode**: its core default may alias a v4 semantic colour
+  (e.g. `alertBanner.urgencySurface` aliases `feedback.danger.soft`), so the
+  core defaults are produced by `FormaComponentDefaults.resolve(colors)` and
+  each brand holder exposes one `FormaComponents` per mode
+  (`<Prefix>Components.light`/`.dark`), the theme passing its mode's. A brand
+  may override a colour slot once (all modes) or per mode (`{"light": …,
+  "dark": …}`); a non-colour slot (`fontWeight`/`dimension`) stays
+  mode-independent. Apply a `fontWeight` token as a plain `fontWeight`,
   never as a pinned `wght` `FontVariation`: under a brand whose fonts pin the
   axis through `fontVariations` (Gestalar) a `fontWeight` does not move the
   axis, but a requested weight `>= w600` still synthesises bold — so the token
   must carry the weight the widget actually renders. The badge, avatar and mode
-  toggle read `context.forma.components` today (`labelSize`/`labelWeight`,
-  `initialsWeight`, `labelWeight`/`selectedLabelWeight`). No brand overrides
+  toggle read `context.forma.components` (`labelSize`/`labelWeight`,
+  `initialsWeight`, `labelWeight`/`selectedLabelWeight`) — no brand overrides
   these, so every brand gets the core defaults (badge w600 / 11 px, avatar w700,
-  mode toggle w400 / w700) — exactly what the widgets hard-coded before, which
-  keeps the goldens byte-identical.
+  mode toggle w400 / w700). The alert banner reads the `alertBanner`
+  `urgencySurface` colour slot: SpoolIQ inherits the core `feedback.danger.soft`
+  default; Plantão Fácil, Dominus and Gestalar override with their own
+  per-mode tints. Either way the goldens stay byte-identical.
 - Spacing uses `FormaSpacing`.
 - Icons use `FormaIcon(FormaIconKey.x)`, not `Icons.*`, so a brand can swap
   them.
@@ -225,10 +235,9 @@ from it:
   generated). Read it with `context.forma.colors`. A brand constructs a
   `FormaThemeData` with its `colors:` and runs it through the theme engine (see
   phase 2d), which registers it, so `context.forma` works for every Forma theme.
-  (`FormaColors.fromLegacy` still derives one from a legacy `FormaThemeExtension`
-  for a theme with no authored v4 colours, e.g. the `_template`.) Components
-  read the legacy `FormaThemeExtension` until phase 3a migrated them to
-  `context.forma.colors`.
+  Components read the legacy `FormaThemeExtension` until phase 3a migrated them
+  to `context.forma.colors` (the legacy colour contract and `fromLegacy` were
+  removed in 3b).
 - **Landed (phase 2b):** typography named by role. Each brand authors its 18
   roles once in `tokens/brands/<brand>/typography.json` (DTCG `typography`
   composite tokens, with font families as `fontFamily` primitives); the
@@ -299,9 +308,9 @@ from it:
   `forma_foundation`, plus a `<Prefix>Components` holder per brand;
   `FormaThemeData` now carries `components`, read with
   `context.forma.components` (e.g. `context.forma.components.badge.labelWeight`).
-  a brand passes its `<Prefix>Components.components` into its `FormaThemeData`,
-  falling back to `FormaComponentDefaults` when it authors none. The first three
-  components' tokens are authored
+  a brand passes its `<Prefix>Components.components` into its `FormaThemeData`
+  (per-mode `.light`/`.dark` since 3b), falling back to `FormaComponentDefaults`
+  when it authors none. The first three components' tokens are authored
   so that a component stops hard-coding a text weight or size. Each token's
   core default is what the component hard-codes today; brands may override a
   slot, but none does — Gestalar initially shipped overrides (400/400/500) on
@@ -333,9 +342,9 @@ from it:
   `shape:` inputs) is deleted. A brand theme is thin: it assembles a
   `FormaThemeData` from its generated holders and calls the engine, passing the
   generated legacy `<Prefix>LegacyColors` (`FormaThemeExtension`) as a clearly
-  named scaffolding parameter — the engine keeps registering the legacy
-  colour/typography/shape extensions (typography and shape derived from the v4
-  contracts via `toLegacy`) in one place for phase 3 to delete. A brand that
+  named scaffolding parameter — the engine registered the legacy
+  colour/typography/shape extensions in one place for phase 3 to delete (all
+  removed in 3b; the engine no longer takes or registers them). A brand that
   also registers brand-only extensions (Gestalar) passes them as
   `brandExtensions`; the engine adds them through `copyWith(extensions:)`, which
   accepts a plain `List<ThemeExtension<dynamic>>` of mixed types, whereas the
@@ -372,8 +381,9 @@ from it:
   .density`; the legacy `FormaThemeExtension`, `FormaTypographyExtension` /
   `context.formaTypography` and `FormaShapeExtension` / `context.formaShape` are
   no longer read in `forma_ui`. The one exception is `forma_alert_banner`'s
-  `urgencySurface` (a `legacyOnly` slot with no v4 token), still read from the
-  legacy `FormaThemeExtension` until v5. Where a component branched on
+  `urgencySurface` (a `legacyOnly` slot with no v4 token), read from the legacy
+  `FormaThemeExtension` until 3b moved it to the `alertBanner` component token.
+  Where a component branched on
   `expandButtons` it now reads `context.forma.density.mode` (for the
   compact/desktop layout) or `context.forma.density.fullWidthButtons` (for
   buttons that stretch to full width), chosen by meaning — the two coincide in
@@ -384,35 +394,49 @@ from it:
   token across all six brand modes. A guard test
   (`packages/core/forma_ui/test/no_legacy_theme_reads_test.dart`) fails if any
   `lib/` file reintroduces a legacy read, with an allow-list for the
-  `urgencySurface` leftover. The three component-token consumers
+  `urgencySurface` leftover (tightened in 3b to forbid any direct
+  `ThemeExtension` lookup, with no allow-list). The three component-token
+  consumers
   (badge/avatar/mode toggle) also read `context.forma.components` now, applied
   as a plain `fontWeight`; this surfaced and fixed a phase 2c-3 bug — Gestalar's
   overrides (400/400/500) were removed because a pinned `wght` axis does not
   make a component's `fontWeight` cosmetic (a requested weight `>= w600` still
   synthesises bold), so every brand inherits the core defaults and the goldens
   stay byte-identical.
-- **Still to come:** retiring the legacy `FormaThemeExtension` /
-  `FormaTypographyExtension` / `FormaShapeExtension` holders (the brands and
-  engine still register them) and the `urgencySurface` slot (v5). The `FormaColors`, `FormaTypeScale`, `FormaShape`, `FormaDensity`,
-  `FormaElevation`, `FormaMotion` and `FormaComponents` contracts and the
-  per-brand holders are generated, but `FormaThemeData` is hand-written, and the
-  Gestalar-only styles (`numericXl`,
-  `numericL`, `callout`) still need to move into the pipeline (and join
-  `FormaThemeData`).
-- Density as its own concept, instead of inferring "compact" from
-  `expandButtons`.
+- **Landed (phase 3b):** the legacy theme contracts are gone. The flat
+  `FormaThemeExtension`, `FormaTypographyExtension` / `context.formaTypography`
+  and `FormaShapeExtension` / `context.formaShape` are deleted, along with the
+  per-brand `<Prefix>LegacyColors` holders, the `legacy`/`legacyFallbacks`
+  sections of `tokens/contract/forma_contract.json`, and the
+  `fromLegacy`/`toLegacy` bridges on `FormaColors` / `FormaTypeScale` /
+  `FormaShape` / `FormaDensity`. The theme engine no longer takes or registers a
+  `legacyColors` scaffolding extension; it maps every Material surface,
+  `TextTheme` slot and component sub-theme from the v4 contracts (proven
+  byte-identical to what each brand rendered). The alert banner's
+  `urgencySurface` — the one domain-specific colour with no semantic slot —
+  moved into the component-token tier as a per-mode `color` slot
+  (`alertBanner.urgencySurface`): the core default aliases `feedback.danger
+  .soft` (SpoolIQ inherits it, identical pixels in both modes) and Plantão
+  Fácil, Dominus and Gestalar override it per mode with the tints they shipped.
+  Colour component slots are per mode: `FormaComponentDefaults` became
+  `resolve(FormaColors)` and each brand's `<Prefix>Components` exposes one
+  `FormaComponents` per mode (`.light`/`.dark`), the theme passing its mode's.
+  All 404 catalog goldens stayed byte-identical; the `forma_ui` guard test now
+  forbids any direct `ThemeExtension` lookup (no exemption left).
+- **Still to come:** `FormaThemeData` is still hand-written (the `FormaColors`,
+  `FormaTypeScale`, `FormaShape`, `FormaDensity`, `FormaElevation`,
+  `FormaMotion` and `FormaComponents` contracts and the per-brand holders are
+  generated), and the Gestalar-only styles (`numericXl`, `numericL`, `callout`)
+  still need to move into the pipeline (and join `FormaThemeData`).
 - Each brand becomes a brand kit (`forma_brand_<brand>`): theme, brand-only
   tokens and brand-only components.
 
-New code should prefer the v4 contracts: `context.forma.colors`,
+New code reads the v4 contracts: `context.forma.colors`,
 `context.forma.typography`, `context.forma.shape`, `context.forma.density`,
 `context.forma.elevation`, `context.forma.motion` and
-`context.forma.components`.
-The legacy `FormaThemeExtension`/`FormaTypographyExtension`/`FormaShapeExtension`
-(the latter read via `context.formaShape`) are no longer read by `forma_ui`
-components (bar `forma_alert_banner`'s `urgencySurface`) — they are temporary
-scaffolding the brands and engine still register, **removed** once that
-scaffolding goes (not deprecated).
+`context.forma.components`. There are no legacy theme extensions left in v4: the
+flat `FormaThemeExtension`, `FormaTypographyExtension` and `FormaShapeExtension`
+were **removed**, not deprecated.
 
 **v4 deletes what it replaces.** This is a guided major (v4) break: when a v4
 API supersedes an old one, the old one is removed in the same release, not kept

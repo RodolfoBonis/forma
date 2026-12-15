@@ -12,7 +12,7 @@ domain widgets.
 forma/
 ├── packages/
 │   ├── core/                            # Brand-agnostic layers
-│   │   ├── forma_foundation/            # Tokens + theme engine + FormaThemeExtension
+│   │   ├── forma_foundation/            # Tokens + theme engine + v4 contracts
 │   │   ├── forma_icons/                 # Semantic icon keys + brand SVG registry
 │   │   ├── forma_ui/                    # Brand-agnostic UI primitives
 │   │   └── forma_core/                  # Compatibility facade (re-exports foundation + ui)
@@ -35,9 +35,8 @@ forma_foundation ← forma_icons ← forma_ui ← forma_theme_<brand> ← forma_
 - **forma_foundation** — design tokens (spacing, radius, durations), the theme
   engine (`FormaThemeData.toThemeData`), and the contracts: `FormaColors` (grouped v4
   semantic colours, `context.forma.colors`) and `FormaTypeScale` (a role-named v4
-  type scale, `context.forma.typography`), plus the legacy `FormaThemeExtension` /
-  `FormaTypographyExtension` kept only as scaffolding the engine registers
-  (components no longer read them; removed in a later slice). Each brand bundles its
+  type scale, `context.forma.typography`), plus `FormaShape`, `FormaDensity`,
+  `FormaElevation`, `FormaMotion` and `FormaComponents`. Each brand bundles its
   own fonts — nothing is fetched at runtime.
 - **forma_icons** — type-safe semantic icon keys (`FormaIconKey`) backed by
   Material defaults, with a registry (`FormaIconScope`) so a brand can override
@@ -229,22 +228,20 @@ class MyApp extends StatelessWidget {
 
 ## Theming
 
-### FormaThemeExtension
+### Semantic colours (`FormaColors`)
 
-The theme extension exposes 26 semantic color properties:
+Components read colours from `context.forma.colors`, a grouped v4 contract:
 
 ```
-appBackground, cardBackground,
-primaryColor, primarySurface, primaryBorder,
-secondaryColor, secondarySurface,
-accentColor, accentSurface,
-textPrimary, textMuted, textHint,
-border, borderStrong,
-successColor, successSurface, successText,
-warningColor, warningSurface, warningText,
-urgencySurface,
-errorColor, errorSurface, errorText,
-infoSurface, infoText
+bg:        canvas, subtle
+surface:   base, raised, sunken
+text:      primary, secondary, tertiary, disabled, brand, onBrand
+border:    subtle, base, strong, focus
+icon:      base, muted, onBrand
+brand:     base, hover, pressed, soft, softBorder, subtle
+secondary: base, soft
+accent:    base, soft
+feedback:  success / warning / danger / info — each solid, soft, onSoft
 ```
 
 ### Creating a New Theme

@@ -3,19 +3,35 @@
 // Regenerate with: melos run tokens:build
 
 import 'package:forma_foundation/forma_foundation.dart';
+import 'package:forma_theme_spooliq/tokens/spooliq_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Generated v4 component tokens (FormaComponents) for the spooliq brand.
+/// Generated v4 component tokens (FormaComponents) for the spooliq brand, one
+/// per mode.
 ///
 /// Read them via `context.forma.components`.
 abstract final class SpooliqComponents {
-  /// The SpooliqComponents component tokens.
-  static const FormaComponents components = FormaComponents(
+  /// The SpooliqComponents component tokens for the light mode.
+  static const FormaComponents light = FormaComponents(
     badge: FormaBadgeTokens(labelSize: 11, labelWeight: FontWeight.w600),
     avatar: FormaAvatarTokens(initialsWeight: FontWeight.w700),
     modeToggle: FormaModeToggleTokens(
       labelWeight: FontWeight.w400,
       selectedLabelWeight: FontWeight.w700,
     ),
+    alertBanner: FormaAlertBannerTokens(
+      urgencySurface: SpooliqColors.errorLight,
+    ),
+  );
+
+  /// The SpooliqComponents component tokens for the dark mode.
+  static const FormaComponents dark = FormaComponents(
+    badge: FormaBadgeTokens(labelSize: 11, labelWeight: FontWeight.w600),
+    avatar: FormaAvatarTokens(initialsWeight: FontWeight.w700),
+    modeToggle: FormaModeToggleTokens(
+      labelWeight: FontWeight.w400,
+      selectedLabelWeight: FontWeight.w700,
+    ),
+    alertBanner: FormaAlertBannerTokens(urgencySurface: Color(0xFF2E1517)),
   );
 }

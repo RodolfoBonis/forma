@@ -90,9 +90,9 @@ const _reservedWords = <String>{
 /// - `Object`'s instance members (`hashCode`, `runtimeType`, `toString`,
 ///   `noSuchMethod`): a static member of the same name conflicts with the
 ///   inherited instance member, so the class does not analyze.
-/// - The types the emitter writes (`Color`, `Duration`, `double`,
-///   `FormaThemeExtension`): a static member of that name shadows the type it
-///   is declared with, producing code that does not compile.
+/// - The types the emitter writes (`Color`, `Duration`, `double`): a static
+///   member of that name shadows the type it is declared with, producing code
+///   that does not compile.
 const _reservedMemberNames = <String>{
   'hashCode',
   'runtimeType',
@@ -101,7 +101,6 @@ const _reservedMemberNames = <String>{
   'Color',
   'Duration',
   'double',
-  'FormaThemeExtension',
 };
 
 final _identifier = RegExp(r'^[a-zA-Z_$][a-zA-Z0-9_$]*$');

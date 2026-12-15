@@ -38,12 +38,7 @@ void main() {
     });
 
     group('rejects names that shadow an emitted type (item 6)', () {
-      for (final name in <String>[
-        'Color',
-        'Duration',
-        'double',
-        'FormaThemeExtension',
-      ]) {
+      for (final name in <String>['Color', 'Duration', 'double']) {
         test(name, () {
           expect(
             () => validateMemberName(name, file: 'f'),

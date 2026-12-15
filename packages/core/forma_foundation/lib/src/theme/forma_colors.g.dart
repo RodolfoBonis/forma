@@ -4,15 +4,14 @@
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
-import 'package:forma_foundation/src/theme/forma_theme_extension.dart';
 
 /// A single status tone: a solid colour plus its soft surface and the
 /// foreground that sits on that surface.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaFeedbackTone {
   /// Creates a [FormaFeedbackTone].
@@ -60,10 +59,10 @@ final class FormaFeedbackTone {
 
 /// Page-level background colours.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaBgColors {
   /// Creates a [FormaBgColors].
@@ -105,10 +104,10 @@ final class FormaBgColors {
 
 /// Container surface colours.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaSurfaceColors {
   /// Creates a [FormaSurfaceColors].
@@ -156,10 +155,10 @@ final class FormaSurfaceColors {
 
 /// Foreground text colours.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaTextColors {
   /// Creates a [FormaTextColors].
@@ -240,10 +239,10 @@ final class FormaTextColors {
 
 /// Border and divider colours.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaBorderColors {
   /// Creates a [FormaBorderColors].
@@ -307,10 +306,10 @@ final class FormaBorderColors {
 
 /// Icon tint colours.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaIconColors {
   /// Creates a [FormaIconColors].
@@ -358,10 +357,10 @@ final class FormaIconColors {
 
 /// Primary brand colours and their interaction steps.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaBrandColors {
   /// Creates a [FormaBrandColors].
@@ -442,10 +441,10 @@ final class FormaBrandColors {
 
 /// Secondary brand colours.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaSecondaryColors {
   /// Creates a [FormaSecondaryColors].
@@ -487,10 +486,10 @@ final class FormaSecondaryColors {
 
 /// Accent colours for highlights and decoration.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaAccentColors {
   /// Creates a [FormaAccentColors].
@@ -529,10 +528,10 @@ final class FormaAccentColors {
 
 /// Status / feedback colours, each carrying a solid, soft and onSoft tone.
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaFeedbackColors {
   /// Creates a [FormaFeedbackColors].
@@ -601,10 +600,10 @@ final class FormaFeedbackColors {
 /// `context.forma.colors.text.primary`). Immutable; combine with [copyWith] and
 /// interpolate with [FormaColors.lerp].
 ///
-/// Constructed by brand packages and by [FormaColors.fromLegacy]. Adding a
-/// token or field is a minor-version change that requires every direct
-/// constructor call to pass it, so prefer starting from a brand holder and
-/// using [copyWith] over calling the constructor directly.
+/// Constructed by brand packages. Adding a token or field is a minor-version
+/// change that requires every direct constructor call to pass it, so prefer
+/// starting from a brand holder and using [copyWith] over calling the
+/// constructor directly.
 @immutable
 final class FormaColors {
   /// Creates a [FormaColors].
@@ -619,84 +618,6 @@ final class FormaColors {
     required this.accent,
     required this.feedback,
   });
-
-  /// Creates a [FormaColors] from a legacy [FormaThemeExtension].
-  ///
-  /// Maps each v4 token to the legacy slot the contract pairs it with
-  /// (reading the `resolved*` getter for an optional slot), and fills
-  /// each v4-only token from its declared `legacyFallback`. Lets
-  /// `context.forma` work for a theme built from the legacy contract
-  /// alone.
-  factory fromLegacy(FormaThemeExtension legacy) {
-    return FormaColors(
-      bg: FormaBgColors(
-        canvas: legacy.appBackground,
-        subtle: legacy.appBackground,
-      ),
-      surface: FormaSurfaceColors(
-        base: legacy.cardBackground,
-        raised: legacy.resolvedSurfaceElevated,
-        sunken: legacy.appBackground,
-      ),
-      text: FormaTextColors(
-        primary: legacy.textPrimary,
-        secondary: legacy.textMuted,
-        tertiary: legacy.textHint,
-        disabled: legacy.textHint,
-        brand: legacy.primaryColor,
-        onBrand: legacy.resolvedOnPrimary,
-      ),
-      border: FormaBorderColors(
-        subtle: legacy.border,
-        base: legacy.border,
-        strong: legacy.borderStrong,
-        focus: legacy.primaryColor,
-      ),
-      icon: FormaIconColors(
-        base: legacy.textPrimary,
-        muted: legacy.textHint,
-        onBrand: legacy.resolvedOnPrimary,
-      ),
-      brand: FormaBrandColors(
-        base: legacy.primaryColor,
-        hover: legacy.resolvedPrimaryHover,
-        pressed: legacy.resolvedPrimaryPress,
-        soft: legacy.primarySurface,
-        softBorder: legacy.primaryBorder,
-        subtle: legacy.resolvedPrimarySubtle,
-      ),
-      secondary: FormaSecondaryColors(
-        base: legacy.secondaryColor,
-        soft: legacy.secondarySurface,
-      ),
-      accent: FormaAccentColors(
-        base: legacy.accentColor,
-        soft: legacy.accentSurface,
-      ),
-      feedback: FormaFeedbackColors(
-        success: FormaFeedbackTone(
-          solid: legacy.successColor,
-          soft: legacy.successSurface,
-          onSoft: legacy.successText,
-        ),
-        warning: FormaFeedbackTone(
-          solid: legacy.warningColor,
-          soft: legacy.warningSurface,
-          onSoft: legacy.warningText,
-        ),
-        danger: FormaFeedbackTone(
-          solid: legacy.errorColor,
-          soft: legacy.errorSurface,
-          onSoft: legacy.errorText,
-        ),
-        info: FormaFeedbackTone(
-          solid: legacy.infoText,
-          soft: legacy.infoSurface,
-          onSoft: legacy.infoText,
-        ),
-      ),
-    );
-  }
 
   /// Linearly interpolates between [a] and [b] by [t].
   factory lerp(FormaColors a, FormaColors b, double t) {

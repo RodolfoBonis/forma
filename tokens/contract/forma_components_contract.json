@@ -53,6 +53,18 @@
           "description": "The font weight of the selected option's label."
         }
       ]
+    },
+    {
+      "field": "alertBanner",
+      "class": "FormaAlertBannerTokens",
+      "description": "Component tokens for the alert banner (`FormaAlertBanner`).",
+      "slots": [
+        {
+          "name": "urgencySurface",
+          "type": "color",
+          "description": "The background of the alert banner's `urgency` variant. A domain-specific colour with no semantic equivalent; the core default aliases the danger soft feedback surface, and a brand may override it per mode."
+        }
+      ]
     }
   ]
 }

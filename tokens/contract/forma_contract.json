@@ -1,5 +1,5 @@
 {
-  "$description": "The Forma v4 semantic colour contract: the grouped FormaColors slots every brand x mode fills, the foreground/background contrast pairs each must satisfy (or waive), and the mapping from every legacy FormaThemeExtension slot to the v4 token that replaces it. The legacy holder is generated from the v4 values through this mapping, so a mode is authored once.",
+  "$description": "The Forma v4 semantic colour contract: the grouped FormaColors slots every brand x mode fills, and the foreground/background contrast pairs each must satisfy (or waive). The generator turns this into the FormaColors classes in forma_foundation and a <Prefix>SemanticColors holder per brand; each brand authors its modes once under tokens/brands/<brand>/modes/.",
   "root": {
     "class": "FormaColors",
     "target": "lib/src/theme/forma_colors",
@@ -109,54 +109,6 @@
       ]
     }
   ],
-  "legacy": {
-    "appBackground": "bg.canvas",
-    "cardBackground": "surface.base",
-    "surfaceElevated": "surface.raised",
-    "primaryColor": "brand.base",
-    "primaryHover": "brand.hover",
-    "primaryPress": "brand.pressed",
-    "primarySurface": "brand.soft",
-    "primaryBorder": "brand.softBorder",
-    "primarySubtle": "brand.subtle",
-    "onPrimary": "text.onBrand",
-    "secondaryColor": "secondary.base",
-    "secondarySurface": "secondary.soft",
-    "accentColor": "accent.base",
-    "accentSurface": "accent.soft",
-    "textPrimary": "text.primary",
-    "textMuted": "text.secondary",
-    "textHint": "text.tertiary",
-    "border": "border.base",
-    "borderStrong": "border.strong",
-    "successColor": "feedback.success.solid",
-    "successSurface": "feedback.success.soft",
-    "successText": "feedback.success.onSoft",
-    "warningColor": "feedback.warning.solid",
-    "warningSurface": "feedback.warning.soft",
-    "warningText": "feedback.warning.onSoft",
-    "errorColor": "feedback.danger.solid",
-    "errorSurface": "feedback.danger.soft",
-    "errorText": "feedback.danger.onSoft",
-    "infoSurface": "feedback.info.soft",
-    "infoText": "feedback.info.onSoft",
-    "urgencySurface": {
-      "legacyOnly": true,
-      "description": "Urgency surface background for high-priority items. Domain-specific and not part of the v4 contract; kept as a legacy-only slot each mode still supplies, and going away in v5."
-    }
-  },
-  "legacyFallbacks": {
-    "bg.subtle": "bg.canvas",
-    "surface.sunken": "bg.canvas",
-    "text.disabled": "text.tertiary",
-    "text.brand": "brand.base",
-    "border.subtle": "border.base",
-    "border.focus": "brand.base",
-    "icon.base": "text.primary",
-    "icon.muted": "text.tertiary",
-    "icon.onBrand": "text.onBrand",
-    "feedback.info.solid": "feedback.info.onSoft"
-  },
   "contrast": [
     { "id": "text.primary-on-bg.canvas", "foreground": "text.primary", "background": "bg.canvas", "minRatio": 4.5 },
     { "id": "text.primary-on-surface.base", "foreground": "text.primary", "background": "surface.base", "minRatio": 4.5 },
