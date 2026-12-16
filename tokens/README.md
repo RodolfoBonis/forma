@@ -186,11 +186,18 @@ or two tokens that would collide on one member name, fail the build.
   turns this into `FormaColors` and one class per group in `forma_foundation`,
   and a `<Prefix>SemanticColors` holder per brand. Each brand × mode must fill
   every token; an unknown token is rejected.
-- `contrast` — the foreground/background pairs each mode must satisfy (or waive
-  per mode with a `com.forma.contrast-waivers` extension), checked for WCAG
-  contrast at build time.
 - `contrast` — the foreground/background **contrast pairs** every brand × mode
-  must meet, named by v4 token (e.g. `text.onBrand-on-brand.base`).
+  must satisfy (or waive per mode with a `com.forma.contrast-waivers`
+  extension), checked for WCAG contrast at build time, named by v4 token (e.g.
+  `text.onBrand-on-brand.base`). The `text`
+  group carries a foreground for each coloured fill — `onBrand`, `onSecondary`,
+  `onAccent`, `onDanger` — plus `interactive`, the brand-coloured text colour for
+  interactive labels. The pairs cover `text.brand` and `text.interactive` on the
+  page surfaces (`bg.canvas`, `surface.base`, `surface.raised`; `interactive`
+  also on `brand.soft`), `onSecondary`/`onAccent` on their fills, and `onDanger`
+  on the solid danger fill (which the engine also maps onto
+  `ColorScheme.onError`). As of phase 3e every declared pair clears AA with **no
+  waivers**.
 
 A pair below its threshold fails the build unless the mode declares a waiver. A
 waiver needs the pair id, the **measured** `ratio`, and a written `reason`:
@@ -595,9 +602,12 @@ group per component field, one token per slot, each carrying its `$type` and
 manifest (`components.source`), exactly like `effects.json`. A brand with no
 file inherits the core defaults for every slot; a brand with one authors only
 the slots that differ and omits the rest. Plantão Fácil, Dominus and Gestalar
-each ship one today — only to override the alert banner's `urgencySurface`
-colour with their own tint (Gestalar per mode); SpoolIQ ships none and inherits
-the core default (`feedback.danger.soft`). A slot may alias a token (resolved
+each ship one today to override the alert banner's `urgencySurface` colour with
+their own tint (per mode); Gestalar additionally pins its five dark-mode
+on-brand foreground slots (primary/danger button, mode-toggle selected label,
+checkmark, push-notification icon) to white, because its dark `text.onBrand` /
+`icon.onBrand` is warm ink but those widgets rendered white before the tier.
+SpoolIQ ships none and inherits the core defaults. A slot may alias a token (resolved
 to a reference, with the
 owning class's import derived from the token's owner file); a brand may alias
 only its own and core tokens, never another brand's. The tool rejects an

@@ -26,36 +26,40 @@ void main() {
   );
 
   group('FormaSelect overlay', () {
-    testWidgets('surface=raised, selected option = soft bg + brand label', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrapForTest(
-          FormaSelect<int>(
-            value: 1,
-            options: const [
-              FormaSelectOption<int>(value: 1, label: 'Um'),
-              FormaSelectOption<int>(value: 2, label: 'Dois'),
-            ],
-            onChanged: (_) {},
+    testWidgets(
+      'surface=raised, selected option = soft bg + text.interactive label',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapForTest(
+            FormaSelect<int>(
+              value: 1,
+              options: const [
+                FormaSelectOption<int>(value: 1, label: 'Um'),
+                FormaSelectOption<int>(value: 2, label: 'Dois'),
+              ],
+              onChanged: (_) {},
+            ),
           ),
-        ),
-      );
-      await tester.tap(find.byType(FormaSelect<int>));
-      await tester.pumpAndSettle();
+        );
+        await tester.tap(find.byType(FormaSelect<int>));
+        await tester.pumpAndSettle();
 
-      expect(raisedSurface(tester).color, colors.surface.raised);
-      // 'Um' is selected and (on open) highlighted: soft bg + brand label.
-      expect(softTile(), findsOneWidget);
-      // Scope the label to the overlay surface (the trigger shows 'Um' too).
-      final optLabel = find.descendant(
-        of: find.byWidgetPredicate(
-          (w) => w is Material && w.color == colors.surface.raised,
-        ),
-        matching: find.text('Um'),
-      );
-      expect(tester.widget<Text>(optLabel).style!.color, colors.brand.base);
-    });
+        expect(raisedSurface(tester).color, colors.surface.raised);
+        // 'Um' is selected and (on open) highlighted: soft bg + brand label.
+        expect(softTile(), findsOneWidget);
+        // Scope the label to the overlay surface (the trigger shows 'Um' too).
+        final optLabel = find.descendant(
+          of: find.byWidgetPredicate(
+            (w) => w is Material && w.color == colors.surface.raised,
+          ),
+          matching: find.text('Um'),
+        );
+        expect(
+          tester.widget<Text>(optLabel).style!.color,
+          colors.text.interactive,
+        );
+      },
+    );
 
     testWidgets('empty search result reads text.secondary', (tester) async {
       await tester.pumpWidget(

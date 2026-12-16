@@ -24,32 +24,33 @@ void main() {
   }
 
   group('FormaSelectChip colours', () {
-    testWidgets('selected reads brand.subtle / brand.base / text.primary', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrapForTest(
-          FormaSelectChip(
-            label: 'Foto',
-            selected: true,
-            icon: Icons.photo_camera,
-            onSelected: (_) {},
+    testWidgets(
+      'selected reads brand.subtle fill / brand.base border / text.interactive icon',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapForTest(
+            FormaSelectChip(
+              label: 'Foto',
+              selected: true,
+              icon: Icons.photo_camera,
+              onSelected: (_) {},
+            ),
           ),
-        ),
-      );
+        );
 
-      final decoration = chipDecoration(tester);
-      expect(decoration.color, colors.brand.subtle);
-      expect(decoration.border!.top.color, colors.brand.base);
-      expect(
-        tester.widget<Text>(find.text('Foto')).style!.color,
-        colors.text.primary,
-      );
-      expect(
-        tester.widget<Icon>(find.byIcon(Icons.photo_camera)).color,
-        colors.brand.base,
-      );
-    });
+        final decoration = chipDecoration(tester);
+        expect(decoration.color, colors.brand.subtle);
+        expect(decoration.border!.top.color, colors.brand.base);
+        expect(
+          tester.widget<Text>(find.text('Foto')).style!.color,
+          colors.text.primary,
+        );
+        expect(
+          tester.widget<Icon>(find.byIcon(Icons.photo_camera)).color,
+          colors.text.interactive,
+        );
+      },
+    );
 
     testWidgets(
       'unselected reads transparent / border.subtle / text.secondary',

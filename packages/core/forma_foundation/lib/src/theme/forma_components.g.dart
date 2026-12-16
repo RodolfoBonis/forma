@@ -112,7 +112,11 @@ final class FormaAvatarTokens {
 @immutable
 final class FormaModeToggleTokens {
   /// Creates a [FormaModeToggleTokens].
-  const new({required this.labelWeight, required this.selectedLabelWeight});
+  const new({
+    required this.labelWeight,
+    required this.selectedLabelWeight,
+    required this.selectedLabelColor,
+  });
 
   /// Linearly interpolates between [a] and [b] by [t].
   factory lerp(FormaModeToggleTokens a, FormaModeToggleTokens b, double t) {
@@ -121,6 +125,11 @@ final class FormaModeToggleTokens {
       selectedLabelWeight: FontWeight.lerp(
         a.selectedLabelWeight,
         b.selectedLabelWeight,
+        t,
+      )!,
+      selectedLabelColor: Color.lerp(
+        a.selectedLabelColor,
+        b.selectedLabelColor,
         t,
       )!,
     );
@@ -132,14 +141,22 @@ final class FormaModeToggleTokens {
   /// The font weight of the selected option's label.
   final FontWeight selectedLabelWeight;
 
+  /// The label colour of the selected option, which sits on the brand fill. The
+  /// core default aliases the semantic `text.onBrand`; a brand whose on-brand
+  /// foreground is dark but that renders white today overrides it per mode
+  /// (following the `alertBanner.urgencySurface` pattern).
+  final Color selectedLabelColor;
+
   /// Returns a copy with the given slots replaced.
   FormaModeToggleTokens copyWith({
     FontWeight? labelWeight,
     FontWeight? selectedLabelWeight,
+    Color? selectedLabelColor,
   }) {
     return FormaModeToggleTokens(
       labelWeight: labelWeight ?? this.labelWeight,
       selectedLabelWeight: selectedLabelWeight ?? this.selectedLabelWeight,
+      selectedLabelColor: selectedLabelColor ?? this.selectedLabelColor,
     );
   }
 
@@ -148,12 +165,16 @@ final class FormaModeToggleTokens {
     if (identical(this, other)) return true;
     return other is FormaModeToggleTokens &&
         other.labelWeight == labelWeight &&
-        other.selectedLabelWeight == selectedLabelWeight;
+        other.selectedLabelWeight == selectedLabelWeight &&
+        other.selectedLabelColor == selectedLabelColor;
   }
 
   @override
-  int get hashCode =>
-      Object.hashAll(<Object?>[labelWeight, selectedLabelWeight]);
+  int get hashCode => Object.hashAll(<Object?>[
+    labelWeight,
+    selectedLabelWeight,
+    selectedLabelColor,
+  ]);
 }
 
 /// Component tokens for the alert banner (`FormaAlertBanner`).
@@ -198,6 +219,152 @@ final class FormaAlertBannerTokens {
   int get hashCode => Object.hashAll(<Object?>[urgencySurface]);
 }
 
+/// Component tokens for the action button (`FormaButton`).
+///
+/// Constructed by brand packages and the generated FormaComponentDefaults.
+/// Adding a component or a slot is a minor-version change that requires every
+/// direct constructor call to pass it, so prefer starting from a brand holder
+/// (or the component tokens from a theme) and using [copyWith] over calling the
+/// constructor directly.
+@immutable
+final class FormaButtonTokens {
+  /// Creates a [FormaButtonTokens].
+  const new({required this.primaryForeground, required this.dangerForeground});
+
+  /// Linearly interpolates between [a] and [b] by [t].
+  factory lerp(FormaButtonTokens a, FormaButtonTokens b, double t) {
+    return FormaButtonTokens(
+      primaryForeground: Color.lerp(
+        a.primaryForeground,
+        b.primaryForeground,
+        t,
+      )!,
+      dangerForeground: Color.lerp(a.dangerForeground, b.dangerForeground, t)!,
+    );
+  }
+
+  /// The label/icon colour of a primary button, which sits on the brand fill.
+  /// The core default aliases the semantic `text.onBrand`; a brand whose
+  /// on-brand foreground is dark but that renders white today overrides it per
+  /// mode (following the `alertBanner.urgencySurface` pattern).
+  final Color primaryForeground;
+
+  /// The label/icon colour of a danger button, which sits on the solid danger
+  /// fill. The core default aliases the semantic `text.onDanger`; a brand that
+  /// renders white today overrides it per mode.
+  final Color dangerForeground;
+
+  /// Returns a copy with the given slots replaced.
+  FormaButtonTokens copyWith({
+    Color? primaryForeground,
+    Color? dangerForeground,
+  }) {
+    return FormaButtonTokens(
+      primaryForeground: primaryForeground ?? this.primaryForeground,
+      dangerForeground: dangerForeground ?? this.dangerForeground,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is FormaButtonTokens &&
+        other.primaryForeground == primaryForeground &&
+        other.dangerForeground == dangerForeground;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hashAll(<Object?>[primaryForeground, dangerForeground]);
+}
+
+/// Component tokens for the checkbox (`FormaCheckbox`).
+///
+/// Constructed by brand packages and the generated FormaComponentDefaults.
+/// Adding a component or a slot is a minor-version change that requires every
+/// direct constructor call to pass it, so prefer starting from a brand holder
+/// (or the component tokens from a theme) and using [copyWith] over calling the
+/// constructor directly.
+@immutable
+final class FormaCheckboxTokens {
+  /// Creates a [FormaCheckboxTokens].
+  const new({required this.checkColor});
+
+  /// Linearly interpolates between [a] and [b] by [t].
+  factory lerp(FormaCheckboxTokens a, FormaCheckboxTokens b, double t) {
+    return FormaCheckboxTokens(
+      checkColor: Color.lerp(a.checkColor, b.checkColor, t)!,
+    );
+  }
+
+  /// The checkmark colour, which sits on the brand fill of a checked box. The
+  /// core default aliases the semantic `icon.onBrand`; a brand whose on-brand
+  /// icon is dark but that renders white today overrides it per mode.
+  final Color checkColor;
+
+  /// Returns a copy with the given slots replaced.
+  FormaCheckboxTokens copyWith({Color? checkColor}) {
+    return FormaCheckboxTokens(checkColor: checkColor ?? this.checkColor);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is FormaCheckboxTokens && other.checkColor == checkColor;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(<Object?>[checkColor]);
+}
+
+/// Component tokens for the push notification preview
+/// (`FormaPushNotification`).
+///
+/// Constructed by brand packages and the generated FormaComponentDefaults.
+/// Adding a component or a slot is a minor-version change that requires every
+/// direct constructor call to pass it, so prefer starting from a brand holder
+/// (or the component tokens from a theme) and using [copyWith] over calling the
+/// constructor directly.
+@immutable
+final class FormaPushNotificationTokens {
+  /// Creates a [FormaPushNotificationTokens].
+  const new({required this.iconForeground});
+
+  /// Linearly interpolates between [a] and [b] by [t].
+  factory lerp(
+    FormaPushNotificationTokens a,
+    FormaPushNotificationTokens b,
+    double t,
+  ) {
+    return FormaPushNotificationTokens(
+      iconForeground: Color.lerp(a.iconForeground, b.iconForeground, t)!,
+    );
+  }
+
+  /// The initial letter colour of the fallback app icon, which sits on the
+  /// brand fill. The core default aliases the semantic `text.onBrand`; a brand
+  /// whose on-brand foreground is dark but that renders white today overrides
+  /// it per mode.
+  final Color iconForeground;
+
+  /// Returns a copy with the given slots replaced.
+  FormaPushNotificationTokens copyWith({Color? iconForeground}) {
+    return FormaPushNotificationTokens(
+      iconForeground: iconForeground ?? this.iconForeground,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is FormaPushNotificationTokens &&
+        other.iconForeground == iconForeground;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(<Object?>[iconForeground]);
+}
+
 /// The Forma v4 component-token contract.
 ///
 /// Per-component design decisions a component reads from the theme instead of
@@ -219,6 +386,9 @@ final class FormaComponents {
     required this.avatar,
     required this.modeToggle,
     required this.alertBanner,
+    required this.button,
+    required this.checkbox,
+    required this.pushNotification,
   });
 
   /// Linearly interpolates between [a] and [b] by [t].
@@ -228,6 +398,13 @@ final class FormaComponents {
       avatar: FormaAvatarTokens.lerp(a.avatar, b.avatar, t),
       modeToggle: FormaModeToggleTokens.lerp(a.modeToggle, b.modeToggle, t),
       alertBanner: FormaAlertBannerTokens.lerp(a.alertBanner, b.alertBanner, t),
+      button: FormaButtonTokens.lerp(a.button, b.button, t),
+      checkbox: FormaCheckboxTokens.lerp(a.checkbox, b.checkbox, t),
+      pushNotification: FormaPushNotificationTokens.lerp(
+        a.pushNotification,
+        b.pushNotification,
+        t,
+      ),
     );
   }
 
@@ -243,18 +420,34 @@ final class FormaComponents {
   /// Component tokens for the alert banner (`FormaAlertBanner`).
   final FormaAlertBannerTokens alertBanner;
 
+  /// Component tokens for the action button (`FormaButton`).
+  final FormaButtonTokens button;
+
+  /// Component tokens for the checkbox (`FormaCheckbox`).
+  final FormaCheckboxTokens checkbox;
+
+  /// Component tokens for the push notification preview
+  /// (`FormaPushNotification`).
+  final FormaPushNotificationTokens pushNotification;
+
   /// Returns a copy with the given components replaced.
   FormaComponents copyWith({
     FormaBadgeTokens? badge,
     FormaAvatarTokens? avatar,
     FormaModeToggleTokens? modeToggle,
     FormaAlertBannerTokens? alertBanner,
+    FormaButtonTokens? button,
+    FormaCheckboxTokens? checkbox,
+    FormaPushNotificationTokens? pushNotification,
   }) {
     return FormaComponents(
       badge: badge ?? this.badge,
       avatar: avatar ?? this.avatar,
       modeToggle: modeToggle ?? this.modeToggle,
       alertBanner: alertBanner ?? this.alertBanner,
+      button: button ?? this.button,
+      checkbox: checkbox ?? this.checkbox,
+      pushNotification: pushNotification ?? this.pushNotification,
     );
   }
 
@@ -265,10 +458,20 @@ final class FormaComponents {
         other.badge == badge &&
         other.avatar == avatar &&
         other.modeToggle == modeToggle &&
-        other.alertBanner == alertBanner;
+        other.alertBanner == alertBanner &&
+        other.button == button &&
+        other.checkbox == checkbox &&
+        other.pushNotification == pushNotification;
   }
 
   @override
-  int get hashCode =>
-      Object.hashAll(<Object?>[badge, avatar, modeToggle, alertBanner]);
+  int get hashCode => Object.hashAll(<Object?>[
+    badge,
+    avatar,
+    modeToggle,
+    alertBanner,
+    button,
+    checkbox,
+    pushNotification,
+  ]);
 }

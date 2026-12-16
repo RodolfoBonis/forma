@@ -1,9 +1,32 @@
 {
-  "$description": "Gestalar component-token overrides. The alert banner's urgency surface is authored per mode (a warm peach in light, a deep terracotta in dark) rather than the core danger soft default.",
+  "$description": "Gestalar component-token overrides. The alert banner's urgency surface is authored per mode (a warm peach in light, a deep terracotta in dark) rather than the core danger soft default. The dark-mode foreground colour slots (mode-toggle selected label, primary/danger button foreground, checkmark, push-notification icon) are pinned to white: Gestalar dark's text.onBrand/text.onDanger/icon.onBrand are its warm ink, but these components rendered white before the component tier and must stay byte-identical, so dark overrides white while light inherits the core semantic alias.",
   "alertBanner": {
     "urgencySurface": {
       "light": { "$type": "color", "$value": "{gestalar.peach.100}" },
       "dark": { "$type": "color", "$value": "{gestalar.terracotta.900}" }
+    }
+  },
+  "modeToggle": {
+    "selectedLabelColor": {
+      "dark": { "$type": "color", "$value": "{gestalar.white}" }
+    }
+  },
+  "button": {
+    "primaryForeground": {
+      "dark": { "$type": "color", "$value": "{gestalar.white}" }
+    },
+    "dangerForeground": {
+      "dark": { "$type": "color", "$value": "{gestalar.white}" }
+    }
+  },
+  "checkbox": {
+    "checkColor": {
+      "dark": { "$type": "color", "$value": "{gestalar.white}" }
+    }
+  },
+  "pushNotification": {
+    "iconForeground": {
+      "dark": { "$type": "color", "$value": "{gestalar.white}" }
     }
   }
 }

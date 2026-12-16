@@ -72,7 +72,10 @@ class _DurationsDemoState extends State<_DurationsDemo> {
               alignment: Alignment.center,
               child: Text(
                 display,
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+                style: TextStyle(
+                  color: context.forma.colors.text.onBrand,
+                  fontSize: 12,
+                ),
               ),
             ),
             const SizedBox(height: 20),

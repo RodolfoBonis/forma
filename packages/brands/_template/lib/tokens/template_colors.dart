@@ -63,7 +63,7 @@ abstract class TemplateColors {
   static const Color neutral900 = Color(0xFF212121);
 
   /// Dark gray — secondary text.
-  static const Color neutral600 = Color(0xFF757575);
+  static const Color neutral600 = Color(0xFF6B6B6B);
 
   /// Medium gray — hints.
   static const Color neutral400 = Color(0xFFBDBDBD);
@@ -91,7 +91,7 @@ abstract class TemplateColors {
   static const Color successSurface = Color(0xFFC8E6C9);
 
   /// Success text.
-  static const Color successText = Color(0xFF2E7D32);
+  static const Color successText = Color(0xFF1B5E20);
 
   // ---------------------------------------------------------------------------
   // Semantic — Warning
@@ -104,7 +104,7 @@ abstract class TemplateColors {
   static const Color warningSurface = Color(0xFFFFF8E1);
 
   /// Warning text.
-  static const Color warningText = Color(0xFFE65100);
+  static const Color warningText = Color(0xFFA8300B);
 
   // ---------------------------------------------------------------------------
   // Semantic — Error
@@ -117,7 +117,7 @@ abstract class TemplateColors {
   static const Color errorSurface = Color(0xFFFFCDD2);
 
   /// Error text.
-  static const Color errorText = Color(0xFFC62828);
+  static const Color errorText = Color(0xFFA61B1B);
 
   // ---------------------------------------------------------------------------
   // Semantic — Info

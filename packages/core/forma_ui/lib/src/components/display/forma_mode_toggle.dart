@@ -61,7 +61,7 @@ class FormaModeToggle extends StatelessWidget {
                     style: (isSelected ? typo.bodyMdStrong : typo.bodyMd)
                         .copyWith(
                           color: isSelected
-                              ? Colors.white
+                              ? tokens.selectedLabelColor
                               : colors.text.secondary,
                           // Applied as a plain fontWeight (see
                           // FormaModeToggleTokens): never a pinned `wght`

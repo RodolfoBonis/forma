@@ -26,15 +26,50 @@
       "value": 600,
       "aliasChain": []
     },
+    "components.core.button.dangerForeground": {
+      "type": "color",
+      "semantic": "text.onDanger",
+      "aliasChain": [
+        "{text.onDanger}"
+      ]
+    },
+    "components.core.button.primaryForeground": {
+      "type": "color",
+      "semantic": "text.onBrand",
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
+    "components.core.checkbox.checkColor": {
+      "type": "color",
+      "semantic": "icon.onBrand",
+      "aliasChain": [
+        "{icon.onBrand}"
+      ]
+    },
     "components.core.modeToggle.labelWeight": {
       "type": "fontWeight",
       "value": 400,
       "aliasChain": []
     },
+    "components.core.modeToggle.selectedLabelColor": {
+      "type": "color",
+      "semantic": "text.onBrand",
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
     "components.core.modeToggle.selectedLabelWeight": {
       "type": "fontWeight",
       "value": 700,
       "aliasChain": []
+    },
+    "components.core.pushNotification.iconForeground": {
+      "type": "color",
+      "semantic": "text.onBrand",
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
     },
     "components.dominus.dark.alertBanner.urgencySurface": {
       "type": "color",
@@ -69,15 +104,90 @@
       "value": 600,
       "aliasChain": []
     },
+    "components.dominus.dark.button.dangerForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.054901960784313725,
+          0.043137254901960784,
+          0.058823529411764705
+        ],
+        "hex": "#0E0B0F"
+      },
+      "aliasChain": [
+        "{text.onDanger}"
+      ]
+    },
+    "components.dominus.dark.button.primaryForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
+    "components.dominus.dark.checkbox.checkColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{icon.onBrand}"
+      ]
+    },
     "components.dominus.dark.modeToggle.labelWeight": {
       "type": "fontWeight",
       "value": 400,
       "aliasChain": []
     },
+    "components.dominus.dark.modeToggle.selectedLabelColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
     "components.dominus.dark.modeToggle.selectedLabelWeight": {
       "type": "fontWeight",
       "value": 700,
       "aliasChain": []
+    },
+    "components.dominus.dark.pushNotification.iconForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
     },
     "components.gestalar.dark.alertBanner.urgencySurface": {
       "type": "color",
@@ -112,15 +222,90 @@
       "value": 600,
       "aliasChain": []
     },
+    "components.gestalar.dark.button.dangerForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
+    "components.gestalar.dark.button.primaryForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
+    "components.gestalar.dark.checkbox.checkColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
     "components.gestalar.dark.modeToggle.labelWeight": {
       "type": "fontWeight",
       "value": 400,
       "aliasChain": []
     },
+    "components.gestalar.dark.modeToggle.selectedLabelColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
     "components.gestalar.dark.modeToggle.selectedLabelWeight": {
       "type": "fontWeight",
       "value": 700,
       "aliasChain": []
+    },
+    "components.gestalar.dark.pushNotification.iconForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
     },
     "components.gestalar.light.alertBanner.urgencySurface": {
       "type": "color",
@@ -155,15 +340,90 @@
       "value": 600,
       "aliasChain": []
     },
+    "components.gestalar.light.button.dangerForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onDanger}"
+      ]
+    },
+    "components.gestalar.light.button.primaryForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
+    "components.gestalar.light.checkbox.checkColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{icon.onBrand}"
+      ]
+    },
     "components.gestalar.light.modeToggle.labelWeight": {
       "type": "fontWeight",
       "value": 400,
       "aliasChain": []
     },
+    "components.gestalar.light.modeToggle.selectedLabelColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
     "components.gestalar.light.modeToggle.selectedLabelWeight": {
       "type": "fontWeight",
       "value": 700,
       "aliasChain": []
+    },
+    "components.gestalar.light.pushNotification.iconForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
     },
     "components.plantao_facil.light.alertBanner.urgencySurface": {
       "type": "color",
@@ -198,15 +458,90 @@
       "value": 600,
       "aliasChain": []
     },
+    "components.plantao_facil.light.button.dangerForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onDanger}"
+      ]
+    },
+    "components.plantao_facil.light.button.primaryForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
+    "components.plantao_facil.light.checkbox.checkColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{icon.onBrand}"
+      ]
+    },
     "components.plantao_facil.light.modeToggle.labelWeight": {
       "type": "fontWeight",
       "value": 400,
       "aliasChain": []
     },
+    "components.plantao_facil.light.modeToggle.selectedLabelColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
     "components.plantao_facil.light.modeToggle.selectedLabelWeight": {
       "type": "fontWeight",
       "value": 700,
       "aliasChain": []
+    },
+    "components.plantao_facil.light.pushNotification.iconForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
     },
     "components.spooliq.dark.alertBanner.urgencySurface": {
       "type": "color",
@@ -241,15 +576,90 @@
       "value": 600,
       "aliasChain": []
     },
+    "components.spooliq.dark.button.dangerForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0784313725490196,
+          0.0784313725490196,
+          0.0784313725490196
+        ],
+        "hex": "#141414"
+      },
+      "aliasChain": [
+        "{text.onDanger}"
+      ]
+    },
+    "components.spooliq.dark.button.primaryForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
+    "components.spooliq.dark.checkbox.checkColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{icon.onBrand}"
+      ]
+    },
     "components.spooliq.dark.modeToggle.labelWeight": {
       "type": "fontWeight",
       "value": 400,
       "aliasChain": []
     },
+    "components.spooliq.dark.modeToggle.selectedLabelColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
     "components.spooliq.dark.modeToggle.selectedLabelWeight": {
       "type": "fontWeight",
       "value": 700,
       "aliasChain": []
+    },
+    "components.spooliq.dark.pushNotification.iconForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
     },
     "components.spooliq.light.alertBanner.urgencySurface": {
       "type": "color",
@@ -284,15 +694,90 @@
       "value": 600,
       "aliasChain": []
     },
+    "components.spooliq.light.button.dangerForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{text.onDanger}"
+      ]
+    },
+    "components.spooliq.light.button.primaryForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
+    "components.spooliq.light.checkbox.checkColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{icon.onBrand}"
+      ]
+    },
     "components.spooliq.light.modeToggle.labelWeight": {
       "type": "fontWeight",
       "value": 400,
       "aliasChain": []
     },
+    "components.spooliq.light.modeToggle.selectedLabelColor": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
+    },
     "components.spooliq.light.modeToggle.selectedLabelWeight": {
       "type": "fontWeight",
       "value": 700,
       "aliasChain": []
+    },
+    "components.spooliq.light.pushNotification.iconForeground": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{text.onBrand}"
+      ]
     },
     "dominus.bg.canvas": {
       "type": "color",
@@ -421,6 +906,19 @@
           0.10196078431372549
         ],
         "hex": "#2A121A"
+      },
+      "aliasChain": []
+    },
+    "dominus.brand.primaryText": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8117647058823529,
+          0.43137254901960786,
+          0.5294117647058824
+        ],
+        "hex": "#CF6E87"
       },
       "aliasChain": []
     },
@@ -3526,14 +4024,14 @@
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.6078431372549019,
-          0.13333333333333333,
-          0.25882352941176473
+          0.8117647058823529,
+          0.43137254901960786,
+          0.5294117647058824
         ],
-        "hex": "#9B2242"
+        "hex": "#CF6E87"
       },
       "aliasChain": [
-        "{dominus.brand.primary}"
+        "{dominus.brand.primaryText}"
       ]
     },
     "semantic.dominus.dark.text.disabled": {
@@ -3551,6 +4049,36 @@
         "{dominus.text.muted}"
       ]
     },
+    "semantic.dominus.dark.text.interactive": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8117647058823529,
+          0.43137254901960786,
+          0.5294117647058824
+        ],
+        "hex": "#CF6E87"
+      },
+      "aliasChain": [
+        "{dominus.brand.primaryText}"
+      ]
+    },
+    "semantic.dominus.dark.text.onAccent": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.054901960784313725,
+          0.043137254901960784,
+          0.058823529411764705
+        ],
+        "hex": "#0E0B0F"
+      },
+      "aliasChain": [
+        "{dominus.bg.canvas}"
+      ]
+    },
     "semantic.dominus.dark.text.onBrand": {
       "type": "color",
       "value": {
@@ -3564,6 +4092,36 @@
       },
       "aliasChain": [
         "{dominus.text.onPrimary}"
+      ]
+    },
+    "semantic.dominus.dark.text.onDanger": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.054901960784313725,
+          0.043137254901960784,
+          0.058823529411764705
+        ],
+        "hex": "#0E0B0F"
+      },
+      "aliasChain": [
+        "{dominus.bg.canvas}"
+      ]
+    },
+    "semantic.dominus.dark.text.onSecondary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.054901960784313725,
+          0.043137254901960784,
+          0.058823529411764705
+        ],
+        "hex": "#0E0B0F"
+      },
+      "aliasChain": [
+        "{dominus.bg.canvas}"
       ]
     },
     "semantic.dominus.dark.text.primary": {
@@ -4154,6 +4712,36 @@
         "{gestalar.ink.600}"
       ]
     },
+    "semantic.gestalar.dark.text.interactive": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8627450980392157,
+          0.5176470588235295,
+          0.40784313725490196
+        ],
+        "hex": "#DC8468"
+      },
+      "aliasChain": [
+        "{gestalar.terracotta.400}"
+      ]
+    },
+    "semantic.gestalar.dark.text.onAccent": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.08235294117647059,
+          0.07450980392156863
+        ],
+        "hex": "#1A1513"
+      },
+      "aliasChain": [
+        "{gestalar.ink.950}"
+      ]
+    },
     "semantic.gestalar.dark.text.onBrand": {
       "type": "color",
       "value": {
@@ -4168,6 +4756,32 @@
       "aliasChain": [
         "{gestalar.ink.950}"
       ]
+    },
+    "semantic.gestalar.dark.text.onDanger": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4117647058823529,
+          0.0,
+          0.0196078431372549
+        ],
+        "hex": "#690005"
+      },
+      "aliasChain": []
+    },
+    "semantic.gestalar.dark.text.onSecondary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.26666666666666666,
+          0.16470588235294117,
+          0.13333333333333333
+        ],
+        "hex": "#442A22"
+      },
+      "aliasChain": []
     },
     "semantic.gestalar.dark.text.primary": {
       "type": "color",
@@ -4757,7 +5371,67 @@
         "{gestalar.ink.300}"
       ]
     },
+    "semantic.gestalar.light.text.interactive": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6823529411764706,
+          0.3215686274509804,
+          0.2235294117647059
+        ],
+        "hex": "#AE5239"
+      },
+      "aliasChain": [
+        "{gestalar.terracotta.600}"
+      ]
+    },
+    "semantic.gestalar.light.text.onAccent": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
     "semantic.gestalar.light.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
+    "semantic.gestalar.light.text.onDanger": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{gestalar.white}"
+      ]
+    },
+    "semantic.gestalar.light.text.onSecondary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -5357,7 +6031,67 @@
         "{plantao_facil.neutral.400}"
       ]
     },
+    "semantic.plantao_facil.light.text.interactive": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.10196078431372549,
+          0.4196078431372549,
+          0.2901960784313726
+        ],
+        "hex": "#1A6B4A"
+      },
+      "aliasChain": [
+        "{plantao_facil.primary.700}"
+      ]
+    },
+    "semantic.plantao_facil.light.text.onAccent": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{plantao_facil.white}"
+      ]
+    },
     "semantic.plantao_facil.light.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{plantao_facil.white}"
+      ]
+    },
+    "semantic.plantao_facil.light.text.onDanger": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "hex": "#FFFFFF"
+      },
+      "aliasChain": [
+        "{plantao_facil.white}"
+      ]
+    },
+    "semantic.plantao_facil.light.text.onSecondary": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -5806,14 +6540,14 @@
       "value": {
         "colorSpace": "srgb",
         "components": [
-          1.0,
-          1.0,
-          1.0
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
         ],
-        "hex": "#FFFFFF"
+        "hex": "#222222"
       },
       "aliasChain": [
-        "{spooliq.neutral.0}"
+        "{spooliq.neutral.900}"
       ]
     },
     "semantic.spooliq.dark.secondary.base": {
@@ -5917,19 +6651,79 @@
       },
       "aliasChain": []
     },
-    "semantic.spooliq.dark.text.onBrand": {
+    "semantic.spooliq.dark.text.interactive": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
         "components": [
           1.0,
-          1.0,
-          1.0
+          0.4196078431372549,
+          0.4196078431372549
         ],
-        "hex": "#FFFFFF"
+        "hex": "#FF6B6B"
       },
       "aliasChain": [
-        "{spooliq.neutral.0}"
+        "{spooliq.primary.500}"
+      ]
+    },
+    "semantic.spooliq.dark.text.onAccent": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.900}"
+      ]
+    },
+    "semantic.spooliq.dark.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.900}"
+      ]
+    },
+    "semantic.spooliq.dark.text.onDanger": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.0784313725490196,
+          0.0784313725490196,
+          0.0784313725490196
+        ],
+        "hex": "#141414"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.1000}"
+      ]
+    },
+    "semantic.spooliq.dark.text.onSecondary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.900}"
       ]
     },
     "semantic.spooliq.dark.text.primary": {
@@ -6126,14 +6920,14 @@
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.788235294117647,
-          0.30980392156862746,
-          0.30980392156862746
+          0.9098039215686274,
+          0.36470588235294116,
+          0.36470588235294116
         ],
-        "hex": "#C94F4F"
+        "hex": "#E85D5D"
       },
       "aliasChain": [
-        "{spooliq.primary.700}"
+        "{spooliq.primary.600}"
       ]
     },
     "semantic.spooliq.light.brand.soft": {
@@ -6277,10 +7071,10 @@
         "colorSpace": "srgb",
         "components": [
           0.0,
-          0.5176470588235295,
-          0.5372549019607843
+          0.4196078431372549,
+          0.43529411764705883
         ],
-        "hex": "#008489"
+        "hex": "#006B6F"
       },
       "aliasChain": [
         "{spooliq.successDark}"
@@ -6396,14 +7190,14 @@
       "value": {
         "colorSpace": "srgb",
         "components": [
-          1.0,
-          1.0,
-          1.0
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
         ],
-        "hex": "#FFFFFF"
+        "hex": "#222222"
       },
       "aliasChain": [
-        "{spooliq.neutral.0}"
+        "{spooliq.neutral.900}"
       ]
     },
     "semantic.spooliq.light.secondary.base": {
@@ -6486,14 +7280,14 @@
       "value": {
         "colorSpace": "srgb",
         "components": [
-          1.0,
-          0.4196078431372549,
-          0.4196078431372549
+          0.6588235294117647,
+          0.2549019607843137,
+          0.2549019607843137
         ],
-        "hex": "#FF6B6B"
+        "hex": "#A84141"
       },
       "aliasChain": [
-        "{spooliq.primary.500}"
+        "{spooliq.primary.800}"
       ]
     },
     "semantic.spooliq.light.text.disabled": {
@@ -6511,7 +7305,52 @@
         "{spooliq.neutral.400}"
       ]
     },
+    "semantic.spooliq.light.text.interactive": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.6588235294117647,
+          0.2549019607843137,
+          0.2549019607843137
+        ],
+        "hex": "#A84141"
+      },
+      "aliasChain": [
+        "{spooliq.primary.800}"
+      ]
+    },
+    "semantic.spooliq.light.text.onAccent": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.900}"
+      ]
+    },
     "semantic.spooliq.light.text.onBrand": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.900}"
+      ]
+    },
+    "semantic.spooliq.light.text.onDanger": {
       "type": "color",
       "value": {
         "colorSpace": "srgb",
@@ -6524,6 +7363,21 @@
       },
       "aliasChain": [
         "{spooliq.neutral.0}"
+      ]
+    },
+    "semantic.spooliq.light.text.onSecondary": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.13333333333333333,
+          0.13333333333333333,
+          0.13333333333333333
+        ],
+        "hex": "#222222"
+      },
+      "aliasChain": [
+        "{spooliq.neutral.900}"
       ]
     },
     "semantic.spooliq.light.text.primary": {
@@ -6546,14 +7400,14 @@
       "value": {
         "colorSpace": "srgb",
         "components": [
-          0.4823529411764706,
-          0.4823529411764706,
-          0.4823529411764706
+          0.4196078431372549,
+          0.4196078431372549,
+          0.4196078431372549
         ],
-        "hex": "#7B7B7B"
+        "hex": "#6B6B6B"
       },
       "aliasChain": [
-        "{spooliq.neutral.500}"
+        "{spooliq.neutral.550}"
       ]
     },
     "semantic.spooliq.light.text.tertiary": {
@@ -7269,6 +8123,19 @@
       },
       "aliasChain": []
     },
+    "spooliq.neutral.550": {
+      "type": "color",
+      "value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4196078431372549,
+          0.4196078431372549,
+          0.4196078431372549
+        ],
+        "hex": "#6B6B6B"
+      },
+      "aliasChain": []
+    },
     "spooliq.neutral.600": {
       "type": "color",
       "value": {
@@ -7496,10 +8363,10 @@
         "colorSpace": "srgb",
         "components": [
           0.0,
-          0.5176470588235295,
-          0.5372549019607843
+          0.4196078431372549,
+          0.43529411764705883
         ],
-        "hex": "#008489"
+        "hex": "#006B6F"
       },
       "aliasChain": []
     },

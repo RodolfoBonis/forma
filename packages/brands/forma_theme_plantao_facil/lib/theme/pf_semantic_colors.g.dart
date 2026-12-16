@@ -25,6 +25,14 @@ abstract final class PfSemanticColors {
       disabled: PfColors.neutral400,
       brand: PfColors.primary700,
       onBrand: PfColors.white,
+      // Matches the Material-seeded onSecondary this brand rendered before the
+      // engine mapped it (white on secondary/500, 6.62:1).
+      onSecondary: PfColors.white,
+      onAccent: PfColors.white,
+      // Matches the Material-seeded onError this brand rendered before the
+      // engine mapped it (white on error, 5.44:1).
+      onDanger: PfColors.white,
+      interactive: PfColors.primary700,
     ),
     border: FormaBorderColors(
       subtle: PfColors.neutral200,

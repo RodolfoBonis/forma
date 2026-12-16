@@ -69,7 +69,19 @@
       "$value": "{spooliq.primary.500}"
     },
     "onBrand": {
-      "$value": "{spooliq.neutral.0}"
+      "$value": "{spooliq.neutral.900}"
+    },
+    "onSecondary": {
+      "$value": "{spooliq.neutral.900}"
+    },
+    "onAccent": {
+      "$value": "{spooliq.neutral.900}"
+    },
+    "onDanger": {
+      "$value": "{spooliq.neutral.1000}"
+    },
+    "interactive": {
+      "$value": "{spooliq.primary.500}"
     }
   },
   "border": {
@@ -127,7 +139,7 @@
       }
     },
     "onBrand": {
-      "$value": "{spooliq.neutral.0}"
+      "$value": "{spooliq.neutral.900}"
     }
   },
   "brand": {
@@ -331,14 +343,5 @@
         }
       }
     }
-  },
-  "$extensions": {
-    "com.forma.contrast-waivers": [
-      {
-        "pair": "text.onBrand-on-brand.base",
-        "ratio": 2.78,
-        "reason": "Same coral primary (#FF6B6B) with white onPrimary as the light theme; measured 2.78:1 (< 4.5:1). Unchanged brand colour in phase 1."
-      }
-    ]
   }
 }

@@ -23,12 +23,21 @@ abstract final class FormaComponentDefaults {
         labelWeight: FontWeight.w600,
       ),
       avatar: const FormaAvatarTokens(initialsWeight: FontWeight.w700),
-      modeToggle: const FormaModeToggleTokens(
+      modeToggle: FormaModeToggleTokens(
         labelWeight: FontWeight.w400,
         selectedLabelWeight: FontWeight.w700,
+        selectedLabelColor: colors.text.onBrand,
       ),
       alertBanner: FormaAlertBannerTokens(
         urgencySurface: colors.feedback.danger.soft,
+      ),
+      button: FormaButtonTokens(
+        primaryForeground: colors.text.onBrand,
+        dangerForeground: colors.text.onDanger,
+      ),
+      checkbox: FormaCheckboxTokens(checkColor: colors.icon.onBrand),
+      pushNotification: FormaPushNotificationTokens(
+        iconForeground: colors.text.onBrand,
       ),
     );
   }

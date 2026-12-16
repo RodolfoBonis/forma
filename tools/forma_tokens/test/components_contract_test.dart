@@ -43,7 +43,15 @@ void main() {
       final c = parse(_base());
       expect(c.aggregateClass, 'FormaComponents');
       expect(c.defaultsClass, 'FormaComponentDefaults');
-      expect(c.fieldNames, ['badge', 'avatar', 'modeToggle', 'alertBanner']);
+      expect(c.fieldNames, [
+        'badge',
+        'avatar',
+        'modeToggle',
+        'alertBanner',
+        'button',
+        'checkbox',
+        'pushNotification',
+      ]);
       final badge = c.components.first;
       expect(badge.className, 'FormaBadgeTokens');
       expect(badge.slotNames, ['labelSize', 'labelWeight']);

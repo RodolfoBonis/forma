@@ -175,6 +175,18 @@
         "hex": "#5A2334"
       },
       "$description": "Brand-tinted border for primary surfaces (derived)."
+    },
+    "primaryText": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.8117647058823529,
+          0.43137254901960786,
+          0.5294117647058824
+        ],
+        "hex": "#CF6E87"
+      },
+      "$description": "Lighter wine (same 344 deg hue as the primary brand) for brand-coloured TEXT on the dark surfaces; the solid brand FILL stays the primary brand wine (#9B2242). Reaches 4.97:1 on the elevated surface."
     }
   },
   "brass": {

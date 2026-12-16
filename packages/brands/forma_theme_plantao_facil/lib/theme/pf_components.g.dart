@@ -18,9 +18,18 @@ abstract final class PfComponents {
     modeToggle: FormaModeToggleTokens(
       labelWeight: FontWeight.w400,
       selectedLabelWeight: FontWeight.w700,
+      selectedLabelColor: PfColors.white,
     ),
     alertBanner: FormaAlertBannerTokens(
       urgencySurface: PfColors.urgencySurface,
+    ),
+    button: FormaButtonTokens(
+      primaryForeground: PfColors.white,
+      dangerForeground: PfColors.white,
+    ),
+    checkbox: FormaCheckboxTokens(checkColor: PfColors.white),
+    pushNotification: FormaPushNotificationTokens(
+      iconForeground: PfColors.white,
     ),
   );
 }

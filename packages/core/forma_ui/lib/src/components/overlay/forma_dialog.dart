@@ -199,7 +199,7 @@ class _DialogHeader extends StatelessWidget {
         children: [
           if (icon != null) ...[
             IconTheme.merge(
-              data: IconThemeData(color: colors.brand.base, size: 22),
+              data: IconThemeData(color: colors.text.interactive, size: 22),
               child: icon!,
             ),
             const SizedBox(width: FormaSpacing.md),

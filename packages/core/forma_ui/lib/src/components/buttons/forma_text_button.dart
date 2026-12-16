@@ -98,7 +98,7 @@ class FormaTextButton extends StatelessWidget {
   }
 
   Color _resolveColor(FormaColors colors) => switch (variant) {
-    FormaTextButtonVariant.primary => colors.brand.base,
+    FormaTextButtonVariant.primary => colors.text.interactive,
     FormaTextButtonVariant.danger => colors.feedback.danger.solid,
     FormaTextButtonVariant.neutral => colors.text.secondary,
   };

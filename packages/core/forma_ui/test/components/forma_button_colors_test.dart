@@ -27,6 +27,9 @@ void main() {
         wrapForTest(FormaButton.primary(label: 'Ok', onPressed: () {})),
       );
       expect(bg(tester), colors.brand.base);
+      // The label follows the component token, whose core default aliases the
+      // semantic text.onBrand (phase 3e — no longer a hard-coded white).
+      expect(fg(tester), colors.text.onBrand);
     });
 
     testWidgets(
@@ -46,18 +49,21 @@ void main() {
         wrapForTest(FormaButton.danger(label: 'Ok', onPressed: () {})),
       );
       expect(bg(tester), colors.feedback.danger.solid);
+      // Danger label follows the component token (core default text.onDanger).
+      expect(fg(tester), colors.text.onDanger);
     });
 
-    testWidgets('ghost reads brand.soft / brand.base / brand.softBorder', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrapForTest(FormaButton.ghost(label: 'Ok', onPressed: () {})),
-      );
-      expect(bg(tester), colors.brand.soft);
-      expect(fg(tester), colors.brand.base);
-      expect(side(tester), colors.brand.softBorder);
-    });
+    testWidgets(
+      'ghost reads brand.soft / text.interactive / brand.softBorder',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapForTest(FormaButton.ghost(label: 'Ok', onPressed: () {})),
+        );
+        expect(bg(tester), colors.brand.soft);
+        expect(fg(tester), colors.text.interactive);
+        expect(side(tester), colors.brand.softBorder);
+      },
+    );
 
     testWidgets('disabled reads border.subtle fill and text.tertiary label', (
       tester,

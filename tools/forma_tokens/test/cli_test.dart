@@ -106,6 +106,9 @@ String _modeJson() {
     'surface.sunken',
     'text.onBrand',
     'icon.onBrand',
+    'text.onSecondary',
+    'text.onAccent',
+    'text.onDanger',
     'brand.soft',
     'brand.subtle',
     'secondary.soft',
@@ -118,6 +121,7 @@ String _modeJson() {
   const brand = <String>{
     'brand.base',
     'text.brand',
+    'text.interactive',
     'border.focus',
     'brand.softBorder',
     'secondary.base',

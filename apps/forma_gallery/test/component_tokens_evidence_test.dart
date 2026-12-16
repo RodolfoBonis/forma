@@ -68,6 +68,15 @@ Widget get _toggle => FormaModeToggle(
   onChanged: (_) {},
 );
 
+Widget get _primaryBtn => FormaButton.primary(label: 'Go', onPressed: () {});
+Widget get _dangerBtn => FormaButton.danger(label: 'Del', onPressed: () {});
+Widget get _checkbox => FormaCheckbox(value: true, onChanged: (_) {});
+const _push = FormaPushNotification(appName: 'Proj', body: 'oi');
+
+/// The colour an [Icon] paints.
+Color _iconColor(WidgetTester tester, IconData icon) =>
+    tester.widget<Icon>(find.byIcon(icon)).color!;
+
 void main() {
   group('every brand registers its per-mode component holder', () {
     // (brand, light theme, its light holder, dark theme, its dark holder).
@@ -126,8 +135,17 @@ void main() {
       modeToggle: FormaModeToggleTokens(
         labelWeight: FontWeight.w300,
         selectedLabelWeight: FontWeight.w900,
+        selectedLabelColor: Color(0xFF33CC33),
       ),
       alertBanner: FormaAlertBannerTokens(urgencySurface: Color(0xFF123456)),
+      button: FormaButtonTokens(
+        primaryForeground: Color(0xFFAA1111),
+        dangerForeground: Color(0xFFBB2222),
+      ),
+      checkbox: FormaCheckboxTokens(checkColor: Color(0xFFCC3333)),
+      pushNotification: FormaPushNotificationTokens(
+        iconForeground: Color(0xFFDD4444),
+      ),
     );
     final theme = _themeWith(overridden);
 
@@ -150,6 +168,58 @@ void main() {
       // 'One' is selected (index 0), 'Two' is not.
       expect(_style(tester, 'One').fontWeight, FontWeight.w900);
       expect(_style(tester, 'Two').fontWeight, FontWeight.w300);
+    });
+
+    testWidgets('mode toggle selected label follows selectedLabelColor', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(theme, _toggle));
+      expect(_style(tester, 'One').color, const Color(0xFF33CC33));
+    });
+
+    testWidgets('primary button label follows button.primaryForeground', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(theme, _primaryBtn));
+      expect(_style(tester, 'Go').color, const Color(0xFFAA1111));
+    });
+
+    testWidgets('danger button label follows button.dangerForeground', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(theme, _dangerBtn));
+      expect(_style(tester, 'Del').color, const Color(0xFFBB2222));
+    });
+
+    testWidgets('checkbox checkmark follows checkbox.checkColor', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(theme, _checkbox));
+      expect(_iconColor(tester, Icons.check), const Color(0xFFCC3333));
+    });
+
+    testWidgets('push-notification icon follows the iconForeground token', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(theme, _push));
+      // The fallback app-icon shows the app name's first letter.
+      expect(_style(tester, 'P').color, const Color(0xFFDD4444));
+    });
+  });
+
+  group('Gestalar dark pins the on-brand component foregrounds to white', () {
+    final theme = GestalarTheme.dark;
+
+    testWidgets('checkbox checkmark is white (not its warm onBrand ink)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(theme, _checkbox));
+      expect(_iconColor(tester, Icons.check), const Color(0xFFFFFFFF));
+    });
+
+    testWidgets('push-notification icon is white', (tester) async {
+      await tester.pumpWidget(_host(theme, _push));
+      expect(_style(tester, 'P').color, const Color(0xFFFFFFFF));
     });
 
     testWidgets('with the real defaults the badge renders the default weight', (

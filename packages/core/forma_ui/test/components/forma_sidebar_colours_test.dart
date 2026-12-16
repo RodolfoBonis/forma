@@ -21,40 +21,41 @@ void main() {
         (w.decoration! as BoxDecoration).color == color,
   );
 
-  testWidgets('selected item reads brand.soft pill + brand.base content', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      wrapForTest(
-        const SizedBox(
-          width: 260,
-          height: 400,
-          child: FormaSidebar(
-            sections: [
-              FormaSidebarSection(
-                items: [
-                  FormaSidebarItem(
-                    icon: Icons.home,
-                    label: 'Início',
-                    selected: true,
-                  ),
-                  FormaSidebarItem(icon: Icons.settings, label: 'Config'),
-                ],
-              ),
-            ],
+  testWidgets(
+    'selected item reads brand.soft pill + text.interactive content',
+    (tester) async {
+      await tester.pumpWidget(
+        wrapForTest(
+          const SizedBox(
+            width: 260,
+            height: 400,
+            child: FormaSidebar(
+              sections: [
+                FormaSidebarSection(
+                  items: [
+                    FormaSidebarItem(
+                      icon: Icons.home,
+                      label: 'Início',
+                      selected: true,
+                    ),
+                    FormaSidebarItem(icon: Icons.settings, label: 'Config'),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-    );
+      );
 
-    // The selected tile fill is brand.soft.
-    expect(filledWith(colors.brand.soft), findsOneWidget);
-    expect(iconColor(tester, Icons.home), colors.brand.base);
-    expect(textColor(tester, 'Início'), colors.brand.base);
-    // Unselected item content is text.secondary.
-    expect(iconColor(tester, Icons.settings), colors.text.secondary);
-    expect(textColor(tester, 'Config'), colors.text.secondary);
-  });
+      // The selected tile fill is brand.soft.
+      expect(filledWith(colors.brand.soft), findsOneWidget);
+      expect(iconColor(tester, Icons.home), colors.text.interactive);
+      expect(textColor(tester, 'Início'), colors.text.interactive);
+      // Unselected item content is text.secondary.
+      expect(iconColor(tester, Icons.settings), colors.text.secondary);
+      expect(textColor(tester, 'Config'), colors.text.secondary);
+    },
+  );
 
   group('sidebar badge variants', () {
     final cases = <(FormaSidebarBadgeVariant, String, Color, Color)>[
@@ -68,7 +69,7 @@ void main() {
         FormaSidebarBadgeVariant.primary,
         'P',
         colors.brand.soft,
-        colors.brand.base,
+        colors.text.interactive,
       ),
       (
         FormaSidebarBadgeVariant.warning,

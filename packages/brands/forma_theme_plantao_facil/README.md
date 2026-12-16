@@ -128,6 +128,8 @@ FormaPersonChip(
 | `text.primary` | `neutral900` |
 | `text.secondary` | `neutral600` |
 | `text.tertiary` | `neutral400` |
+| `text.onSecondary` / `text.onAccent` / `text.onDanger` | `white` (match the Material-seeded foregrounds; all clear AA) |
+| `text.interactive` | `primary700` (= `brand.base`; interactive labels) |
 | `border.subtle` | `neutral200` |
 | `border.base` | `neutral400` |
 | `border.strong` | `neutral400` (no designed strong border; aliases `base`) |

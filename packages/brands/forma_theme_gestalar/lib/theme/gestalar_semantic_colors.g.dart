@@ -29,6 +29,17 @@ abstract final class GestalarSemanticColors {
       disabled: GestalarColors.ink300,
       brand: GestalarColors.terracotta700,
       onBrand: GestalarColors.white,
+      // Matches the Material-seeded onSecondary this brand rendered before the
+      // engine mapped it (white on sage/600, 4.61:1).
+      onSecondary: GestalarColors.white,
+      onAccent: GestalarColors.white,
+      // Matches the Material-seeded onError this brand rendered before the
+      // engine mapped it (white on berry/500, 4.57:1).
+      onDanger: GestalarColors.white,
+      // Equals brand.base (terracotta/600): the brand fill already clears AA as
+      // text, so interactive labels keep today's colour. Distinct from
+      // text.brand (terracotta/700).
+      interactive: GestalarColors.terracotta600,
     ),
     border: const FormaBorderColors(
       subtle: GestalarColors.sand300,
@@ -110,6 +121,17 @@ abstract final class GestalarSemanticColors {
       disabled: GestalarColors.ink600,
       brand: GestalarColors.terracotta300,
       onBrand: GestalarColors.ink950,
+      // Matches the Material-seeded onSecondary this brand rendered before the
+      // engine mapped it (on sage/400, 5.31:1).
+      onSecondary: Color(0xFF442A22),
+      onAccent: GestalarColors.ink950,
+      // Matches the Material-seeded onError this brand rendered before the
+      // engine mapped it (on berry/300, 6.09:1).
+      onDanger: Color(0xFF690005),
+      // Equals brand.base (terracotta/400): the brand fill already clears AA as
+      // text, so interactive labels keep today's colour. Distinct from
+      // text.brand (terracotta/300).
+      interactive: GestalarColors.terracotta400,
     ),
     border: const FormaBorderColors(
       subtle: GestalarColors.ink800,

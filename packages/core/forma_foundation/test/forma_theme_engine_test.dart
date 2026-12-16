@@ -18,6 +18,10 @@ const _colors = FormaColors(
     disabled: Color(0xFF685E6B),
     brand: Color(0xFFBE4A68),
     onBrand: Color(0xFFFFFEFD),
+    onSecondary: Color(0xFF123456),
+    onAccent: Color(0xFF654321),
+    onDanger: Color(0xFFABCDEF),
+    interactive: Color(0xFF0ABCDE),
   ),
   border: FormaBorderColors(
     subtle: Color(0xFF221C28),
@@ -292,7 +296,10 @@ void main() {
       expect(s.primary, _colors.brand.base);
       expect(s.onPrimary, _colors.text.onBrand);
       expect(s.secondary, _colors.accent.base);
+      // Secondary source is the accent, so onSecondary follows text.onAccent.
+      expect(s.onSecondary, _colors.text.onAccent);
       expect(s.error, _colors.feedback.danger.solid);
+      expect(s.onError, _colors.text.onDanger);
       expect(s.surface, _colors.surface.base);
       expect(s.onSurface, _colors.text.primary);
       expect(s.outline, _colors.border.base);
@@ -428,14 +435,13 @@ void main() {
       // The disabled action uses text.disabled, not the seeded
       // inversePrimary the action shows for a moment when tapped.
       expect(sn.disabledActionTextColor, _colors.text.disabled);
-      // The sample brand text is too low-contrast on surface.raised, so the
-      // action falls back to text.primary (still AA-legible).
-      expect(sn.actionTextColor, _colors.text.primary);
+      // The action is always the brand text colour now: the v4 contract
+      // declares text.brand-on-surface.raised at AA, so the old fallback to
+      // text.primary is dead.
+      expect(sn.actionTextColor, _colors.text.brand);
     });
 
-    test('snackbar action keeps the brand accent when it clears AA', () {
-      // A brand text colour with ample contrast on surface.raised: the
-      // contrast-aware rule keeps it as the action colour.
+    test('snackbar action is the brand text colour', () {
       final colors = _colors.copyWith(
         text: _colors.text.copyWith(brand: const Color(0xFFFFFFFF)),
       );
@@ -471,6 +477,9 @@ void main() {
         spec: const FormaMaterialSpec(colorScheme: FormaColorSchemeSpec()),
       );
       expect(theme.colorScheme.secondary, _colors.secondary.base);
+      // Secondary source is the secondary slot, so onSecondary follows
+      // text.onSecondary (not text.onAccent).
+      expect(theme.colorScheme.onSecondary, _colors.text.onSecondary);
     });
 
     test('a dialog spec with no elevation keeps the Material default', () {
@@ -482,6 +491,74 @@ void main() {
       expect(theme.dialogTheme.backgroundColor, _colors.surface.base);
     });
   });
+
+  group('interactive-label themes (text.interactive != brand.base)', () {
+    // _colors.text.interactive (#0ABCDE) is distinct from brand.base, so these
+    // themes are set and observable.
+    final theme = _data().toThemeData(seedColor: _seed, spec: _fullSpec);
+    final ti = _colors.text.interactive;
+
+    Color? btnFg(ButtonStyle? s) =>
+        s?.foregroundColor?.resolve(<WidgetState>{});
+    TextStyle label(Set<WidgetState> states) =>
+        WidgetStateProperty.resolveAs<TextStyle>(
+          theme.inputDecorationTheme.floatingLabelStyle!,
+          states,
+        );
+
+    test('text / outlined / elevated button labels read text.interactive', () {
+      expect(btnFg(theme.textButtonTheme.style), ti);
+      expect(btnFg(theme.outlinedButtonTheme.style), ti);
+      expect(btnFg(theme.elevatedButtonTheme.style), ti);
+    });
+
+    test('selected tab label and list-tile read text.interactive', () {
+      expect(theme.tabBarTheme.labelColor, ti);
+      expect(theme.listTileTheme.selectedColor, ti);
+    });
+
+    test(
+      'floating label is interactive only when focused (not error/disabled)',
+      () {
+        expect(label(<WidgetState>{WidgetState.focused}).color, ti);
+        expect(label(<WidgetState>{}).color, isNot(ti));
+        expect(
+          label(<WidgetState>{WidgetState.focused, WidgetState.error}).color,
+          isNot(ti),
+        );
+        expect(label(<WidgetState>{WidgetState.disabled}).color, isNot(ti));
+      },
+    );
+  });
+
+  group(
+    'interactive-label themes stay null when interactive == brand.base',
+    () {
+      // Equal slot (as Gestalar / PF / SpoolIQ dark author it): no theming, so
+      // the ThemeData keeps Material's defaults.
+      final colors = _colors.copyWith(
+        text: _colors.text.copyWith(interactive: _colors.brand.base),
+      );
+      final theme = FormaThemeData(
+        colors: colors,
+        typography: _distinctScale(),
+        shape: _shape,
+        density: _density,
+        elevation: FormaEffectsDefaults.elevation,
+        motion: FormaEffectsDefaults.motion,
+        components: FormaComponentDefaults.resolve(colors),
+      ).toThemeData(seedColor: _seed, spec: _fullSpec);
+
+      test('button / tab / list-tile / input themes are Material defaults', () {
+        expect(theme.textButtonTheme, const TextButtonThemeData());
+        expect(theme.outlinedButtonTheme, const OutlinedButtonThemeData());
+        expect(theme.elevatedButtonTheme, const ElevatedButtonThemeData());
+        expect(theme.tabBarTheme.labelColor, isNull);
+        expect(theme.listTileTheme.selectedColor, isNull);
+        expect(theme.inputDecorationTheme.floatingLabelStyle, isNull);
+      });
+    },
+  );
 
   group('toThemeData — the TextTheme merge behaviour', () {
     final data = _data();

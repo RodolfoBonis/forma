@@ -51,6 +51,11 @@
           "name": "selectedLabelWeight",
           "type": "fontWeight",
           "description": "The font weight of the selected option's label."
+        },
+        {
+          "name": "selectedLabelColor",
+          "type": "color",
+          "description": "The label colour of the selected option, which sits on the brand fill. The core default aliases the semantic `text.onBrand`; a brand whose on-brand foreground is dark but that renders white today overrides it per mode (following the `alertBanner.urgencySurface` pattern)."
         }
       ]
     },
@@ -63,6 +68,47 @@
           "name": "urgencySurface",
           "type": "color",
           "description": "The background of the alert banner's `urgency` variant. A domain-specific colour with no semantic equivalent; the core default aliases the danger soft feedback surface, and a brand may override it per mode."
+        }
+      ]
+    },
+    {
+      "field": "button",
+      "class": "FormaButtonTokens",
+      "description": "Component tokens for the action button (`FormaButton`).",
+      "slots": [
+        {
+          "name": "primaryForeground",
+          "type": "color",
+          "description": "The label/icon colour of a primary button, which sits on the brand fill. The core default aliases the semantic `text.onBrand`; a brand whose on-brand foreground is dark but that renders white today overrides it per mode (following the `alertBanner.urgencySurface` pattern)."
+        },
+        {
+          "name": "dangerForeground",
+          "type": "color",
+          "description": "The label/icon colour of a danger button, which sits on the solid danger fill. The core default aliases the semantic `text.onDanger`; a brand that renders white today overrides it per mode."
+        }
+      ]
+    },
+    {
+      "field": "checkbox",
+      "class": "FormaCheckboxTokens",
+      "description": "Component tokens for the checkbox (`FormaCheckbox`).",
+      "slots": [
+        {
+          "name": "checkColor",
+          "type": "color",
+          "description": "The checkmark colour, which sits on the brand fill of a checked box. The core default aliases the semantic `icon.onBrand`; a brand whose on-brand icon is dark but that renders white today overrides it per mode."
+        }
+      ]
+    },
+    {
+      "field": "pushNotification",
+      "class": "FormaPushNotificationTokens",
+      "description": "Component tokens for the push notification preview (`FormaPushNotification`).",
+      "slots": [
+        {
+          "name": "iconForeground",
+          "type": "color",
+          "description": "The initial letter colour of the fallback app icon, which sits on the brand fill. The core default aliases the semantic `text.onBrand`; a brand whose on-brand foreground is dark but that renders white today overrides it per mode."
         }
       ]
     }

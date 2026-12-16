@@ -13,11 +13,11 @@ void main() {
       tester.widget<Text>(find.text(label)).style?.color;
 
   group('FormaTextButton colours', () {
-    testWidgets('primary reads brand.base', (tester) async {
+    testWidgets('primary reads text.interactive', (tester) async {
       await tester.pumpWidget(
         wrapForTest(FormaTextButton.primary(label: 'Entrar', onPressed: () {})),
       );
-      expect(labelColor(tester, 'Entrar'), colors.brand.base);
+      expect(labelColor(tester, 'Entrar'), colors.text.interactive);
     });
 
     testWidgets('danger reads feedback.danger.solid', (tester) async {

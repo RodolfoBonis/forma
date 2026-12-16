@@ -33,7 +33,7 @@ void main() {
       expect(button.onPressed, isNull);
     });
 
-    testWidgets('primary variant paints the label with primaryColor', (
+    testWidgets('primary variant paints the label with text.interactive', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -41,7 +41,7 @@ void main() {
       );
 
       final text = tester.widget<Text>(find.text('Entrar'));
-      expect(text.style?.color, FormaTestTheme.v4Colors.brand.base);
+      expect(text.style?.color, FormaTestTheme.v4Colors.text.interactive);
     });
 
     testWidgets('danger variant paints the label with errorColor', (

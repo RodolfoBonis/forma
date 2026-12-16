@@ -146,7 +146,9 @@ class _PageButtonState extends State<_PageButton> {
     final bg = widget.selected
         ? colors.brand.soft
         : (_hovered ? colors.bg.canvas : Colors.transparent);
-    final fg = widget.selected ? colors.brand.base : colors.text.secondary;
+    final fg = widget.selected
+        ? colors.text.interactive
+        : colors.text.secondary;
     final borderColor = widget.selected
         ? colors.brand.softBorder
         : colors.border.subtle;
