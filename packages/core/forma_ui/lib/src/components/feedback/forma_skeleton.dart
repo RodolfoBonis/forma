@@ -48,7 +48,7 @@ class FormaSkeleton extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: colors.border.base,
+          color: colors.border.subtle,
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),

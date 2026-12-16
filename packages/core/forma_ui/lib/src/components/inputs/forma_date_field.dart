@@ -190,9 +190,9 @@ class _FieldBoxState extends State<_FieldBox> {
       borderColor = colors.brand.base;
       borderWidth = 1.5;
     } else if (_hovered && widget.enabled) {
-      borderColor = colors.border.strong;
-    } else {
       borderColor = colors.border.base;
+    } else {
+      borderColor = colors.border.subtle;
     }
 
     return FocusableActionDetector(

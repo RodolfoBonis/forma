@@ -77,9 +77,18 @@
       "$value": "{spooliq.neutral.800}"
     },
     "base": {
-      "$value": "{spooliq.neutral.800}"
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.22745098039215686,
+          0.22745098039215686,
+          0.22745098039215686
+        ],
+        "hex": "#3A3A3A"
+      }
     },
     "strong": {
+      "$description": "SpoolIQ has no designed strong border; same value as `base`.",
       "$value": {
         "colorSpace": "srgb",
         "components": [

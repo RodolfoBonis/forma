@@ -45,15 +45,13 @@ void main() {
     expect(animatedBox(tester).border!.top.color, colors.brand.base);
   });
 
-  testWidgets('FormaDateField hover borders with border.strong', (
-    tester,
-  ) async {
+  testWidgets('FormaDateField hover borders with border.base', (tester) async {
     await tester.pumpWidget(wrapForTest(FormaDateField(onChanged: (_) {})));
     await hover(tester, find.byType(FormaDateField));
-    expect(animatedBox(tester).border!.top.color, colors.border.strong);
+    expect(animatedBox(tester).border!.top.color, colors.border.base);
   });
 
-  testWidgets('FormaSelect trigger hover borders with border.strong', (
+  testWidgets('FormaSelect trigger hover borders with border.base', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -65,7 +63,7 @@ void main() {
       ),
     );
     await hover(tester, find.byType(FormaSelect<int>));
-    expect(animatedBox(tester).border!.top.color, colors.border.strong);
+    expect(animatedBox(tester).border!.top.color, colors.border.base);
   });
 
   testWidgets('FormaPagination page button hovers to bg.canvas', (

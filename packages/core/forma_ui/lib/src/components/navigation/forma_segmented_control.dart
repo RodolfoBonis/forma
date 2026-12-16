@@ -52,7 +52,7 @@ class FormaSegmentedControl extends StatelessWidget {
         borderRadius: const BorderRadius.all(
           Radius.circular(FormaRadius.large),
         ),
-        border: Border.all(color: colors.border.base, width: 0.5),
+        border: Border.all(color: colors.border.subtle, width: 0.5),
       ),
       child: Row(
         children: [
@@ -80,7 +80,7 @@ class FormaSegmentedControl extends StatelessWidget {
             Radius.circular(FormaRadius.small),
           ),
           border: isActive
-              ? Border.all(color: colors.border.base, width: 0.5)
+              ? Border.all(color: colors.border.subtle, width: 0.5)
               : null,
         ),
         child: Row(

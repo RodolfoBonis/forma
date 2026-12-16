@@ -83,7 +83,7 @@ class FormaBottomSheet extends StatelessWidget {
                     width: 64,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: colors.border.base,
+                      color: colors.border.subtle,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),

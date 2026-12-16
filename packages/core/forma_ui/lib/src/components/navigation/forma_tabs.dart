@@ -46,7 +46,7 @@ class FormaTabs extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.border.base)),
+        border: Border(bottom: BorderSide(color: colors.border.subtle)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

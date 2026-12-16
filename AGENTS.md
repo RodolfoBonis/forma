@@ -454,6 +454,32 @@ from it:
   `text.primary`; action `text.brand` when it clears AA on `surface.raised`, else
   `text.primary`; close `icon.base`), because Material's seeded
   `onInverseSurface`/`inversePrimary` sit at ~1–2.6:1 on that surface.
+- **Landed (phase 3d):** the border contract is named by meaning. The v4
+  `border` group's levels now match the design (Figma: subtle / default /
+  strong) instead of the 3.x off-by-one it inherited, where every brand authored
+  `subtle == base` (its light hairline) and put the DEFAULT border in `strong`
+  (and Gestalar's real `border/strong`, `ink/400` in both modes, had no slot, so
+  it lived in `GestalarThemeExtension.borderStrong`). Each brand mode now authors
+  `subtle` = the light hairline, `base` = the default border, `strong` = the
+  brand's real strong border (Gestalar's `ink/400`; brands with no designed
+  strong alias their own `base`, with a `$description` saying so). Every consumer
+  was remapped by meaning-preserving substitution — a read of `border.base`
+  became `border.subtle` and a read of `border.strong` became `border.base`
+  (`forma_ui`, the theme engine's `_mapScheme` outline/outlineVariant, dividers,
+  checkbox and menu/popup surfaces, the brand packages, the gallery and the
+  tests) — so the colour each widget renders is byte-identical. The proof has two
+  independent parts. The goldens (all 410 stay unchanged, no `--update`, no
+  changed PNG) cover only each story's default resting state, with overlays
+  closed and no pointer — they do NOT exercise hover, focus, error or disabled
+  borders. Those states were proven separately by a one-off mechanical
+  comparison: resolving the border holder expression at the old source under the
+  `base→subtle` / `strong→base` mapping against the new source, for all six brand
+  modes, and confirming each maps to the identical primitive (plus the
+  hover/off-state widget tests below). The now-redundant
+  `GestalarThemeExtension.borderStrong` was removed (v4 deletes what it
+  replaces). Pick a level by meaning now: `border.subtle` for a faint hairline,
+  `border.base` for the default control/divider edge, `border.strong` for an
+  emphasised edge.
 - **Still to come:** `FormaThemeData` is still hand-written (the `FormaColors`,
   `FormaTypeScale`, `FormaShape`, `FormaDensity`, `FormaElevation`,
   `FormaMotion` and `FormaComponents` contracts and the per-brand holders are

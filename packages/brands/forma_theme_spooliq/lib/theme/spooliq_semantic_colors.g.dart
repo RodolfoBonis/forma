@@ -32,7 +32,9 @@ abstract final class SpooliqSemanticColors {
     ),
     border: FormaBorderColors(
       subtle: SpooliqColors.neutral150,
-      base: SpooliqColors.neutral150,
+      base: SpooliqColors.neutral200,
+      // SpoolIQ has no designed strong border; aliases the same value as
+      // `base`.
       strong: SpooliqColors.neutral200,
       focus: SpooliqColors.primary500,
     ),
@@ -102,7 +104,8 @@ abstract final class SpooliqSemanticColors {
     ),
     border: FormaBorderColors(
       subtle: SpooliqColors.neutral800,
-      base: SpooliqColors.neutral800,
+      base: Color(0xFF3A3A3A),
+      // SpoolIQ has no designed strong border; same value as `base`.
       strong: Color(0xFF3A3A3A),
       focus: SpooliqColors.primary500,
     ),

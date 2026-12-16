@@ -28,7 +28,7 @@ class FormaChip extends StatelessWidget {
     final forma = context.forma;
     final colors = forma.colors;
     final foreground = color ?? colors.text.secondary;
-    final borderColor = color ?? colors.border.base;
+    final borderColor = color ?? colors.border.subtle;
 
     return Semantics(
       label: label,

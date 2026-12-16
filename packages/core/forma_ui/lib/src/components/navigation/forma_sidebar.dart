@@ -66,7 +66,7 @@ class FormaSidebarSection {
 /// [footer]. Animates between [expandedWidth] and [collapsedWidth]; when
 /// collapsed it shows icons only, each wrapped in a [Tooltip] carrying its
 /// label. The selected item gets a `brand.soft` pill with a `brand.base` icon
-/// and text. Painted on the theme's `surface.base` with a right `border.base`
+/// and text. Painted on the theme's `surface.base` with a right `border.subtle`
 /// and a bottom chevron toggle when [onToggleCollapsed] is provided.
 class FormaSidebar extends StatelessWidget {
   /// Creates a [FormaSidebar].
@@ -119,7 +119,7 @@ class FormaSidebar extends StatelessWidget {
       clipBehavior: Clip.hardEdge,
       decoration: BoxDecoration(
         color: colors.surface.base,
-        border: Border(right: BorderSide(color: colors.border.base)),
+        border: Border(right: BorderSide(color: colors.border.subtle)),
       ),
       child: OverflowBox(
         alignment: Alignment.topLeft,
@@ -341,7 +341,7 @@ class _CollapseToggle extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: colors.border.base)),
+        border: Border(top: BorderSide(color: colors.border.subtle)),
       ),
       child: Semantics(
         button: true,

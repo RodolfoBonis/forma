@@ -94,7 +94,7 @@ class FormaMenuButton extends StatelessWidget {
             borderRadius: const BorderRadius.all(
               Radius.circular(FormaRadius.small),
             ),
-            side: BorderSide(color: colors.border.base),
+            side: BorderSide(color: colors.border.subtle),
           ),
         ),
       ),
@@ -106,7 +106,7 @@ class FormaMenuButton extends StatelessWidget {
               child: Divider(
                 height: 1,
                 thickness: 1,
-                color: colors.border.base,
+                color: colors.border.subtle,
               ),
             )
           else

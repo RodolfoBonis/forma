@@ -45,10 +45,11 @@
       "$value": "{plantao_facil.neutral.200}"
     },
     "base": {
-      "$value": "{plantao_facil.neutral.200}"
+      "$value": "{plantao_facil.neutral.400}"
     },
     "strong": {
-      "$value": "{plantao_facil.neutral.400}"
+      "$value": "{plantao_facil.neutral.400}",
+      "$description": "Plantao Facil has no designed strong border; aliases the same value as `base`."
     },
     "focus": {
       "$value": "{plantao_facil.primary.700}"

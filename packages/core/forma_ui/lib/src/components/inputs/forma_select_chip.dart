@@ -36,7 +36,7 @@ class FormaSelectChip extends StatelessWidget {
     final colors = forma.colors;
 
     final background = selected ? colors.brand.subtle : Colors.transparent;
-    final borderColor = selected ? colors.brand.base : colors.border.base;
+    final borderColor = selected ? colors.brand.base : colors.border.subtle;
     final foreground = selected ? colors.text.primary : colors.text.secondary;
     final iconColor = selected ? colors.brand.base : colors.text.secondary;
 

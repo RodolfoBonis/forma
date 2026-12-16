@@ -134,7 +134,7 @@ class FormaDataTable<T> extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface.base,
         borderRadius: BorderRadius.all(radius),
-        border: Border.all(color: colors.border.base),
+        border: Border.all(color: colors.border.subtle),
       ),
       clipBehavior: Clip.antiAlias,
       child: Column(
@@ -195,7 +195,7 @@ class FormaDataTable<T> extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.md),
       decoration: BoxDecoration(
         color: colors.bg.canvas,
-        border: Border(bottom: BorderSide(color: colors.border.base)),
+        border: Border(bottom: BorderSide(color: colors.border.subtle)),
       ),
       child: Row(children: cells),
     );
@@ -344,7 +344,7 @@ class _DataRowState extends State<_DataRow> {
             : Colors.transparent,
         border: Border(
           bottom: widget.showBottomBorder
-              ? BorderSide(color: colors.border.base)
+              ? BorderSide(color: colors.border.subtle)
               : BorderSide.none,
         ),
       ),

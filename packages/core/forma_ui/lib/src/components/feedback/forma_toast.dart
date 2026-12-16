@@ -224,7 +224,7 @@ class _ToastCardState extends State<_ToastCard>
                 borderRadius: const BorderRadius.all(
                   Radius.circular(FormaRadius.small),
                 ),
-                border: Border.all(color: colors.border.base),
+                border: Border.all(color: colors.border.subtle),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x1F000000),

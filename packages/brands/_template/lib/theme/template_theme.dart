@@ -76,7 +76,8 @@ class TemplateTheme {
     ),
     border: FormaBorderColors(
       subtle: TemplateColors.neutral200,
-      base: TemplateColors.neutral200,
+      base: TemplateColors.neutral400,
+      // No designed strong border; aliases the same value as `base`.
       strong: TemplateColors.neutral400,
       focus: TemplateColors.primary700,
     ),

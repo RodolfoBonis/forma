@@ -128,8 +128,9 @@ FormaPersonChip(
 | `text.primary` | `neutral900` |
 | `text.secondary` | `neutral600` |
 | `text.tertiary` | `neutral400` |
-| `border.base` | `neutral200` |
-| `border.strong` | `neutral400` |
+| `border.subtle` | `neutral200` |
+| `border.base` | `neutral400` |
+| `border.strong` | `neutral400` (no designed strong border; aliases `base`) |
 | `feedback.success.solid` | `success` |
 | `feedback.warning.solid` | `warning` |
 | `feedback.danger.solid` | `error` |

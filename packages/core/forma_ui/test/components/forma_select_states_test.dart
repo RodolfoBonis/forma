@@ -43,13 +43,13 @@ void main() {
       );
     });
 
-    testWidgets('resting state borders with border.base', (tester) async {
+    testWidgets('resting state borders with border.subtle', (tester) async {
       await tester.pumpWidget(
         wrapForTest(FormaSelect<int>(options: options, onChanged: (_) {})),
       );
       await tester.pumpAndSettle();
 
-      expect(triggerBorder(tester), colors.border.base);
+      expect(triggerBorder(tester), colors.border.subtle);
     });
   });
 }

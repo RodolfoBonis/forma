@@ -37,7 +37,7 @@ void main() {
       );
     });
 
-    testWidgets('unchecked rests on surface.base with a border.strong edge', (
+    testWidgets('unchecked rests on surface.base with a border.base edge', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -49,7 +49,7 @@ void main() {
 
       final decoration = boxDecoration(tester);
       expect(decoration.color, colors.surface.base);
-      expect(decoration.border!.top.color, colors.border.strong);
+      expect(decoration.border!.top.color, colors.border.base);
     });
 
     testWidgets('disabled + checked tints with text.tertiary', (tester) async {

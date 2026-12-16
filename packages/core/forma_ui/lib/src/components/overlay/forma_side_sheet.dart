@@ -49,7 +49,7 @@ class FormaSideSheet {
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         border: Border(
-                          left: BorderSide(color: colors.border.base),
+                          left: BorderSide(color: colors.border.subtle),
                         ),
                         boxShadow: const [
                           BoxShadow(
@@ -91,7 +91,7 @@ class FormaSideSheet {
 /// The header shows the [title] (the theme's `titleLg` typography), an optional
 /// muted [subtitle], trailing [headerActions] and a close button. The [body]
 /// scrolls; an optional [footer] sticks to the bottom. Both header and footer
-/// are separated by a 1px `border.base`.
+/// are separated by a 1px `border.subtle`.
 class FormaSideSheetScaffold extends StatelessWidget {
   /// Creates a [FormaSideSheetScaffold].
   const new({
@@ -129,7 +129,7 @@ class FormaSideSheetScaffold extends StatelessWidget {
       children: [
         Container(
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.border.base)),
+            border: Border(bottom: BorderSide(color: colors.border.subtle)),
           ),
           padding: const EdgeInsets.fromLTRB(
             FormaSpacing.xl,
@@ -190,7 +190,7 @@ class FormaSideSheetScaffold extends StatelessWidget {
         if (footer != null)
           Container(
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: colors.border.base)),
+              border: Border(top: BorderSide(color: colors.border.subtle)),
             ),
             padding: const EdgeInsets.all(FormaSpacing.base),
             child: footer,

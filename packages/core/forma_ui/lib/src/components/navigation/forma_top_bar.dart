@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// Renders an optional [leading] widget, a [title] (styled with the theme's
 /// `titleMd` typography) or a custom [center] widget, and a trailing row of
 /// [actions]. Painted on the theme's `surface.base` with a 1px bottom
-/// `border.base`.
+/// `border.subtle`.
 class FormaTopBar extends StatelessWidget implements PreferredSizeWidget {
   /// Creates a [FormaTopBar].
   const new({
@@ -52,7 +52,7 @@ class FormaTopBar extends StatelessWidget implements PreferredSizeWidget {
         height: height,
         decoration: BoxDecoration(
           color: colors.surface.base,
-          border: Border(bottom: BorderSide(color: colors.border.base)),
+          border: Border(bottom: BorderSide(color: colors.border.subtle)),
         ),
         padding: const EdgeInsets.symmetric(horizontal: FormaSpacing.base),
         child: Row(

@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// A small keycap chip that renders a keyboard shortcut (e.g. `⌘K`, `Esc`).
 ///
-/// Styled like a physical key: a subtle border (`colors.border.base`), the
+/// Styled like a physical key: a subtle border (`colors.border.subtle`), the
 /// page-background fill (`colors.bg.canvas`) and a compact monospace-ish
 /// caption. Used inside menus and the command palette to hint at shortcuts.
 class FormaKbd extends StatelessWidget {
@@ -31,7 +31,7 @@ class FormaKbd extends StatelessWidget {
           borderRadius: const BorderRadius.all(
             Radius.circular(FormaRadius.subtle),
           ),
-          border: Border.all(color: colors.border.base),
+          border: Border.all(color: colors.border.subtle),
         ),
         child: Text(
           keys,

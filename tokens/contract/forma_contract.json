@@ -43,9 +43,9 @@
       "class": "FormaBorderColors",
       "description": "Border and divider colours.",
       "tokens": [
-        { "name": "subtle", "description": "A low-emphasis border / divider." },
-        { "name": "base", "description": "The default border / divider." },
-        { "name": "strong", "description": "A high-emphasis border for emphasised elements." },
+        { "name": "subtle", "description": "A low-emphasis hairline border or divider — the lightest edge." },
+        { "name": "base", "description": "The default border / divider — the standard edge on inputs, cards and controls." },
+        { "name": "strong", "description": "A high-emphasis border for emphasised or selected elements, stronger than [base]." },
         { "name": "focus", "description": "The focus-ring / active-input border." }
       ]
     },

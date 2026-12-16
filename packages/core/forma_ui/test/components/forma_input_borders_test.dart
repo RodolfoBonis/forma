@@ -17,7 +17,7 @@ void main() {
   Color border(InputBorder b) => (b as OutlineInputBorder).borderSide.color;
 
   group('FormaTextField borders', () {
-    testWidgets('focused=brand.base, error=danger, enabled=border.base', (
+    testWidgets('focused=brand.base, error=danger, enabled=border.subtle', (
       tester,
     ) async {
       await tester.pumpWidget(wrapForTest(const FormaTextField(hint: 'x')));
@@ -25,19 +25,19 @@ void main() {
       expect(border(d.focusedBorder!), colors.brand.base);
       expect(border(d.errorBorder!), colors.feedback.danger.solid);
       expect(border(d.focusedErrorBorder!), colors.feedback.danger.solid);
-      expect(border(d.enabledBorder!), colors.border.base);
+      expect(border(d.enabledBorder!), colors.border.subtle);
     });
   });
 
   group('FormaNumberField borders', () {
-    testWidgets('focused=brand.base, error=danger, enabled=border.base', (
+    testWidgets('focused=brand.base, error=danger, enabled=border.subtle', (
       tester,
     ) async {
       await tester.pumpWidget(wrapForTest(FormaNumberField(onChanged: (_) {})));
       final d = decorationOf(tester);
       expect(border(d.focusedBorder!), colors.brand.base);
       expect(border(d.errorBorder!), colors.feedback.danger.solid);
-      expect(border(d.enabledBorder!), colors.border.base);
+      expect(border(d.enabledBorder!), colors.border.subtle);
     });
   });
 }

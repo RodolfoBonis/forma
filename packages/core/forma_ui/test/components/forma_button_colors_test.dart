@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test_theme.dart';
 
 /// Pins the resolved per-variant [ButtonStyle] colour reads of [FormaButton],
-/// including the disabled variant's `border.base` fill and `text.tertiary`
+/// including the disabled variant's `border.subtle` fill and `text.tertiary`
 /// label and the ghost variant's `brand.softBorder` side — slots a wrong
 /// mapping could swap without the goldens noticing a state they do not drive.
 void main() {
@@ -29,16 +29,17 @@ void main() {
       expect(bg(tester), colors.brand.base);
     });
 
-    testWidgets('secondary reads surface.base / text.secondary / border.base', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrapForTest(FormaButton.secondary(label: 'Ok', onPressed: () {})),
-      );
-      expect(bg(tester), colors.surface.base);
-      expect(fg(tester), colors.text.secondary);
-      expect(side(tester), colors.border.base);
-    });
+    testWidgets(
+      'secondary reads surface.base / text.secondary / border.subtle',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapForTest(FormaButton.secondary(label: 'Ok', onPressed: () {})),
+        );
+        expect(bg(tester), colors.surface.base);
+        expect(fg(tester), colors.text.secondary);
+        expect(side(tester), colors.border.subtle);
+      },
+    );
 
     testWidgets('danger fills feedback.danger.solid', (tester) async {
       await tester.pumpWidget(
@@ -58,7 +59,7 @@ void main() {
       expect(side(tester), colors.brand.softBorder);
     });
 
-    testWidgets('disabled reads border.base fill and text.tertiary label', (
+    testWidgets('disabled reads border.subtle fill and text.tertiary label', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -66,7 +67,7 @@ void main() {
           const FormaButton(label: 'Ok', variant: FormaButtonVariant.disabled),
         ),
       );
-      expect(bg(tester), colors.border.base);
+      expect(bg(tester), colors.border.subtle);
       expect(fg(tester), colors.text.tertiary);
     });
   });

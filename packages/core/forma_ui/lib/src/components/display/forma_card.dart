@@ -98,7 +98,7 @@ class FormaCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: backgroundColor ?? forma.colors.surface.base,
         borderRadius: BorderRadius.all(Radius.circular(radius)),
-        border: Border.all(color: forma.colors.border.base, width: 0.5),
+        border: Border.all(color: forma.colors.border.subtle, width: 0.5),
       ),
       child: child,
     );
@@ -134,7 +134,7 @@ class FormaCard extends StatelessWidget {
         borderRadius: const BorderRadius.all(
           Radius.circular(FormaRadius.button),
         ),
-        border: Border.all(color: colors.border.base, width: 0.5),
+        border: Border.all(color: colors.border.subtle, width: 0.5),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -161,7 +161,7 @@ class FormaCard extends StatelessWidget {
   Widget _buildShift(FormaColors colors) {
     final borderColor = selected
         ? (selectedColor ?? colors.brand.base)
-        : colors.border.base;
+        : colors.border.subtle;
     final borderWidth = selected ? 2.0 : 0.5;
 
     return Container(

@@ -39,7 +39,7 @@ class FormaTimePicker extends StatelessWidget {
             borderRadius: const BorderRadius.all(
               Radius.circular(FormaRadius.input),
             ),
-            border: Border.all(color: colors.border.base, width: 0.5),
+            border: Border.all(color: colors.border.subtle, width: 0.5),
           ),
           alignment: Alignment.centerLeft,
           child: Row(

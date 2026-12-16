@@ -51,31 +51,32 @@ void main() {
       );
     });
 
-    testWidgets('unselected reads transparent / border.base / text.secondary', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        wrapForTest(
-          FormaSelectChip(
-            label: 'Foto',
-            selected: false,
-            icon: Icons.photo_camera,
-            onSelected: (_) {},
+    testWidgets(
+      'unselected reads transparent / border.subtle / text.secondary',
+      (tester) async {
+        await tester.pumpWidget(
+          wrapForTest(
+            FormaSelectChip(
+              label: 'Foto',
+              selected: false,
+              icon: Icons.photo_camera,
+              onSelected: (_) {},
+            ),
           ),
-        ),
-      );
+        );
 
-      final decoration = chipDecoration(tester);
-      expect(decoration.color, Colors.transparent);
-      expect(decoration.border!.top.color, colors.border.base);
-      expect(
-        tester.widget<Text>(find.text('Foto')).style!.color,
-        colors.text.secondary,
-      );
-      expect(
-        tester.widget<Icon>(find.byIcon(Icons.photo_camera)).color,
-        colors.text.secondary,
-      );
-    });
+        final decoration = chipDecoration(tester);
+        expect(decoration.color, Colors.transparent);
+        expect(decoration.border!.top.color, colors.border.subtle);
+        expect(
+          tester.widget<Text>(find.text('Foto')).style!.color,
+          colors.text.secondary,
+        );
+        expect(
+          tester.widget<Icon>(find.byIcon(Icons.photo_camera)).color,
+          colors.text.secondary,
+        );
+      },
+    );
   });
 }

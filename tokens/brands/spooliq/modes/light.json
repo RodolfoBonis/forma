@@ -45,10 +45,11 @@
       "$value": "{spooliq.neutral.150}"
     },
     "base": {
-      "$value": "{spooliq.neutral.150}"
+      "$value": "{spooliq.neutral.200}"
     },
     "strong": {
-      "$value": "{spooliq.neutral.200}"
+      "$value": "{spooliq.neutral.200}",
+      "$description": "SpoolIQ has no designed strong border; aliases the same value as `base`."
     },
     "focus": {
       "$value": "{spooliq.primary.500}"

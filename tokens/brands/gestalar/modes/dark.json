@@ -45,10 +45,10 @@
       "$value": "{gestalar.ink.800}"
     },
     "base": {
-      "$value": "{gestalar.ink.800}"
+      "$value": "{gestalar.ink.700}"
     },
     "strong": {
-      "$value": "{gestalar.ink.700}"
+      "$value": "{gestalar.ink.400}"
     },
     "focus": {
       "$value": "{gestalar.terracotta.300}"

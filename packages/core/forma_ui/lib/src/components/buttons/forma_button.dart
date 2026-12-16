@@ -209,7 +209,7 @@ class FormaButton extends StatelessWidget {
       FormaButtonVariant.secondary => _ButtonColors(
         background: colors.surface.base,
         foreground: colors.text.secondary,
-        borderColor: colors.border.base,
+        borderColor: colors.border.subtle,
       ),
       FormaButtonVariant.danger => _ButtonColors(
         background: colors.feedback.danger.solid,
@@ -221,7 +221,7 @@ class FormaButton extends StatelessWidget {
         borderColor: colors.brand.softBorder,
       ),
       FormaButtonVariant.disabled => _ButtonColors(
-        background: colors.border.base,
+        background: colors.border.subtle,
         foreground: colors.text.tertiary,
       ),
     };

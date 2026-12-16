@@ -32,8 +32,8 @@ abstract final class GestalarSemanticColors {
     ),
     border: const FormaBorderColors(
       subtle: GestalarColors.sand300,
-      base: GestalarColors.sand300,
-      strong: GestalarColors.sand400,
+      base: GestalarColors.sand400,
+      strong: GestalarColors.ink400,
       focus: GestalarColors.terracotta500,
     ),
     icon: const FormaIconColors(
@@ -113,8 +113,8 @@ abstract final class GestalarSemanticColors {
     ),
     border: const FormaBorderColors(
       subtle: GestalarColors.ink800,
-      base: GestalarColors.ink800,
-      strong: GestalarColors.ink700,
+      base: GestalarColors.ink700,
+      strong: GestalarColors.ink400,
       focus: GestalarColors.terracotta300,
     ),
     icon: const FormaIconColors(

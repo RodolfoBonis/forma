@@ -263,13 +263,15 @@ final class FormaBorderColors {
     );
   }
 
-  /// A low-emphasis border / divider.
+  /// A low-emphasis hairline border or divider — the lightest edge.
   final Color subtle;
 
-  /// The default border / divider.
+  /// The default border / divider — the standard edge on inputs, cards and
+  /// controls.
   final Color base;
 
-  /// A high-emphasis border for emphasised elements.
+  /// A high-emphasis border for emphasised or selected elements, stronger than
+  /// [base].
   final Color strong;
 
   /// The focus-ring / active-input border.
