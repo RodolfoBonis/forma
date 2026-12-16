@@ -355,12 +355,15 @@ from it:
   dialog + optional elevation, splash factory, surface overlays, focus-colour
   opacity, and the scrollbar/tooltip/menu/popup/snackbar/bottom-sheet/progress
   sub-themes), never `if (brand)` and never a per-brand `copyWith`. Plantão Fácil,
-  Dominus and the `_template` keep `FormaMaterialSpec.seedOnly` (a seeded
-  `ColorScheme` + the extensions, every component theme at its Material default).
-  Giving those two the full SpoolIQ/Gestalar mapping leaves the goldens
-  byte-identical — the catalog reads the Forma extensions, not the `ColorScheme`,
-  and captures no dialogs or interaction states — but is still a real,
-  golden-invisible behaviour change, so they stay seed-only. SpoolIQ and Gestalar
+  Dominus and the `_template` shipped `FormaMaterialSpec.seedOnly` at this phase (a
+  seeded `ColorScheme` + the extensions, every component theme at its Material
+  default); **phase 3c (below) moved all three onto the full mapped spec.** At the
+  time this bullet was written the catalog read the Forma extensions, not the
+  `ColorScheme`, and captured no dialogs, so the mapping looked golden-invisible —
+  but phase 3c showed it is not quite: the few catalog token stories painted a
+  swatch from `ColorScheme.primary` until 3c, where they moved to read
+  `colors.brand.base` directly; the new Material-widgets story is what actually
+  covers the scheme mapping. SpoolIQ and Gestalar
   carry explicit specs (SpoolIQ: mapped scheme with accent as secondary, no
   splash, 4px checkbox, elevation-12 dialog, scrollbar, per-brightness tooltip,
   menu/popup surfaces; Gestalar: mapped scheme, 6px checkbox, bottom sheet, focus
@@ -423,6 +426,34 @@ from it:
   `FormaComponents` per mode (`.light`/`.dark`), the theme passing its mode's.
   All 404 catalog goldens stayed byte-identical; the `forma_ui` guard test now
   forbids any direct `ThemeExtension` lookup (no exemption left).
+- **Landed (phase 3c):** Plantão Fácil and Dominus get the full Material
+  treatment. Both moved off `FormaMaterialSpec.seedOnly` onto an explicit
+  `FormaMaterialSpec` modelled on SpoolIQ/Gestalar: a mapped `ColorScheme` (each
+  brand's own `secondary` as the Material secondary), the surface overlays, the
+  focus colour (`border.focus` at 0.12), a checkbox at the core `subtle` radius
+  (4, a rounded square — `shape.input`'s 8 would round an 18px checkbox into a
+  near-circle that reads as a radio), the dialog (Material-default elevation), the
+  floating snackbar, the
+  bottom sheet, the progress indicator, the scrollbar, the popup-menu / menu
+  surfaces and an inverting tooltip (its colours from the brand's raw
+  palette); both keep the default splash and merge their `TextTheme`. The `_template`
+  adopts the same aligned spec so a new brand starts Material-aligned, not
+  seed-only. SpoolIQ and Gestalar keep their existing specs untouched; only the
+  shared snackbar fix affects them. This is an intended
+  visual/behaviour change for the two brands only; a new catalog story (top-level
+  `Material` folder) renders plain Material widgets — an inline `AlertDialog`,
+  checked/unchecked `Checkbox`, a `BottomSheet` surface, a real `SnackBar`,
+  determinate progress indicators and `ColorScheme`-driven buttons/switch — so
+  the engine's Material mapping is finally visible to the goldens. No existing
+  SpoolIQ/Gestalar golden changes: the only goldens affected are the new
+  Material-widgets story (all six brand modes) and, for PF and Dominus only, the
+  three token stories (border-radius / spacing / durations) that paint a swatch
+  from the brand primary. Every Forma-component golden stays byte-identical. A
+  shared engine fix also lands: every brand that enables the snackbar now paints
+  its content, action and close colours from the v4 tokens (content
+  `text.primary`; action `text.brand` when it clears AA on `surface.raised`, else
+  `text.primary`; close `icon.base`), because Material's seeded
+  `onInverseSurface`/`inversePrimary` sit at ~1–2.6:1 on that surface.
 - **Still to come:** `FormaThemeData` is still hand-written (the `FormaColors`,
   `FormaTypeScale`, `FormaShape`, `FormaDensity`, `FormaElevation`,
   `FormaMotion` and `FormaComponents` contracts and the per-brand holders are

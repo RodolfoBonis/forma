@@ -141,6 +141,19 @@ extension FormaThemeEngine on FormaThemeData {
           ? SnackBarThemeData(
               behavior: SnackBarBehavior.floating,
               backgroundColor: colors.surface.raised,
+              // Material's _SnackbarDefaultsM3 leaves the content on
+              // `onInverseSurface` and the action on `inversePrimary` — both
+              // seeded for the DARK inverse surface, so on the raised surface
+              // this theme uses they drop to ~1.0–2.6:1 (near-invisible).
+              // Paint them from the v4 tokens so they stay legible.
+              contentTextStyle: typography.bodyMd.copyWith(
+                color: colors.text.primary,
+              ),
+              actionTextColor: _snackActionColor(colors),
+              // The action disables itself for a moment when tapped;
+              // without this it falls back to the seeded inversePrimary.
+              disabledActionTextColor: colors.text.disabled,
+              closeIconColor: colors.icon.base,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(dialogRadius),
               ),
@@ -312,4 +325,30 @@ CheckboxThemeData? _checkboxTheme(double? radius, FormaColors c) {
           : Colors.transparent,
     ),
   );
+}
+
+/// Minimum WCAG 2.1 contrast ratio for legible body/label text (AA).
+const double _minTextContrast = 4.5;
+
+/// The snackbar action colour: the brand text colour when it clears
+/// [_minTextContrast] against the raised surface the snackbar floats on, else
+/// the primary text colour (always legible on that surface).
+///
+/// A principled, token-driven rule — not an `if (brand)`: it keeps the brand
+/// accent where it is readable (PF, SpoolIQ dark, Gestalar) and falls back to
+/// `text.primary` where the brand colour is too low-contrast on `surface
+/// .raised` (Dominus, SpoolIQ light). Either way the action clears AA.
+Color _snackActionColor(FormaColors c) =>
+    _wcagContrast(c.text.brand, c.surface.raised) >= _minTextContrast
+    ? c.text.brand
+    : c.text.primary;
+
+/// The WCAG 2.1 contrast ratio between two opaque colours (1..21), from
+/// Flutter's own relative-luminance implementation.
+double _wcagContrast(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final hi = la > lb ? la : lb;
+  final lo = la > lb ? lb : la;
+  return (hi + 0.05) / (lo + 0.05);
 }

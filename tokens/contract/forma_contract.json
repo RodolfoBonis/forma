@@ -112,6 +112,7 @@
   "contrast": [
     { "id": "text.primary-on-bg.canvas", "foreground": "text.primary", "background": "bg.canvas", "minRatio": 4.5 },
     { "id": "text.primary-on-surface.base", "foreground": "text.primary", "background": "surface.base", "minRatio": 4.5 },
+    { "id": "text.primary-on-surface.raised", "foreground": "text.primary", "background": "surface.raised", "minRatio": 4.5 },
     { "id": "text.secondary-on-surface.base", "foreground": "text.secondary", "background": "surface.base", "minRatio": 4.5 },
     { "id": "text.secondary-on-bg.canvas", "foreground": "text.secondary", "background": "bg.canvas", "minRatio": 4.5 },
     { "id": "text.onBrand-on-brand.base", "foreground": "text.onBrand", "background": "brand.base", "minRatio": 4.5 },

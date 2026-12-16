@@ -148,7 +148,7 @@ class FormaMaterialSpec {
   /// The seed-only spec: no Material-level customisation at all.
   ///
   /// The produced theme is a seeded [ColorScheme] plus the Forma extensions,
-  /// as used by Plantão Fácil, Dominus and the `_template`.
+  /// with every component theme at its Material default.
   static const FormaMaterialSpec seedOnly = FormaMaterialSpec();
 
   /// Maps the Forma colour contract onto the Material [ColorScheme], or `null`
@@ -189,7 +189,20 @@ class FormaMaterialSpec {
   /// Dialog theme options, or `null` to leave the Material default dialog.
   final FormaDialogSpec? dialog;
 
-  /// Whether to theme the floating snackbar (elevated surface, dialog radius).
+  /// Whether to theme the floating snackbar.
+  ///
+  /// When on, the engine sets the floating behaviour, the raised-surface
+  /// background and the dialog corner radius, plus — because Material's M3
+  /// defaults seed these for the dark inverse surface and leave them
+  /// near-invisible on the raised surface — the content text style
+  /// (`text.primary`), the action colour (the brand text colour when it clears
+  /// AA on the raised surface, else `text.primary`), the disabled-action colour
+  /// (`text.disabled`) and the close-icon colour (`icon.base`), all from the v4
+  /// tokens.
+  ///
+  /// An app that overrides a single `SnackBar`'s `backgroundColor` must also
+  /// override its content, action and close colours, or they are no longer
+  /// guaranteed legible against that background.
   final bool snackBar;
 
   /// Whether to theme the bottom sheet (elevated surface, top dialog radius).

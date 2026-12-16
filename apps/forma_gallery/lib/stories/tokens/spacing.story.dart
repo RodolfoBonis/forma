@@ -53,7 +53,7 @@ class _SpacingScale extends StatelessWidget {
               width: value,
               height: 24,
               decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primary,
+                color: context.forma.colors.brand.base,
                 borderRadius: BorderRadius.circular(4),
               ),
             ),

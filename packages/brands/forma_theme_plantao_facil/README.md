@@ -139,6 +139,15 @@ Font family: **Inter** — bundled with this package (`fonts/Inter.ttf`, SIL OFL
 resolved offline through the generated `PfTypeScale`; nothing is fetched at runtime.
 Seed color: `primary700` (`#1A6B4A`)
 
+### Material styling
+
+`PlantaoFacilTheme.light` runs through the shared Forma theme engine with a full
+`FormaMaterialSpec` (v4 phase 3c): the Material `ColorScheme` is mapped from the
+v4 `FormaColors` (its indigo `secondary` as the Material secondary), and the
+dialog, checkbox, snackbar, bottom-sheet, progress, scrollbar, popup-menu / menu
+and tooltip sub-themes are themed from the brand tokens. It keeps the default
+splash and merges its `TextTheme` over Material typography.
+
 ## License
 
 MIT
