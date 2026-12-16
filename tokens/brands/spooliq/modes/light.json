@@ -25,7 +25,7 @@
       "$value": "{spooliq.neutral.900}"
     },
     "secondary": {
-      "$value": "{spooliq.neutral.500}"
+      "$value": "{spooliq.neutral.550}"
     },
     "tertiary": {
       "$value": "{spooliq.neutral.400}"
@@ -34,10 +34,22 @@
       "$value": "{spooliq.neutral.400}"
     },
     "brand": {
-      "$value": "{spooliq.primary.500}"
+      "$value": "{spooliq.primary.800}"
     },
     "onBrand": {
+      "$value": "{spooliq.neutral.900}"
+    },
+    "onSecondary": {
+      "$value": "{spooliq.neutral.900}"
+    },
+    "onAccent": {
+      "$value": "{spooliq.neutral.900}"
+    },
+    "onDanger": {
       "$value": "{spooliq.neutral.0}"
+    },
+    "interactive": {
+      "$value": "{spooliq.primary.800}"
     }
   },
   "border": {
@@ -63,7 +75,7 @@
       "$value": "{spooliq.neutral.400}"
     },
     "onBrand": {
-      "$value": "{spooliq.neutral.0}"
+      "$value": "{spooliq.neutral.900}"
     }
   },
   "brand": {
@@ -74,7 +86,7 @@
       "$value": "{spooliq.primary.600}"
     },
     "pressed": {
-      "$value": "{spooliq.primary.700}"
+      "$value": "{spooliq.primary.600}"
     },
     "soft": {
       "$value": "{spooliq.primary.50}"
@@ -147,29 +159,5 @@
         "$value": "{spooliq.infoDark}"
       }
     }
-  },
-  "$extensions": {
-    "com.forma.contrast-waivers": [
-      {
-        "pair": "text.onBrand-on-brand.base",
-        "ratio": 2.78,
-        "reason": "SpoolIQ pairs its coral primary (#FF6B6B) with a white onPrimary — the existing button pairing mirrored from spooliq-web. Measured 2.78:1 (< 4.5:1). Brand colours are carried over unchanged in the phase-1 token migration; revisit when the SpoolIQ palette is retuned."
-      },
-      {
-        "pair": "feedback.success.onSoft-on-feedback.success.soft",
-        "ratio": 3.63,
-        "reason": "SpoolIQ successDark (#008489) on successLight (#D4EDDA) measures 3.63:1 (< 4.5:1). Existing brand status colours, carried over unchanged in phase 1."
-      },
-      {
-        "pair": "text.secondary-on-surface.base",
-        "ratio": 4.23,
-        "reason": "SpoolIQ neutral/500 (#7B7B7B) muted text on the white surface.base measures 4.23:1 (< 4.5:1). New v4 pair; existing brand neutral carried over unchanged in the colour-contract phase, revisit when the SpoolIQ palette is retuned."
-      },
-      {
-        "pair": "text.secondary-on-bg.canvas",
-        "ratio": 3.95,
-        "reason": "SpoolIQ neutral/500 (#7B7B7B) muted text on the neutral/50 bg.canvas measures 3.95:1 (< 4.5:1). New v4 pair; existing brand neutral carried over unchanged in the colour-contract phase, revisit when the SpoolIQ palette is retuned."
-      }
-    ]
   }
 }

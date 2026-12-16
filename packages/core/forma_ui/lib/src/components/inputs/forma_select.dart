@@ -463,7 +463,7 @@ class _OptionTile extends StatelessWidget {
     final bg = highlighted && enabled ? colors.brand.soft : Colors.transparent;
     final labelColor = !enabled
         ? colors.text.tertiary
-        : (selected ? colors.brand.base : colors.text.primary);
+        : (selected ? colors.text.interactive : colors.text.primary);
 
     return MouseRegion(
       cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
@@ -507,7 +507,7 @@ class _OptionTile extends StatelessWidget {
                 ),
               ),
               if (selected)
-                Icon(Icons.check, size: 16, color: colors.brand.base),
+                Icon(Icons.check, size: 16, color: colors.text.interactive),
             ],
           ),
         ),

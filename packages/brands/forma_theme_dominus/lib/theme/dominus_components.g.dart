@@ -18,9 +18,18 @@ abstract final class DominusComponents {
     modeToggle: FormaModeToggleTokens(
       labelWeight: FontWeight.w400,
       selectedLabelWeight: FontWeight.w700,
+      selectedLabelColor: DominusColors.textOnPrimary,
     ),
     alertBanner: FormaAlertBannerTokens(
       urgencySurface: DominusColors.safewordSurface,
+    ),
+    button: FormaButtonTokens(
+      primaryForeground: DominusColors.textOnPrimary,
+      dangerForeground: DominusColors.bgCanvas,
+    ),
+    checkbox: FormaCheckboxTokens(checkColor: DominusColors.textOnPrimary),
+    pushNotification: FormaPushNotificationTokens(
+      iconForeground: DominusColors.textOnPrimary,
     ),
   );
 }

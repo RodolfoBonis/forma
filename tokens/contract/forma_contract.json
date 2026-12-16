@@ -35,7 +35,11 @@
         { "name": "tertiary", "description": "Tertiary text — hints, placeholders and captions." },
         { "name": "disabled", "description": "Disabled / inactive text and labels." },
         { "name": "brand", "description": "Brand-coloured text on neutral or soft surfaces." },
-        { "name": "onBrand", "description": "Text rendered on top of a brand fill." }
+        { "name": "onBrand", "description": "Text rendered on top of a brand fill." },
+        { "name": "onSecondary", "description": "Text rendered on top of a secondary fill." },
+        { "name": "onAccent", "description": "Text rendered on top of an accent fill." },
+        { "name": "onDanger", "description": "Text rendered on top of a solid danger fill." },
+        { "name": "interactive", "description": "Brand-coloured interactive text and its paired icon, on neutral surfaces or on a brand.soft surface (selected tabs/sidebar/pagination, ghost and text buttons, dropdown-selected rows). Legible where the brand fill colour is not: equals brand.base where that clears AA as text, else the brand text colour." }
       ]
     },
     {
@@ -116,6 +120,16 @@
     { "id": "text.secondary-on-surface.base", "foreground": "text.secondary", "background": "surface.base", "minRatio": 4.5 },
     { "id": "text.secondary-on-bg.canvas", "foreground": "text.secondary", "background": "bg.canvas", "minRatio": 4.5 },
     { "id": "text.onBrand-on-brand.base", "foreground": "text.onBrand", "background": "brand.base", "minRatio": 4.5 },
+    { "id": "text.brand-on-bg.canvas", "foreground": "text.brand", "background": "bg.canvas", "minRatio": 4.5 },
+    { "id": "text.brand-on-surface.base", "foreground": "text.brand", "background": "surface.base", "minRatio": 4.5 },
+    { "id": "text.brand-on-surface.raised", "foreground": "text.brand", "background": "surface.raised", "minRatio": 4.5 },
+    { "id": "text.onSecondary-on-secondary.base", "foreground": "text.onSecondary", "background": "secondary.base", "minRatio": 4.5 },
+    { "id": "text.onAccent-on-accent.base", "foreground": "text.onAccent", "background": "accent.base", "minRatio": 4.5 },
+    { "id": "text.onDanger-on-feedback.danger.solid", "foreground": "text.onDanger", "background": "feedback.danger.solid", "minRatio": 4.5 },
+    { "id": "text.interactive-on-bg.canvas", "foreground": "text.interactive", "background": "bg.canvas", "minRatio": 4.5 },
+    { "id": "text.interactive-on-surface.base", "foreground": "text.interactive", "background": "surface.base", "minRatio": 4.5 },
+    { "id": "text.interactive-on-surface.raised", "foreground": "text.interactive", "background": "surface.raised", "minRatio": 4.5 },
+    { "id": "text.interactive-on-brand.soft", "foreground": "text.interactive", "background": "brand.soft", "minRatio": 4.5 },
     { "id": "feedback.success.onSoft-on-feedback.success.soft", "foreground": "feedback.success.onSoft", "background": "feedback.success.soft", "minRatio": 4.5 },
     { "id": "feedback.warning.onSoft-on-feedback.warning.soft", "foreground": "feedback.warning.onSoft", "background": "feedback.warning.soft", "minRatio": 4.5 },
     { "id": "feedback.danger.onSoft-on-feedback.danger.soft", "foreground": "feedback.danger.onSoft", "background": "feedback.danger.soft", "minRatio": 4.5 },

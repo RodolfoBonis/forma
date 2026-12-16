@@ -104,7 +104,7 @@ class FormaBadge extends StatelessWidget {
       ),
       FormaBadgeVariant.primary => _BadgeColors(
         background: colors.brand.soft,
-        foreground: colors.brand.base,
+        foreground: colors.text.interactive,
       ),
     };
   }

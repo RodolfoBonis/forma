@@ -34,10 +34,23 @@
       "$value": "{dominus.text.muted}"
     },
     "brand": {
-      "$value": "{dominus.brand.primary}"
+      "$value": "{dominus.brand.primaryText}"
     },
     "onBrand": {
       "$value": "{dominus.text.onPrimary}"
+    },
+    "onSecondary": {
+      "$value": "{dominus.bg.canvas}"
+    },
+    "onAccent": {
+      "$value": "{dominus.bg.canvas}"
+    },
+    "onDanger": {
+      "$value": "{dominus.bg.canvas}",
+      "$description": "Near-black canvas as the danger-button/onError foreground: 5.0:1 on the danger red #E5484D (white 3.91:1 and a mid-neutral both fall short)."
+    },
+    "interactive": {
+      "$value": "{dominus.brand.primaryText}"
     }
   },
   "border": {

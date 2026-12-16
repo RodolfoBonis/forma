@@ -55,7 +55,7 @@ class FormaBottomNav extends StatelessWidget {
     final forma = context.forma;
     final colors = forma.colors;
     final typo = forma.typography;
-    final activeTint = activeColor ?? colors.brand.base;
+    final activeTint = activeColor ?? colors.text.interactive;
 
     return Container(
       height: 74,

@@ -29,7 +29,15 @@ abstract final class FormaTestTheme {
       tertiary: Color(0xFF7C7280),
       disabled: Color(0xFF685E6B),
       brand: Color(0xFFBE4A68),
-      onBrand: Color(0xFFFFFFFF),
+      // Distinct off-white (not pure white), so a component that hard-codes
+      // `Colors.white` on a brand fill is caught instead of matching the token.
+      onBrand: Color(0xFFFFF8F2),
+      onSecondary: Color(0xFFFBF6EF),
+      onAccent: Color(0xFF1A1513),
+      onDanger: Color(0xFFFFF5F5),
+      // Distinct from brand and onBrand, so a read that should be
+      // `text.interactive` is not accidentally satisfied by either.
+      interactive: Color(0xFFD06A86),
     ),
     border: FormaBorderColors(
       subtle: Color(0xFF221C28),

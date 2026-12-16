@@ -153,6 +153,14 @@ class FormaMaterialSpec {
 
   /// Maps the Forma colour contract onto the Material [ColorScheme], or `null`
   /// to leave the seeded scheme untouched.
+  ///
+  /// When non-null, it also enables the engine's interactive-label theming:
+  /// the Material widgets whose label defaults to `colorScheme.primary` (text /
+  /// outlined / elevated buttons, the floating field label, the selected tab
+  /// and list-tile) are repainted with the legible `text.interactive` slot —
+  /// but ONLY for a brand whose `text.interactive` differs from `brand.base`
+  /// (SpoolIQ light, Dominus). Where they are equal the themes stay null, so
+  /// the ThemeData is byte-identical to Material's defaults.
   final FormaColorSchemeSpec? colorScheme;
 
   /// How the Forma `TextTheme` is applied.

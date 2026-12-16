@@ -18,9 +18,18 @@ abstract final class SpooliqComponents {
     modeToggle: FormaModeToggleTokens(
       labelWeight: FontWeight.w400,
       selectedLabelWeight: FontWeight.w700,
+      selectedLabelColor: SpooliqColors.neutral900,
     ),
     alertBanner: FormaAlertBannerTokens(
       urgencySurface: SpooliqColors.errorLight,
+    ),
+    button: FormaButtonTokens(
+      primaryForeground: SpooliqColors.neutral900,
+      dangerForeground: SpooliqColors.neutral0,
+    ),
+    checkbox: FormaCheckboxTokens(checkColor: SpooliqColors.neutral900),
+    pushNotification: FormaPushNotificationTokens(
+      iconForeground: SpooliqColors.neutral900,
     ),
   );
 
@@ -31,7 +40,16 @@ abstract final class SpooliqComponents {
     modeToggle: FormaModeToggleTokens(
       labelWeight: FontWeight.w400,
       selectedLabelWeight: FontWeight.w700,
+      selectedLabelColor: SpooliqColors.neutral900,
     ),
     alertBanner: FormaAlertBannerTokens(urgencySurface: Color(0xFF2E1517)),
+    button: FormaButtonTokens(
+      primaryForeground: SpooliqColors.neutral900,
+      dangerForeground: SpooliqColors.neutral1000,
+    ),
+    checkbox: FormaCheckboxTokens(checkColor: SpooliqColors.neutral900),
+    pushNotification: FormaPushNotificationTokens(
+      iconForeground: SpooliqColors.neutral900,
+    ),
   );
 }

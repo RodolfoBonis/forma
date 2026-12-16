@@ -79,6 +79,20 @@ extension FormaThemeEngine on FormaThemeData {
     // The dialog/sheet/snackbar radius comes from the v4 shape.
     final dialogRadius = shape.dialog;
 
+    // Several Material widgets default a LABEL to `colorScheme.primary` (text /
+    // outlined / elevated buttons, a floating field label, the selected tab and
+    // list-tile). That colour is the brand fill, which is not always legible as
+    // text (SpoolIQ light's coral, Dominus's wine). The v4 `text.interactive`
+    // slot is the legible brand label colour (build-enforced on every page
+    // surface). It only differs from `brand.base` for those two brands, so
+    // these themes are set ONLY when the scheme is mapped AND the slot actually
+    // differs — a token comparison, not an `if (brand)`. Everywhere else
+    // (Gestalar, PF, SpoolIQ dark, seed-only) they stay null so the ThemeData
+    // is identical to Material's defaults (which already use `brand.base`).
+    final interactiveText = colors.text.interactive;
+    final themeInteractive =
+        schemeSpec != null && interactiveText != colors.brand.base;
+
     return base.copyWith(
       // Brand extensions can only reach the `extensions` map through `copyWith`
       // (the constructor literal rejects them — see above). Pass the full
@@ -104,6 +118,51 @@ extension FormaThemeEngine on FormaThemeData {
           ? null
           : colors.border.focus.withValues(alpha: spec.focusAlpha),
       splashFactory: spec.removeSplash ? NoSplash.splashFactory : null,
+      // Text / outlined / elevated buttons, the selected tab label and the
+      // selected list-tile all default their label to `colorScheme.primary`;
+      // repaint it with the legible interactive colour (only for the brands
+      // where that differs — see `themeInteractive`). Every other property
+      // stays at the Material default.
+      textButtonTheme: themeInteractive
+          ? TextButtonThemeData(
+              style: TextButton.styleFrom(foregroundColor: interactiveText),
+            )
+          : null,
+      outlinedButtonTheme: themeInteractive
+          ? OutlinedButtonThemeData(
+              style: OutlinedButton.styleFrom(foregroundColor: interactiveText),
+            )
+          : null,
+      elevatedButtonTheme: themeInteractive
+          ? ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(foregroundColor: interactiveText),
+            )
+          : null,
+      tabBarTheme: themeInteractive
+          ? TabBarThemeData(labelColor: interactiveText)
+          : null,
+      listTileTheme: themeInteractive
+          ? ListTileThemeData(selectedColor: interactiveText)
+          : null,
+      // A floating field label is painted with `colorScheme.primary` too, but a
+      // plain style would apply in every state and tint the resting, error and
+      // disabled labels — losing the error cue. Resolve it per state: the
+      // interactive colour only while focused and neither error nor disabled,
+      // otherwise an empty style so Material's default (incl. the error colour)
+      // shows through.
+      inputDecorationTheme: themeInteractive
+          ? InputDecorationTheme(
+              floatingLabelStyle: WidgetStateTextStyle.resolveWith((states) {
+                final focused =
+                    states.contains(WidgetState.focused) &&
+                    !states.contains(WidgetState.error) &&
+                    !states.contains(WidgetState.disabled);
+                return focused
+                    ? TextStyle(color: interactiveText)
+                    : const TextStyle();
+              }),
+            )
+          : null,
       textSelectionTheme: spec.surfaceOverlays
           ? TextSelectionThemeData(
               cursorColor: colors.brand.base,
@@ -211,11 +270,20 @@ ColorScheme _mapScheme(
     FormaSchemeSecondarySource.secondaryColor => colors.secondary.base,
     FormaSchemeSecondarySource.accentColor => colors.accent.base,
   };
+  // The foreground on the mapped secondary fill. It follows the same source as
+  // the fill, so a brand whose Material secondary is its accent (SpoolIQ) pairs
+  // with `text.onAccent`, not `text.onSecondary`.
+  final onSecondary = switch (secondarySource) {
+    FormaSchemeSecondarySource.secondaryColor => colors.text.onSecondary,
+    FormaSchemeSecondarySource.accentColor => colors.text.onAccent,
+  };
   return seeded.copyWith(
     primary: colors.brand.base,
     onPrimary: colors.text.onBrand,
     secondary: secondary,
+    onSecondary: onSecondary,
     error: colors.feedback.danger.solid,
+    onError: colors.text.onDanger,
     surface: colors.surface.base,
     onSurface: colors.text.primary,
     outline: colors.border.base,
@@ -331,28 +399,11 @@ CheckboxThemeData? _checkboxTheme(double? radius, FormaColors c) {
   );
 }
 
-/// Minimum WCAG 2.1 contrast ratio for legible body/label text (AA).
-const double _minTextContrast = 4.5;
-
-/// The snackbar action colour: the brand text colour when it clears
-/// [_minTextContrast] against the raised surface the snackbar floats on, else
-/// the primary text colour (always legible on that surface).
+/// The snackbar action colour: always the brand text colour.
 ///
-/// A principled, token-driven rule — not an `if (brand)`: it keeps the brand
-/// accent where it is readable (PF, SpoolIQ dark, Gestalar) and falls back to
-/// `text.primary` where the brand colour is too low-contrast on `surface
-/// .raised` (Dominus, SpoolIQ light). Either way the action clears AA.
-Color _snackActionColor(FormaColors c) =>
-    _wcagContrast(c.text.brand, c.surface.raised) >= _minTextContrast
-    ? c.text.brand
-    : c.text.primary;
-
-/// The WCAG 2.1 contrast ratio between two opaque colours (1..21), from
-/// Flutter's own relative-luminance implementation.
-double _wcagContrast(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  final hi = la > lb ? la : lb;
-  final lo = la > lb ? lb : la;
-  return (hi + 0.05) / (lo + 0.05);
-}
+/// The v4 contract declares `text.brand-on-surface.raised` at AA and every
+/// brand satisfies it, so the brand text colour is guaranteed legible on the
+/// raised surface the snackbar floats on. The old fallback to `text.primary`
+/// (for Dominus and SpoolIQ light, whose brand colours were then too
+/// low-contrast there) is dead now that both read a legible `text.brand`.
+Color _snackActionColor(FormaColors c) => c.text.brand;

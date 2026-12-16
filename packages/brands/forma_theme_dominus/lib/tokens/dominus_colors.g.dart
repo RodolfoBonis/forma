@@ -52,6 +52,11 @@ abstract class DominusColors {
   /// Brand-tinted border for primary surfaces (derived).
   static const Color brandPrimaryBorder = Color(0xFF5A2334);
 
+  /// Lighter wine (same 344 deg hue as the primary brand) for brand-coloured
+  /// TEXT on the dark surfaces; the solid brand FILL stays the primary brand
+  /// wine (#9B2242). Reaches 4.97:1 on the elevated surface.
+  static const Color brandPrimaryText = Color(0xFFCF6E87);
+
   /// Brass accent.
   static const Color brass = Color(0xFFC9A66B);
 

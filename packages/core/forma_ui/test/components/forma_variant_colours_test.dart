@@ -90,7 +90,7 @@ void main() {
         colors.feedback.info.onSoft,
       ),
       (FormaBadgeVariant.neutral, colors.surface.base, colors.text.secondary),
-      (FormaBadgeVariant.primary, colors.brand.soft, colors.brand.base),
+      (FormaBadgeVariant.primary, colors.brand.soft, colors.text.interactive),
     ];
 
     for (final (variant, background, text) in cases) {
@@ -105,7 +105,7 @@ void main() {
   });
 
   group('FormaTabs selected vs unselected', () {
-    testWidgets('selected reads brand.base, unselected text.secondary', (
+    testWidgets('selected reads text.interactive, unselected text.secondary', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -120,7 +120,7 @@ void main() {
           ),
         ),
       );
-      expect(textColor(tester, 'A'), colors.brand.base);
+      expect(textColor(tester, 'A'), colors.text.interactive);
       expect(textColor(tester, 'B'), colors.text.secondary);
     });
   });

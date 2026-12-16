@@ -37,7 +37,7 @@ class FormaStatTile extends StatelessWidget {
     final forma = context.forma;
     final colors = forma.colors;
     final typo = forma.typography;
-    final iconColor = color ?? colors.brand.base;
+    final iconColor = color ?? colors.text.interactive;
 
     return Container(
       width: width,

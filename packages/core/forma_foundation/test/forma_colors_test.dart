@@ -15,6 +15,10 @@ FormaColors _uniform(Color c) {
       disabled: c,
       brand: c,
       onBrand: c,
+      onSecondary: c,
+      onAccent: c,
+      onDanger: c,
+      interactive: c,
     ),
     border: FormaBorderColors(subtle: c, base: c, strong: c, focus: c),
     icon: FormaIconColors(base: c, muted: c, onBrand: c),
@@ -58,6 +62,10 @@ void main() {
           disabled: white,
           brand: white,
           onBrand: white,
+          onSecondary: white,
+          onAccent: white,
+          onDanger: white,
+          interactive: white,
         ),
       );
       expect(updated.text.primary, white);

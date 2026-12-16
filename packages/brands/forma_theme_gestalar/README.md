@@ -67,6 +67,10 @@ variants:
 | `brand.pressed` | `brand/pressed` | `terracotta/700` | `terracotta/300` |
 | `brand.subtle` | `brand/soft` | `terracotta/100` | `terracotta/900` |
 | `text.onBrand` | `text/on-brand` | `white` | `ink/950` |
+| `text.onSecondary` | *(matches Material-seeded onSecondary)* | `white` | `#442A22` |
+| `text.onAccent` | *(not engine-mapped — Gestalar's Material secondary is its own secondary, not accent — so chosen freely to clear the pair)* | `white` | `ink/950` |
+| `text.onDanger` | *(matches Material-seeded onError)* | `white` | `#690005` |
+| `text.interactive` | = `brand.base` (distinct from `text.brand`) | `terracotta/600` | `terracotta/400` |
 | `surface.raised` | `surface/raised` | `white` | `ink/800` |
 
 ### Judgement calls
@@ -84,6 +88,18 @@ variants:
 - **`alertBanner.urgencySurface` ← `surface/peach-soft` (component token).** Gestalar has
   no "urgency" semantic token; the warm peach surface reads as *attention, not error*, so
   it overrides this per-mode colour component token instead of reusing `feedback/error-soft`.
+- **Phase-3e foreground slots match what the engine seeded.** `text.onSecondary`,
+  `text.onAccent` and `text.onDanger` were authored to the exact colours the
+  Material engine seeded for Gestalar before phase 3e mapped them, so the
+  resolved `ThemeData` is byte-identical. Likewise, the five dark-mode foreground
+  colour *component* tokens (primary/danger button, mode-toggle selected label,
+  checkmark, push icon) are pinned to `white`: Gestalar dark's on-brand
+  foreground is warm ink, but those widgets rendered white before the component
+  tier, so the override keeps every golden unchanged. `text.interactive` (the
+  brand-coloured interactive label colour) equals Gestalar's `brand.base`
+  (terracotta/600 light, terracotta/400 dark) — distinct from `text.brand`
+  (terracotta/700/300) — because the brand fill already clears AA as text, so
+  interactive labels keep today's colour.
 - **`warningText` derived (darkened).** Gestalar defines no explicit warning-foreground
   token. The fill (`feedback/warning` = `honey/700`) gives only 4.29:1 on `honey/100`, which
   fails small-text AA at the 11px FormaBadge renders. Light `warningText` is therefore the

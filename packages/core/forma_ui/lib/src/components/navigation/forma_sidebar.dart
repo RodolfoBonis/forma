@@ -65,9 +65,10 @@ class FormaSidebarSection {
 /// Renders [sections] of [FormaSidebarItem]s between an optional [header] and
 /// [footer]. Animates between [expandedWidth] and [collapsedWidth]; when
 /// collapsed it shows icons only, each wrapped in a [Tooltip] carrying its
-/// label. The selected item gets a `brand.soft` pill with a `brand.base` icon
-/// and text. Painted on the theme's `surface.base` with a right `border.subtle`
-/// and a bottom chevron toggle when [onToggleCollapsed] is provided.
+/// label. The selected item gets a `brand.soft` pill with a `text.interactive`
+/// icon and label. Painted on the theme's `surface.base` with a right
+/// `border.subtle` and a bottom chevron toggle when [onToggleCollapsed] is
+/// provided.
 class FormaSidebar extends StatelessWidget {
   /// Creates a [FormaSidebar].
   const new({
@@ -215,7 +216,7 @@ class _SidebarItemTile extends StatelessWidget {
     final colors = forma.colors;
     final typo = forma.typography;
     final foreground = item.selected
-        ? colors.brand.base
+        ? colors.text.interactive
         : colors.text.secondary;
 
     final row = Row(
@@ -301,7 +302,7 @@ class _SidebarBadge extends StatelessWidget {
       ),
       FormaSidebarBadgeVariant.primary => (
         colors.brand.soft,
-        colors.brand.base,
+        colors.text.interactive,
       ),
       FormaSidebarBadgeVariant.warning => (
         colors.feedback.warning.soft,

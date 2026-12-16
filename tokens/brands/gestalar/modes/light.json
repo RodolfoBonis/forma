@@ -38,6 +38,21 @@
     },
     "onBrand": {
       "$value": "{gestalar.white}"
+    },
+    "onSecondary": {
+      "$value": "{gestalar.white}",
+      "$description": "Matches the Material-seeded onSecondary this brand rendered before the engine mapped it (white on sage/600, 4.61:1)."
+    },
+    "onAccent": {
+      "$value": "{gestalar.white}"
+    },
+    "onDanger": {
+      "$value": "{gestalar.white}",
+      "$description": "Matches the Material-seeded onError this brand rendered before the engine mapped it (white on berry/500, 4.57:1)."
+    },
+    "interactive": {
+      "$value": "{gestalar.terracotta.600}",
+      "$description": "Equals brand.base (terracotta/600): the brand fill already clears AA as text, so interactive labels keep today's colour. Distinct from text.brand (terracotta/700)."
     }
   },
   "border": {

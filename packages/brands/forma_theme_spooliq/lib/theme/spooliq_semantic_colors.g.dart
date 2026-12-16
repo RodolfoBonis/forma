@@ -24,11 +24,15 @@ abstract final class SpooliqSemanticColors {
     ),
     text: FormaTextColors(
       primary: SpooliqColors.neutral900,
-      secondary: SpooliqColors.neutral500,
+      secondary: SpooliqColors.neutral550,
       tertiary: SpooliqColors.neutral400,
       disabled: SpooliqColors.neutral400,
-      brand: SpooliqColors.primary500,
-      onBrand: SpooliqColors.neutral0,
+      brand: SpooliqColors.primary800,
+      onBrand: SpooliqColors.neutral900,
+      onSecondary: SpooliqColors.neutral900,
+      onAccent: SpooliqColors.neutral900,
+      onDanger: SpooliqColors.neutral0,
+      interactive: SpooliqColors.primary800,
     ),
     border: FormaBorderColors(
       subtle: SpooliqColors.neutral150,
@@ -41,12 +45,12 @@ abstract final class SpooliqSemanticColors {
     icon: FormaIconColors(
       base: SpooliqColors.neutral900,
       muted: SpooliqColors.neutral400,
-      onBrand: SpooliqColors.neutral0,
+      onBrand: SpooliqColors.neutral900,
     ),
     brand: FormaBrandColors(
       base: SpooliqColors.primary500,
       hover: SpooliqColors.primary600,
-      pressed: SpooliqColors.primary700,
+      pressed: SpooliqColors.primary600,
       soft: SpooliqColors.primary50,
       softBorder: SpooliqColors.primary200,
       subtle: SpooliqColors.primary100,
@@ -100,7 +104,11 @@ abstract final class SpooliqSemanticColors {
       tertiary: Color(0xFF6E6E6E),
       disabled: Color(0xFF6E6E6E),
       brand: SpooliqColors.primary500,
-      onBrand: SpooliqColors.neutral0,
+      onBrand: SpooliqColors.neutral900,
+      onSecondary: SpooliqColors.neutral900,
+      onAccent: SpooliqColors.neutral900,
+      onDanger: SpooliqColors.neutral1000,
+      interactive: SpooliqColors.primary500,
     ),
     border: FormaBorderColors(
       subtle: SpooliqColors.neutral800,
@@ -112,7 +120,7 @@ abstract final class SpooliqSemanticColors {
     icon: FormaIconColors(
       base: Color(0xFFF2F2F2),
       muted: Color(0xFF6E6E6E),
-      onBrand: SpooliqColors.neutral0,
+      onBrand: SpooliqColors.neutral900,
     ),
     brand: FormaBrandColors(
       base: SpooliqColors.primary500,

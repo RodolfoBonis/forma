@@ -54,7 +54,11 @@ class FormaPushNotification extends StatelessWidget {
         children: [
           Row(
             children: [
-              _buildAppIcon(colors, typo),
+              _buildAppIcon(
+                colors,
+                typo,
+                forma.components.pushNotification.iconForeground,
+              ),
               const SizedBox(width: FormaSpacing.sm),
               Expanded(
                 child: Column(
@@ -84,7 +88,11 @@ class FormaPushNotification extends StatelessWidget {
     );
   }
 
-  Widget _buildAppIcon(FormaColors colors, FormaTypeScale typo) {
+  Widget _buildAppIcon(
+    FormaColors colors,
+    FormaTypeScale typo,
+    Color iconForeground,
+  ) {
     if (appIcon != null) return SizedBox(width: 44, height: 44, child: appIcon);
 
     return Container(
@@ -97,7 +105,7 @@ class FormaPushNotification extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         appName.isNotEmpty ? appName[0].toUpperCase() : '',
-        style: typo.titleLg.copyWith(color: Colors.white),
+        style: typo.titleLg.copyWith(color: iconForeground),
       ),
     );
   }

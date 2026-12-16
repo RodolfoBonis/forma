@@ -26,8 +26,14 @@ abstract final class DominusSemanticColors {
       secondary: DominusColors.textSecondary,
       tertiary: DominusColors.textMuted,
       disabled: DominusColors.textMuted,
-      brand: DominusColors.brandPrimary,
+      brand: DominusColors.brandPrimaryText,
       onBrand: DominusColors.textOnPrimary,
+      onSecondary: DominusColors.bgCanvas,
+      onAccent: DominusColors.bgCanvas,
+      // Near-black canvas as the danger-button/onError foreground: 5.0:1 on the
+      // danger red #E5484D (white 3.91:1 and a mid-neutral both fall short).
+      onDanger: DominusColors.bgCanvas,
+      interactive: DominusColors.brandPrimaryText,
     ),
     border: FormaBorderColors(
       subtle: DominusColors.borderSubtle,

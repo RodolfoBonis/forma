@@ -57,7 +57,11 @@ class FormaEmptyState extends StatelessWidget {
                   color: colors.brand.soft,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icon, size: iconSize, color: colors.brand.base),
+                child: Icon(
+                  icon,
+                  size: iconSize,
+                  color: colors.text.interactive,
+                ),
               ),
               SizedBox(height: compact ? FormaSpacing.md : FormaSpacing.base),
               Text(

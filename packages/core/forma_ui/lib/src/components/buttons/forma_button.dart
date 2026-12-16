@@ -111,7 +111,7 @@ class FormaButton extends StatelessWidget {
     final height = small ? density.buttonHeightSm : density.buttonHeight;
     final effectiveWidth =
         width ?? (density.fullWidthButtons ? double.infinity : null);
-    final colors = _resolveColors(forma.colors);
+    final colors = _resolveColors(forma.colors, forma.components.button);
     final isDisabled = variant == FormaButtonVariant.disabled;
     final effectiveOnPressed = isDisabled || isLoading ? null : onPressed;
 
@@ -200,11 +200,11 @@ class FormaButton extends StatelessWidget {
     );
   }
 
-  _ButtonColors _resolveColors(FormaColors colors) {
+  _ButtonColors _resolveColors(FormaColors colors, FormaButtonTokens tokens) {
     return switch (variant) {
       FormaButtonVariant.primary => _ButtonColors(
         background: colors.brand.base,
-        foreground: Colors.white,
+        foreground: tokens.primaryForeground,
       ),
       FormaButtonVariant.secondary => _ButtonColors(
         background: colors.surface.base,
@@ -213,11 +213,11 @@ class FormaButton extends StatelessWidget {
       ),
       FormaButtonVariant.danger => _ButtonColors(
         background: colors.feedback.danger.solid,
-        foreground: Colors.white,
+        foreground: tokens.dangerForeground,
       ),
       FormaButtonVariant.ghost => _ButtonColors(
         background: colors.brand.soft,
-        foreground: colors.brand.base,
+        foreground: colors.text.interactive,
         borderColor: colors.brand.softBorder,
       ),
       FormaButtonVariant.disabled => _ButtonColors(

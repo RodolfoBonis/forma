@@ -71,8 +71,12 @@ class TemplateTheme {
       secondary: TemplateColors.neutral600,
       tertiary: TemplateColors.neutral400,
       disabled: TemplateColors.neutral400,
-      brand: TemplateColors.primary700,
+      brand: TemplateColors.primary900,
       onBrand: TemplateColors.white,
+      onSecondary: TemplateColors.white,
+      onAccent: TemplateColors.neutral900,
+      onDanger: TemplateColors.white,
+      interactive: TemplateColors.primary900,
     ),
     border: FormaBorderColors(
       subtle: TemplateColors.neutral200,

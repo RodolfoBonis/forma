@@ -29,6 +29,11 @@
       "$type": "fontWeight",
       "$description": "Bold (forma_mode_toggle.dart: selected copyWith fontWeight w700).",
       "$value": 700
+    },
+    "selectedLabelColor": {
+      "$type": "color",
+      "$description": "Selected option label on the brand fill; defaults to text.onBrand (resolved per brand mode).",
+      "$value": "{text.onBrand}"
     }
   },
   "alertBanner": {
@@ -36,6 +41,32 @@
       "$type": "color",
       "$description": "Urgency banner surface; defaults to the danger soft feedback surface (resolved per brand mode).",
       "$value": "{feedback.danger.soft}"
+    }
+  },
+  "button": {
+    "primaryForeground": {
+      "$type": "color",
+      "$description": "Primary button label/icon on the brand fill; defaults to text.onBrand (resolved per brand mode).",
+      "$value": "{text.onBrand}"
+    },
+    "dangerForeground": {
+      "$type": "color",
+      "$description": "Danger button label/icon on the solid danger fill; defaults to text.onDanger (resolved per brand mode).",
+      "$value": "{text.onDanger}"
+    }
+  },
+  "checkbox": {
+    "checkColor": {
+      "$type": "color",
+      "$description": "Checkmark on the brand fill of a checked box; defaults to icon.onBrand (resolved per brand mode).",
+      "$value": "{icon.onBrand}"
+    }
+  },
+  "pushNotification": {
+    "iconForeground": {
+      "$type": "color",
+      "$description": "Fallback app-icon initial on the brand fill; defaults to text.onBrand (resolved per brand mode).",
+      "$value": "{text.onBrand}"
     }
   }
 }

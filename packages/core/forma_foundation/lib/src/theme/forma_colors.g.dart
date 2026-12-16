@@ -169,6 +169,10 @@ final class FormaTextColors {
     required this.disabled,
     required this.brand,
     required this.onBrand,
+    required this.onSecondary,
+    required this.onAccent,
+    required this.onDanger,
+    required this.interactive,
   });
 
   /// Linearly interpolates between [a] and [b] by [t].
@@ -180,6 +184,10 @@ final class FormaTextColors {
       disabled: Color.lerp(a.disabled, b.disabled, t)!,
       brand: Color.lerp(a.brand, b.brand, t)!,
       onBrand: Color.lerp(a.onBrand, b.onBrand, t)!,
+      onSecondary: Color.lerp(a.onSecondary, b.onSecondary, t)!,
+      onAccent: Color.lerp(a.onAccent, b.onAccent, t)!,
+      onDanger: Color.lerp(a.onDanger, b.onDanger, t)!,
+      interactive: Color.lerp(a.interactive, b.interactive, t)!,
     );
   }
 
@@ -201,6 +209,22 @@ final class FormaTextColors {
   /// Text rendered on top of a brand fill.
   final Color onBrand;
 
+  /// Text rendered on top of a secondary fill.
+  final Color onSecondary;
+
+  /// Text rendered on top of an accent fill.
+  final Color onAccent;
+
+  /// Text rendered on top of a solid danger fill.
+  final Color onDanger;
+
+  /// Brand-coloured interactive text and its paired icon, on neutral surfaces
+  /// or on a brand.soft surface (selected tabs/sidebar/pagination, ghost and
+  /// text buttons, dropdown-selected rows). Legible where the brand fill colour
+  /// is not: equals brand.base where that clears AA as text, else the brand
+  /// text colour.
+  final Color interactive;
+
   /// Returns a copy with the given fields replaced.
   FormaTextColors copyWith({
     Color? primary,
@@ -209,6 +233,10 @@ final class FormaTextColors {
     Color? disabled,
     Color? brand,
     Color? onBrand,
+    Color? onSecondary,
+    Color? onAccent,
+    Color? onDanger,
+    Color? interactive,
   }) {
     return FormaTextColors(
       primary: primary ?? this.primary,
@@ -217,6 +245,10 @@ final class FormaTextColors {
       disabled: disabled ?? this.disabled,
       brand: brand ?? this.brand,
       onBrand: onBrand ?? this.onBrand,
+      onSecondary: onSecondary ?? this.onSecondary,
+      onAccent: onAccent ?? this.onAccent,
+      onDanger: onDanger ?? this.onDanger,
+      interactive: interactive ?? this.interactive,
     );
   }
 
@@ -229,12 +261,26 @@ final class FormaTextColors {
         other.tertiary == tertiary &&
         other.disabled == disabled &&
         other.brand == brand &&
-        other.onBrand == onBrand;
+        other.onBrand == onBrand &&
+        other.onSecondary == onSecondary &&
+        other.onAccent == onAccent &&
+        other.onDanger == onDanger &&
+        other.interactive == interactive;
   }
 
   @override
-  int get hashCode =>
-      Object.hash(primary, secondary, tertiary, disabled, brand, onBrand);
+  int get hashCode => Object.hash(
+    primary,
+    secondary,
+    tertiary,
+    disabled,
+    brand,
+    onBrand,
+    onSecondary,
+    onAccent,
+    onDanger,
+    interactive,
+  );
 }
 
 /// Border and divider colours.

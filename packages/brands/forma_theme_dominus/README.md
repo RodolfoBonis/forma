@@ -6,6 +6,19 @@ A dark theme (wine-red primary with brass accent) that fills the v4 `FormaColors
 type scale. Its font (**Inter**) is bundled with the package (`fonts/Inter.ttf`, SIL OFL) and
 resolved offline — nothing is fetched at runtime. Depends only on `forma_foundation`.
 
+## Accessibility (v4 phase 3e)
+
+Brand-coloured *text* uses a lighter wine `brand.primaryText` (#CF6E87 — 4.97:1
+on the elevated surface) so it is legible on the dark surfaces; the solid brand
+FILL stays the wine #9B2242. The engine paints text/outlined Material buttons
+with the legible `text.interactive` (the snackbar action reads `text.brand`;
+for Dominus both are the same lighter wine). On the danger red
+(#E5484D) white reaches only 3.91:1, so `text.onDanger` is the near-black
+`bg.canvas` (5.0:1); it drives both `ColorScheme.onError` and the Forma danger
+button's label. Brand-coloured interactive labels (ghost/text buttons, selected
+tabs, dropdown-selected rows) read `text.interactive` = the same lighter wine
+`brand.primaryText`; the solid brand FILL stays #9B2242.
+
 ```dart
 import 'package:forma_theme_dominus/forma_theme_dominus.dart';
 

@@ -38,6 +38,37 @@
     },
     "onBrand": {
       "$value": "{gestalar.ink.950}"
+    },
+    "onSecondary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.26666666666666666,
+          0.16470588235294117,
+          0.13333333333333333
+        ],
+        "hex": "#442A22"
+      },
+      "$description": "Matches the Material-seeded onSecondary this brand rendered before the engine mapped it (on sage/400, 5.31:1)."
+    },
+    "onAccent": {
+      "$value": "{gestalar.ink.950}"
+    },
+    "onDanger": {
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.4117647058823529,
+          0.0,
+          0.0196078431372549
+        ],
+        "hex": "#690005"
+      },
+      "$description": "Matches the Material-seeded onError this brand rendered before the engine mapped it (on berry/300, 6.09:1)."
+    },
+    "interactive": {
+      "$value": "{gestalar.terracotta.400}",
+      "$description": "Equals brand.base (terracotta/400): the brand fill already clears AA as text, so interactive labels keep today's colour. Distinct from text.brand (terracotta/300)."
     }
   },
   "border": {

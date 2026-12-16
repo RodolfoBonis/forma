@@ -74,7 +74,7 @@ class _FormaTabButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final forma = context.forma;
     final colors = forma.colors;
-    final color = selected ? colors.brand.base : colors.text.secondary;
+    final color = selected ? colors.text.interactive : colors.text.secondary;
 
     return Semantics(
       button: true,
@@ -148,7 +148,7 @@ class _CountPill extends StatelessWidget {
         '$count',
         textAlign: TextAlign.center,
         style: forma.typography.captionStrong.copyWith(
-          color: selected ? colors.brand.base : colors.text.secondary,
+          color: selected ? colors.text.interactive : colors.text.secondary,
           height: 1.3,
         ),
       ),

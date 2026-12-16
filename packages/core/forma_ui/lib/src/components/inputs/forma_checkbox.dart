@@ -83,7 +83,11 @@ class _FormaCheckboxState extends State<FormaCheckbox> {
       child: AnimatedOpacity(
         duration: FormaDurations.fade,
         opacity: checked ? 1 : 0,
-        child: const Icon(Icons.check, size: 12, color: Colors.white),
+        child: Icon(
+          Icons.check,
+          size: 12,
+          color: forma.components.checkbox.checkColor,
+        ),
       ),
     );
 

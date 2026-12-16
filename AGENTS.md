@@ -83,7 +83,13 @@ A component that two or more brands need is generalised and moved to
   domain-specific colour with no semantic slot — `forma_alert_banner`'s
   `urgency` surface — is a per-mode colour component token read via
   `context.forma.components.alertBanner.urgencySurface` (see the component-token
-  rule below), not a semantic colour.
+  rule below), not a semantic colour. Brand-coloured interactive TEXT (and its
+  paired icon) — a selected tab/sidebar/pagination label, a ghost/text-button
+  label, a dropdown-selected row — reads `context.forma.colors.text.interactive`,
+  not `brand.base`: the fill colour is not always legible as text (SpoolIQ's
+  coral, Dominus's wine), and the contract guarantees `text.interactive` is. Use
+  `brand.base` only for fills, borders, focus rings, cursors, dots and
+  indicators.
 - Text styles come from the theme typography, never from a raw `fontSize`. New
   code reads the v4 role-named scale via `context.forma.typography` (e.g.
   `context.forma.typography.bodyMd`); every `forma_ui` component reads it. The
@@ -126,11 +132,21 @@ A component that two or more brands need is generalised and moved to
   must carry the weight the widget actually renders. The badge, avatar and mode
   toggle read `context.forma.components` (`labelSize`/`labelWeight`,
   `initialsWeight`, `labelWeight`/`selectedLabelWeight`) — no brand overrides
-  these, so every brand gets the core defaults (badge w600 / 11 px, avatar w700,
-  mode toggle w400 / w700). The alert banner reads the `alertBanner`
-  `urgencySurface` colour slot: SpoolIQ inherits the core `feedback.danger.soft`
-  default; Plantão Fácil, Dominus and Gestalar override with their own
-  per-mode tints. Either way the goldens stay byte-identical.
+  the weight slots, so every brand gets the core defaults (badge w600 / 11 px,
+  avatar w700, mode toggle w400 / w700). The `color` slots are where the
+  foregrounds that sit on a brand/danger fill live (phase 3e): the primary and
+  danger button labels (`button.primaryForeground`/`dangerForeground`), the
+  selected mode-toggle label (`modeToggle.selectedLabelColor`), the checkmark
+  (`checkbox.checkColor`) and the push-notification icon
+  (`pushNotification.iconForeground`). Each core default aliases the semantic
+  foreground (`text.onBrand`, `text.onDanger` or `icon.onBrand`), so SpoolIQ's
+  dark-on-coral change flows through; Gestalar dark overrides all five to white
+  (its on-brand foreground is warm ink, but those widgets rendered white before
+  the tier and must stay byte-identical). The alert banner reads the
+  `alertBanner` `urgencySurface` colour slot: SpoolIQ inherits the core
+  `feedback.danger.soft` default; Plantão Fácil, Dominus and Gestalar override
+  with their own per-mode tints. The goldens stay byte-identical for every brand
+  that inherits or pins today's value.
 - Spacing uses `FormaSpacing`.
 - Icons use `FormaIcon(FormaIconKey.x)`, not `Icons.*`, so a brand can swap
   them.
@@ -480,6 +496,78 @@ from it:
   replaces). Pick a level by meaning now: `border.subtle` for a faint hairline,
   `border.base` for the default control/divider edge, `border.strong` for an
   emphasised edge.
+- **Landed (phase 3e):** every DECLARED contrast pair — a token foreground on a
+  token background, at its resting colour — reaches WCAG 4.5:1 with no waivers
+  (hover/pressed fills and status colours used as text are a later slice), and
+  the foregrounds on brand/secondary/accent/danger fills are tokens. The colour contract gained four `text` slots —
+  `onSecondary`, `onAccent`, `onDanger` (the foregrounds on those fills, named
+  like `onBrand`) and `interactive` (the brand-coloured interactive label
+  colour) — and ten contrast pairs: `text.brand` on `bg.canvas`, `surface.base`
+  and `surface.raised` (3); `text.onSecondary-on-secondary.base`,
+  `text.onAccent-on-accent.base` and `text.onDanger-on-feedback.danger.solid`
+  (3); and `text.interactive` on `bg.canvas`, `surface.base`, `surface.raised`
+  and `brand.soft` (4). The engine's `_mapScheme` now maps `onError` from
+  `text.onDanger` and `onSecondary` from `text.onSecondary` (or `text.onAccent`
+  when the brand's Material secondary is its accent, as SpoolIQ's is), instead
+  of leaving them seeded. Gestalar and Plantão Fácil authored these new slots to
+  the exact values the engine seeded before, and their `text.interactive`
+  equals `brand.base`, so their full resolved `ThemeData` — the mapped
+  `colorScheme`, every Material sub-theme and the interactive-label themes
+  (which stay null) — is byte-identical to before (verified with a
+  `toDiagnosticsNode().toStringDeep` diff against develop, not just the
+  `colorScheme`). **SpoolIQ and Dominus change on
+  purpose:** SpoolIQ pairs its coral fill with dark text (`text.onBrand`/`icon
+  .onBrand` = neutral/900, 5.73:1), a new `neutral/550` secondary text
+  (5.33:1 on white), a `#006B6F` success text (5.08:1), `text.brand` =
+  primary/800 (6.00:1, since primary/700 only reached 4.45:1), and its light
+  `brand.pressed` moved primary/700 → primary/600 (the darkest coral step that
+  keeps dark-text AA); Dominus gained a lighter-wine `brand.primaryText`
+  (#CF6E87, 4.97:1 on the elevated surface) for `text.brand` while the brand
+  FILL stays #9B2242. All four SpoolIQ waivers and the Dominus/SpoolIQ brand-text
+  gaps are gone; there are no contrast waivers left in the repo.
+  Brand-coloured interactive text is a slot, `text.interactive` (not a runtime
+  rule): "brand-coloured interactive text and its paired icon on neutral or
+  brand.soft surfaces", equal to `brand.base` where that clears AA as text
+  (Gestalar, PF, SpoolIQ dark — so those keep today's colour) and to the brand
+  text colour where it does not (SpoolIQ light `primary.800`, Dominus
+  `primaryText`). Four contract pairs enforce it at 4.5 on `bg.canvas`,
+  `surface.base`, `surface.raised` and `brand.soft`. The engine reads
+  `text.interactive` for the text/outlined buttons and the floating field label
+  (the old runtime `_legibleBrandText` contrast helper is deleted), and every
+  `forma_ui` component that painted a LABEL or its paired icon with the fill
+  colour `brand.base` now reads `text.interactive` instead (ghost & primary text
+  buttons, primary badge, selected tab/sidebar/pagination/bottom-nav,
+  dropdown-selected option + its check, select-chip icon). Fills, borders, focus
+  rings, cursors, dots, indicators and overlays stay on `brand.base`; the kanban
+  drop borders, the menu-button hover overlay and the push-notification icon
+  fill are brand fills and stay. A guard test renders the affected components
+  under every brand and asserts each painted label clears AA (the filled primary
+  button's white-on-terracotta in Gestalar dark, 2.78:1, is the documented
+  exception). Because the contract also guarantees `text.brand` is legible on
+  `surface
+  .raised`, the snackbar action's old fallback to `text.primary` is dead and
+  was removed (it is always `text.brand` now). The component-token tier gained
+  colour slots so the `forma_ui` components that hard-coded white on a brand or
+  danger fill follow the tokens: `button.primaryForeground` /
+  `button.dangerForeground`, `modeToggle.selectedLabelColor`,
+  `checkbox.checkColor` and `pushNotification.iconForeground`, each a per-mode
+  `color` slot whose core default aliases the semantic foreground
+  (`text.onBrand` / `text.onDanger` / `icon.onBrand`). Gestalar dark pins all
+  five to white (its on-brand foreground is warm ink, but those widgets rendered
+  white before the tier and must stay byte-identical), following the
+  `alertBanner.urgencySurface` per-mode override pattern. The avatar's initial
+  stays `Colors.white`: it sits on an arbitrary caller-supplied person colour,
+  not a brand fill. The gallery colour-palette story now labels swatches with
+  the v4 slot names, shows all three border levels and the new slots (its only
+  golden change, in every theme). The `onDanger-on-feedback.danger.solid` pair
+  is declared and passes in every mode with no waiver: the danger reds are dark
+  enough for white in the light brands (4.57–5.44:1) and the dark-theme danger
+  tints take a dark foreground (SpoolIQ dark neutral/1000 5.28:1, Gestalar dark
+  #690005 6.09:1, Dominus its own `bg.canvas` 5.0:1). The Forma danger button
+  follows that token (so SpoolIQ dark and Dominus render a legible dark label);
+  Gestalar dark pins it white to stay byte-identical. Gestalar dark's
+  white-on-terracotta primary button is 2.78:1 (unchanged by design — flagged,
+  not touched).
 - **Still to come:** `FormaThemeData` is still hand-written (the `FormaColors`,
   `FormaTypeScale`, `FormaShape`, `FormaDensity`, `FormaElevation`,
   `FormaMotion` and `FormaComponents` contracts and the per-brand holders are

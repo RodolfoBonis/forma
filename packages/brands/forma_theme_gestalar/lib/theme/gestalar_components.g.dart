@@ -18,9 +18,18 @@ abstract final class GestalarComponents {
     modeToggle: FormaModeToggleTokens(
       labelWeight: FontWeight.w400,
       selectedLabelWeight: FontWeight.w700,
+      selectedLabelColor: GestalarColors.white,
     ),
     alertBanner: FormaAlertBannerTokens(
       urgencySurface: GestalarColors.peach100,
+    ),
+    button: FormaButtonTokens(
+      primaryForeground: GestalarColors.white,
+      dangerForeground: GestalarColors.white,
+    ),
+    checkbox: FormaCheckboxTokens(checkColor: GestalarColors.white),
+    pushNotification: FormaPushNotificationTokens(
+      iconForeground: GestalarColors.white,
     ),
   );
 
@@ -31,9 +40,18 @@ abstract final class GestalarComponents {
     modeToggle: FormaModeToggleTokens(
       labelWeight: FontWeight.w400,
       selectedLabelWeight: FontWeight.w700,
+      selectedLabelColor: GestalarColors.white,
     ),
     alertBanner: FormaAlertBannerTokens(
       urgencySurface: GestalarColors.terracotta900,
+    ),
+    button: FormaButtonTokens(
+      primaryForeground: GestalarColors.white,
+      dangerForeground: GestalarColors.white,
+    ),
+    checkbox: FormaCheckboxTokens(checkColor: GestalarColors.white),
+    pushNotification: FormaPushNotificationTokens(
+      iconForeground: GestalarColors.white,
     ),
   );
 }

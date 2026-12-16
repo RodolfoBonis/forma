@@ -85,6 +85,10 @@ abstract final class SpooliqColors {
   /// Neutral 500.
   static const Color neutral500 = Color(0xFF7B7B7B);
 
+  /// Neutral 550 — accessible muted text (5.33:1 on white, 4.97:1 on the
+  /// neutral/50 canvas).
+  static const Color neutral550 = Color(0xFF6B6B6B);
+
   /// Neutral 600.
   static const Color neutral600 = Color(0xFF555555);
 
@@ -112,8 +116,9 @@ abstract final class SpooliqColors {
   /// Success — light tint.
   static const Color successLight = Color(0xFFD4EDDA);
 
-  /// Success — dark shade.
-  static const Color successDark = Color(0xFF008489);
+  /// Success — accessible text shade on the light success surface (5.08:1 on
+  /// successLight).
+  static const Color successDark = Color(0xFF006B6F);
 
   /// Warning — base status colour.
   static const Color warning = Color(0xFFF4A261);

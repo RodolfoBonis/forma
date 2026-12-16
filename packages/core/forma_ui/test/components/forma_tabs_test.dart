@@ -44,7 +44,9 @@ void main() {
       expect(selected, 1);
     });
 
-    testWidgets('paints the selected label with primaryColor', (tester) async {
+    testWidgets('paints the selected label with text.interactive', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         wrapForTest(
           FormaTabs(
@@ -59,7 +61,7 @@ void main() {
       );
 
       final selected = tester.widget<Text>(find.text('Fechados'));
-      expect(selected.style?.color, FormaTestTheme.v4Colors.brand.base);
+      expect(selected.style?.color, FormaTestTheme.v4Colors.text.interactive);
     });
   });
 }

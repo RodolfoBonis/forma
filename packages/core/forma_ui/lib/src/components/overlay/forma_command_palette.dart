@@ -462,7 +462,7 @@ class _CommandRow extends StatelessWidget {
                       item.icon,
                       size: 18,
                       color: highlighted
-                          ? colors.brand.base
+                          ? colors.text.interactive
                           : colors.text.secondary,
                     ),
                     const SizedBox(width: FormaSpacing.md),
