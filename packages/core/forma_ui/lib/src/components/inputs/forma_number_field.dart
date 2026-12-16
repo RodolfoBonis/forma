@@ -198,10 +198,10 @@ class _FormaNumberFieldState extends State<FormaNumberField> {
           vertical: 10,
         ),
         constraints: BoxConstraints(minHeight: inputHeight),
-        border: _border(colors.border.base, 1, inputRadius),
-        enabledBorder: _border(colors.border.base, 1, inputRadius),
+        border: _border(colors.border.subtle, 1, inputRadius),
+        enabledBorder: _border(colors.border.subtle, 1, inputRadius),
         focusedBorder: _border(colors.brand.base, 1.5, inputRadius),
-        disabledBorder: _border(colors.border.base, 1, inputRadius),
+        disabledBorder: _border(colors.border.subtle, 1, inputRadius),
         errorBorder: _border(colors.feedback.danger.solid, 1.5, inputRadius),
         focusedErrorBorder: _border(
           colors.feedback.danger.solid,

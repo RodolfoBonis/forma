@@ -31,7 +31,9 @@ abstract final class DominusSemanticColors {
     ),
     border: FormaBorderColors(
       subtle: DominusColors.borderSubtle,
-      base: DominusColors.borderSubtle,
+      base: DominusColors.borderDefault,
+      // Dominus has no designed strong border; aliases the same value as
+      // `base`.
       strong: DominusColors.borderDefault,
       focus: DominusColors.brandPrimary,
     ),

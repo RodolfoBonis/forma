@@ -61,7 +61,9 @@ class FormaBottomNav extends StatelessWidget {
       height: 74,
       decoration: BoxDecoration(
         color: colors.surface.base,
-        border: Border(top: BorderSide(color: colors.border.base, width: 0.5)),
+        border: Border(
+          top: BorderSide(color: colors.border.subtle, width: 0.5),
+        ),
       ),
       child: Row(
         children: List.generate(items.length, (index) {

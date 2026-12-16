@@ -273,7 +273,7 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                   borderRadius: BorderRadius.all(
                     Radius.circular(forma.shape.dialog),
                   ),
-                  border: Border.all(color: colors.border.base),
+                  border: Border.all(color: colors.border.subtle),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x33000000),
@@ -286,7 +286,11 @@ class _CommandPaletteDialogState extends State<_CommandPaletteDialog> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _buildSearchField(colors),
-                    Divider(height: 1, thickness: 1, color: colors.border.base),
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: colors.border.subtle,
+                    ),
                     Flexible(child: _buildResults(colors)),
                   ],
                 ),

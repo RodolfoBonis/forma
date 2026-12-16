@@ -47,7 +47,6 @@ abstract final class GestalarTheme {
     surfaceSunken: GestalarColors.sand200, // surface/sunken
     textBrand: GestalarColors.terracotta700, // text/brand
     textDisabled: GestalarColors.ink300, // text/disabled
-    borderStrong: GestalarColors.ink400, // border/strong
     borderFocus: GestalarColors.terracotta500, // border/focus
     iconDefault: GestalarColors.ink700, // icon/default
     iconMuted: GestalarColors.ink400, // icon/muted
@@ -70,7 +69,6 @@ abstract final class GestalarTheme {
     surfaceSunken: GestalarColors.ink950, // surface/sunken
     textBrand: GestalarColors.terracotta300, // text/brand
     textDisabled: GestalarColors.ink600, // text/disabled
-    borderStrong: GestalarColors.ink400, // border/strong
     borderFocus: GestalarColors.terracotta300, // border/focus
     iconDefault: GestalarColors.ink200, // icon/default
     iconMuted: GestalarColors.ink500, // icon/muted

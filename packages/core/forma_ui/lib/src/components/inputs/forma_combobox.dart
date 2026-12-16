@@ -349,8 +349,11 @@ class _FormaComboboxState<T> extends State<FormaCombobox<T>> {
                             ),
                             filled: true,
                             fillColor: colors.bg.canvas,
-                            border: _searchBorder(colors.border.base, 1),
-                            enabledBorder: _searchBorder(colors.border.base, 1),
+                            border: _searchBorder(colors.border.subtle, 1),
+                            enabledBorder: _searchBorder(
+                              colors.border.subtle,
+                              1,
+                            ),
                             focusedBorder: _searchBorder(
                               colors.brand.base,
                               1.5,
@@ -481,9 +484,9 @@ class _ComboTriggerBoxState extends State<_ComboTriggerBox> {
       borderColor = colors.brand.base;
       borderWidth = 1.5;
     } else if (_hovered && widget.enabled) {
-      borderColor = colors.border.strong;
-    } else {
       borderColor = colors.border.base;
+    } else {
+      borderColor = colors.border.subtle;
     }
 
     return MouseRegion(

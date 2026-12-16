@@ -63,7 +63,7 @@ class FormaAppHeader extends StatelessWidget implements PreferredSizeWidget {
       decoration: BoxDecoration(
         color: colors.surface.base,
         border: Border(
-          bottom: BorderSide(color: colors.border.base, width: 0.5),
+          bottom: BorderSide(color: colors.border.subtle, width: 0.5),
         ),
       ),
       child: Stack(

@@ -269,7 +269,7 @@ class _FormaKanbanBoardState<T extends Object>
     final decoration = BoxDecoration(
       color: colors.bg.canvas,
       borderRadius: const BorderRadius.all(Radius.circular(12)),
-      border: highlight ? null : Border.all(color: colors.border.base),
+      border: highlight ? null : Border.all(color: colors.border.subtle),
     );
 
     final body = widget.loading
@@ -354,7 +354,7 @@ class _FormaKanbanBoardState<T extends Object>
             decoration: BoxDecoration(
               color: colors.surface.base,
               borderRadius: const BorderRadius.all(Radius.circular(999)),
-              border: Border.all(color: colors.border.base),
+              border: Border.all(color: colors.border.subtle),
             ),
             child: Text(
               '$count',
@@ -459,7 +459,7 @@ class _FormaKanbanBoardState<T extends Object>
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: const BorderRadius.all(Radius.circular(10)),
-                border: Border.all(color: colors.border.base),
+                border: Border.all(color: colors.border.subtle),
               ),
               child: card,
             ),
@@ -503,7 +503,7 @@ class _FormaKanbanBoardState<T extends Object>
     return Padding(
       padding: const EdgeInsets.all(FormaSpacing.sm),
       child: CustomPaint(
-        painter: _DashedBorderPainter(color: colors.border.base, radius: 10),
+        painter: _DashedBorderPainter(color: colors.border.subtle, radius: 10),
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(FormaSpacing.base),
@@ -535,7 +535,7 @@ class _FormaKanbanBoardState<T extends Object>
             : colors.bg.canvas,
         borderRadius: const BorderRadius.all(Radius.circular(12)),
         border: Border.all(
-          color: highlight ? colors.brand.base : colors.border.base,
+          color: highlight ? colors.brand.base : colors.border.subtle,
         ),
       ),
       child: Column(

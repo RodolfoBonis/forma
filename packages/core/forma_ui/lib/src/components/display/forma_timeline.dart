@@ -38,7 +38,7 @@ class FormaTimeline extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface.base,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: colors.border.base, width: 0.5),
+        border: Border.all(color: colors.border.subtle, width: 0.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

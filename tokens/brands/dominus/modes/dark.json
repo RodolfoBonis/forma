@@ -45,10 +45,11 @@
       "$value": "{dominus.border.subtle}"
     },
     "base": {
-      "$value": "{dominus.border.subtle}"
+      "$value": "{dominus.border.default}"
     },
     "strong": {
-      "$value": "{dominus.border.default}"
+      "$value": "{dominus.border.default}",
+      "$description": "Dominus has no designed strong border; aliases the same value as `base`."
     },
     "focus": {
       "$value": "{dominus.brand.primary}"

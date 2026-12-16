@@ -113,12 +113,12 @@ void main() {
 
     test('paints the surface overlays', () {
       expect(theme.canvasColor, forma.colors.bg.canvas);
-      expect(theme.dividerColor, forma.colors.border.base);
+      expect(theme.dividerColor, forma.colors.border.subtle);
       expect(
         theme.hoverColor,
         forma.colors.text.primary.withValues(alpha: 0.04),
       );
-      expect(theme.dividerTheme.color, forma.colors.border.base);
+      expect(theme.dividerTheme.color, forma.colors.border.subtle);
       expect(theme.textSelectionTheme.cursorColor, forma.colors.brand.base);
     });
 

@@ -95,7 +95,7 @@ extension FormaThemeEngine on FormaThemeData {
           ? null
           : _mapScheme(seeded, colors, schemeSpec.secondarySource),
       canvasColor: spec.surfaceOverlays ? colors.bg.canvas : null,
-      dividerColor: spec.surfaceOverlays ? colors.border.base : null,
+      dividerColor: spec.surfaceOverlays ? colors.border.subtle : null,
       hoverColor: spec.surfaceOverlays
           ? colors.text.primary.withValues(alpha: _hoverAlpha)
           : null,
@@ -114,7 +114,11 @@ extension FormaThemeEngine on FormaThemeData {
             )
           : null,
       dividerTheme: spec.surfaceOverlays
-          ? DividerThemeData(color: colors.border.base, thickness: 1, space: 1)
+          ? DividerThemeData(
+              color: colors.border.subtle,
+              thickness: 1,
+              space: 1,
+            )
           : null,
       scrollbarTheme: _scrollbarTheme(spec.scrollbar, colors),
       tooltipTheme: _tooltipTheme(spec.tooltip, typography),
@@ -214,8 +218,8 @@ ColorScheme _mapScheme(
     error: colors.feedback.danger.solid,
     surface: colors.surface.base,
     onSurface: colors.text.primary,
-    outline: colors.border.strong,
-    outlineVariant: colors.border.base,
+    outline: colors.border.base,
+    outlineVariant: colors.border.subtle,
     surfaceContainerLowest: colors.surface.base,
     surfaceContainerLow: colors.surface.base,
     surfaceContainer: colors.surface.raised,
@@ -291,7 +295,7 @@ PopupMenuThemeData? _popupMenuTheme(FormaMenuSurfaceSpec? spec, FormaColors c) {
     elevation: spec.popupElevation,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(spec.radius),
-      side: BorderSide(color: c.border.base),
+      side: BorderSide(color: c.border.subtle),
     ),
   );
 }
@@ -306,7 +310,7 @@ MenuThemeData? _menuTheme(FormaMenuSurfaceSpec? spec, FormaColors c) {
       shape: WidgetStatePropertyAll<OutlinedBorder>(
         RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(spec.radius),
-          side: BorderSide(color: c.border.base),
+          side: BorderSide(color: c.border.subtle),
         ),
       ),
     ),
@@ -318,7 +322,7 @@ CheckboxThemeData? _checkboxTheme(double? radius, FormaColors c) {
   if (radius == null) return null;
   return CheckboxThemeData(
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
-    side: BorderSide(color: c.border.strong, width: 1.5),
+    side: BorderSide(color: c.border.base, width: 1.5),
     fillColor: WidgetStateProperty.resolveWith<Color>(
       (states) => states.contains(WidgetState.selected)
           ? c.brand.base

@@ -35,7 +35,7 @@ class FormaModeToggle extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: colors.bg.canvas,
-        border: Border.all(color: colors.border.base),
+        border: Border.all(color: colors.border.subtle),
         borderRadius: BorderRadius.circular(FormaRadius.large),
       ),
       child: Row(

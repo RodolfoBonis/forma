@@ -149,7 +149,7 @@ class _PageButtonState extends State<_PageButton> {
     final fg = widget.selected ? colors.brand.base : colors.text.secondary;
     final borderColor = widget.selected
         ? colors.brand.softBorder
-        : colors.border.base;
+        : colors.border.subtle;
 
     return Semantics(
       button: true,
@@ -232,7 +232,7 @@ class _NavButtonState extends State<_NavButton> {
             decoration: BoxDecoration(
               color: bg,
               borderRadius: const BorderRadius.all(Radius.circular(8)),
-              border: Border.all(color: colors.border.base),
+              border: Border.all(color: colors.border.subtle),
             ),
             child: Icon(widget.icon, size: 18, color: fg),
           ),

@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../test_theme.dart';
 
 /// Pins the on / off colour reads of [FormaSwitch]. The thumb's `text.onBrand`
-/// and the off-track `border.strong` slots are not obvious by name, and the
+/// and the off-track `border.base` slots are not obvious by name, and the
 /// goldens only capture one resting state per story.
 void main() {
   const colors = FormaTestTheme.v4Colors;
@@ -40,7 +40,7 @@ void main() {
       expect(thumbColor(tester), colors.text.onBrand);
     });
 
-    testWidgets('off reads border.strong track and text.secondary thumb', (
+    testWidgets('off reads border.base track and text.secondary thumb', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -48,7 +48,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(trackColor(tester), colors.border.strong);
+      expect(trackColor(tester), colors.border.base);
       expect(thumbColor(tester), colors.text.secondary);
     });
   });

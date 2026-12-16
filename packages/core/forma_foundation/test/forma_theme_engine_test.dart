@@ -295,8 +295,8 @@ void main() {
       expect(s.error, _colors.feedback.danger.solid);
       expect(s.surface, _colors.surface.base);
       expect(s.onSurface, _colors.text.primary);
-      expect(s.outline, _colors.border.strong);
-      expect(s.outlineVariant, _colors.border.base);
+      expect(s.outline, _colors.border.base);
+      expect(s.outlineVariant, _colors.border.subtle);
       expect(s.surfaceContainerLowest, _colors.surface.base);
       expect(s.surfaceContainerLow, _colors.surface.base);
       expect(s.surfaceContainer, _colors.surface.raised);
@@ -306,7 +306,7 @@ void main() {
 
     test('surface overlays and focus', () {
       expect(theme.canvasColor, _colors.bg.canvas);
-      expect(theme.dividerColor, _colors.border.base);
+      expect(theme.dividerColor, _colors.border.subtle);
       expect(theme.hoverColor, _colors.text.primary.withValues(alpha: 0.04));
       expect(theme.focusColor, _colors.border.focus.withValues(alpha: 0.12));
     });
@@ -319,7 +319,7 @@ void main() {
     });
 
     test('divider theme — colour, thickness and space', () {
-      expect(theme.dividerTheme.color, _colors.border.base);
+      expect(theme.dividerTheme.color, _colors.border.subtle);
       expect(theme.dividerTheme.thickness, 1);
       expect(theme.dividerTheme.space, 1);
     });
@@ -343,7 +343,7 @@ void main() {
         _rrb(theme.checkboxTheme.shape).borderRadius,
         BorderRadius.circular(4),
       );
-      expect(theme.checkboxTheme.side?.color, _colors.border.strong);
+      expect(theme.checkboxTheme.side?.color, _colors.border.base);
       expect(theme.checkboxTheme.side?.width, 1.5);
       final fill = theme.checkboxTheme.fillColor!;
       expect(
@@ -385,7 +385,7 @@ void main() {
       expect(pm.elevation, 8);
       final shape = _rrb(pm.shape);
       expect(shape.borderRadius, BorderRadius.circular(10));
-      expect(shape.side.color, _colors.border.base);
+      expect(shape.side.color, _colors.border.subtle);
     });
 
     test('menu anchor — colour, tint and shape', () {
@@ -401,7 +401,7 @@ void main() {
       final shape =
           style.shape!.resolve(<WidgetState>{})! as RoundedRectangleBorder;
       expect(shape.borderRadius, BorderRadius.circular(10));
-      expect(shape.side.color, _colors.border.base);
+      expect(shape.side.color, _colors.border.subtle);
     });
 
     test('progress indicator — colour and track', () {

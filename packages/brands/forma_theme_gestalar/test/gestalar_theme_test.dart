@@ -81,10 +81,10 @@ void main() {
         expect(s.surfaceContainer, colors.surface.raised);
       });
 
-      test('$name checkbox radius is 6 with the strong-border side', () {
+      test('$name checkbox radius is 6 with the base-border side', () {
         final shape = theme.checkboxTheme.shape! as RoundedRectangleBorder;
         expect(shape.borderRadius, BorderRadius.circular(6));
-        expect(theme.checkboxTheme.side?.color, colors.border.strong);
+        expect(theme.checkboxTheme.side?.color, colors.border.base);
         expect(theme.checkboxTheme.side?.width, 1.5);
       });
 
@@ -99,9 +99,9 @@ void main() {
 
       test('$name paints the surface overlays', () {
         expect(theme.canvasColor, colors.bg.canvas);
-        expect(theme.dividerColor, colors.border.base);
+        expect(theme.dividerColor, colors.border.subtle);
         expect(theme.hoverColor, colors.text.primary.withValues(alpha: 0.04));
-        expect(theme.dividerTheme.color, colors.border.base);
+        expect(theme.dividerTheme.color, colors.border.subtle);
         expect(theme.textSelectionTheme.cursorColor, colors.brand.base);
       });
 
@@ -224,14 +224,12 @@ void main() {
       expect(light.bgSubtle, GestalarColors.sand200);
       expect(light.surfaceSunken, GestalarColors.sand200);
       expect(light.textDisabled, GestalarColors.ink300);
-      expect(light.borderStrong, GestalarColors.ink400);
       expect(light.iconDefault, GestalarColors.ink700);
       expect(light.iconMuted, GestalarColors.ink400);
       expect(light.iconOnBrand, GestalarColors.white);
       expect(dark.bgSubtle, GestalarColors.ink900);
       expect(dark.surfaceSunken, GestalarColors.ink950);
       expect(dark.textDisabled, GestalarColors.ink600);
-      expect(dark.borderStrong, GestalarColors.ink400);
       expect(dark.iconDefault, GestalarColors.ink200);
       expect(dark.iconMuted, GestalarColors.ink500);
       expect(dark.iconOnBrand, GestalarColors.ink950);

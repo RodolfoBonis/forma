@@ -402,9 +402,9 @@ class _TriggerBoxState extends State<_TriggerBox> {
       borderColor = colors.brand.base;
       borderWidth = 1.5;
     } else if (_hovered && widget.enabled) {
-      borderColor = colors.border.strong;
-    } else {
       borderColor = colors.border.base;
+    } else {
+      borderColor = colors.border.subtle;
     }
 
     return MouseRegion(
@@ -561,11 +561,11 @@ class _OverlaySearchField extends StatelessWidget {
           fillColor: colors.bg.canvas,
           border: OutlineInputBorder(
             borderRadius: const BorderRadius.all(Radius.circular(8)),
-            borderSide: BorderSide(color: colors.border.base),
+            borderSide: BorderSide(color: colors.border.subtle),
           ),
           enabledBorder: OutlineInputBorder(
             borderRadius: const BorderRadius.all(Radius.circular(8)),
-            borderSide: BorderSide(color: colors.border.base),
+            borderSide: BorderSide(color: colors.border.subtle),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: const BorderRadius.all(Radius.circular(8)),

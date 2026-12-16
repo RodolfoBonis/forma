@@ -33,7 +33,7 @@ class FormaSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.forma.colors;
     final enabled = onChanged != null;
-    final trackColor = value ? colors.brand.base : colors.border.strong;
+    final trackColor = value ? colors.brand.base : colors.border.base;
 
     return Semantics(
       toggled: value,

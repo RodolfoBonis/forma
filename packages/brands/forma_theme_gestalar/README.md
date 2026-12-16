@@ -48,8 +48,9 @@ variants:
 | `text.primary` | `text/primary` | `ink/900` | `sand/100` |
 | `text.secondary` | `text/secondary` | `ink/600` | `ink/300` |
 | `text.tertiary` | `text/tertiary` | `ink/500` | `ink/400` |
-| `border.base` | `border/subtle` | `sand/300` | `ink/800` |
-| `border.strong` | `border/default` | `sand/400` | `ink/700` |
+| `border.subtle` | `border/subtle` | `sand/300` | `ink/800` |
+| `border.base` | `border/default` | `sand/400` | `ink/700` |
+| `border.strong` | `border/strong` | `ink/400` | `ink/400` |
 | `feedback.success.solid` | `feedback/success` | `sage/600` | `sage/400` |
 | `feedback.success.soft` | `feedback/success-soft` | `sage/100` | `sage/900` |
 | `feedback.success.onSoft` | `text/accent` | `sage/700` | `sage/300` |
@@ -73,11 +74,13 @@ variants:
 - **`secondary` = `accent` = sage.** Gestalar's semantic layer defines a two-colour brand
   (terracotta + sage); it has no distinct "secondary" token, so both Forma secondary and
   accent slots resolve to the sage `accent/*` tokens rather than inventing a third hue.
-- **`border`/`borderStrong` ← `border/subtle`/`border/default`.** Gestalar has four border
-  tokens (subtle, default, strong, focus) but Forma has two. The everyday divider maps to
-  `border/subtle` and the emphasised border to `border/default`; `border/strong` (`ink/400`)
-  and `border/focus` are exposed through `GestalarThemeExtension` (`borderStrong`,
-  `borderFocus`).
+- **`border/*` fully mapped (phase 3d).** Gestalar's four border tokens now map one-to-one
+  onto the v4 contract: `border.subtle` ← `border/subtle`, `border.base` ← `border/default`,
+  `border.strong` ← `border/strong` (`ink/400`), and `border.focus` ← `border/focus`. Phase 3d
+  corrected the 3.x off-by-one, where the default border lived in `border.strong` and the real
+  strong border (`ink/400`) was exposed through the now-removed
+  `GestalarThemeExtension.borderStrong`. `border/focus` is still mirrored by
+  `GestalarThemeExtension.borderFocus` (it equals `border.focus`).
 - **`alertBanner.urgencySurface` ← `surface/peach-soft` (component token).** Gestalar has
   no "urgency" semantic token; the warm peach surface reads as *attention, not error*, so
   it overrides this per-mode colour component token instead of reusing `feedback/error-soft`.
@@ -109,7 +112,6 @@ exposes them as its own `ThemeExtension` (with `copyWith`/`lerp`):
 | `surfaceSunken` | `surface/sunken` | `sand/200` | `ink/950` |
 | `textBrand` | `text/brand` | `terracotta/700` | `terracotta/300` |
 | `textDisabled` | `text/disabled` | `ink/300` | `ink/600` |
-| `border.strong` | `border/strong` | `ink/400` | `ink/400` |
 | `borderFocus` | `border/focus` | `terracotta/500` | `terracotta/300` |
 | `iconDefault` | `icon/default` | `ink/700` | `ink/200` |
 | `iconMuted` | `icon/muted` | `ink/400` | `ink/500` |

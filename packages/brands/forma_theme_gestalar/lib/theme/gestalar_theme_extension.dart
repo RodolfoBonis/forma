@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// * the warm `surface/peach-soft` surface, plus `bg/subtle` and
 ///   `surface/sunken` container tints;
 /// * `text/brand` (brand-coloured text on soft surfaces) and `text/disabled`;
-/// * `border/strong` and `border/focus` (the focus-ring colour);
+/// * `border/focus` (the focus-ring colour);
 /// * the `icon/*` tones (`icon/default`, `icon/muted`, `icon/on-brand`);
 /// * the three **elevation** shadow sets;
 /// * the **motion** durations (and the list-stagger step).
@@ -39,7 +39,6 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
     required this.surfaceSunken,
     required this.textBrand,
     required this.textDisabled,
-    required this.borderStrong,
     required this.borderFocus,
     required this.iconDefault,
     required this.iconMuted,
@@ -87,10 +86,6 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
 
   /// `text/disabled` — disabled / inactive text and labels.
   final Color textDisabled;
-
-  /// `border/strong` — high-emphasis border (ink), stronger than Forma's
-  /// `borderStrong` (which maps to Gestalar `border/default`).
-  final Color borderStrong;
 
   /// `border/focus` — focus-ring / active-input border colour.
   final Color borderFocus;
@@ -144,7 +139,6 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
     Color? surfaceSunken,
     Color? textBrand,
     Color? textDisabled,
-    Color? borderStrong,
     Color? borderFocus,
     Color? iconDefault,
     Color? iconMuted,
@@ -171,7 +165,6 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
       surfaceSunken: surfaceSunken ?? this.surfaceSunken,
       textBrand: textBrand ?? this.textBrand,
       textDisabled: textDisabled ?? this.textDisabled,
-      borderStrong: borderStrong ?? this.borderStrong,
       borderFocus: borderFocus ?? this.borderFocus,
       iconDefault: iconDefault ?? this.iconDefault,
       iconMuted: iconMuted ?? this.iconMuted,
@@ -215,7 +208,6 @@ class GestalarThemeExtension extends ThemeExtension<GestalarThemeExtension> {
       surfaceSunken: Color.lerp(surfaceSunken, other.surfaceSunken, t)!,
       textBrand: Color.lerp(textBrand, other.textBrand, t)!,
       textDisabled: Color.lerp(textDisabled, other.textDisabled, t)!,
-      borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
       borderFocus: Color.lerp(borderFocus, other.borderFocus, t)!,
       iconDefault: Color.lerp(iconDefault, other.iconDefault, t)!,
       iconMuted: Color.lerp(iconMuted, other.iconMuted, t)!,

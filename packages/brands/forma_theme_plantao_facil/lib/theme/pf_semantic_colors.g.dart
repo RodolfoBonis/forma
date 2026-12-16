@@ -28,7 +28,9 @@ abstract final class PfSemanticColors {
     ),
     border: FormaBorderColors(
       subtle: PfColors.neutral200,
-      base: PfColors.neutral200,
+      base: PfColors.neutral400,
+      // Plantao Facil has no designed strong border; aliases the same value as
+      // `base`.
       strong: PfColors.neutral400,
       focus: PfColors.primary700,
     ),

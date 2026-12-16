@@ -66,7 +66,7 @@ class _FormaCheckboxState extends State<FormaCheckbox> {
         : colors.surface.base;
     final borderColor = checked
         ? (_enabled ? colors.brand.base : colors.text.tertiary)
-        : (_hovered && _enabled ? colors.brand.base : colors.border.strong);
+        : (_hovered && _enabled ? colors.brand.base : colors.border.base);
 
     final box = AnimatedContainer(
       duration: FormaDurations.fade,

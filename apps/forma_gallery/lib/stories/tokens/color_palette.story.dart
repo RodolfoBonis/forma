@@ -64,8 +64,8 @@ class _SemanticPalette extends StatelessWidget {
             _Swatch('textHint', colors.text.tertiary),
           ]),
           _section('Borders', [
-            _Swatch('border', colors.border.base),
-            _Swatch('borderStrong', colors.border.strong),
+            _Swatch('border', colors.border.subtle),
+            _Swatch('borderStrong', colors.border.base),
           ]),
           _section('Semantic', [
             _Swatch('successColor', colors.feedback.success.solid),
